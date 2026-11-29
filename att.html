@@ -231,7 +231,7 @@
         <input id="hwFileInp" type="file" accept="image/*" multiple class="hidden">
         <div class="hw-drop" id="hwDropBtn">
           <b>📸 انتخاب یا گرفتن عکس از صفحات تکلیف</b>
-          <small id="hwLimitHint">حداکثر ۴ صفحه — فشرده‌سازی خودکار برای ارسال سریع</small>
+          <small id="hwLimitHint">حداکثر ۱۰ صفحه — فشرده‌سازی خودکار برای ارسال سریع</small>
         </div>
         <div id="hwThumbs" class="thumb-grid hidden"></div>
         <button type="button" id="submitHwBtn" class="btn btn-teal">📤 ارسال عکس‌های تکلیف</button>
@@ -248,7 +248,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۰.۶.۱</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۰.۶.۲</div>
   </div>
 
 <script>
@@ -375,7 +375,7 @@
     opened_at: null,
     hw_id: '',
     hw_title: '',
-    hw_max_photos: 4,
+    hw_max_photos: 10,
     hw_auto_approve: false,
     roster: []
   };
@@ -428,7 +428,7 @@
             opened_at: r.opened_at || null,
             hw_id: r.hw_id || '',
             hw_title: r.hw_title || 'تکلیف جلسه مجازی',
-            hw_max_photos: Math.max(1, Math.min(6, Number(r.hw_max_photos) || 4)),
+            hw_max_photos: Math.max(1, Math.min(10, Number(r.hw_max_photos) || 10)),
             hw_auto_approve: !!r.hw_auto_approve,
             roster: Array.isArray(r.roster) ? r.roster : formConfig.roster
           };
@@ -664,7 +664,7 @@
   $('hwFileInp').onchange = async function(e) {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
-    const maxAllowed = formConfig.hw_max_photos || 4;
+    const maxAllowed = formConfig.hw_max_photos || 10;
     const remain = maxAllowed - hwPhotos.length;
     if (remain <= 0) {
       alert(`حداکثر ${toFa(maxAllowed)} عکس می‌توانید انتخاب کنید.`);
@@ -675,7 +675,7 @@
     $('hwDropBtn').innerHTML = '<b>⏳ در حال فشرده‌سازی عکس‌ها...</b><small>لطفاً چند ثانیه صبر کنید</small>';
     for (const f of toProcess) {
       try {
-        const comp = await compressImageFile(f, 960, 0.62);
+        const comp = await compressImageFile(f, 900, 0.58);
         hwPhotos.push(comp);
       } catch (_) {}
     }
