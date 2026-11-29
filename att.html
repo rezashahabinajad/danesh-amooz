@@ -59,8 +59,10 @@
     .status-hw { background: #F0FDFA; color: #0F766E; border: 1px solid #99F6E4; }
     .status-closed { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; }
     .status-warn { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
-    label { display: block; font-size: 12.5px; font-weight: 800; margin-bottom: 6px; color: #334155; }
-    .inp, .sel {
+    .lbl-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    label { display: block; font-size: 12.5px; font-weight: 800; color: #334155; }
+    .count-chip { font-size: 11px; font-weight: 800; color: #C2410C; background: #FFEDD5; padding: 2px 8px; border-radius: 999px; }
+    .inp {
       width: 100%;
       padding: 11px 12px;
       border: 1.5px solid #CBD5E1;
@@ -71,7 +73,26 @@
       outline: none;
       margin-bottom: 10px;
     }
-    .inp:focus, .sel:focus { border-color: #EA580C; box-shadow: 0 0 0 3px rgba(234,88,12,0.14); }
+    .inp:focus { border-color: #EA580C; box-shadow: 0 0 0 3px rgba(234,88,12,0.14); }
+    .selected-pill {
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .selected-pill.empty {
+      background: #FFFBEB;
+      color: #B45309;
+      border: 1.5px dashed #FCD34D;
+    }
+    .selected-pill.ready {
+      background: #ECFDF5;
+      color: #166534;
+      border: 1.5px solid #86EFAC;
+    }
     .btn {
       width: 100%;
       padding: 13px 14px;
@@ -83,7 +104,7 @@
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
     .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-green { background: linear-gradient(135deg, #16A34A, #15803D); color: #fff; box-shadow: 0 6px 18px rgba(22,163,74,0.28); }
     .btn-teal { background: linear-gradient(135deg, #0D9488, #0F766E); color: #fff; box-shadow: 0 6px 18px rgba(13,148,136,0.28); }
     .btn-soft { background: #FFF7ED; color: #C2410C; border: 1.5px solid #FDBA74; font-size: 13px; padding: 10px; margin-top: 8px; }
@@ -110,7 +131,7 @@
     }
     .foot { margin-top: 14px; text-align: center; font-size: 11px; color: #64748B; }
     .roster-list {
-      max-height: 210px;
+      max-height: 245px;
       overflow-y: auto;
       border: 1.5px solid #E2E8F0;
       border-radius: 11px;
@@ -118,7 +139,7 @@
       background: #F8FAFC;
     }
     .roster-item {
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-bottom: 1px solid #E2E8F0;
       font-size: 13.5px;
       font-weight: 700;
@@ -126,9 +147,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      transition: background 0.12s ease;
     }
     .roster-item:last-child { border-bottom: none; }
-    .roster-item.selected { background: #FFEDD5; color: #9A3412; font-weight: 900; }
+    .roster-item.selected { background: #DCFCE7; color: #166534; font-weight: 900; }
     .hw-drop {
       border: 2px dashed #5EEAD4;
       background: #F0FDFA;
@@ -207,14 +229,19 @@
         <button type="button" class="btn btn-soft" onclick="location.reload()">🔄 بررسی مجدد</button>
       </div>
 
-      <!-- بخش مشترک انتخاب نام دانش‌آموز -->
+      <!-- بخش انتخاب نام (فقط از لیست کلاس وقتی لیست موجود است) -->
       <div id="studentPickerWrap" class="hidden">
         <div id="rosterWrap" class="hidden">
-          <label for="searchInp">نام خود را جستجو و انتخاب کنید:</label>
-          <input id="searchInp" class="inp" type="text" placeholder="مثلاً: علی محمدی..." autocomplete="off">
+          <div class="lbl-row">
+            <label for="searchInp">نام خود را از لیست جستجو و انتخاب کنید:</label>
+            <span class="count-chip" id="rosterCountChip"></span>
+          </div>
+          <input id="searchInp" class="inp" type="search" placeholder="جستجوی نام یا نام خانوادگی..." autocomplete="off">
           <div id="rosterList" class="roster-list"></div>
+          <div id="selectedPill" class="selected-pill empty">👆 لطفاً نام خود را از لیست بالا لمس کنید</div>
         </div>
-        <div id="manualWrap">
+        <!-- فقط زمانی نمایش داده می‌شود که کلاس هنوز لیست دانش‌آموز نداشته باشد -->
+        <div id="manualWrap" class="hidden">
           <label for="nameInp">نام و نام خانوادگی خود را وارد نمایید <span style="color:#DC2626">*</span></label>
           <input id="nameInp" class="inp" type="text" placeholder="نام و نام خانوادگی کامل" autocomplete="name">
         </div>
@@ -222,7 +249,7 @@
 
       <!-- حالت ۱: فقط حضور و غیاب -->
       <div id="attFormBox" class="hidden">
-        <button type="button" id="submitAttBtn" class="btn btn-green">✋ ثبت حضور من</button>
+        <button type="button" id="submitAttBtn" class="btn btn-green" disabled>✋ ثبت حضور من</button>
       </div>
 
       <!-- حالت ۲: فقط ارسال تکلیف -->
@@ -234,7 +261,7 @@
           <small id="hwLimitHint">حداکثر ۱۰ صفحه — فشرده‌سازی خودکار برای ارسال سریع</small>
         </div>
         <div id="hwThumbs" class="thumb-grid hidden"></div>
-        <button type="button" id="submitHwBtn" class="btn btn-teal">📤 ارسال عکس‌های تکلیف</button>
+        <button type="button" id="submitHwBtn" class="btn btn-teal" disabled>📤 ارسال عکس‌های تکلیف</button>
       </div>
 
       <!-- رسید موفقیت -->
@@ -245,10 +272,11 @@
         <div style="font-size:11.5px;color:#475569;margin-bottom:4px">کد پیگیری شما:</div>
         <div class="track-box" id="trackCode"></div>
         <button type="button" id="copyReceiptBtn" class="btn btn-soft hidden">📋 کپی رسید برای ارسال در چت کلاس</button>
+        <button type="button" id="resendHwBtn" class="btn btn-soft hidden">🔄 ارسال مجدد یا ثبت برای دانش‌آموز دیگر</button>
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۰.۶.۲</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۰.۶.۴</div>
   </div>
 
 <script>
@@ -264,6 +292,16 @@
 
   const $ = id => document.getElementById(id);
   const toFa = s => String(s ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+  function normFaSearch(s) {
+    return String(s || '')
+      .normalize('NFKC')
+      .replace(/[يى]/g, 'ی')
+      .replace(/ك/g, 'ک')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/[\u200B-\u200D\uFEFF\s]+/g, '')
+      .toLowerCase();
+  }
 
   function getTodayIso() {
     const d = new Date();
@@ -333,7 +371,7 @@
     return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
   }
 
-  function compressImageFile(file, maxW = 960, quality = 0.62) {
+  function compressImageFile(file, maxW = 900, quality = 0.58) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(new Error('خطا در خواندن عکس'));
@@ -380,10 +418,33 @@
     roster: []
   };
   let onlineMode = false;
+  let hasStrictRoster = false;
   let selectedStudent = null;
-  let hwPhotos = []; // [{ dataUrl, hash, kb }]
+  let hwPhotos = [];
 
   $('todayPill').textContent = '📅 ' + getJalaliToday();
+
+  function syncSubmitButtons() {
+    const validStudent = hasStrictRoster
+      ? !!(selectedStudent && selectedStudent.id && selectedStudent.n)
+      : ($('nameInp').value.trim().length >= 3);
+
+    const attBtn = $('submitAttBtn');
+    const hwBtn = $('submitHwBtn');
+    if (attBtn) attBtn.disabled = !validStudent;
+    if (hwBtn) hwBtn.disabled = !(validStudent && hwPhotos.length > 0);
+
+    const pill = $('selectedPill');
+    if (pill && hasStrictRoster) {
+      if (selectedStudent && selectedStudent.n) {
+        pill.className = 'selected-pill ready';
+        pill.textContent = `✅ انتخاب‌شده: ${selectedStudent.n}`;
+      } else {
+        pill.className = 'selected-pill empty';
+        pill.textContent = '👆 لطفاً نام خود را از لیست بالا لمس کنید';
+      }
+    }
+  }
 
   async function loadConfig() {
     if (!classCode) {
@@ -442,13 +503,13 @@
 
   function renderRoster(filterText = '') {
     const listEl = $('rosterList');
-    const q = filterText.trim().toLowerCase();
+    const q = normFaSearch(filterText);
     const items = (formConfig.roster || []).filter(st => {
-      const nm = String(st.n || st.name || '').toLowerCase();
+      const nm = normFaSearch(st.n || st.name || '');
       return !q || nm.includes(q);
     });
     if (!items.length) {
-      listEl.innerHTML = '<div style="padding:12px;text-align:center;color:#64748B;font-size:12px">نامی پیدا نشد — می‌توانید پایین دستی بنویسید.</div>';
+      listEl.innerHTML = '<div style="padding:14px;text-align:center;color:#B91C1C;font-size:12px;font-weight:700">نامی با این عبارت در لیست کلاس پیدا نشد؛ املای نام خود را بررسی کنید.</div>';
       return;
     }
     listEl.innerHTML = items.map(st => {
@@ -463,8 +524,8 @@
     listEl.querySelectorAll('.roster-item').forEach(el => {
       el.onclick = () => {
         selectedStudent = { id: el.dataset.id, n: el.dataset.n };
-        $('nameInp').value = el.dataset.n;
         renderRoster($('searchInp').value);
+        syncSubmitButtons();
       };
     });
   }
@@ -474,6 +535,7 @@
     if (!hwPhotos.length) {
       box.classList.add('hidden');
       box.innerHTML = '';
+      syncSubmitButtons();
       return;
     }
     box.classList.remove('hidden');
@@ -490,9 +552,10 @@
         renderHwThumbs();
       };
     });
+    syncSubmitButtons();
   }
 
-  function showReceipt(title, metaHtml, trackingCode, receiptToken) {
+  function showReceipt(title, metaHtml, trackingCode, receiptToken, allowHwResend = false) {
     $('studentPickerWrap').classList.add('hidden');
     $('attFormBox').classList.add('hidden');
     $('hwFormBox').classList.add('hidden');
@@ -512,6 +575,20 @@
     } else {
       copyBtn.classList.add('hidden');
     }
+
+    const resendBtn = $('resendHwBtn');
+    if (resendBtn) {
+      if (allowHwResend) {
+        resendBtn.classList.remove('hidden');
+        resendBtn.onclick = () => {
+          const hwKey = `dm_vhw_done_${classCode}_${formConfig.hw_id || getTodayIso()}`;
+          try { localStorage.removeItem(hwKey); } catch (_) {}
+          location.reload();
+        };
+      } else {
+        resendBtn.classList.add('hidden');
+      }
+    }
   }
 
   function renderUI() {
@@ -529,19 +606,25 @@
       return;
     }
 
-    // آماده‌سازی لیست نام‌ها
-    if (Array.isArray(formConfig.roster) && formConfig.roster.length > 0) {
+    // قفل انتخاب فقط از لیست کلاس (اگر لیست کلاس موجود باشد، ورودی دستی کاملاً مخفی می‌شود)
+    hasStrictRoster = Array.isArray(formConfig.roster) && formConfig.roster.length > 0;
+    if (hasStrictRoster) {
       $('rosterWrap').classList.remove('hidden');
+      $('manualWrap').classList.add('hidden');
+      $('rosterCountChip').textContent = `${toFa(formConfig.roster.length)} نفر`;
       renderRoster('');
       $('searchInp').oninput = e => renderRoster(e.target.value);
-      $('nameInp').oninput = () => { selectedStudent = null; };
+    } else {
+      $('rosterWrap').classList.add('hidden');
+      $('manualWrap').classList.remove('hidden');
+      $('nameInp').oninput = () => syncSubmitButtons();
     }
 
     if (mode === 'attendance') {
       document.title = 'ثبت حضور و غیاب آنلاین | دانش‌آموز من';
       $('heroBox').classList.remove('hw-mode');
       $('statusBar').className = 'status-bar status-open';
-      $('statusBar').textContent = '🟢 حضور و غیاب آنلاین باز است (ارسال تکلیف در این حالت غیرفعال است)';
+      $('statusBar').textContent = '🟢 حضور و غیاب آنلاین باز است — نام خود را از لیست انتخاب کنید';
 
       const attKey = `dm_vatt_done_${classCode}_${todayIso}`;
       if (formConfig.once_per_day) {
@@ -561,6 +644,7 @@
 
       $('studentPickerWrap').classList.remove('hidden');
       $('attFormBox').classList.remove('hidden');
+      syncSubmitButtons();
       return;
     }
 
@@ -568,7 +652,7 @@
       document.title = 'ارسال تکلیف مجازی | دانش‌آموز من';
       $('heroBox').classList.add('hw-mode');
       $('statusBar').className = 'status-bar status-hw';
-      $('statusBar').textContent = '📸 ارسال تکلیف مجازی باز است (حضور و غیاب در این حالت غیرفعال است)';
+      $('statusBar').textContent = '📸 ارسال تکلیف مجازی باز است — نام خود را انتخاب و عکس‌ها را بفرستید';
       $('hwTitleBox').textContent = `📚 عنوان تکلیف: ${formConfig.hw_title || 'تکلیف جلسه مجازی'}`;
       $('hwLimitHint').textContent = `حداکثر ${toFa(formConfig.hw_max_photos)} صفحه عکس — فشرده‌سازی خودکار و ارسال سریع`;
 
@@ -580,7 +664,8 @@
             'تکلیف شما با موفقیت ارسال شده است',
             `👤 <b>${prevHw.name}</b><br>📚 تکلیف: <b>${prevHw.hwTitle}</b><br>📸 تعداد صفحات: <b>${toFa(prevHw.count)} صفحه</b><br>🕒 ساعت ارسال: <b>${toFa(prevHw.time)}</b>`,
             prevHw.trackingCode,
-            ''
+            '',
+            true
           );
           return;
         }
@@ -588,16 +673,31 @@
 
       $('studentPickerWrap').classList.remove('hidden');
       $('hwFormBox').classList.remove('hidden');
+      syncSubmitButtons();
     }
+  }
+
+  function getValidatedStudent() {
+    if (hasStrictRoster) {
+      if (!selectedStudent || !selectedStudent.id || !selectedStudent.n) {
+        alert('لطفاً ابتدا نام خود را از لیست کلاس انتخاب کنید.');
+        return null;
+      }
+      return { id: selectedStudent.id, name: selectedStudent.n };
+    }
+    const rawName = $('nameInp').value.trim();
+    if (!rawName || rawName.length < 3) {
+      alert('لطفاً نام و نام خانوادگی خود را وارد کنید.');
+      return null;
+    }
+    return { id: '', name: rawName };
   }
 
   // ارسال حضور و غیاب
   $('submitAttBtn').onclick = async function() {
-    const rawName = $('nameInp').value.trim();
-    if (!rawName || rawName.length < 3) {
-      alert('لطفاً نام و نام خانوادگی خود را انتخاب یا وارد کنید.');
-      return;
-    }
+    const stu = getValidatedStudent();
+    if (!stu) return;
+
     const btn = $('submitAttBtn');
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span> در حال ثبت حضور...';
@@ -613,9 +713,7 @@
       if (diffMin > formConfig.late_after_min) status = 'late';
     }
 
-    const stuId = selectedStudent && selectedStudent.n === rawName ? selectedStudent.id : '';
     let sentLive = false;
-
     if (onlineMode) {
       try {
         const res = await fetch(`${SB_URL}/rest/v1/virtual_attendance_logs`, {
@@ -629,8 +727,8 @@
           body: JSON.stringify([{
             class_code: classCode,
             date_iso: todayIso,
-            student_id: stuId,
-            student_name: rawName,
+            student_id: stu.id,
+            student_name: stu.name,
             checked_time: nowTime,
             status,
             tracking_code: trackingCode,
@@ -642,18 +740,18 @@
     }
 
     const token = sentLive ? '' : ('VATT:' + encodeB64Url({
-      c: classCode, d: todayIso, sid: stuId, n: rawName, t: nowTime, st: status, trk: trackingCode
+      c: classCode, d: todayIso, sid: stu.id, n: stu.name, t: nowTime, st: status, trk: trackingCode
     }));
 
     try {
       localStorage.setItem(`dm_vatt_done_${classCode}_${todayIso}`, JSON.stringify({
-        name: rawName, time: nowTime, status, trackingCode, token
+        name: stu.name, time: nowTime, status, trackingCode, token
       }));
     } catch (_) {}
 
     showReceipt(
       sentLive ? 'حضور شما با موفقیت ثبت شد' : 'رسید حضور شما آماده است',
-      `👤 <b>${rawName.replace(/</g,'&lt;')}</b><br>🕒 ساعت ثبت: <b>${toFa(nowTime)}</b><br>📌 وضعیت: <b>${status === 'late' ? 'حضور با تأخیر' : 'حاضر'}</b>`,
+      `👤 <b>${stu.name.replace(/</g,'&lt;')}</b><br>🕒 ساعت ثبت: <b>${toFa(nowTime)}</b><br>📌 وضعیت: <b>${status === 'late' ? 'حضور با تأخیر' : 'حاضر'}</b>`,
       trackingCode,
       token
     );
@@ -686,11 +784,8 @@
 
   // ارسال تکلیف به Supabase
   $('submitHwBtn').onclick = async function() {
-    const rawName = $('nameInp').value.trim();
-    if (!rawName || rawName.length < 3) {
-      alert('لطفاً ابتدا نام و نام خانوادگی خود را انتخاب یا وارد کنید.');
-      return;
-    }
+    const stu = getValidatedStudent();
+    if (!stu) return;
     if (!hwPhotos.length) {
       alert('لطفاً حداقل یک عکس از تکلیف خود انتخاب کنید.');
       return;
@@ -703,7 +798,6 @@
     const nowTime = getTimeNow();
     const trackingCode = makeTrackingCode('HW');
     const deviceId = getDeviceId();
-    const stuId = selectedStudent && selectedStudent.n === rawName ? selectedStudent.id : '';
     const hwId = formConfig.hw_id || ('hw_' + todayIso);
 
     try {
@@ -720,8 +814,8 @@
           hw_id: hwId,
           hw_title: formConfig.hw_title || 'تکلیف جلسه مجازی',
           date_iso: todayIso,
-          student_id: stuId,
-          student_name: rawName,
+          student_id: stu.id,
+          student_name: stu.name,
           submitted_time: nowTime,
           photos: hwPhotos.map(p => p.dataUrl),
           photo_hashes: hwPhotos.map(p => p.hash),
@@ -734,7 +828,7 @@
 
       try {
         localStorage.setItem(`dm_vhw_done_${classCode}_${hwId}`, JSON.stringify({
-          name: rawName,
+          name: stu.name,
           hwTitle: formConfig.hw_title || 'تکلیف جلسه مجازی',
           count: hwPhotos.length,
           time: nowTime,
@@ -744,9 +838,10 @@
 
       showReceipt(
         'تکلیف شما با موفقیت ارسال شد',
-        `👤 <b>${rawName.replace(/</g,'&lt;')}</b><br>📚 تکلیف: <b>${(formConfig.hw_title || 'تکلیف مجازی').replace(/</g,'&lt;')}</b><br>📸 تعداد صفحات: <b>${toFa(hwPhotos.length)} صفحه</b><br>🕒 ساعت ارسال: <b>${toFa(nowTime)}</b>`,
+        `👤 <b>${stu.name.replace(/</g,'&lt;')}</b><br>📚 تکلیف: <b>${(formConfig.hw_title || 'تکلیف مجازی').replace(/</g,'&lt;')}</b><br>📸 تعداد صفحات: <b>${toFa(hwPhotos.length)} صفحه</b><br>🕒 ساعت ارسال: <b>${toFa(nowTime)}</b>`,
         trackingCode,
-        ''
+        '',
+        true
       );
     } catch (err) {
       btn.disabled = false;
