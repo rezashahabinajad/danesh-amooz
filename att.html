@@ -203,6 +203,102 @@
     .hidden { display: none !important; }
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
+  
+    /* v10.9.1: هماهنگی کامل تم صفحه دانش‌آموز با ۶ تم برنامه «دانش‌آموز من» */
+    :root {
+      --t-bg: #FFF7ED;
+      --t-card: #FFFFFF;
+      --t-text: #1E293B;
+      --t-muted: #64748B;
+      --t-border: #FED7AA;
+      --t-hero-att: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
+      --t-hero-hw: linear-gradient(135deg, #0F766E 0%, #115E59 100%);
+      --t-hero-reg: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
+      --t-inp-bg: #FFFFFF;
+      --t-inp-bd: #CBD5E1;
+      --t-list-bg: #F8FAFC;
+      --t-accent: #EA580C;
+    }
+    body.theme-copper-chronograph {
+      --t-bg: #12100E;
+      --t-card: #1C1917;
+      --t-text: #F5F5F4;
+      --t-muted: #A8A29E;
+      --t-border: #573B26;
+      --t-hero-att: linear-gradient(135deg, #B45309 0%, #78350F 100%);
+      --t-hero-hw: linear-gradient(135deg, #9A3412 0%, #572310 100%);
+      --t-hero-reg: linear-gradient(135deg, #A16207 0%, #713F12 100%);
+      --t-inp-bg: #292524;
+      --t-inp-bd: #573B26;
+      --t-list-bg: #231F1D;
+      --t-accent: #D97706;
+    }
+    body.theme-emerald-luxury {
+      --t-bg: #ECFDF5;
+      --t-card: #FFFFFF;
+      --t-text: #064E3B;
+      --t-muted: #047857;
+      --t-border: #A7F3D0;
+      --t-hero-att: linear-gradient(135deg, #059669 0%, #065F46 100%);
+      --t-hero-hw: linear-gradient(135deg, #0D9488 0%, #115E59 100%);
+      --t-hero-reg: linear-gradient(135deg, #047857 0%, #064E3B 100%);
+      --t-inp-bg: #FFFFFF;
+      --t-inp-bd: #6EE7B7;
+      --t-list-bg: #F0FDF4;
+      --t-accent: #059669;
+    }
+    body.theme-royal-galaxy {
+      --t-bg: #0F172A;
+      --t-card: #1E293B;
+      --t-text: #F1F5F9;
+      --t-muted: #94A3B8;
+      --t-border: #4338CA;
+      --t-hero-att: linear-gradient(135deg, #6366F1 0%, #4338CA 100%);
+      --t-hero-hw: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%);
+      --t-hero-reg: linear-gradient(135deg, #4F46E5 0%, #312E81 100%);
+      --t-inp-bg: #0F172A;
+      --t-inp-bd: #475569;
+      --t-list-bg: #162032;
+      --t-accent: #818CF8;
+    }
+    body.theme-cyber-dark {
+      --t-bg: #090D16;
+      --t-card: #111827;
+      --t-text: #E2E8F0;
+      --t-muted: #94A3B8;
+      --t-border: #1E3A5F;
+      --t-hero-att: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
+      --t-hero-hw: linear-gradient(135deg, #0891B2 0%, #155E75 100%);
+      --t-hero-reg: linear-gradient(135deg, #2563EB 0%, #1E40AF 100%);
+      --t-inp-bg: #1F2937;
+      --t-inp-bd: #334155;
+      --t-list-bg: #151F2E;
+      --t-accent: #38BDF8;
+    }
+    body.theme-cyber-orange, body.theme-classic-orange {
+      --t-bg: #FFF7ED;
+      --t-card: #FFFFFF;
+      --t-text: #1E293B;
+      --t-muted: #64748B;
+      --t-border: #FED7AA;
+      --t-hero-att: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
+      --t-hero-hw: linear-gradient(135deg, #0F766E 0%, #115E59 100%);
+      --t-hero-reg: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
+      --t-inp-bg: #FFFFFF;
+      --t-inp-bd: #CBD5E1;
+      --t-list-bg: #F8FAFC;
+      --t-accent: #EA580C;
+    }
+    body { background: var(--t-bg) !important; color: var(--t-text) !important; }
+    .hero { background: var(--t-hero-att) !important; }
+    .hero.hw-mode { background: var(--t-hero-hw) !important; }
+    .hero.reg-mode { background: var(--t-hero-reg) !important; }
+    .card { background: var(--t-card) !important; border-color: var(--t-border) !important; }
+    label { color: var(--t-text) !important; }
+    .inp, .sel { background: var(--t-inp-bg) !important; border-color: var(--t-inp-bd) !important; color: var(--t-text) !important; }
+    .roster-list { background: var(--t-list-bg) !important; border-color: var(--t-border) !important; }
+    .roster-item { border-bottom-color: var(--t-border) !important; color: var(--t-text) !important; }
+    .foot { color: var(--t-muted) !important; }
   </style>
 </head>
 <body>
@@ -329,7 +425,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۰.۹.۰</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۰.۹.۱</div>
   </div>
 
 <script>
@@ -484,6 +580,7 @@
   let formConfig = {
     class_code: classCode,
     school_name: 'دانش‌آموز من',
+    theme_id: 'classic-orange',
     grade: '',
     class_name: 'کلاس مجازی',
     subject: '',
@@ -592,6 +689,7 @@
           formConfig = {
             ...formConfig,
             school_name: r.school_name || formConfig.school_name,
+            theme_id: r.theme_id || 'classic-orange',
             grade: r.grade || '',
             class_name: r.class_name || formConfig.class_name,
             subject: r.subject || '',
@@ -738,6 +836,8 @@
 
   function renderUI() {
     if (scheduleTickHandle) { clearInterval(scheduleTickHandle); scheduleTickHandle = null; }
+    const safeTheme = String(formConfig.theme_id || 'classic-orange').replace(/[^a-zA-Z0-9_-]/g, '');
+    document.body.className = 'theme-' + (safeTheme || 'classic-orange');
     $('classTitle').textContent = formatFullHeroTitle();
     $('schoolSub').textContent = formConfig.school_name;
 
