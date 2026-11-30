@@ -204,7 +204,7 @@
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   
-    /* v11.0.0: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
+    /* v11.1.0: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
     :root, body.theme-classic-orange, body.theme-cyber-orange {
       --t-bg: #FFF7ED;
       --t-card: #FFFFFF;
@@ -368,6 +368,18 @@
       color: var(--t-soft-text) !important;
     }
     .foot { color: var(--t-muted) !important; }
+
+    .cd-grid { display: flex; justify-content: center; gap: 7px; margin: 10px 0 12px; direction: ltr; }
+    .cd-box {
+      min-width: 58px;
+      padding: 8px 6px;
+      border-radius: 12px;
+      background: var(--t-soft-bg);
+      border: 1.5px solid var(--t-soft-bd);
+      text-align: center;
+    }
+    .cd-num { display: block; font-size: 20px; font-weight: 900; color: var(--t-accent); line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .cd-lbl { display: block; font-size: 10px; font-weight: 800; color: var(--t-muted); margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -494,7 +506,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۱.۰.۰</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۱.۱.۰</div>
   </div>
 
 <script>
@@ -538,16 +550,29 @@
       return `${dateStr} ساعت ${timeStr}`;
     } catch (_) { return ''; }
   }
-  function fmtRemain(ms) {
-    const sec = Math.max(0, Math.ceil(ms / 1000));
+  function getRemainParts(ms) {
+    const sec = Math.max(0, Math.floor(ms / 1000));
     const days = Math.floor(sec / 86400);
     const h = Math.floor((sec % 86400) / 3600);
     const m = Math.floor((sec % 3600) / 60);
     const s = sec % 60;
-    if (days > 0) return `${toFa(days)} روز و ${toFa(h)} ساعت`;
-    if (h > 0) return `${toFa(h)} ساعت و ${toFa(m)} دقیقه`;
-    if (m > 0) return `${toFa(m)} دقیقه و ${toFa(s)} ثانیه`;
-    return `${toFa(s)} ثانیه`;
+    return { days, h, m, s };
+  }
+  function fmtRemain(ms) {
+    const p = getRemainParts(ms);
+    const pad2 = n => toFa(String(n).padStart(2, '0'));
+    if (p.days > 0) return `${toFa(p.days)} روز و ${pad2(p.h)}:${pad2(p.m)}:${pad2(p.s)}`;
+    return `${pad2(p.h)}:${pad2(p.m)}:${pad2(p.s)}`;
+  }
+  function renderLiveCountdownHtml(ms) {
+    const p = getRemainParts(ms);
+    const pad2 = n => toFa(String(n).padStart(2, '0'));
+    return `<div class="cd-grid">`
+      + (p.days > 0 ? `<div class="cd-box"><span class="cd-num">${toFa(p.days)}</span><span class="cd-lbl">روز</span></div>` : '')
+      + `<div class="cd-box"><span class="cd-num">${pad2(p.h)}</span><span class="cd-lbl">ساعت</span></div>`
+      + `<div class="cd-box"><span class="cd-num">${pad2(p.m)}</span><span class="cd-lbl">دقیقه</span></div>`
+      + `<div class="cd-box"><span class="cd-num">${pad2(p.s)}</span><span class="cd-lbl">ثانیه</span></div>`
+      + `</div>`;
   }
   function getJalaliToday() {
     try {
@@ -944,14 +969,14 @@
       $('statusBar').className = 'status-bar status-warn';
       $('statusBar').textContent = `⏰ ${sectionTitle} در ${fmtJalaliDateTime(eff.startAt)} خودکار باز می‌شود`;
       $('closedIcon').textContent = '⏳';
-      $('closedTitle').style.color = '#B45309';
-      $('closedTitle').textContent = `زمان باقی‌مانده تا باز شدن: ${fmtRemain(sched.remainMs)}`;
-      $('closedSub').textContent = 'صفحه را باز نگه دارید؛ به محض رسیدن زمان مقرر، فرم خودکار باز می‌شود.';
+      $('closedTitle').style.color = 'var(--t-text)';
+      $('closedTitle').innerHTML = `<div style="font-size:12.5px;margin-bottom:4px;color:var(--t-muted)">زمان باقی‌مانده تا باز شدن:</div>${renderLiveCountdownHtml(sched.remainMs)}`;
+      $('closedSub').textContent = 'صفحه را باز نگه دارید؛ به محض رسیدن زمان مقرر، فرم به‌طور خودکار باز می‌شود.';
       $('closedBox').classList.remove('hidden');
       scheduleTickHandle = setInterval(() => {
         const s2 = evaluateWindow(eff.startAt, eff.endAt);
         if (s2.state !== 'before') { clearInterval(scheduleTickHandle); location.reload(); }
-        else $('closedTitle').textContent = `زمان باقی‌مانده تا باز شدن: ${fmtRemain(s2.remainMs)}`;
+        else $('closedTitle').innerHTML = `<div style="font-size:12.5px;margin-bottom:4px;color:var(--t-muted)">زمان باقی‌مانده تا باز شدن:</div>${renderLiveCountdownHtml(s2.remainMs)}`;
       }, 1000);
       return;
     }
