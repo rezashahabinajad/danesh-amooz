@@ -204,20 +204,26 @@
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   
-    /* v10.9.1: هماهنگی کامل تم صفحه دانش‌آموز با ۶ تم برنامه «دانش‌آموز من» */
-    :root {
+    /* v10.9.2: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
+    :root, body.theme-classic-orange, body.theme-cyber-orange {
       --t-bg: #FFF7ED;
       --t-card: #FFFFFF;
       --t-text: #1E293B;
       --t-muted: #64748B;
       --t-border: #FED7AA;
-      --t-hero-att: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
-      --t-hero-hw: linear-gradient(135deg, #0F766E 0%, #115E59 100%);
-      --t-hero-reg: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
+      --t-hero: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
+      --t-btn-bg: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
+      --t-btn-shadow: 0 6px 18px rgba(234, 88, 12, 0.28);
+      --t-soft-bg: #FFF7ED;
+      --t-soft-bd: #FDBA74;
+      --t-soft-text: #C2410C;
+      --t-sel-bg: #FFEDD5;
+      --t-sel-text: #9A3412;
       --t-inp-bg: #FFFFFF;
-      --t-inp-bd: #CBD5E1;
-      --t-list-bg: #F8FAFC;
+      --t-inp-bd: #FED7AA;
+      --t-list-bg: #FFFBF7;
       --t-accent: #EA580C;
+      --t-focus-ring: rgba(234, 88, 12, 0.16);
     }
     body.theme-copper-chronograph {
       --t-bg: #12100E;
@@ -225,13 +231,19 @@
       --t-text: #F5F5F4;
       --t-muted: #A8A29E;
       --t-border: #573B26;
-      --t-hero-att: linear-gradient(135deg, #B45309 0%, #78350F 100%);
-      --t-hero-hw: linear-gradient(135deg, #9A3412 0%, #572310 100%);
-      --t-hero-reg: linear-gradient(135deg, #A16207 0%, #713F12 100%);
-      --t-inp-bg: #292524;
+      --t-hero: linear-gradient(135deg, #C26D2D 0%, #78350F 100%);
+      --t-btn-bg: linear-gradient(135deg, #C26D2D 0%, #92400E 100%);
+      --t-btn-shadow: 0 6px 18px rgba(194, 109, 45, 0.30);
+      --t-soft-bg: #29221C;
+      --t-soft-bd: #784824;
+      --t-soft-text: #FDBA74;
+      --t-sel-bg: #3D2B1F;
+      --t-sel-text: #FED7AA;
+      --t-inp-bg: #24201E;
       --t-inp-bd: #573B26;
-      --t-list-bg: #231F1D;
+      --t-list-bg: #1F1B18;
       --t-accent: #D97706;
+      --t-focus-ring: rgba(217, 119, 6, 0.24);
     }
     body.theme-emerald-luxury {
       --t-bg: #ECFDF5;
@@ -239,13 +251,19 @@
       --t-text: #064E3B;
       --t-muted: #047857;
       --t-border: #A7F3D0;
-      --t-hero-att: linear-gradient(135deg, #059669 0%, #065F46 100%);
-      --t-hero-hw: linear-gradient(135deg, #0D9488 0%, #115E59 100%);
-      --t-hero-reg: linear-gradient(135deg, #047857 0%, #064E3B 100%);
+      --t-hero: linear-gradient(135deg, #059669 0%, #065F46 100%);
+      --t-btn-bg: linear-gradient(135deg, #059669 0%, #047857 100%);
+      --t-btn-shadow: 0 6px 18px rgba(5, 150, 105, 0.28);
+      --t-soft-bg: #ECFDF5;
+      --t-soft-bd: #6EE7B7;
+      --t-soft-text: #065F46;
+      --t-sel-bg: #D1FAE5;
+      --t-sel-text: #064E3B;
       --t-inp-bg: #FFFFFF;
-      --t-inp-bd: #6EE7B7;
+      --t-inp-bd: #A7F3D0;
       --t-list-bg: #F0FDF4;
       --t-accent: #059669;
+      --t-focus-ring: rgba(5, 150, 105, 0.16);
     }
     body.theme-royal-galaxy {
       --t-bg: #0F172A;
@@ -253,13 +271,19 @@
       --t-text: #F1F5F9;
       --t-muted: #94A3B8;
       --t-border: #4338CA;
-      --t-hero-att: linear-gradient(135deg, #6366F1 0%, #4338CA 100%);
-      --t-hero-hw: linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%);
-      --t-hero-reg: linear-gradient(135deg, #4F46E5 0%, #312E81 100%);
+      --t-hero: linear-gradient(135deg, #6366F1 0%, #4338CA 100%);
+      --t-btn-bg: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+      --t-btn-shadow: 0 6px 18px rgba(99, 102, 241, 0.30);
+      --t-soft-bg: #1E1B4B;
+      --t-soft-bd: #4F46E5;
+      --t-soft-text: #C7D2FE;
+      --t-sel-bg: #312E81;
+      --t-sel-text: #E0E7FF;
       --t-inp-bg: #0F172A;
-      --t-inp-bd: #475569;
+      --t-inp-bd: #4338CA;
       --t-list-bg: #162032;
       --t-accent: #818CF8;
+      --t-focus-ring: rgba(129, 140, 248, 0.22);
     }
     body.theme-cyber-dark {
       --t-bg: #090D16;
@@ -267,37 +291,62 @@
       --t-text: #E2E8F0;
       --t-muted: #94A3B8;
       --t-border: #1E3A5F;
-      --t-hero-att: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
-      --t-hero-hw: linear-gradient(135deg, #0891B2 0%, #155E75 100%);
-      --t-hero-reg: linear-gradient(135deg, #2563EB 0%, #1E40AF 100%);
+      --t-hero: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
+      --t-btn-bg: linear-gradient(135deg, #0284C7 0%, #0369A1 100%);
+      --t-btn-shadow: 0 6px 18px rgba(2, 132, 199, 0.30);
+      --t-soft-bg: #0F1E33;
+      --t-soft-bd: #0284C7;
+      --t-soft-text: #7DD3FC;
+      --t-sel-bg: #164E63;
+      --t-sel-text: #E0F2FE;
       --t-inp-bg: #1F2937;
       --t-inp-bd: #334155;
       --t-list-bg: #151F2E;
       --t-accent: #38BDF8;
+      --t-focus-ring: rgba(56, 189, 248, 0.22);
     }
-    body.theme-cyber-orange, body.theme-classic-orange {
-      --t-bg: #FFF7ED;
-      --t-card: #FFFFFF;
-      --t-text: #1E293B;
-      --t-muted: #64748B;
-      --t-border: #FED7AA;
-      --t-hero-att: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
-      --t-hero-hw: linear-gradient(135deg, #0F766E 0%, #115E59 100%);
-      --t-hero-reg: linear-gradient(135deg, #4F46E5 0%, #3730A3 100%);
-      --t-inp-bg: #FFFFFF;
-      --t-inp-bd: #CBD5E1;
-      --t-list-bg: #F8FAFC;
-      --t-accent: #EA580C;
-    }
+
     body { background: var(--t-bg) !important; color: var(--t-text) !important; }
-    .hero { background: var(--t-hero-att) !important; }
-    .hero.hw-mode { background: var(--t-hero-hw) !important; }
-    .hero.reg-mode { background: var(--t-hero-reg) !important; }
+    .hero, .hero.hw-mode, .hero.reg-mode { background: var(--t-hero) !important; }
     .card { background: var(--t-card) !important; border-color: var(--t-border) !important; }
     label { color: var(--t-text) !important; }
     .inp, .sel { background: var(--t-inp-bg) !important; border-color: var(--t-inp-bd) !important; color: var(--t-text) !important; }
+    .inp:focus, .sel:focus { border-color: var(--t-accent) !important; box-shadow: 0 0 0 3px var(--t-focus-ring) !important; }
+    .status-open, .status-hw, .status-reg {
+      background: var(--t-soft-bg) !important;
+      color: var(--t-soft-text) !important;
+      border: 1px solid var(--t-soft-bd) !important;
+    }
+    .btn-green, .btn-teal, .btn-indigo {
+      background: var(--t-btn-bg) !important;
+      box-shadow: var(--t-btn-shadow) !important;
+      color: #FFFFFF !important;
+    }
+    .btn-soft {
+      background: var(--t-soft-bg) !important;
+      color: var(--t-soft-text) !important;
+      border-color: var(--t-soft-bd) !important;
+    }
+    .count-chip {
+      background: var(--t-sel-bg) !important;
+      color: var(--t-sel-text) !important;
+    }
     .roster-list { background: var(--t-list-bg) !important; border-color: var(--t-border) !important; }
     .roster-item { border-bottom-color: var(--t-border) !important; color: var(--t-text) !important; }
+    .roster-item.selected { background: var(--t-sel-bg) !important; color: var(--t-sel-text) !important; }
+    .selected-pill.ready { background: var(--t-sel-bg) !important; color: var(--t-sel-text) !important; border-color: var(--t-soft-bd) !important; }
+    .hw-drop, .avatar-box {
+      background: var(--t-soft-bg) !important;
+      border-color: var(--t-soft-bd) !important;
+    }
+    .hw-drop b, .avatar-box b { color: var(--t-soft-text) !important; }
+    .hw-drop small, .avatar-box small { color: var(--t-muted) !important; }
+    .avatar-preview { background: var(--t-sel-bg) !important; color: var(--t-sel-text) !important; }
+    #hwTitleBox {
+      background: var(--t-soft-bg) !important;
+      border-color: var(--t-soft-bd) !important;
+      color: var(--t-soft-text) !important;
+    }
     .foot { color: var(--t-muted) !important; }
   </style>
 </head>
@@ -425,7 +474,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۰.۹.۱</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۰.۹.۲</div>
   </div>
 
 <script>
@@ -837,7 +886,15 @@
   function renderUI() {
     if (scheduleTickHandle) { clearInterval(scheduleTickHandle); scheduleTickHandle = null; }
     const safeTheme = String(formConfig.theme_id || 'classic-orange').replace(/[^a-zA-Z0-9_-]/g, '');
-    document.body.className = 'theme-' + (safeTheme || 'classic-orange');
+    const finalTheme = safeTheme || 'classic-orange';
+    document.body.className = 'theme-' + finalTheme;
+    const themeHexMap = {
+      'classic-orange': '#EA580C', 'cyber-orange': '#EA580C',
+      'copper-chronograph': '#78350F', 'emerald-luxury': '#059669',
+      'royal-galaxy': '#4338CA', 'cyber-dark': '#0284C7'
+    };
+    const metaTc = document.querySelector('meta[name="theme-color"]');
+    if (metaTc) metaTc.setAttribute('content', themeHexMap[finalTheme] || '#EA580C');
     $('classTitle').textContent = formatFullHeroTitle();
     $('schoolSub').textContent = formConfig.school_name;
 
