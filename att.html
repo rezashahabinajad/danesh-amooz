@@ -204,7 +204,7 @@
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   
-    /* v10.9.2: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
+    /* v10.9.3: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
     :root, body.theme-classic-orange, body.theme-cyber-orange {
       --t-bg: #FFF7ED;
       --t-card: #FFFFFF;
@@ -244,6 +244,26 @@
       --t-list-bg: #1F1B18;
       --t-accent: #D97706;
       --t-focus-ring: rgba(217, 119, 6, 0.24);
+    }
+    body.theme-amoled-black {
+      --t-bg: #000000;
+      --t-card: #121214;
+      --t-text: #F4F4F5;
+      --t-muted: #A1A1AA;
+      --t-border: #2E2E32;
+      --t-hero: linear-gradient(135deg, #EA580C 0%, #9A3412 100%);
+      --t-btn-bg: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
+      --t-btn-shadow: 0 6px 18px rgba(234, 88, 12, 0.30);
+      --t-soft-bg: #1C1917;
+      --t-soft-bd: #573B26;
+      --t-soft-text: #FDBA74;
+      --t-sel-bg: #2B1D14;
+      --t-sel-text: #FED7AA;
+      --t-inp-bg: #18181B;
+      --t-inp-bd: #3F3F46;
+      --t-list-bg: #0E0E10;
+      --t-accent: #F97316;
+      --t-focus-ring: rgba(249, 115, 22, 0.25);
     }
     body.theme-emerald-luxury {
       --t-bg: #ECFDF5;
@@ -474,7 +494,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۰.۹.۲</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۰.۹.۳</div>
   </div>
 
 <script>
@@ -890,7 +910,7 @@
     document.body.className = 'theme-' + finalTheme;
     const themeHexMap = {
       'classic-orange': '#EA580C', 'cyber-orange': '#EA580C',
-      'copper-chronograph': '#78350F', 'emerald-luxury': '#059669',
+      'copper-chronograph': '#78350F', 'amoled-black': '#000000', 'emerald-luxury': '#059669',
       'royal-galaxy': '#4338CA', 'cyber-dark': '#0284C7'
     };
     const metaTc = document.querySelector('meta[name="theme-color"]');
