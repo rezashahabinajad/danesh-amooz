@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v12.2.0 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v12.3.0 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v12.2.0: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v12.3.0: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -925,12 +925,31 @@
       }
     },
 
+    _autoRepSyncTimer: null,
+    scheduleAutoReportSync(onlyCid = null) {
+      clearTimeout(this._autoRepSyncTimer);
+      this._autoRepSyncTimer = setTimeout(() => {
+        try {
+          if (typeof db === 'undefined' || !Array.isArray(db?.schools)) return;
+          db.schools.forEach(s => {
+            (s.classes || []).forEach(c => {
+              if (onlyCid && String(c.id) !== String(onlyCid)) return;
+              if (c?.virtualAttendance?.repIsOpen) {
+                this.publishConfigToSupabase(s, c, true);
+              }
+            });
+          });
+        } catch (_) {}
+      }, 2200);
+    },
+
     updateReportNote(val) {
-      const { c } = this.getContext();
+      const { s, c } = this.getContext();
       if (!c) return;
       const va = ensureClassVirtualAtt(c);
       va.repNote = String(val || '').slice(0, 300);
       persistPhoneSafe();
+      if (s && va.repIsOpen) this.publishConfigToSupabase(s, c, true);
     },
 
     async toggleReportDeviceLock() {
@@ -1183,7 +1202,7 @@
       if (c) {
         if (this.activeTab === 'homework') this.fetchHomeworkSubmissionsFromSupabase(c, true).then(() => this.renderModal(true));
         else if (this.activeTab === 'register') this.fetchRegistrationsFromSupabase(c, true).then(() => this.renderModal(true));
-        else if (this.activeTab === 'report') this.fetchDeviceLocksFromSupabase(c, true).then(() => this.renderModal(true));
+        else if (this.activeTab === 'report') { if (c.virtualAttendance?.repIsOpen) this.publishConfigToSupabase(this.getContext().s, c, true); this.fetchDeviceLocksFromSupabase(c, true).then(() => this.renderModal(true)); }
         else this.fetchLiveLogsFromSupabase(c, this.selectedDate, true).then(() => this.renderModal(true));
       }
     },
@@ -2296,7 +2315,7 @@
             </div>
             <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:4px">💬 پیام کوتاه معلم بالای کارنامه (اختیاری):</label>
             <input type="text" value="${esc(va.repNote || '')}" placeholder="مثلاً: مهلت تحویل کار عملی تا شنبه است..." onchange="V1050VirtualAttendance.updateReportNote(this.value)" style="margin-bottom:8px">
-            <button type="button" class="btn soft btn-sm" style="width:100%" onclick="V1050VirtualAttendance.publishReportNow()">🔄 بروزرسانی آخرین نمرات و غیبت‌ها روی ابر</button>
+            <div style="font-size:11px;font-weight:700;color:#15803D;background:rgba(22,163,74,0.1);border:1px solid rgba(22,163,74,0.32);border-radius:10px;padding:7px 10px;text-align:center">✅ همگام‌سازی خودکار فعال است — هر تغییر نمره، حضور یا تنظیمات خودکار روی لینک دانش‌آموزان اعمال می‌شود.</div>
           </div>
 
           <div class="v1050-box">
@@ -2332,7 +2351,7 @@
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v12.2.0: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v12.3.0: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -2391,7 +2410,7 @@
 
 
 /* === Module: v1100FrozenTermsEngine === */
-/* ==================== v12.2.0: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v12.3.0: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -2737,7 +2756,24 @@
   window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
   window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
 
-  // ==================== v12.2.0: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  // v12.3.0: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
+  if (typeof window.savePersistent === 'function' && !window.__v1230AutoReportSyncHooked) {
+    window.__v1230AutoReportSyncHooked = true;
+    const _origSavePersV1230 = window.savePersistent;
+    window.savePersistent = function() {
+      const res = _origSavePersV1230.apply(this, arguments);
+      try {
+        if (window.V1050VirtualAttendance && typeof window.V1050VirtualAttendance.scheduleAutoReportSync === 'function') {
+          window.V1050VirtualAttendance.scheduleAutoReportSync();
+        }
+      } catch (_) {}
+      return res;
+    };
+    try { savePersistent = window.savePersistent; } catch (_) {}
+  }
+
+
+  // ==================== v12.3.0: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
   window.buildRealClassGradingGuideV1150 = function(cls) {
     const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)
