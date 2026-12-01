@@ -204,7 +204,7 @@
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   
-    /* v11.3.0: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
+    /* v11.3.1: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
     :root, body.theme-classic-orange, body.theme-cyber-orange {
       --t-bg: #FFF7ED;
       --t-card: #FFFFFF;
@@ -381,7 +381,7 @@
     .cd-num { display: block; font-size: 20px; font-weight: 900; color: var(--t-accent); line-height: 1.2; font-variant-numeric: tabular-nums; }
     .cd-lbl { display: block; font-size: 10px; font-weight: 800; color: var(--t-muted); margin-top: 2px; }
   
-    /* v11.3.0: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
+    /* v11.3.1: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
     .hero.rep-mode { background: linear-gradient(135deg, var(--t-primary), var(--t-primary2)); }
     .rep-card { background: var(--t-card); border: 1.5px solid var(--t-border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
     .rep-note-banner { background: var(--t-soft); border: 1.5px dashed var(--t-primary); border-radius: 14px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--t-text); margin-bottom: 12px; line-height: 1.8; }
@@ -529,15 +529,15 @@
 
       <!-- رسید موفقیت -->
       
-      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v11.3.0) -->
+      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v11.3.1) -->
       <div id="repSection" class="hidden">
         <div id="repPickerBox">
-          <div class="rep-lock-pill">🔒 <b>قفل اختصاصی گوشی فعال است:</b> پس از انتخاب نام خود، این گوشی به پرونده شما متصل می‌شود و دیگران با گوشی دیگر نمی‌توانند گزارش شما را ببینند.</div>
-          <label class="field-lbl" for="repSearchInp">نام خانوادگی یا نام خود را جستجو و انتخاب کنید:</label>
+          <div id="repLockPill" class="rep-lock-pill">🔒 <b>قفل اختصاصی گوشی فعال است:</b> پس از انتخاب نام خود، این گوشی به پرونده شما متصل می‌شود و دیگران با گوشی دیگر نمی‌توانند گزارش شما را ببینند.</div>
+          <label for="repSearchInp">نام خانوادگی یا نام خود را جستجو و انتخاب کنید:</label>
           <input id="repSearchInp" type="search" class="inp" placeholder="جستجو با فامیل یا نام..." autocomplete="off">
           <div id="repRosterList" class="roster-list" style="margin-top:8px"></div>
-          <div id="repSelectedBanner" class="selected-banner hidden"></div>
-          <button id="repEnterBtn" type="button" class="btn-main" disabled style="margin-top:10px">📊 مشاهده گزارش تصویری من</button>
+          <div id="repSelectedBanner" class="selected-pill empty">👆 لطفاً نام خود را از لیست بالا لمس کنید</div>
+          <button id="repEnterBtn" type="button" class="btn btn-green" disabled style="margin-top:6px">📊 مشاهده گزارش تصویری من</button>
           <div id="repLockError" class="status-bar status-closed hidden" style="margin-top:10px"></div>
         </div>
         <div id="repCardWrap" class="hidden"></div>
@@ -554,7 +554,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۱.۳.۰</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۱.۳.۱</div>
   </div>
 
 <script>
@@ -863,7 +863,7 @@
             roster: Array.isArray(r.roster) ? r.roster : []
           };
           onlineMode = true;
-          // v11.3.0: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
+          // v11.3.1: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
@@ -1375,30 +1375,65 @@
   loadConfig();
 })();
 
-  // ==================== v11.3.0: گزارش تصویری دانش‌آموز + قفل دوطرفه گوشی ====================
+  // ==================== v11.3.1: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
   let repSelectedStudent = null;
+
+  function isRepDeviceLockEnabled() {
+    if (formConfig.rep_payload && typeof formConfig.rep_payload.deviceLock === 'boolean') {
+      return formConfig.rep_payload.deviceLock;
+    }
+    return true;
+  }
+
+  function getRepRosterSource() {
+    if (Array.isArray(formConfig.roster) && formConfig.roster.length > 0) {
+      return formConfig.roster;
+    }
+    if (formConfig.rep_payload && formConfig.rep_payload.students) {
+      return Object.entries(formConfig.rep_payload.students).map(([id, st]) => ({
+        id: String(id),
+        n: String(st?.n || id)
+      }));
+    }
+    return [];
+  }
 
   function renderRepRoster(q) {
     const listEl = $('repRosterList');
     if (!listEl) return;
     const nq = normFaSearch(q || '');
-    const roster = (formConfig.roster || []).filter(st => !nq || normFaSearch(st.n).includes(nq));
+    const src = getRepRosterSource();
+    const sorted = [...src].sort((a, b) => String(a.ln || a.n || '').localeCompare(String(b.ln || b.n || ''), 'fa'));
+    const roster = sorted.filter(st => {
+      if (!nq) return true;
+      const n1 = normFaSearch(st.n || st.name || '');
+      const n2 = normFaSearch(`${st.fn || ''} ${st.ln || ''}`);
+      return n1.includes(nq) || n2.includes(nq);
+    });
     if (!roster.length) {
-      listEl.innerHTML = '<div style="text-align:center;padding:12px;color:var(--t-muted);font-size:12px">نامی با این عبارت پیدا نشد.</div>';
+      listEl.innerHTML = '<div style="text-align:center;padding:14px;color:var(--t-muted);font-size:12.5px;font-weight:700">نامی در لیست کلاس پیدا نشد؛ از معلم بخواهید دکمه «بروزرسانی گزارش روی ابر» را بزند.</div>';
       return;
     }
     listEl.innerHTML = roster.map(st => {
-      const active = repSelectedStudent && String(repSelectedStudent.id) === String(st.id);
-      return `<button type="button" class="roster-item${active ? ' active' : ''}" data-sid="${String(st.id).replace(/"/g, '&quot;')}">${st.n}</button>`;
+      const nm = String(st.n || st.name || '');
+      const sid = String(st.id || '');
+      const active = repSelectedStudent && String(repSelectedStudent.id) === sid;
+      return `<div class="roster-item ${active ? 'selected' : ''}" data-sid="${sid.replace(/"/g, '&quot;')}">
+        <span>${nm.replace(/</g, '&lt;')}</span>
+        <span>${active ? '✅' : '›'}</span>
+      </div>`;
     }).join('');
-    listEl.querySelectorAll('.roster-item').forEach(btn => {
-      btn.onclick = () => {
-        const sid = btn.getAttribute('data-sid');
-        repSelectedStudent = (formConfig.roster || []).find(x => String(x.id) === String(sid)) || null;
+    listEl.querySelectorAll('.roster-item').forEach(row => {
+      row.onclick = () => {
+        const sid = row.getAttribute('data-sid');
+        repSelectedStudent = src.find(x => String(x.id) === String(sid)) || null;
         renderRepRoster($('repSearchInp')?.value || '');
         if (repSelectedStudent) {
-          $('repSelectedBanner').classList.remove('hidden');
-          $('repSelectedBanner').textContent = '👤 انتخاب‌شده: ' + repSelectedStudent.n;
+          const pill = $('repSelectedBanner');
+          if (pill) {
+            pill.className = 'selected-pill';
+            pill.textContent = '👤 انتخاب‌شده: ' + (repSelectedStudent.n || repSelectedStudent.name || '');
+          }
           $('repEnterBtn').disabled = false;
           $('repLockError').classList.add('hidden');
         }
@@ -1406,19 +1441,35 @@
     });
   }
 
+  function backToRepPicker() {
+    $('repCardWrap').classList.add('hidden');
+    $('repPickerBox').classList.remove('hidden');
+    renderRepRoster($('repSearchInp')?.value || '');
+  }
+
   function renderStudentReportCard(studentId, studentName) {
     const payload = formConfig.rep_payload;
     const wrap = $('repCardWrap');
+    const lockOn = isRepDeviceLockEnabled();
     $('repPickerBox').classList.add('hidden');
     wrap.classList.remove('hidden');
 
     if (!payload || !payload.students) {
-      wrap.innerHTML = '<div class="rep-card" style="text-align:center;padding:20px"><b>هنوز داده‌های گزارش توسط معلم بروزرسانی نشده است.</b></div>';
+      wrap.innerHTML = `
+        <div class="rep-card" style="text-align:center;padding:20px">
+          <b>هنوز داده‌های گزارش توسط معلم بروزرسانی نشده است.</b>
+          <div style="font-size:12px;color:var(--t-muted);margin-top:6px">از معلم بخواهید در تب «گزارش»، دکمه «بروزرسانی آخرین نمرات و غیبت‌ها روی ابر» را بزند.</div>
+        </div>
+        ${!lockOn ? `<button type="button" class="btn btn-soft no-print-rep" onclick="backToRepPicker()">← بازگشت به لیست اسامی</button>` : ''}
+      `;
       return;
     }
     const rec = payload.students[String(studentId)];
     if (!rec) {
-      wrap.innerHTML = `<div class="rep-card" style="text-align:center;padding:20px"><b>اطلاعاتی برای «${studentName}» در آخرین بروزرسانی ثبت نشده است.</b></div>`;
+      wrap.innerHTML = `
+        <div class="rep-card" style="text-align:center;padding:20px"><b>اطلاعاتی برای «${studentName}» در آخرین بروزرسانی ثبت نشده است.</b></div>
+        ${!lockOn ? `<button type="button" class="btn btn-soft no-print-rep" onclick="backToRepPicker()">← بازگشت به لیست اسامی</button>` : ''}
+      `;
       return;
     }
 
@@ -1444,13 +1495,14 @@
       : 'بدون غیبت ثبت‌شده 👏';
 
     wrap.innerHTML = `
+      ${!lockOn ? `<button type="button" class="btn btn-soft no-print-rep" style="margin-bottom:10px" onclick="backToRepPicker()">← انتخاب دانش‌آموز دیگر</button>` : ''}
       ${noteText ? `<div class="rep-note-banner">💬 پیام معلم: ${noteText}</div>` : ''}
 
       <div class="rep-card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px">
           <div>
             <div style="font-size:16px;font-weight:900;color:var(--t-text)">👤 ${rec.n || studentName}</div>
-            <div style="font-size:11.5px;color:var(--t-muted);margin-top:2px">🗂️ ${payload.termName || 'ترم جاری'} · 🔒 متصل به این گوشی</div>
+            <div style="font-size:11.5px;color:var(--t-muted);margin-top:2px">🗂️ ${payload.termName || 'ترم جاری'}${lockOn ? ' · 🔒 متصل به این گوشی' : ''}</div>
           </div>
           <span class="${pct >= 70 ? 'rep-badge-ok' : 'rep-badge-warn'}">${statusLbl}</span>
         </div>
@@ -1504,37 +1556,37 @@
         ${behHtml}
       </div>
 
-      <button type="button" class="btn-main no-print-rep" onclick="window.print()">🖨️ چاپ یا ذخیره PDF کارنامه</button>
+      <button type="button" class="btn btn-green no-print-rep" onclick="window.print()">🖨️ چاپ یا ذخیره PDF کارنامه</button>
     `;
   }
 
   async function initStudentReportFlow() {
     const myDev = getDeviceId();
-    try {
-      const r1 = await fetch(`${SB_URL}/rest/v1/virtual_student_devices?class_code=eq.${encodeURIComponent(classCode)}&device_id=eq.${encodeURIComponent(myDev)}&select=*`, {
-        headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' }
-      });
-      if (r1.ok) {
-        const rows = await r1.json();
-        if (Array.isArray(rows) && rows.length > 0) {
-          renderStudentReportCard(rows[0].student_id, rows[0].student_name);
-          return;
-        }
-      }
-    } catch (_) {}
+    const lockOn = isRepDeviceLockEnabled();
 
+    // ۱. نمایش فوری لیست اسامی بدون هیچ معطلی
     $('repCardWrap').classList.add('hidden');
     $('repPickerBox').classList.remove('hidden');
+    if ($('repLockPill')) $('repLockPill').classList.toggle('hidden', !lockOn);
     renderRepRoster('');
+
     if ($('repSearchInp')) {
       $('repSearchInp').oninput = e => renderRepRoster(e.target.value);
     }
+
     if ($('repEnterBtn')) {
       $('repEnterBtn').onclick = async () => {
         if (!repSelectedStudent) return;
         const btn = $('repEnterBtn');
         const errEl = $('repLockError');
         errEl.classList.add('hidden');
+
+        // اگر قفل گوشی خاموش باشد، بلافاصله کارنامه باز شود
+        if (!isRepDeviceLockEnabled()) {
+          renderStudentReportCard(repSelectedStudent.id, repSelectedStudent.n);
+          return;
+        }
+
         btn.disabled = true;
         btn.textContent = 'در حال بررسی قفل گوشی...';
         try {
@@ -1580,7 +1632,7 @@
             }])
           });
           if (!rIns.ok) {
-            errEl.textContent = '⚠️ ثبت قفل گوشی انجام نشد (یا این نام همزمان به گوشی دیگری متصل شد).';
+            errEl.textContent = '⚠️ ثبت قفل گوشی انجام نشد (مطمئن شوید کد SQL جدول قفل در Supabase اجرا شده یا قفل را موقت خاموش کنید).';
             errEl.classList.remove('hidden');
             btn.disabled = false;
             btn.textContent = '📊 مشاهده گزارش تصویری من';
@@ -1594,6 +1646,25 @@
           btn.textContent = '📊 مشاهده گزارش تصویری من';
         }
       };
+    }
+
+    // ۲. اگر قفل گوشی روشن است، در پس‌زمینه چک کن آیا این گوشی قبلاً متصل بوده تا مستقیم کارنامه خودش باز شود
+    if (lockOn) {
+      try {
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const tmr = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+        const r1 = await fetch(`${SB_URL}/rest/v1/virtual_student_devices?class_code=eq.${encodeURIComponent(classCode)}&device_id=eq.${encodeURIComponent(myDev)}&select=*`, {
+          headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' },
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (tmr) clearTimeout(tmr);
+        if (r1.ok) {
+          const rows = await r1.json();
+          if (Array.isArray(rows) && rows.length > 0) {
+            renderStudentReportCard(rows[0].student_id, rows[0].student_name);
+          }
+        }
+      } catch (_) {}
     }
   }
 
