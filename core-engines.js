@@ -1,4 +1,4 @@
-/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v12.4.1 - فاز ج) */
+/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v12.4.2 - فاز ج) */
 
 
 /* --- Block #4 (inline) --- */
@@ -78,7 +78,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '12.4.1';
+const APP_VERSION = '12.4.2';
 let db = load(), currentSchoolId = null, currentClassId = null, currentStudentId = null;
 let activeViewerSrc = '', activeViewerName = 'photo.jpg';
 let undoState = null, undoTimer = null;
@@ -6290,7 +6290,7 @@ openClass = function(sid, cid) {
   _origOpenClassV54(sid, cid);
   const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
   if (box && !box.querySelector('.btn-quick-export-cls')) {
-    // v12.4.1: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
+    // v12.4.2: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
     const btnExp = document.createElement('button');
     btnExp.className = 'btn soft btn-quick-export-cls';
@@ -9180,7 +9180,7 @@ openClass = function(sid, cid) {
     btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
     actionsRow.appendChild(btnGrp);
 
-    // v12.4.1: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+    // v12.4.2: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
   }
 
   // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
@@ -19338,7 +19338,7 @@ openSchool = function(id) {
     btn.className = 'btn soft btn-keepsake-school';
     btn.style.borderColor = '#F59E0B';
     btn.style.fontWeight = '900';
-    // v12.4.1: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
+    // v12.4.2: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
   }
 };
 
@@ -27732,7 +27732,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v12.4.1</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v12.4.2</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -27874,7 +27874,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 12.4.1 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 12.4.2 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -31212,7 +31212,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '12.4.1';
+  window.DAM_AUDIT_VERSION = '12.4.2';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -31594,7 +31594,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '12.4.1';
+  window.DANESH_APP_VERSION = '12.4.2';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -36868,7 +36868,7 @@ ${JSON.stringify(batch, null, 2)}
 
       if (rawScore === null) {
         
-      // v12.4.1: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
+      // v12.4.2: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
       const includeVirtTicks = c?.includeVirtualInGrade !== false;
       const rawTicks = Array.isArray(st?.practicalTicks) ? st.practicalTicks : [];
       const activeTicks = rawTicks.filter(t => includeVirtTicks || t?.source !== 'virtual_homework');
@@ -37876,8 +37876,32 @@ ${JSON.stringify(batch, null, 2)}
               <input type="number" id="gsPosValInp" step="0.05" min="0" max="20" value="${behCfg.positiveValue ?? 0.25}">
             </div>
             <div class="field">
-              <label>➖ مقدار هر امتیاز منفی:</label>
-              <input type="number" id="gsNegValInp" step="0.05" min="0" max="20" value="${behCfg.negativeValue ?? 0.25}">
+              <label>➖ مقدار/کسر هر امتیاز منفی:</label>
+              <input type="number" id="gsNegValInp" step="0.05" min="0" max="20" value="${behCfg.negativeValue ?? 0.5}">
+            </div>
+            <div class="field">
+              <label>🎁 پاداش نداشتن هیچ منفی در طول ترم:</label>
+              <input type="number" id="gsBonusNoNegInp" step="0.25" min="0" max="10" value="${behCfg.bonusNoNegative ?? Number(localStorage.getItem('rule_bonus_no_neg') ?? 0.5)}">
+            </div>
+            <div class="field">
+              <label>⚠️ سقف مجاز منفی (بیشتر از این = کسر نمره):</label>
+              <input type="number" id="gsMaxNegAllowedInp" step="1" min="0" max="50" value="${behCfg.maxNegativesAllowed ?? Number(localStorage.getItem('rule_max_neg_allowed') ?? 2)}">
+            </div>
+            <div class="field">
+              <label>🚨 آستانه افت نمره «نیازمند توجه»:</label>
+              <input type="number" id="gsLowScoreAttnInp" step="0.5" min="0" max="20" value="${cfg.lowScoreAttn ?? Number(localStorage.getItem('rule_low_score_attn') ?? 12)}">
+            </div>
+            <div class="field">
+              <label>🗣️ ضریب نمرات کلاسی (زیرمجموعه مستمر):</label>
+              <input type="number" id="gsWeightClassInp" step="0.5" min="0" max="20" value="${cfg.classScoreWeight ?? 1}">
+            </div>
+            <div class="field">
+              <label>📝 ضریب امتحانات کتبی مستمر:</label>
+              <input type="number" id="gsWeightContExamInp" step="0.5" min="0" max="20" value="${cfg.writtenContWeight ?? 2}">
+            </div>
+            <div class="field">
+              <label>👥 ضریب نمرات گروهی و پروژه‌ها:</label>
+              <input type="number" id="gsWeightGroupInp" step="0.5" min="0" max="20" value="${cfg.groupActivityWeight ?? 1.5}">
             </div>
             <div class="field full">
               <label>⚖️ ملاک محاسبه وضعیت و خنثی‌سازی امتیازات رفتاری:</label>
@@ -38092,7 +38116,21 @@ ${JSON.stringify(batch, null, 2)}
       cfg.behaviorConfig.evaluationBasis = document.getElementById('gsBehBasisSel')?.value || 'net_count';
 
       localStorage.setItem('behavior_positive_value', String(cfg.behaviorConfig.positiveValue));
+      cfg.behaviorConfig.bonusNoNegative = Math.max(0, Number(enDigits(document.getElementById('gsBonusNoNegInp')?.value || '0.5')));
+      cfg.behaviorConfig.maxNegativesAllowed = Math.max(0, Number(enDigits(document.getElementById('gsMaxNegAllowedInp')?.value || '2')));
+      cfg.lowScoreAttn = Math.max(0, Number(enDigits(document.getElementById('gsLowScoreAttnInp')?.value || '12')));
+      cfg.classScoreWeight = Math.max(0, Number(enDigits(document.getElementById('gsWeightClassInp')?.value || '1')));
+      cfg.writtenContWeight = Math.max(0, Number(enDigits(document.getElementById('gsWeightContExamInp')?.value || '2')));
+      cfg.groupActivityWeight = Math.max(0, Number(enDigits(document.getElementById('gsWeightGroupInp')?.value || '1.5')));
+
       localStorage.setItem('rule_penalty_per_neg', String(cfg.behaviorConfig.negativeValue));
+      localStorage.setItem('rule_bonus_no_neg', String(cfg.behaviorConfig.bonusNoNegative));
+      localStorage.setItem('rule_max_neg_allowed', String(cfg.behaviorConfig.maxNegativesAllowed));
+      localStorage.setItem('rule_low_score_attn', String(cfg.lowScoreAttn));
+      localStorage.setItem('weight_class_score', String(cfg.classScoreWeight));
+      localStorage.setItem('weight_cont_exam', String(cfg.writtenContWeight));
+      localStorage.setItem('weight_group_score', String(cfg.groupActivityWeight));
+      if (typeof updateLiveFormulaPreview === 'function') updateLiveFormulaPreview();
 
       cfg.noNegStreakConfig.enabled = Boolean(document.getElementById('gsNoNegEnabledChk')?.checked);
       cfg.noNegStreakConfig.sessionsRequired = Math.max(1, Number(enDigits(document.getElementById('gsNoNegSessionsReqInp')?.value || '2')) || 2);
@@ -38282,13 +38320,13 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '12.4.1';
-  window.DAM_AUDIT_VERSION = '12.4.1';
+  window.DANESH_APP_VERSION = '12.4.2';
+  window.DAM_AUDIT_VERSION = '12.4.2';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۲.۴.۱';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۲.۴.۲';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '12.4.1');
+    if (metaVer) metaVer.setAttribute('content', '12.4.2');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -42583,7 +42621,7 @@ ${JSON.stringify(batch, null, 2)}
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '12.4.1';
+      payload.appVersion = '12.4.2';
     }
     return payload;
   };
@@ -43102,14 +43140,14 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '12.4.1';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v12.4.1-orange';
+  const V921_VERSION = '12.4.2';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v12.4.2-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۲.۴.۱';
+    if (topVer) topVer.textContent = 'نسخه ۱۲.۴.۲';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -45593,8 +45631,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '12.4.1';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v12.4.1-orange';
+  const UNIFIED_VERSION = '12.4.2';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v12.4.2-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -49367,8 +49405,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '12.4.1';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v12.4.1-orange';
+  const V930_VERSION = '12.4.2';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v12.4.2-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -49378,7 +49416,7 @@ ${JSON.stringify(batch, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۲.۴.۱';
+    if (topVer) topVer.textContent = 'نسخه ۱۲.۴.۲';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -50514,9 +50552,9 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '12.4.1';
-  const V940_VERSION_FA = '۱۲.۴.۱';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v12.4.1-orange';
+  const V940_VERSION = '12.4.2';
+  const V940_VERSION_FA = '۱۲.۴.۲';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v12.4.2-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
