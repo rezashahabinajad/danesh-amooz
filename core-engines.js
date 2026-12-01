@@ -1,4 +1,4 @@
-/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v12.4.0 - فاز ج) */
+/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v12.4.1 - فاز ج) */
 
 
 /* --- Block #4 (inline) --- */
@@ -78,7 +78,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '12.4.0';
+const APP_VERSION = '12.4.1';
 let db = load(), currentSchoolId = null, currentClassId = null, currentStudentId = null;
 let activeViewerSrc = '', activeViewerName = 'photo.jpg';
 let undoState = null, undoTimer = null;
@@ -6290,7 +6290,7 @@ openClass = function(sid, cid) {
   _origOpenClassV54(sid, cid);
   const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
   if (box && !box.querySelector('.btn-quick-export-cls')) {
-    // v12.4.0: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
+    // v12.4.1: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
     const btnExp = document.createElement('button');
     btnExp.className = 'btn soft btn-quick-export-cls';
@@ -9180,7 +9180,7 @@ openClass = function(sid, cid) {
     btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
     actionsRow.appendChild(btnGrp);
 
-    // v12.4.0: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+    // v12.4.1: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
   }
 
   // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
@@ -19338,7 +19338,7 @@ openSchool = function(id) {
     btn.className = 'btn soft btn-keepsake-school';
     btn.style.borderColor = '#F59E0B';
     btn.style.fontWeight = '900';
-    // v12.4.0: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
+    // v12.4.1: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
   }
 };
 
@@ -27732,7 +27732,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v12.4.0</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v12.4.1</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -27874,7 +27874,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 12.4.0 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 12.4.1 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -31212,7 +31212,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '12.4.0';
+  window.DAM_AUDIT_VERSION = '12.4.1';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -31594,7 +31594,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '12.4.0';
+  window.DANESH_APP_VERSION = '12.4.1';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -36868,7 +36868,7 @@ ${JSON.stringify(batch, null, 2)}
 
       if (rawScore === null) {
         
-      // v12.4.0: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
+      // v12.4.1: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
       const includeVirtTicks = c?.includeVirtualInGrade !== false;
       const rawTicks = Array.isArray(st?.practicalTicks) ? st.practicalTicks : [];
       const activeTicks = rawTicks.filter(t => includeVirtTicks || t?.source !== 'virtual_homework');
@@ -37789,11 +37789,11 @@ ${JSON.stringify(batch, null, 2)}
             <input type="number" class="gs-sec-share" data-idx="${idx}" step="0.25" min="0" max="1000" value="${sec.shareOfTotal ?? sec.maxScore}" style="height:34px;text-align:center">
           </div>
           ${(sec.key === 'practical' || sec.id === 'practical') ? (() => {
-            const pWorks = window.PracticalWorkManager ? window.PracticalWorkManager.ensurePracticalWorks(c) : (c.practicalWorks || []);
+            const pWorks = (window.PracticalWorkManager && typeof window.PracticalWorkManager.ensureClassPracticalList === "function") ? window.PracticalWorkManager.ensureClassPracticalList(c) : (Array.isArray(c.practicalWorks) ? c.practicalWorks : []);
             const pwListHtml = pWorks.map((pw, pi) => `
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 9px;border:1px solid var(--border);border-radius:9px;background:var(--bg-card);margin-top:5px;font-size:11.5px">
                 <span><b>${fa(pi + 1)}. ${esc(pw.title || 'کار عملی')}</b> <span class="muted">(سقف ${fa(pw.maxScore || 10)} · ضریب ${fa(pw.weight || 1)})</span></span>
-                <button type="button" class="btn danger btn-sm" style="padding:2px 7px;font-size:10.5px" onclick="PracticalWorkManager.deleteWork('${s.id}','${c.id}','${pw.id}');GradingSettingsDashboard.renderInline('${s.id}','${c.id}')">🗑️</button>
+                <button type="button" class="btn danger btn-sm" style="padding:2px 7px;font-size:10.5px" onclick="GradingSettingsDashboard.deleteInlinePracticalWork('${s.id}','${c.id}','${pw.id}')">🗑️</button>
               </div>
             `).join('') || '<div class="muted" style="font-size:11px;margin-top:6px">هنوز کار عملی اختصاصی تعریف نشده است.</div>';
             return `
@@ -37968,12 +37968,22 @@ ${JSON.stringify(batch, null, 2)}
       const title = (document.getElementById('gsInlinePwTitle')?.value || '').trim() || 'کار عملی جدید';
       const maxScore = Math.max(0.5, Number(document.getElementById('gsInlinePwMax')?.value) || 10);
       const weight = Math.max(0.25, Number(document.getElementById('gsInlinePwWeight')?.value) || 1);
-      const works = window.PracticalWorkManager ? window.PracticalWorkManager.ensurePracticalWorks(c) : (c.practicalWorks = c.practicalWorks || []);
+      const works = (window.PracticalWorkManager && typeof window.PracticalWorkManager.ensureClassPracticalList === "function") ? window.PracticalWorkManager.ensureClassPracticalList(c) : (c.practicalWorks = Array.isArray(c.practicalWorks) ? c.practicalWorks : []);
       works.push({ id: 'pw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), title, maxScore, weight, note: '', date: localISODate(), submissions: {} });
       save();
       if (this._inlineMode && document.getElementById('v988EmbeddedGradingDashboard')) this.renderInline(sid, cid);
       else this.openModal(sid, cid);
       if (typeof toast === 'function') toast(`✅ کار عملی «${title}» اضافه شد.`);
+    },
+
+    deleteInlinePracticalWork(sid, cid, workId) {
+      const c = findClass(sid, cid);
+      if (!c || !Array.isArray(c.practicalWorks)) return;
+      c.practicalWorks = c.practicalWorks.filter(w => String(w.id) !== String(workId));
+      save();
+      if (this._inlineMode && document.getElementById('v988EmbeddedGradingDashboard')) this.renderInline(sid, cid);
+      else this.openModal(sid, cid);
+      if (typeof toast === 'function') toast('🗑️ کار عملی حذف شد.');
     },
 
     renderInline(sid = null, cid = null) {
@@ -38272,13 +38282,13 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '12.4.0';
-  window.DAM_AUDIT_VERSION = '12.4.0';
+  window.DANESH_APP_VERSION = '12.4.1';
+  window.DAM_AUDIT_VERSION = '12.4.1';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۲.۴.۰';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۲.۴.۱';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '12.4.0');
+    if (metaVer) metaVer.setAttribute('content', '12.4.1');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -42573,7 +42583,7 @@ ${JSON.stringify(batch, null, 2)}
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '12.4.0';
+      payload.appVersion = '12.4.1';
     }
     return payload;
   };
@@ -43092,14 +43102,14 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '12.4.0';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v12.4.0-orange';
+  const V921_VERSION = '12.4.1';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v12.4.1-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۲.۴.۰';
+    if (topVer) topVer.textContent = 'نسخه ۱۲.۴.۱';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -45583,8 +45593,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '12.4.0';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v12.4.0-orange';
+  const UNIFIED_VERSION = '12.4.1';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v12.4.1-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -49357,8 +49367,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '12.4.0';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v12.4.0-orange';
+  const V930_VERSION = '12.4.1';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v12.4.1-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -49368,7 +49378,7 @@ ${JSON.stringify(batch, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۲.۴.۰';
+    if (topVer) topVer.textContent = 'نسخه ۱۲.۴.۱';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -50504,9 +50514,9 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '12.4.0';
-  const V940_VERSION_FA = '۱۲.۴.۰';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v12.4.0-orange';
+  const V940_VERSION = '12.4.1';
+  const V940_VERSION_FA = '۱۲.۴.۱';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v12.4.1-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
