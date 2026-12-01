@@ -1,4 +1,4 @@
-/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v12.5.0 - فاز ج) */
+/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v12.6.0 - فاز ج) */
 
 
 /* --- Block #4 (inline) --- */
@@ -78,7 +78,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '12.5.0';
+const APP_VERSION = '12.6.0';
 let db = load(), currentSchoolId = null, currentClassId = null, currentStudentId = null;
 let activeViewerSrc = '', activeViewerName = 'photo.jpg';
 let undoState = null, undoTimer = null;
@@ -6290,7 +6290,7 @@ openClass = function(sid, cid) {
   _origOpenClassV54(sid, cid);
   const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
   if (box && !box.querySelector('.btn-quick-export-cls')) {
-    // v12.5.0: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
+    // v12.6.0: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
     const btnExp = document.createElement('button');
     btnExp.className = 'btn soft btn-quick-export-cls';
@@ -9180,7 +9180,7 @@ openClass = function(sid, cid) {
     btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
     actionsRow.appendChild(btnGrp);
 
-    // v12.5.0: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+    // v12.6.0: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
   }
 
   // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
@@ -19338,7 +19338,7 @@ openSchool = function(id) {
     btn.className = 'btn soft btn-keepsake-school';
     btn.style.borderColor = '#F59E0B';
     btn.style.fontWeight = '900';
-    // v12.5.0: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
+    // v12.6.0: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
   }
 };
 
@@ -27732,7 +27732,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v12.5.0</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v12.6.0</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -27874,7 +27874,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 12.5.0 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 12.6.0 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -31212,7 +31212,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '12.5.0';
+  window.DAM_AUDIT_VERSION = '12.6.0';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -31594,7 +31594,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '12.5.0';
+  window.DANESH_APP_VERSION = '12.6.0';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -36868,7 +36868,7 @@ ${JSON.stringify(batch, null, 2)}
 
       if (rawScore === null) {
         
-      // v12.5.0: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
+      // v12.6.0: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
       const includeVirtTicks = c?.includeVirtualInGrade !== false;
       const rawTicks = Array.isArray(st?.practicalTicks) ? st.practicalTicks : [];
       const activeTicks = rawTicks.filter(t => includeVirtTicks || t?.source !== 'virtual_homework');
@@ -37814,23 +37814,15 @@ ${JSON.stringify(batch, null, 2)}
       `).join('');
 
       const otherClassesCheckboxes = (db.schools || []).flatMap(sch =>
-        (sch.classes || []).map(cls => {
-          const isCur = cls.id === c.id;
-          const openClsJs = isInline
-            ? `GradingSettingsDashboard.renderInline('${sch.id}','${cls.id}')`
-            : `GradingSettingsDashboard.openModal('${sch.id}','${cls.id}')`;
-          return `
-          <div class="v1032-cls-chk-pill" style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 11px;background:${isCur ? 'var(--primary-light)' : 'var(--bg-card)'};border:1.5px solid ${isCur ? 'var(--primary)' : 'var(--border)'};border-radius:11px;font-size:11.5px;font-weight:700;box-sizing:border-box">
-            <div onclick="${openClsJs}" style="flex:1;text-align:right;line-height:1.5;cursor:pointer" title="لمس کنید تا تنظیمات این کلاس باز شود">
-              <span>${esc(sch.name)} · ${esc(fmtCls(cls))}${cls.subject ? ` (${esc(cls.subject)})` : ''} ${isCur ? '<span class="chip" style="font-size:9.5px;padding:1px 6px;margin-right:4px">✨ کلاس فعلی</span>' : ''}</span>
-              <span style="display:block;font-size:10px;font-weight:800;color:var(--primary);margin-top:2px">${window.formatClassGradingBadgeV1120 ? window.formatClassGradingBadgeV1120(cls) : ''}</span>
-            </div>
-            ${isCur
-              ? '<span style="font-size:10px;font-weight:800;color:var(--primary);flex:0 0 auto;padding:2px 6px;border-radius:8px;background:var(--bg-card);border:1px solid var(--primary)">در حال ویرایش</span>'
-              : `<input type="checkbox" class="gs-copy-target-cls" value="${sch.id}|${cls.id}" title="کپی تنظیمات به این کلاس" style="width:18px !important;height:18px !important;min-width:18px !important;flex:0 0 18px !important;margin:0 !important;accent-color:var(--primary)">`}
-          </div>
-        `;
-        })
+        (sch.classes || []).map(cls => `
+          <label class="v1032-cls-chk-pill" style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 11px;background:var(--bg-card);border:1px solid var(--border);border-radius:11px;font-size:11.5px;font-weight:700;cursor:pointer;box-sizing:border-box">
+            <span style="flex:1;text-align:right;line-height:1.5">
+              <span>${esc(sch.name)} · ${esc(fmtCls(cls))}${cls.subject ? ` (${esc(cls.subject)})` : ''}</span>
+              <span class="gs-cls-badge" data-cls="${sch.id}|${cls.id}" style="display:block;font-size:10px;font-weight:800;color:var(--primary);margin-top:2px">${window.formatClassGradingBadgeV1120 ? window.formatClassGradingBadgeV1120(cls) : ''}</span>
+            </span>
+            <input type="checkbox" class="gs-copy-target-cls" value="${sch.id}|${cls.id}" onchange="GradingSettingsDashboard.updateSaveBtnCount()" style="width:18px !important;height:18px !important;min-width:18px !important;flex:0 0 18px !important;margin:0 !important;accent-color:var(--primary)">
+          </label>
+        `)
       ).join('');
 
       const switchHandler = isInline
@@ -37838,10 +37830,7 @@ ${JSON.stringify(batch, null, 2)}
         : `const [sId,cId]=this.value.split('|');GradingSettingsDashboard.openModal(sId,cId)`;
 
       return `
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 11px;margin-bottom:10px;border-radius:11px;background:var(--primary-light);border:1px solid var(--border)">
-          <b style="font-size:12.5px;color:var(--primary)">✨ در حال تنظیم: ${esc(s.name)} · ${esc(fmtCls(c))}${c.subject ? ` (${esc(c.subject)})` : ''}</b>
-          <span class="muted" style="font-size:10.5px">برای تغییر کلاس، نام کلاس را از فهرست پایین لمس کنید</span>
-        </div>
+
 
         <div class="dam-grade-schema-card">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
@@ -37874,19 +37863,19 @@ ${JSON.stringify(batch, null, 2)}
           <div class="formgrid">
             <div class="field">
               <label>➕ مقدار هر امتیاز مثبت:</label>
-              <input type="number" id="gsPosValInp" step="0.05" min="0" max="20" value="${behCfg.positiveValue ?? 0.25}">
+              <input type="number" id="gsPosValInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.05" min="0" max="20" value="${behCfg.positiveValue ?? 0.25}">
             </div>
             <div class="field">
               <label>➖ مقدار/کسر هر امتیاز منفی:</label>
-              <input type="number" id="gsNegValInp" step="0.05" min="0" max="20" value="${behCfg.negativeValue ?? 0.5}">
+              <input type="number" id="gsNegValInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.05" min="0" max="20" value="${behCfg.negativeValue ?? 0.5}">
             </div>
             <div class="field">
               <label>🎁 پاداش نداشتن هیچ منفی در طول ترم:</label>
-              <input type="number" id="gsBonusNoNegInp" step="0.25" min="0" max="10" value="${behCfg.bonusNoNegative ?? Number(localStorage.getItem('rule_bonus_no_neg') ?? 0.5)}">
+              <input type="number" id="gsBonusNoNegInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.25" min="0" max="10" value="${behCfg.bonusNoNegative ?? Number(localStorage.getItem('rule_bonus_no_neg') ?? 0.5)}">
             </div>
             <div class="field">
               <label>⚠️ سقف مجاز منفی (بیشتر از این = کسر نمره):</label>
-              <input type="number" id="gsMaxNegAllowedInp" step="1" min="0" max="50" value="${behCfg.maxNegativesAllowed ?? Number(localStorage.getItem('rule_max_neg_allowed') ?? 2)}">
+              <input type="number" id="gsMaxNegAllowedInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="1" min="0" max="50" value="${behCfg.maxNegativesAllowed ?? Number(localStorage.getItem('rule_max_neg_allowed') ?? 2)}">
             </div>
             <div class="field">
               <label>🚨 آستانه افت نمره «نیازمند توجه»:</label>
@@ -37894,15 +37883,15 @@ ${JSON.stringify(batch, null, 2)}
             </div>
             <div class="field">
               <label>🗣️ ضریب نمرات کلاسی (زیرمجموعه مستمر):</label>
-              <input type="number" id="gsWeightClassInp" step="0.5" min="0" max="20" value="${cfg.classScoreWeight ?? 1}">
+              <input type="number" id="gsWeightClassInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.5" min="0" max="20" value="${cfg.classScoreWeight ?? 1}">
             </div>
             <div class="field">
               <label>📝 ضریب امتحانات کتبی مستمر:</label>
-              <input type="number" id="gsWeightContExamInp" step="0.5" min="0" max="20" value="${cfg.writtenContWeight ?? 2}">
+              <input type="number" id="gsWeightContExamInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.5" min="0" max="20" value="${cfg.writtenContWeight ?? 2}">
             </div>
             <div class="field">
               <label>👥 ضریب نمرات گروهی و پروژه‌ها:</label>
-              <input type="number" id="gsWeightGroupInp" step="0.5" min="0" max="20" value="${cfg.groupActivityWeight ?? 1.5}">
+              <input type="number" id="gsWeightGroupInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.5" min="0" max="20" value="${cfg.groupActivityWeight ?? 1.5}">
             </div>
             <div class="field full">
               <label>⚖️ ملاک محاسبه وضعیت و خنثی‌سازی امتیازات رفتاری:</label>
@@ -37961,13 +37950,19 @@ ${JSON.stringify(batch, null, 2)}
             <button type="button" class="btn soft btn-sm" onclick="GradingSettingsDashboard.saveAsTemplateFromModal('${s.id}','${c.id}')">💾 ذخیره به عنوان الگوی نمره‌دهی</button>
           </div>
           ${otherClassesCheckboxes ? `
-            <div style="font-size:11px;margin-bottom:4px;font-weight:700">کپی هم‌زمان این تنظیمات برای کلاس‌های انتخابی زیر:</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+              <b style="font-size:11.5px;color:var(--primary)">☑️ کلاس‌های هدف را انتخاب کنید (تنظیمات فقط روی کلاس‌های تیک‌خورده اعمال می‌شود):</b>
+              <div style="display:flex;gap:5px">
+                <button type="button" class="btn soft btn-sm" style="padding:2px 8px;font-size:10.5px" onclick="GradingSettingsDashboard.toggleAllTargetClasses(true)">انتخاب همه</button>
+                <button type="button" class="btn gray btn-sm" style="padding:2px 8px;font-size:10.5px" onclick="GradingSettingsDashboard.toggleAllTargetClasses(false)">هیچ‌کدام</button>
+              </div>
+            </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">${otherClassesCheckboxes}</div>
           ` : ''}
         </div>
 
         <div class="formactions" style="margin-top:12px">
-          <button type="button" class="btn primary ${isInline ? 'block' : ''}" onclick="GradingSettingsDashboard.saveFromModal('${s.id}','${c.id}')">✅ ذخیره و اعمال تنظیمات نمره‌دهی این کلاس</button>
+          <button type="button" id="gsApplySelectedBtn" class="btn primary ${isInline ? 'block' : ''}" onclick="GradingSettingsDashboard.saveFromModal('${s.id}','${c.id}')">✅ ذخیره و اعمال روی کلاس‌های انتخاب‌شده</button>
           ${isInline ? '' : `<button type="button" class="btn gray" onclick="closeModal()">انصراف</button>`}
         </div>
       `;
@@ -38082,10 +38077,35 @@ ${JSON.stringify(batch, null, 2)}
       else this.openModal(sid, cid);
     },
 
+    updateSaveBtnCount() {
+      const cnt = document.querySelectorAll('.gs-copy-target-cls:checked').length;
+      const btn = document.getElementById('gsApplySelectedBtn');
+      if (btn) {
+        btn.textContent = cnt > 0
+          ? `✅ ذخیره و اعمال روی ${fa(cnt)} کلاس انتخاب‌شده`
+          : '✅ ذخیره و اعمال روی کلاس‌های انتخاب‌شده';
+      }
+    },
+
+    toggleAllTargetClasses(state) {
+      document.querySelectorAll('.gs-copy-target-cls').forEach(cb => { cb.checked = !!state; });
+      this.updateSaveBtnCount();
+    },
+
     saveFromModal(sid, cid) {
-      const c = findClass(sid, cid);
-      if (!c) return;
-      const cfg = window.FlexibleGradingEngine.ensureClassConfig(c);
+      const checkedCbs = [...document.querySelectorAll('.gs-copy-target-cls:checked')];
+      if (!checkedCbs.length) {
+        if (typeof toast === 'function') toast('⚠️ لطفاً ابتدا حداقل یک کلاس را از فهرست تیک بزنید.');
+        return;
+      }
+      const targetClasses = checkedCbs.map(cb => {
+        const [sId, cId] = cb.value.split('|');
+        return { sId, cId, cls: findClass(sId, cId) };
+      }).filter(x => x.cls);
+      if (!targetClasses.length) return;
+
+      const baseCls = findClass(sid, cid) || targetClasses[0].cls;
+      const cfg = JSON.parse(JSON.stringify(window.FlexibleGradingEngine.ensureClassConfig(baseCls)));
 
       document.querySelectorAll('.gs-sec-enabled').forEach(chk => {
         const idx = Number(chk.getAttribute('data-idx'));
@@ -38145,27 +38165,40 @@ ${JSON.stringify(batch, null, 2)}
       cfg.noNegStreakConfig.rewardReason = (document.getElementById('gsNoNegReasonInp')?.value || 'عدم دریافت امتیاز منفی').trim() || 'عدم دریافت امتیاز منفی';
       cfg.noNegStreakConfig.affectFinalGrade = document.getElementById('gsNoNegAffectGradeSel')?.value !== '0';
 
-      // بازشماری خودکار امتیازهای عدم منفی برای تمام دانش‌آموزان کلاس
-      (c.students || []).forEach(st => {
-        window.SmartBehaviorEngine.recalculateStudentAutoNoNegRewards(c, st);
+      // اعمال دقیق فقط روی کلاس‌های تیک‌خورده + به‌روزرسانی نرم بدون پرش اسکرول
+      window.FlexibleGradingEngine.applyTemplateToClasses(cfg, targetClasses.map(x => x.cls));
+      targetClasses.forEach(item => {
+        const cls = item.cls;
+        if (cls.gradingConfig) {
+          cls.gradingConfig._customSectionOverride = true;
+          cls.gradingConfig._customBehaviorOverride = true;
+        }
+        (cls.students || []).forEach(st => {
+          try { window.SmartBehaviorEngine.recalculateStudentAutoNoNegRewards(cls, st); } catch (_) {}
+        });
+        const badgeEl = document.querySelector(`.gs-cls-badge[data-cls="${item.sId}|${item.cId}"]`);
+        if (badgeEl && window.formatClassGradingBadgeV1120) {
+          badgeEl.textContent = window.formatClassGradingBadgeV1120(cls);
+        }
       });
 
-      // اعمال الگو به سایر کلاس‌های تیک‌خورده در صورت انتخاب
-      const copyTargets = [...document.querySelectorAll('.gs-copy-target-cls:checked')].map(cb => {
-        const [sId, cId] = cb.value.split('|');
-        return findClass(sId, cId);
-      }).filter(Boolean);
-      if (copyTargets.length > 0) {
-        window.FlexibleGradingEngine.applyTemplateToClasses(cfg, copyTargets);
+      document.querySelectorAll('.gs-copy-target-cls').forEach(x => { x.checked = false; });
+      this.updateSaveBtnCount();
+      if (!this._inlineMode && typeof closeModal === 'function') closeModal();
+      if (typeof toast === 'function') {
+        toast(`✅ تنظیمات با موفقیت روی ${fa(targetClasses.length)} کلاس انتخاب‌شده ثبت و اعمال شد.`);
       }
 
-      cfg._customSectionOverride = true;
-      if (!this._inlineMode) closeModal();
-      save();
-      if (this._inlineMode && document.getElementById('v988EmbeddedGradingDashboard')) this.renderInline(sid, cid);
-      if (typeof toast === 'function') {
-        toast(`✅ تنظیمات نمره‌دهی و امتیاز عدم منفی ذخیره و روی تمام محاسبات اعمال شد.`);
-      }
+      // ذخیره و همگام‌سازی ابری غیرمسدودکننده در فریم بعدی برای عملکرد کاملاً نرم
+      requestAnimationFrame(() => {
+        try {
+          if (typeof savePersistent === 'function') savePersistent();
+          else if (typeof save === 'function') save();
+          if (window.V1050VirtualAttendance && typeof window.V1050VirtualAttendance.syncOpenReportsNow === 'function') {
+            window.V1050VirtualAttendance.syncOpenReportsNow();
+          }
+        } catch (_) {}
+      });
     },
 
     saveAsTemplateFromModal(sid, cid) {
@@ -38325,13 +38358,13 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '12.5.0';
-  window.DAM_AUDIT_VERSION = '12.5.0';
+  window.DANESH_APP_VERSION = '12.6.0';
+  window.DAM_AUDIT_VERSION = '12.6.0';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۲.۵.۰';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۲.۶.۰';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '12.5.0');
+    if (metaVer) metaVer.setAttribute('content', '12.6.0');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -40021,14 +40054,19 @@ ${JSON.stringify(batch, null, 2)}
     const box = document.getElementById('liveFormulaResultBox');
     if (!box) return null;
 
-    const wClass = readNumericRuleValue('weight_class_score', 'weightClassScore', 1);
-    const wGroup = readNumericRuleValue('weight_group_score', 'weightGroupScore', 1.5);
-    const wCont = readNumericRuleValue('weight_cont_exam', 'weightContExam', 2);
+    const readLiveDash = (dashId, lsKey, fallbackId, defVal) => {
+      const el = document.getElementById(dashId);
+      if (el && el.value !== '' && Number.isFinite(Number(enDigits(el.value)))) return Number(enDigits(el.value));
+      return readNumericRuleValue(lsKey, fallbackId, defVal);
+    };
+    const wClass = readLiveDash('gsWeightClassInp', 'weight_class_score', 'weightClassScore', 1);
+    const wGroup = readLiveDash('gsWeightGroupInp', 'weight_group_score', 'weightGroupScore', 1.5);
+    const wCont = readLiveDash('gsWeightContExamInp', 'weight_cont_exam', 'weightContExam', 2);
     const wTerm = readNumericRuleValue('weight_term_exam', 'weightTermExam', 3);
-    const bonusNoNeg = readNumericRuleValue('rule_bonus_no_neg', 'ruleBonusNoNeg', 1);
-    const maxNeg = readNumericRuleValue('rule_max_neg_allowed', 'ruleMaxNegAllowed', 2);
-    const penNeg = readNumericRuleValue('rule_penalty_per_neg', 'rulePenaltyPerNeg', 0.5);
-    const posVal = readNumericRuleValue('behavior_positive_value', 'behaviorPositiveDefault', 0.25);
+    const bonusNoNeg = readLiveDash('gsBonusNoNegInp', 'rule_bonus_no_neg', 'ruleBonusNoNeg', 0.5);
+    const maxNeg = readLiveDash('gsMaxNegAllowedInp', 'rule_max_neg_allowed', 'ruleMaxNegAllowed', 2);
+    const penNeg = readLiveDash('gsNegValInp', 'rule_penalty_per_neg', 'rulePenaltyPerNeg', 0.5);
+    const posVal = readLiveDash('gsPosValInp', 'behavior_positive_value', 'behaviorPositiveDefault', 0.25);
 
     const activeCls = (currentSchoolId && currentClassId) ? findClass(currentSchoolId, currentClassId) : null;
     const totalMax = Number(activeCls?.gradingConfig?.totalMaxScore) || 20;
@@ -42626,7 +42664,7 @@ ${JSON.stringify(batch, null, 2)}
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '12.5.0';
+      payload.appVersion = '12.6.0';
     }
     return payload;
   };
@@ -43145,14 +43183,14 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '12.5.0';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v12.5.0-orange';
+  const V921_VERSION = '12.6.0';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v12.6.0-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۲.۵.۰';
+    if (topVer) topVer.textContent = 'نسخه ۱۲.۶.۰';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -45636,8 +45674,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '12.5.0';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v12.5.0-orange';
+  const UNIFIED_VERSION = '12.6.0';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v12.6.0-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -49410,8 +49448,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '12.5.0';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v12.5.0-orange';
+  const V930_VERSION = '12.6.0';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v12.6.0-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -49421,7 +49459,7 @@ ${JSON.stringify(batch, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۲.۵.۰';
+    if (topVer) topVer.textContent = 'نسخه ۱۲.۶.۰';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -50557,9 +50595,9 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '12.5.0';
-  const V940_VERSION_FA = '۱۲.۵.۰';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v12.5.0-orange';
+  const V940_VERSION = '12.6.0';
+  const V940_VERSION_FA = '۱۲.۶.۰';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v12.6.0-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
