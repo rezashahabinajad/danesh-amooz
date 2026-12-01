@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta name="theme-color" content="#EA580C">
+  <meta name="color-scheme" content="light">
   <title>کلاس مجازی | دانش‌آموز من</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Vazirmatn, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -204,7 +205,7 @@
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   
-    /* v12.6.0: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
+    /* v12.8.0: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
     :root, body.theme-classic-orange, body.theme-cyber-orange {
       --t-bg: #FFF7ED;
       --t-card: #FFFFFF;
@@ -381,7 +382,7 @@
     .cd-num { display: block; font-size: 20px; font-weight: 900; color: var(--t-accent); line-height: 1.2; font-variant-numeric: tabular-nums; }
     .cd-lbl { display: block; font-size: 10px; font-weight: 800; color: var(--t-muted); margin-top: 2px; }
   
-    /* v12.6.0: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
+    /* v12.8.0: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
     .hero.rep-mode { background: linear-gradient(135deg, var(--t-primary), var(--t-primary2)); }
     .rep-card { background: var(--t-card); border: 1.5px solid var(--t-border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
     .rep-note-banner { background: var(--t-soft); border: 1.5px dashed var(--t-primary); border-radius: 14px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--t-text); margin-bottom: 12px; line-height: 1.8; }
@@ -405,7 +406,7 @@
       body { background: #fff !important; color: #111 !important; }
     }
   
-    /* v12.6.0: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
+    /* v12.8.0: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
     .rep-sec-title { font-size: 13px; font-weight: 900; color: var(--t-primary); display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
     .rep-att-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 8px; }
     .rep-att-pill { border-radius: 12px; padding: 8px 6px; text-align: center; border: 1px solid var(--t-border); background: var(--t-soft); }
@@ -436,6 +437,17 @@
     .rep-ai-list li { font-size: 11.8px; line-height: 1.75; padding: 7px 10px; border-radius: 11px; background: var(--t-card); border: 1px solid var(--t-border); }
     .rep-ai-parent { font-size: 11.5px; line-height: 1.8; padding: 9px 11px; border-radius: 12px; background: rgba(14, 165, 233, 0.1); border: 1px dashed rgba(14, 165, 233, 0.45); color: var(--t-text); font-weight: 700; }
     .rep-svg-chart { width: 100%; height: auto; display: block; overflow: visible; }
+    :root { --t-soft: var(--t-soft-bg, #FFF7ED); }
+    body.theme-amoled-black { --t-soft: #18181D; color-scheme: dark; }
+    body.theme-copper-chronograph { --t-soft: #241C16; color-scheme: dark; }
+    .rep-eq-box { background: var(--t-soft); border: 1.5px solid var(--t-border); border-radius: 14px; padding: 11px 12px; margin-top: 10px; }
+    .rep-eq-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; font-size: 12px; border-bottom: 1px dashed var(--t-border); }
+    .rep-eq-row:last-child { border-bottom: none; padding-top: 7px; font-weight: 900; font-size: 13px; }
+    .rep-cat-chip { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 99px; background: var(--t-soft); border: 1px solid var(--t-border); color: var(--t-primary); margin-left: 5px; }
+    .rep-beh-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
+    .rep-beh-stat { background: var(--t-soft); border: 1px solid var(--t-border); border-radius: 11px; padding: 7px 5px; text-align: center; }
+    .rep-beh-stat b { display: block; font-size: 14px; font-weight: 900; direction: ltr; }
+    .rep-beh-stat span { font-size: 10px; color: var(--t-muted); font-weight: 700; }
   </style>
 </head>
 <body>
@@ -561,7 +573,7 @@
 
       <!-- رسید موفقیت -->
       
-      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v12.6.0) -->
+      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v12.8.0) -->
       <div id="repSection" class="hidden">
         <div id="repPickerBox">
           <div id="repLockPill" class="rep-lock-pill">🔒 <b>قفل اختصاصی گوشی فعال است:</b> پس از انتخاب نام خود، این گوشی به پرونده شما متصل می‌شود و دیگران با گوشی دیگر نمی‌توانند گزارش شما را ببینند.</div>
@@ -586,7 +598,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۲.۶.۰</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۲.۸.۰</div>
   </div>
 
 <script>
@@ -903,7 +915,7 @@
             roster: Array.isArray(r.roster) ? r.roster : []
           };
           onlineMode = true;
-          // v12.6.0: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
+          // v12.8.0: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
@@ -1415,7 +1427,7 @@
   };
 
 
-// ==================== v12.6.0: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
+// ==================== v12.8.0: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
   let repSelectedStudent = null;
 
   function isRepDeviceLockEnabled() {
@@ -1579,11 +1591,12 @@
       ? rec.grades.slice().reverse().map(g => {
           const gp = Math.max(0, Math.min(100, Math.round((Number(g.s) / (Number(g.m) || maxS)) * 100)));
           const cCls = gp >= 85 ? 'green' : gp >= 65 ? 'amber' : 'red';
+          const catBadge = g.cat ? `<span class="rep-cat-chip">${escHtml(g.cat)}</span>` : '';
           return `
             <div class="rep-list-item" style="display:block">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px">
-                <div><b>${escHtml(g.t)}</b>${g.d ? `<div style="font-size:10.5px;color:var(--t-muted)">📅 ${escHtml(g.d)}</div>` : ''}</div>
-                <b style="color:var(--t-primary);direction:ltr;font-size:13px">${toFa(g.s)} / ${toFa(g.m)} <span style="font-size:10px;color:var(--t-muted)">(${toFa(gp)}٪)</span></b>
+                <div>${catBadge}<b>${escHtml(g.t)}</b>${g.d ? `<div style="font-size:10.5px;color:var(--t-muted);margin-top:2px">📅 ${escHtml(g.d)}</div>` : ''}</div>
+                <b style="color:var(--t-primary);direction:ltr;font-size:13px;white-space:nowrap">${toFa(g.s)} / ${toFa(g.m)} <span style="font-size:10px;color:var(--t-muted)">(${toFa(gp)}٪)</span></b>
               </div>
               <div class="rep-bar-track" style="height:6px"><div class="rep-bar-fill ${cCls}" style="width:${gp}%"></div></div>
             </div>
@@ -1591,9 +1604,38 @@
         }).join('')
       : '<div style="font-size:12px;color:var(--t-muted);text-align:center;padding:8px">هنوز نمره امتحانی ثبت نشده است.</div>';
 
-    const behHtml = (rec.beh?.items && rec.beh.items.length)
-      ? rec.beh.items.map(b => `<div class="rep-list-item"><span>${b.t === '+' ? '🟢' : '🔴'} ${escHtml(b.r)}</span><span style="font-size:10.5px;color:var(--t-muted);direction:ltr">${escHtml(b.d || '')}</span></div>`).join('')
-      : '<div style="font-size:12px;color:var(--t-muted);text-align:center;padding:8px">مورد انضباطی ثبت نشده است.</div>';
+    const behDeltaVal = Number(rec.beh?.delta || 0);
+    const behNoNegVal = Number(rec.beh?.noNegBonus || 0);
+    const behPosSumVal = Number(rec.beh?.posSum || 0);
+    const behNegSumVal = Number(rec.beh?.negSum || 0);
+    const behDeltaSign = behDeltaVal > 0 ? `+${toFa(behDeltaVal)}` : behDeltaVal < 0 ? `${toFa(behDeltaVal)}` : '۰';
+    const hasBase = rec.baseScore !== null && rec.baseScore !== undefined && !isNaN(Number(rec.baseScore));
+    const eqBoxHtml = hasFinal ? `
+      <div class="rep-eq-box">
+        <div style="font-size:11.5px;font-weight:900;color:var(--t-primary);margin-bottom:5px">🧮 ریز محاسبه دقیق نمره نهایی</div>
+        <div class="rep-eq-row"><span>نمره پایه علمی (از بخش‌های فعال):</span><b style="direction:ltr">${hasBase ? toFa(rec.baseScore) : toFa(rec.finalScore)} از ${toFa(maxS)}</b></div>
+        <div class="rep-eq-row"><span>➕ امتیاز مثبت‌ها (${toFa(rec.beh?.pos || 0)} مورد):</span><b style="color:#16A34A;direction:ltr">${behPosSumVal > 0 ? '+' + toFa(behPosSumVal) : '۰'}</b></div>
+        <div class="rep-eq-row"><span>➖ کسر منفی‌ها (${toFa(rec.beh?.neg || 0)} مورد):</span><b style="color:${behNegSumVal > 0 ? '#DC2626' : 'var(--t-muted)'};direction:ltr">${behNegSumVal > 0 ? '-' + toFa(behNegSumVal) : '۰'}</b></div>
+        ${behNoNegVal > 0 ? `<div class="rep-eq-row"><span>🎁 پاداش نداشتن منفی در طول ترم:</span><b style="color:#16A34A;direction:ltr">+${toFa(behNoNegVal)}</b></div>` : ''}
+        <div class="rep-eq-row"><span>⚖️ جمع تأثیر انضباطی و تشویقی:</span><b style="color:${behDeltaVal > 0 ? '#16A34A' : behDeltaVal < 0 ? '#DC2626' : 'var(--t-text)'};direction:ltr">${behDeltaSign}</b></div>
+        <div class="rep-eq-row"><span>⭐ نمره نهایی کارنامه (سقف ${toFa(maxS)}):</span><b style="color:${ringColor};direction:ltr">${toFa(rec.finalScore)} از ${toFa(maxS)}</b></div>
+      </div>
+    ` : '';
+
+    const behSummaryBarHtml = `
+      <div class="rep-beh-summary">
+        <div class="rep-beh-stat"><b style="color:#16A34A">+${toFa(rec.beh?.pos || 0)}</b><span>تعداد مثبت (${behPosSumVal > 0 ? '+' + toFa(behPosSumVal) : '۰'})</span></div>
+        <div class="rep-beh-stat"><b style="color:#DC2626">-${toFa(rec.beh?.neg || 0)}</b><span>تعداد منفی (${behNegSumVal > 0 ? '-' + toFa(behNegSumVal) : '۰'})</span></div>
+        <div class="rep-beh-stat"><b style="color:${behDeltaVal >= 0 ? '#16A34A' : '#DC2626'}">${behDeltaSign}</b><span>تأثیر کل${behNoNegVal > 0 ? ' (با پاداش)' : ''}</span></div>
+      </div>
+    `;
+
+    const behHtml = behSummaryBarHtml + ((rec.beh?.items && rec.beh.items.length)
+      ? rec.beh.items.map(b => {
+          const valBadge = b.v !== undefined && b.v !== null ? `<b style="color:${b.t === '+' ? '#16A34A' : '#DC2626'};direction:ltr;white-space:nowrap">${b.t === '+' ? '+' : '-'}${toFa(b.v)}</b>` : '';
+          return `<div class="rep-list-item"><div><span>${b.t === '+' ? '🟢' : '🔴'} ${escHtml(b.r)}</span>${b.d ? `<div style="font-size:10px;color:var(--t-muted);margin-top:2px">📅 ${escHtml(b.d)}</div>` : ''}</div>${valBadge}</div>`;
+        }).join('')
+      : '<div style="font-size:12px;color:var(--t-muted);text-align:center;padding:8px">مورد انضباطی ثبت نشده است.</div>');
 
     const ai = rec.ai || null;
     const aiHtml = ai ? `
@@ -1667,6 +1709,7 @@
             </div>
           </div>
         ` : ''}
+        ${eqBoxHtml}
       </div>
 
       ${aiHtml}

@@ -1,5 +1,5 @@
-const APP_VERSION = '12.6.0';
-const CACHE_NAME = 'danesh-amooz-man-v12.6.0-orange';
+const APP_VERSION = '12.8.0';
+const CACHE_NAME = 'danesh-amooz-man-v12.8.0-orange';
 const ASSETS = [
   './',
   './index.html',
