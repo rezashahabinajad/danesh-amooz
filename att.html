@@ -204,7 +204,7 @@
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   
-    /* v11.3.1: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
+    /* v11.3.2: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
     :root, body.theme-classic-orange, body.theme-cyber-orange {
       --t-bg: #FFF7ED;
       --t-card: #FFFFFF;
@@ -381,7 +381,7 @@
     .cd-num { display: block; font-size: 20px; font-weight: 900; color: var(--t-accent); line-height: 1.2; font-variant-numeric: tabular-nums; }
     .cd-lbl { display: block; font-size: 10px; font-weight: 800; color: var(--t-muted); margin-top: 2px; }
   
-    /* v11.3.1: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
+    /* v11.3.2: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
     .hero.rep-mode { background: linear-gradient(135deg, var(--t-primary), var(--t-primary2)); }
     .rep-card { background: var(--t-card); border: 1.5px solid var(--t-border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
     .rep-note-banner { background: var(--t-soft); border: 1.5px dashed var(--t-primary); border-radius: 14px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--t-text); margin-bottom: 12px; line-height: 1.8; }
@@ -529,7 +529,7 @@
 
       <!-- رسید موفقیت -->
       
-      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v11.3.1) -->
+      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v11.3.2) -->
       <div id="repSection" class="hidden">
         <div id="repPickerBox">
           <div id="repLockPill" class="rep-lock-pill">🔒 <b>قفل اختصاصی گوشی فعال است:</b> پس از انتخاب نام خود، این گوشی به پرونده شما متصل می‌شود و دیگران با گوشی دیگر نمی‌توانند گزارش شما را ببینند.</div>
@@ -554,7 +554,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۱.۳.۱</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۱.۳.۲</div>
   </div>
 
 <script>
@@ -863,7 +863,7 @@
             roster: Array.isArray(r.roster) ? r.roster : []
           };
           onlineMode = true;
-          // v11.3.1: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
+          // v11.3.2: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
@@ -1093,9 +1093,11 @@
     if (eff.target === 'report') {
       $('statusBar').className = 'status-bar status-open';
       $('statusBar').textContent = '📊 گزارش تصویری وضعیت تحصیلی و انضباطی دانش‌آموز';
-      if ($('attSection')) $('attSection').classList.add('hidden');
-      if ($('hwSection')) $('hwSection').classList.add('hidden');
-      if ($('regSection')) $('regSection').classList.add('hidden');
+      if ($('attFormBox')) $('attFormBox').classList.add('hidden');
+      if ($('hwFormBox')) $('hwFormBox').classList.add('hidden');
+      if ($('regFormBox')) $('regFormBox').classList.add('hidden');
+      if ($('rosterWrap')) $('rosterWrap').classList.add('hidden');
+      if ($('manualWrap')) $('manualWrap').classList.add('hidden');
       $('repSection').classList.remove('hidden');
       initStudentReportFlow();
       return;
@@ -1372,10 +1374,8 @@
     }
   };
 
-  loadConfig();
-})();
 
-  // ==================== v11.3.1: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
+// ==================== v11.3.2: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
   let repSelectedStudent = null;
 
   function isRepDeviceLockEnabled() {
@@ -1667,7 +1667,10 @@
       } catch (_) {}
     }
   }
+  window.backToRepPicker = backToRepPicker;
 
+  loadConfig();
+})();
 </script>
 </body>
 </html>
