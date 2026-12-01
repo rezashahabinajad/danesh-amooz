@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="دانش‌آموز من">
-<meta name="version" content="11.2.1">
-<meta name="danesh-app-version" content="11.2.1">
+<meta name="version" content="11.3.0">
+<meta name="danesh-app-version" content="11.3.0">
 <title>دانش‌آموز من</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" media="print" onload="this.media='all'" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -5171,7 +5171,7 @@ body.dark .ws-logout-inner {
 <!-- اعلان به‌روزرسانی نسخه PWA (مدیریت مرکزی نسخه 9.3.0) -->
 <div id="swUpdateBanner" class="sw-update-banner" role="region" aria-label="اعلان به‌روزرسانی نسخه جدید">
   <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:200px">
-    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۱.۲.۱) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
+    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۱.۳.۰) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
     <div id="swUpdateBannerError" style="display:none;font-size:11.5px;color:#FEE2E2;background:rgba(153,27,27,0.88);padding:5px 8px;border-radius:8px;border:1px solid #FCA5A5;line-height:1.6"></div>
   </div>
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -5204,7 +5204,7 @@ body.dark .ws-logout-inner {
         <b>دانش‌آموز من</b>
         <div class="brand-sub-row" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
           <small>دفتر هوشمند معلم</small>
-          <span id="topVersion" class="top-ver-pill" dir="ltr">نسخه ۱۱.۲.۱</span>
+          <span id="topVersion" class="top-ver-pill" dir="ltr">نسخه ۱۱.۳.۰</span>
           <button type="button" id="btnTopCheckUpdate" class="top-ver-pill" style="cursor:pointer;border:1px solid rgba(234,88,12,0.35);background:#FFF7ED;color:#EA580C;font-family:inherit;font-size:10px;padding:1px 6px;border-radius:999px" onclick="if(window.CentralUpdateManager)CentralUpdateManager.checkForUpdatesManual()" title="بررسی به‌روزرسانی">بررسی به‌روزرسانی</button>
         </div>
       </div>
@@ -5212,7 +5212,7 @@ body.dark .ws-logout-inner {
 
     <!-- نوار کشویی هوشمند ابزارهای بالا (Collapsible Quick-Tools Capsule) -->
     <div class="top-icons-capsule" id="topIconsCapsule">
-      <button type="button" class="iconbtn" onclick="openModal(formHeader('🧰 جعبه ابزار حرفه‌ای معلم (🚧 به‌زودی)') + '<div class=&quot;card&quot; style=&quot;text-align:center;padding:18px 12px&quot;><div style=&quot;font-size:34px;margin-bottom:8px&quot;>🧰🚧</div><b style=&quot;font-size:14px;display:block;margin-bottom:6px&quot;>جعبه ابزار معلم — به‌زودی</b><p class=&quot;muted&quot; style=&quot;font-size:12px;line-height:1.8&quot;>این بخش به‌صورت اختصاصی و حرفه‌ای (ماشین‌حساب، تایمر کلاسی و ابزارهای کاربردی) در نسخه آینده تکمیل خواهد شد.</p><button type=&quot;button&quot; class=&quot;btn primary&quot; style=&quot;margin-top:10px&quot; onclick=&quot;closeModal()&quot;>باشه</button></div>')" title="جعبه ابزار معلم (به‌زودی)" aria-label="جعبه ابزار (به‌زودی)">🧰</button>
+      <button type="button" class="iconbtn" onclick="openModal('<div class=&quot;sheethead&quot;><h2>🧰 جعبه ابزار حرفه‌ای معلم (🚧 به‌زودی)</h2></div>' + '<div class=&quot;card&quot; style=&quot;text-align:center;padding:18px 12px&quot;><div style=&quot;font-size:34px;margin-bottom:8px&quot;>🧰🚧</div><b style=&quot;font-size:14px;display:block;margin-bottom:6px&quot;>جعبه ابزار معلم — به‌زودی</b><p class=&quot;muted&quot; style=&quot;font-size:12px;line-height:1.8&quot;>این بخش به‌صورت اختصاصی و حرفه‌ای (ماشین‌حساب، تایمر کلاسی و ابزارهای کاربردی) در نسخه آینده تکمیل خواهد شد.</p><button type=&quot;button&quot; class=&quot;btn primary&quot; style=&quot;margin-top:10px&quot; onclick=&quot;closeModal()&quot;>باشه</button></div>')" title="جعبه ابزار معلم (به‌زودی)" aria-label="جعبه ابزار (به‌زودی)">🧰</button>
       <button type="button" class="iconbtn" onclick="openSmartCommandPalette()" title="جستجوی فرماندهی سراسری (Ctrl+K)" aria-label="جستجوی سریع">🔍</button>
       <div class="top-drawer-items" id="topDrawerItems">
         
@@ -5231,6 +5231,11 @@ body.dark .ws-logout-inner {
 <section id="dashboard" class="view active">
   <!-- انیمیشن شماره ۲: هسته هوشمند هولوگرافیک JARVIS -->
   <div class="jarvis-command-deck" id="jarvisCommandDeck">
+    <div id="v1130FracDateBadge" class="v1130-frac-date-badge" title="تاریخ کسری امروز (روز روی ماه شمسی)" aria-label="تاریخ کسری امروز">
+      <span class="v1130-frac-day" id="v1130FracDay">--</span>
+      <span class="v1130-frac-bar"></span>
+      <span class="v1130-frac-month" id="v1130FracMonth">--</span>
+    </div>
     <div class="jarvis-core-stage" id="jarvisCoreWidget" title="برای تغییر شاخص آماری لمس کنید">
       <svg class="jarvis-svg-rings" viewBox="0 0 200 200" aria-hidden="true">
         <defs>
@@ -5657,7 +5662,7 @@ body.dark .ws-logout-inner {
       <button class="btn soft btn-sm" onclick="ExamApp.exportDirectPDF()" id="btnDirectPdf">📕 PDF</button>
       <button class="btn soft btn-sm" onclick="ExamApp.shareExamSheet()" id="btnShareSheet">📤 اشتراک</button>
       <button class="btn gray btn-sm" onclick="ExamApp.printSheetNow()">🖨️ چاپ</button>
-      <!-- v11.2.1: دکمه دریافت سوالات از بخش آموزش طبق فاز دوم حذف شد -->
+      <!-- v11.3.0: دکمه دریافت سوالات از بخش آموزش طبق فاز دوم حذف شد -->
       
       
     </div>
@@ -5689,8 +5694,8 @@ body.dark .ws-logout-inner {
   </div>
 
   <div id="examPane-ai" class="exam-pane active">
-    <!-- v11.2.1: کارت تکراری کلید هوش مصنوعی در آزمون‌ساز حذف شد (اتصال مستقیم به کلید تنظیمات و سرور واسط برقرار است) -->
-    <!-- v11.2.1: کارت مبحث آزمون حذف شد (دکمه پیشنهاد طبق زمان و فیلد زمان کافی است) -->
+    <!-- v11.3.0: کارت تکراری کلید هوش مصنوعی در آزمون‌ساز حذف شد (اتصال مستقیم به کلید تنظیمات و سرور واسط برقرار است) -->
+    <!-- v11.3.0: کارت مبحث آزمون حذف شد (دکمه پیشنهاد طبق زمان و فیلد زمان کافی است) -->
 <div class="box-card">
       <div class="box-header">
         <span>⏱️ زمان امتحان، گام رُندسازی نمره (۰.۲۵ / ۰.۵ / ۰.۷۵ / ۱) و تراز صفحه</span>
@@ -5792,7 +5797,7 @@ body.dark .ws-logout-inner {
   </div>
 
   <div id="examPane-manual" class="exam-pane">
-    <!-- v11.2.1: کارت نارنجی تبدیل خودکار متن حذف شد و استودیوی طراحی دستی حفظ گردید -->
+    <!-- v11.3.0: کارت نارنجی تبدیل خودکار متن حذف شد و استودیوی طراحی دستی حفظ گردید -->
     <div class="box-card">
       <div class="box-header"><span>🎨 استودیوی طراحی دستی (با نمرات رُند مضرب ۰.۲۵)</span></div>
       <input type="hidden" id="editQId" value=""><input type="hidden" id="mQType" value="mcq">
@@ -5904,7 +5909,7 @@ body.dark .ws-logout-inner {
         <label class="switch-card"><span>💧 نمایش واترمارک کمرنگ پس‌زمینه</span><input type="checkbox" id="swShowWatermark" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
       </div>
     </div>
-    <!-- v11.2.1: کارت بودجه‌بندی رسمی سال تحصیلی حذف شد -->
+    <!-- v11.3.0: کارت بودجه‌بندی رسمی سال تحصیلی حذف شد -->
     <div class="box-card">
       <div class="box-header"><span>🏫 مشخصات جدول سربرگ</span></div>
       <div class="grid-2"><div><label>سرلوحه</label><input type="text" id="hdrGod" oninput="ExamApp.updateHeaderState()"></div><div><label>عنوان سربرگ</label><input type="text" id="hdrMainTitle" oninput="ExamApp.updateHeaderState()"></div></div>
@@ -6540,7 +6545,7 @@ body.dark .ws-logout-inner {
           <path d="M10.5 53C17 49.8 25 49.8 32 53.5C39 49.8 47 49.8 53.5 53" stroke="#EA580C" stroke-width="3.8" stroke-linecap="round"/>
         </svg>
       </div>
-      <h2 style="margin:0 0 4px;color:var(--primary);font-size:19px;font-weight:900">دانش‌آموز من · نسخه v11.2.1 Pro (پوسته اختصاصی Pro)</h2>
+      <h2 style="margin:0 0 4px;color:var(--primary);font-size:19px;font-weight:900">دانش‌آموز من · نسخه v11.3.0 Pro (پوسته اختصاصی Pro)</h2>
       <div class="muted" style="font-size:12.5px;font-weight:700">دفتر هوشمند معلم، کلاس آنلاین، کتاب‌خوان هوش مصنوعی و آزمون‌ساز الماس</div>
       <div style="margin:14px auto;max-width:460px;padding:12px;border-radius:14px;background:var(--bg-panel);border:1px solid var(--border);font-size:12px;line-height:1.75;text-align:right">
         <div>👨‍🏫 <b>طراح و صاحب امتیاز:</b> استاد رضا شهابی‌نژاد</div>
@@ -6623,12 +6628,12 @@ body.dark .ws-logout-inner {
 </section>
 
 <!-- بخش دوازدهم-ب: صفحه مستقل و متمرکز «🌐 کلاس آنلاین و لینک اختصاصی» -->
-<!-- v11.2.1: onlineClassView removed -->
+<!-- v11.3.0: onlineClassView removed -->
 
 <!-- تبلیغ و امضای هایلایت ظریف و غیرمزاحم در انتهای صفحات -->
 <footer class="subtle-app-brand-bar" id="subtleAppBrandBar">
   <div class="subtle-brand-inner">
-    <span class="subtle-highlight-pill">✨ دانش‌آموز من · v11.2.1 Pro</span>
+    <span class="subtle-highlight-pill">✨ دانش‌آموز من · v11.3.0 Pro</span>
     <span class="subtle-brand-text">دستیار هوشمند معلم، کلاس آنلاین و آزمون‌ساز</span>
   </div>
   <div style="display:flex;gap:6px;align-items:center">
@@ -6805,7 +6810,7 @@ body.dark .ws-logout-inner {
 </div>
 
 <div id="undoBar" class="undo-bar"><span id="undoText">انجام شد</span><button onclick="performUndo()">↩️ واگرد</button></div>
-<div id="modal" class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"></div></div>
+<div id="modal" class="modal" onclick="if(event.target===this)closeModal(true)"><div class="sheet" id="sheet"></div></div>
 <div id="toast" class="toast"></div>
 </div>
 
@@ -6886,7 +6891,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '11.2.1';
+const APP_VERSION = '11.3.0';
 let db = load(), currentSchoolId = null, currentClassId = null, currentStudentId = null;
 let activeViewerSrc = '', activeViewerName = 'photo.jpg';
 let undoState = null, undoTimer = null;
@@ -13098,7 +13103,7 @@ openClass = function(sid, cid) {
   _origOpenClassV54(sid, cid);
   const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
   if (box && !box.querySelector('.btn-quick-export-cls')) {
-    // v11.2.1: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
+    // v11.3.0: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
     const btnExp = document.createElement('button');
     btnExp.className = 'btn soft btn-quick-export-cls';
@@ -15988,7 +15993,7 @@ openClass = function(sid, cid) {
     btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
     actionsRow.appendChild(btnGrp);
 
-    // v11.2.1: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+    // v11.3.0: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
   }
 
   // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
@@ -18136,7 +18141,7 @@ if (window.ExamApp) {
         banner.innerHTML = `
           <span>🟢 <b>آماده در آزمون آنلاین:</b> این آزمون (${fa(qs.length)} سوال | ${fa(total)} نمره) خودکار به لینک آزمون آنلاین کلاس «${esc(window.cleanClassDisplayName ? window.cleanClassDisplayName(c.name) : c.name)}» متصل شد.</span>
           <div style="display:flex;gap:5px">
-            <button type="button" class="btn green btn-sm" onclick="showView('onlineClassView');renderOnlineClassHub('exam')">🔗 مشاهده و اشتراک لینک آزمون آنلاین</button>
+            <button type="button" class="btn green btn-sm" onclick="showView('schools');toast('برای مدیریت لینک‌های کلاس مجازی، وارد کلاس مورد نظر شوید و دکمه «📡 کلاس مجازی» را لمس کنید.')">🔗 مشاهده و اشتراک لینک آزمون آنلاین</button>
           </div>
         `;
       }
@@ -20130,7 +20135,7 @@ window.renderSmartCommandPaletteResults = function(query = '') {
   const commands = [
     { icon: '📋', title: 'لیست حضور و غیاب سریع امروز', sub: 'ثبت حاضری، نمره جلسه و مثبت/منفی امروز', act: "closeModal();openQuickTodayClassJump()" },
     { icon: '📥', title: 'ورود دسته‌جمعی دانش‌آموزان از فایل اکسل / لیست متنی', sub: 'افزودن ۳۰ دانش‌آموز به کلاس در چند ثانیه با کپی و پیست', act: "closeModal();openExcelPasteImportModal()" },
-    { icon: '🌐', title: 'ساخت لینک اختصاصی حضور و غیاب و آزمون آنلاین', sub: 'ارسال لینک در گروه کلاس و پیام‌رسان‌ها با ثبت خودکار سلفی و نمره', act: "closeModal();showView('onlineClassView')" },
+    { icon: '🌐', title: 'ساخت لینک اختصاصی حضور و غیاب و آزمون آنلاین', sub: 'ارسال لینک در گروه کلاس و پیام‌رسان‌ها با ثبت خودکار سلفی و نمره', act: "closeModal(true);showView('schools');toast('وارد کلاس مورد نظر شوید و «📡 کلاس مجازی» را انتخاب کنید.')" },
     { icon: '💎', title: 'طراحی برگه امتحانی A4 و تصحیح هوشمند با عکس', sub: 'آزمون‌ساز الماس با تراز بارم و ۴ شعبه', act: "closeModal();showView('examView')" },
     { icon: '📖', title: 'کتاب‌خوان PDF و ساخت جزوه رنگی «بچه درس‌خون»', sub: 'استخراج سوالات درشت یا ریزبه‌ریز از صفحه کتاب', act: "closeModal();showView('teachView')" },
     { icon: '🎨', title: 'دریافت خروجی اکسل و Word رنگی و زنده', sub: 'گزارش تفکیکی هر مدرسه، هر کلاس و کارنامه اولیا', act: "closeModal();openQuickExportForTarget('all')" },
@@ -26146,7 +26151,7 @@ openSchool = function(id) {
     btn.className = 'btn soft btn-keepsake-school';
     btn.style.borderColor = '#F59E0B';
     btn.style.fontWeight = '900';
-    // v11.2.1: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
+    // v11.3.0: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
   }
 };
 
@@ -36106,7 +36111,7 @@ body[data-theme-mode="amoled-black"] #modal #sheet {
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v11.2.1</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v11.3.0</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -36248,7 +36253,7 @@ body[data-theme-mode="amoled-black"] #modal #sheet {
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 11.2.1 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 11.3.0 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -40614,7 +40619,7 @@ body:not(.dam-panel-orbit-on) .school-icon > * {
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '11.2.1';
+  window.DAM_AUDIT_VERSION = '11.3.0';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -40999,7 +41004,7 @@ body:not(.dam-panel-orbit-on) .school-icon > * {
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '11.2.1';
+  window.DANESH_APP_VERSION = '11.3.0';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -46598,7 +46603,7 @@ ${JSON.stringify(batch, null, 2)}
 
       if (rawScore === null) {
         
-      // v11.2.1: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
+      // v11.3.0: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
       const includeVirtTicks = c?.includeVirtualInGrade !== false;
       const rawTicks = Array.isArray(st?.practicalTicks) ? st.practicalTicks : [];
       const activeTicks = rawTicks.filter(t => includeVirtTicks || t?.source !== 'virtual_homework');
@@ -48042,13 +48047,13 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '11.2.1';
-  window.DAM_AUDIT_VERSION = '11.2.1';
+  window.DANESH_APP_VERSION = '11.3.0';
+  window.DAM_AUDIT_VERSION = '11.3.0';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۱.۲.۱';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۱.۳.۰';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '11.2.1');
+    if (metaVer) metaVer.setAttribute('content', '11.3.0');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -52343,7 +52348,7 @@ ${JSON.stringify(batch, null, 2)}
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '11.2.1';
+      payload.appVersion = '11.3.0';
     }
     return payload;
   };
@@ -52917,14 +52922,14 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '11.2.1';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v11.2.1-orange';
+  const V921_VERSION = '11.3.0';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v11.3.0-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۱.۲.۱';
+    if (topVer) topVer.textContent = 'نسخه ۱۱.۳.۰';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -55511,8 +55516,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '11.2.1';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v11.2.1-orange';
+  const UNIFIED_VERSION = '11.3.0';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v11.3.0-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -59369,8 +59374,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '11.2.1';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v11.2.1-orange';
+  const V930_VERSION = '11.3.0';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v11.3.0-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -59380,7 +59385,7 @@ ${JSON.stringify(batch, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۱.۲.۱';
+    if (topVer) topVer.textContent = 'نسخه ۱۱.۳.۰';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -60561,9 +60566,9 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '11.2.1';
-  const V940_VERSION_FA = '۱۱.۲.۱';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v11.2.1-orange';
+  const V940_VERSION = '11.3.0';
+  const V940_VERSION_FA = '۱۱.۳.۰';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v11.3.0-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
@@ -62129,7 +62134,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 (function() {
   'use strict';
 
-  const V950_VER = '11.2.1';
+  const V950_VER = '11.3.0';
   window.DANESH_APP_VERSION = V950_VER;
   window.DAM_AUDIT_VERSION = V950_VER;
 
@@ -63620,7 +63625,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
     renderModernOrangeLogin();
     // Ensure topVersion always displays ۹.۸.۱
     const tv = document.getElementById('topVersion');
-    if (tv) tv.textContent = 'نسخه ۱۱.۲.۱';
+    if (tv) tv.textContent = 'نسخه ۱۱.۳.۰';
     if (typeof window.renderInternalVaultUI === 'function') {
       window.renderInternalVaultUI().catch(() => {});
     }
@@ -63641,8 +63646,8 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 (function() {
   'use strict';
 
-  const V960_VERSION = '11.2.1';
-  const V960_VERSION_FA = '۱۱.۲.۱';
+  const V960_VERSION = '11.3.0';
+  const V960_VERSION_FA = '۱۱.۳.۰';
   window.DANESH_APP_VERSION = V960_VERSION;
   window.DAM_AUDIT_VERSION = V960_VERSION;
 
@@ -66149,8 +66154,8 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 (function() {
   'use strict';
 
-  const V970_VERSION = '11.2.1';
-  const V970_VERSION_FA = '۱۱.۲.۱';
+  const V970_VERSION = '11.3.0';
+  const V970_VERSION_FA = '۱۱.۳.۰';
   window.DANESH_APP_VERSION = V970_VERSION;
   window.DAM_AUDIT_VERSION = V970_VERSION;
 
@@ -68320,8 +68325,8 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
 (function() {
   'use strict';
 
-  const V971_VERSION = '11.2.1';
-  const V971_VERSION_FA = '۱۱.۲.۱';
+  const V971_VERSION = '11.3.0';
+  const V971_VERSION_FA = '۱۱.۳.۰';
   window.DANESH_APP_VERSION = V971_VERSION;
 
   const safeEsc = (s) => typeof esc === 'function' ? esc(s) : String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -68526,7 +68531,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
           pdfBtn.innerHTML = '📄 دانلود فایل PDF رسمی لیست کلاسی (A4)';
         }
 
-        // 5. v11.2.1: حذف کامل فیلتر وضعیت، فیلتر درس و جهت کاغذ (با حفظ مقادیر پیش‌فرض ایمن)
+        // 5. v11.3.0: حذف کامل فیلتر وضعیت، فیلتر درس و جهت کاغذ (با حفظ مقادیر پیش‌فرض ایمن)
         ['repModStatusFilterSel', 'repModSubjectFilterSel', 'repModSubjectSel', 'repModPageOrientSel'].forEach(selId => {
           const sel = document.getElementById(selId);
           if (sel) {
@@ -70333,8 +70338,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V980_VERSION = '11.2.1';
-  const V980_VERSION_FA = '۱۱.۲.۱';
+  const V980_VERSION = '11.3.0';
+  const V980_VERSION_FA = '۱۱.۳.۰';
   const UNIFIED_SOLVE_BTN_LABEL = '✨ حل تمرین‌ها و فعالیت‌های این صفحه';
   const CACHE_MODEL_KEY_V980 = 'v980_cached_gemini_model';
   const CACHE_KEY_SIG_V980 = 'v980_cached_gemini_key_sig';
@@ -70863,7 +70868,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
   function openAiKeySettingsPanel() {
     try {
       if (typeof window.showView === 'function') {
-        window.showView('settingsView');
+        window.showView('backup');
       } else {
         const navBtn = document.querySelector('[onclick*="settingsView"], [data-view="settingsView"]');
         if (navBtn) navBtn.click();
@@ -71759,8 +71764,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V982_VERSION = '11.2.1';
-  const V982_VERSION_FA = '۱۱.۲.۱';
+  const V982_VERSION = '11.3.0';
+  const V982_VERSION_FA = '۱۱.۳.۰';
   const MULTI_KEY_STORAGE = 'dam_ai_multi_keys_v950';
   const MODEL_CACHE_STORAGE = 'v982_ai_model_cache_map';
   const ENDPOINT_CACHE_STORAGE = 'v982_ai_endpoint_cache_map';
@@ -72521,7 +72526,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v11.2.1'
+              'X-Client-App': 'DaneshAmoozMan-v11.3.0'
             },
             body: payloadStr,
             signal: ctrl ? ctrl.signal : undefined
@@ -72614,7 +72619,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v11.2.1'
+              'X-Client-App': 'DaneshAmoozMan-v11.3.0'
             },
             body: bodyStr,
             signal: ctrl ? ctrl.signal : undefined
@@ -72772,7 +72777,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
         const qN = Number(d.groqKeys || 0);
         const oN = Number(d.openRouterKeys || 0);
         const cfOn = Boolean(d.workersAiBound);
-        const infoTxt = `✅ سرور واسط آنلاین (v${d.version || '11.2.1'}) · Gemini: ${safeFa(gN)} · Groq: ${safeFa(qN)}${cfOn ? ' · Workers AI دیداری: فعال ☁️' : ''}${oN ? ` · OpenRouter: ${safeFa(oN)}` : ''}`;
+        const infoTxt = `✅ سرور واسط آنلاین (v${d.version || '11.3.0'}) · Gemini: ${safeFa(gN)} · Groq: ${safeFa(qN)}${cfOn ? ' · Workers AI دیداری: فعال ☁️' : ''}${oN ? ` · OpenRouter: ${safeFa(oN)}` : ''}`;
         this.proxyState = {
           ...this.proxyState,
           status: (gN + qN + oN > 0 || cfOn) ? 'online' : 'error',
@@ -73832,8 +73837,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V987_VERSION = '11.2.1';
-  const V987_VERSION_FA = '۱۱.۲.۱';
+  const V987_VERSION = '11.3.0';
+  const V987_VERSION_FA = '۱۱.۳.۰';
   const SB_URL = 'https://wazycdrhwlnoylfmsenx.supabase.co';
   const SB_KEY = 'sb_publishable_SjneXL0bzHA-mXFfdQwklw_0x9fwo0N';
   const SESSION_STORAGE_KEY = 'dam_sb_session_v983';
@@ -76217,7 +76222,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           }
         });
         setTimeout(() => {
-          // v11.2.1: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
+          // v11.3.0: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
         }, 2500);
 
         if (!cbResult?.handled && this.isLoggedIn() && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
@@ -76921,7 +76926,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.1 — فاز اول (تم کرنوگراف مسی لوکس، جستجوی لیست امروز،
+     دانش‌آموز من · نسخه 11.3.0 — فاز اول (تم کرنوگراف مسی لوکس، جستجوی لیست امروز،
      کیفیت تصاویر و بکاپ هوشمند، دکمه رفت‌وبرگشت آموزش ↔ لیست امروز)
      ========================================================================== -->
 <style id="v10Phase1Styles">
@@ -77326,7 +77331,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     text-align: center;
   }
 
-  /* v11.2.1: نمایش ساعت کرنوگراف و تاریخ شمسی روی همه تم‌ها + انیمیشن لمس (بدون چرخش صفحه) */
+  /* v11.3.0: نمایش ساعت کرنوگراف و تاریخ شمسی روی همه تم‌ها + انیمیشن لمس (بدون چرخش صفحه) */
   #jarvisCoreWidget {
     display: none !important;
   }
@@ -77392,7 +77397,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     color: #9A3412 !important;
   }
 
-  /* v11.2.1: اصلاح کامل کنتراست و متغیرهای رنگ تم «کرنوگراف مسی لوکس» (رفع کامل مشکل سفید-روی-سفید در تنظیمات و آموزش) */
+  /* v11.3.0: اصلاح کامل کنتراست و متغیرهای رنگ تم «کرنوگراف مسی لوکس» (رفع کامل مشکل سفید-روی-سفید در تنظیمات و آموزش) */
   html[data-theme-mode="copper-chronograph"],
   body[data-theme-mode="copper-chronograph"],
   body.theme-copper-chronograph {
@@ -77482,8 +77487,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V10_VERSION = '11.2.1';
-  const V10_VERSION_FA = '۱۱.۲.۱';
+  const V10_VERSION = '11.3.0';
+  const V10_VERSION_FA = '۱۱.۳.۰';
   const TEACH_RETURN_KEY = 'dam_v10_teach_return_state';
   const TODAY_LAST_CLASS_KEY = 'dam_v10_today_last_class';
   const BACKUP_TARGET_BYTES = 15 * 1024 * 1024; // 15 MB target guidance
@@ -78222,7 +78227,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.1 — فاز دوم (پاکسازی آزمون‌ساز، ارتقای حالت بدون API
+     دانش‌آموز من · نسخه 11.3.0 — فاز دوم (پاکسازی آزمون‌ساز، ارتقای حالت بدون API
      با پارسر هوشمند و پیش‌نمایش قابل ویرایش، بانک نمونه سؤالات کامل)
      ========================================================================== -->
 <style id="v101Phase2Styles">
@@ -78956,7 +78961,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.1 — فاز سوم:
+     دانش‌آموز من · نسخه 11.3.0 — فاز سوم:
      ۱. جادوگر ورود کلاس از عکس دفتر میانه سال
      ۲. تصحیح هوشمند برگه‌های امتحانی با راستی‌آزمایی جمع نمرات و ثبت مستقیم در دفتر
      ۳. بخش مستقل «برگه‌های تصحیح‌شده» + نمایش در پروفایل دانش‌آموز
@@ -80396,7 +80401,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.1 — بازیابی انتخابی از فایل پشتیبان آفلاین
+     دانش‌آموز من · نسخه 11.3.0 — بازیابی انتخابی از فایل پشتیبان آفلاین
      (استخراج جداگانه عکس‌ها، نمرات، آزمون‌ها و انتخاب/دانلود تکی هر عکس)
      ========================================================================== -->
 <style id="v103SelectiveRestoreStyles">
@@ -80512,8 +80517,8 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
     return { schools: [] };
   }
   function persistLiveDb() {
-    if (typeof saveDB === 'function') saveDB();
-    else if (typeof window.saveDB === 'function') window.saveDB();
+    if (typeof savePersistent === 'function') savePersistent();
+    else if (typeof window.savePersistent === 'function') window.savePersistent();
   }
 
   function extractBackupPayload(raw) {
@@ -81006,7 +81011,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.1 — نسخه هنری «کرنوگراف مسی لوکس» (Atelier Copper)
+     دانش‌آموز من · نسخه 11.3.0 — نسخه هنری «کرنوگراف مسی لوکس» (Atelier Copper)
      ۱۰۰٪ ایزوله روی body.theme-copper-chronograph بدون کوچک‌ترین تغییر در سایر تم‌ها
      ========================================================================== -->
 <style id="v1031CopperArtistMasterpiece">
@@ -81326,7 +81331,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.1 — شبیه‌ساز دقیق نمره + هماهنگی قرص‌های سریع تم مسی
+     دانش‌آموز من · نسخه 11.3.0 — شبیه‌ساز دقیق نمره + هماهنگی قرص‌های سریع تم مسی
      ========================================================================== -->
 <style id="v1032PolishStyles">
   /* هماهنگی کامل قرص‌های سریع بالای صفحه خانه در تم کرنوگراف مسی لوکس */
@@ -81472,7 +81477,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.1 — موتور ضدکش بررسی و نصب قطعی به‌روزرسانی PWA
+     دانش‌آموز من · نسخه 11.3.0 — موتور ضدکش بررسی و نصب قطعی به‌روزرسانی PWA
      ========================================================================== -->
 <script id="v1033SmartUpdateModule">
 (function() {
@@ -81546,7 +81551,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       const settingsBtn = document.getElementById('btnSettingsCheckUpdate');
       const localVer = (typeof APP_VERSION !== 'undefined' && APP_VERSION)
         ? String(APP_VERSION)
-        : (document.querySelector('meta[name="version"]')?.content || '11.2.1');
+        : (document.querySelector('meta[name="version"]')?.content || '11.3.0');
 
       if (btn) { btn.disabled = true; btn.textContent = '⏳ بررسی...'; }
       if (settingsBtn) { settingsBtn.disabled = true; settingsBtn.textContent = '⏳ در حال بررسی سرور...'; }
@@ -81597,7 +81602,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.1 — اصلاح ریشه‌ای و جامع موتور آزمون‌ساز
+     دانش‌آموز من · نسخه 11.3.0 — اصلاح ریشه‌ای و جامع موتور آزمون‌ساز
      ۱. تشخیص ۱۰۰٪ دقیق نوع سؤالات (تستی، ص/غ، جاخالی، وصل‌کردنی، تشریحی) بدون افتادن در تشریحی
      ۲. پرامپت استاندارد با اسکیما و مثال دقیق برای هر ۵ نوع سؤال (بدون لو دادن شماره صفحه در hint)
      ۳. شماره‌گذاری پویا و پیوسته بخش‌ها (بخش اول، دوم، سوم... بدون پرش به بخش پنجم)
@@ -81992,7 +81997,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.1 — ارتقای هوشمند آزمون‌ساز به استاندارد آزمون‌های هماهنگ
+     دانش‌آموز من · نسخه 11.3.0 — ارتقای هوشمند آزمون‌ساز به استاندارد آزمون‌های هماهنگ
      ۱. سطوح استاندارد سه‌گانه: آسان، استاندارد (هماهنگ)، سخت
      ۲. پالایش هوشمند صفحات زیاد (حذف شناسنامه/جلد/فهرست و نمونه‌برداری متوازن از همه صفحات انتخاب‌شده)
      ۳. الگوی تخصصی آزمون‌های هماهنگ هر درس + مسدودسازی خودکار سؤالات نامربوط و بی‌ربط
@@ -82181,7 +82186,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.1 — توزیع متوازن سؤالات بین همه صفحات انتخابی +
+     دانش‌آموز من · نسخه 11.3.0 — توزیع متوازن سؤالات بین همه صفحات انتخابی +
      جلوگیری از سؤالات تکراری + جایگزینی زنده سؤال از هوش مصنوعی
      ========================================================================== -->
 <script id="v1037StratifiedAndLiveReplaceModule">
@@ -82433,7 +82438,7 @@ ${existingList}
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.1 — ابزارهای حرفه‌ای معلم در آزمون‌ساز:
+     دانش‌آموز من · نسخه 11.3.0 — ابزارهای حرفه‌ای معلم در آزمون‌ساز:
      ۱. دکمه‌های تک‌لمسی «⬆️سخت‌تر» و «⬇️ساده‌تر» برای تغییر زنده سطح هر سؤال
      ۲. کلید پاسخنامه تشریحی آماده چاپ A4 با ریزبارم هر قسمت (برای تصحیح و پاسخ به اعتراض)
      ۳. برچسب غیرقابل‌چاپ «📄 منبع: صفحه ...» در پیش‌نمایش معلم (خودکار مخفی در چاپ و PDF)
@@ -82763,7 +82768,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.1 — تشخیص خودکار صفحات آموزشی + نمونه‌برداری تصادفی هوشمند
+     دانش‌آموز من · نسخه 11.3.0 — تشخیص خودکار صفحات آموزشی + نمونه‌برداری تصادفی هوشمند
      (در بازه‌های بزرگ مثل ۸۰ صفحه: انتخاب تصادفی لایه‌ای بدون اسکن همه صفحات + جایگزینی خودکار صفحات غیرآموزشی؛
       در بازه‌های کوچک مثل ۱ درس: پوشش متوازن همه صفحات آموزشی)
      ========================================================================== -->
@@ -83020,7 +83025,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.1 — حذف کادر بازه صفحات + تنظیم سریع نوع و بارم هر صفحه
+     دانش‌آموز من · نسخه 11.3.0 — حذف کادر بازه صفحات + تنظیم سریع نوع و بارم هر صفحه
      + قفل بارم واقعی + جبران خودکار سؤال حذف‌شده + نوار آمار پوشش صفحات معلم
      ========================================================================== -->
 <style id="v1040ExamProStyles">
@@ -83572,7 +83577,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.1 — موتور واحد، شفاف و تصویرمحور آزمون‌ساز
+     دانش‌آموز من · نسخه 11.3.0 — موتور واحد، شفاف و تصویرمحور آزمون‌ساز
      الهام‌گرفته از سادگی و دقت gemini-code + حفظ کامل بارم صفحه‌به‌صفحه، قفل بارم و فیلتر صفحات آموزشی
      ========================================================================== -->
 <script id="v1042UnifiedCleanExamEngine">
@@ -83856,7 +83861,7 @@ ${sourceBlock}
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.1 — پنل اختصاصی «📡 حضور و غیاب مجازی» داخل هر کلاس
+     دانش‌آموز من · نسخه 11.3.0 — پنل اختصاصی «📡 حضور و غیاب مجازی» داخل هر کلاس
      الهام‌گرفته از سادگی دیجی‌فرم + لینک ثابت کلاس + جدول روزمحور با ساعت دقیق تا ثانیه
      + «اطلاعات روزهای قبل» + اتصال مستقیم به «لیست امروز» و «جدول جامع»
      ========================================================================== -->
@@ -83907,13 +83912,13 @@ ${sourceBlock}
 </style>
 
 <style id="v1080PerfStyle">
-/* v11.2.1: بهینه‌سازی ضدلگ موبایل در پنجره‌ها و بخش کلاس مجازی */
+/* v11.3.0: بهینه‌سازی ضدلگ موبایل در پنجره‌ها و بخش کلاس مجازی */
 #modal { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(15, 23, 42, 0.52) !important; }
 #sheet { -webkit-overflow-scrolling: touch; contain: layout style; will-change: scroll-position; }
 .v1050-box, .v1050-table { contain: layout style; }
 .v1060-virt-col-tag { display:inline-block; margin-top:3px; padding:1px 6px; border-radius:999px; background:#E0F2FE; color:#0369A1; border:1px solid #BAE6FD; font-size:9.5px; font-weight:900; line-height:1.4; white-space:nowrap; }
 
-/* v11.2.1: یکدست‌سازی نوار پایین و کادرهای هشدار در حالت شب مشکی خالص (AMOLED) */
+/* v11.3.0: یکدست‌سازی نوار پایین و کادرهای هشدار در حالت شب مشکی خالص (AMOLED) */
 body.theme-amoled-black .nav {
   background: rgba(8, 8, 10, 0.96) !important;
   border-top: 1px solid #27272A !important;
@@ -83944,7 +83949,7 @@ body.theme-amoled-black #homeAttentionCard {
   color: #FECACA !important;
 }
 
-/* v11.2.1: محافظ سراسری کنتراست تم‌های تیره (رفع متن سفید روی کادر سفید) + جلوگیری از سرریز متن دکمه‌ها و چک‌باکس‌ها */
+/* v11.3.0: محافظ سراسری کنتراست تم‌های تیره (رفع متن سفید روی کادر سفید) + جلوگیری از سرریز متن دکمه‌ها و چک‌باکس‌ها */
 #sheet { max-width: 100% !important; overflow-x: hidden !important; }
 #sheet .btn { max-width: 100%; white-space: normal !important; line-height: 1.45; }
 .rep-v84-col-toggles, #repV84ColTogglesBox {
@@ -83985,14 +83990,14 @@ body.theme-amoled-black #sheet #repMultiClassBox {
   color: #F5F5F4 !important;
   border-color: #573B26 !important;
 }
-body.theme-copper-chronograph #sheet label,
-body.theme-copper-chronograph #sheet label span,
-body.theme-amoled-black #sheet label,
-body.theme-amoled-black #sheet label span {
+body.theme-copper-chronograph #sheet label:not(.btn),
+body.theme-copper-chronograph #sheet label:not(.btn) span,
+body.theme-amoled-black #sheet label:not(.btn),
+body.theme-amoled-black #sheet label:not(.btn) span {
   color: #F5F5F4 !important;
 }
 
-/* v11.2.1: رفع کامل تداخل ستون اسم جدول جامع هنگام اسکرول افقی + استایل چرخ‌دنده لمسی تاریخ شمسی */
+/* v11.3.0: رفع کامل تداخل ستون اسم جدول جامع هنگام اسکرول افقی + استایل چرخ‌دنده لمسی تاریخ شمسی */
 .att-table th:first-child,
 .att-table td:first-child {
   position: sticky !important;
@@ -84073,7 +84078,7 @@ body.theme-amoled-black #sheet label span {
 }
 </style>
 <script id="v1050VirtualAttendanceModule">
-/* ==================== v11.2.1: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v11.3.0: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -84549,9 +84554,10 @@ body.theme-amoled-black #sheet label span {
     sid: null,
     cid: null,
     selectedDate: todayIsoStr(),
-    activeTab: 'attendance', // 'attendance' | 'homework' | 'register'
+    activeTab: 'attendance', // 'attendance' | 'homework' | 'register' | 'report'
     _liveHwByClass: {},
     _liveRegByClass: {},
+    _liveDeviceLocksByClass: {},
 
     _pollTimer: null,
 
@@ -84682,6 +84688,192 @@ body.theme-amoled-black #sheet label span {
       return base.toString();
     },
 
+    buildStudentReportPayload(s, c) {
+      if (!c) return null;
+      const va = ensureClassVirtualAtt(c);
+      const totalMax = Math.max(1, Number(c?.gradingConfig?.totalMaxScore || c?.maxScore || 20));
+      const studentsMap = {};
+      let sumFinals = 0, cntFinals = 0;
+
+      (c.students || []).forEach(st => {
+        const sidStr = String(st.id);
+        let finalScore = null, contScore = null, termScore = null, pracScore = null, pracMax = 0;
+        try {
+          if (window.CentralGradeEngine && typeof window.CentralGradeEngine.evaluateStudent === 'function') {
+            const ev = window.CentralGradeEngine.evaluateStudent(c, st);
+            if (ev) {
+              const rawFinal = ev.finalScore ?? ev.totalScore ?? ev.provisionalScore;
+              if (rawFinal !== null && rawFinal !== undefined && !isNaN(Number(rawFinal))) {
+                finalScore = Math.max(0, Math.min(totalMax, Math.round(Number(rawFinal) * 100) / 100));
+              }
+              if (ev.continuousScore !== null && ev.continuousScore !== undefined && !isNaN(Number(ev.continuousScore))) {
+                contScore = Math.round(Number(ev.continuousScore) * 100) / 100;
+              }
+              if (ev.finalExamScore !== null && ev.finalExamScore !== undefined && !isNaN(Number(ev.finalExamScore))) {
+                termScore = Math.round(Number(ev.finalExamScore) * 100) / 100;
+              }
+            }
+          }
+        } catch (_) {}
+
+        try {
+          if (window.CentralGradeEngine && typeof window.CentralGradeEngine.computePractical === 'function') {
+            const pr = window.CentralGradeEngine.computePractical(c, st);
+            if (pr && pr.maxScore > 0) {
+              pracMax = Number(pr.maxScore) || 0;
+              if (pr.score !== null && pr.score !== undefined && !isNaN(Number(pr.score))) {
+                pracScore = Math.round(Number(pr.score) * 100) / 100;
+              }
+            }
+          }
+        } catch (_) {}
+
+        if (finalScore !== null) { sumFinals += finalScore; cntFinals++; }
+
+        // Attendance summary
+        let pCnt = 0, aCnt = 0, lCnt = 0;
+        const absentDates = [];
+        const attObj = c.attendance || {};
+        Object.keys(attObj).sort().forEach(dIso => {
+          const rec = attObj[dIso]?.[st.id];
+          if (!rec) return;
+          if (rec.status === 'absent') { aCnt++; absentDates.push(fmtJalali(dIso)); }
+          else if (rec.status === 'late') { lCnt++; }
+          else if (rec.status === 'present') { pCnt++; }
+        });
+
+        // Behavior summary
+        const posArr = Array.isArray(st.behavior?.positives) ? st.behavior.positives : [];
+        const negArr = Array.isArray(st.behavior?.negatives) ? st.behavior.negatives : [];
+        const behItems = [
+          ...posArr.map(x => ({ t: '+', r: String(x.reason || x.note || 'مثبت').slice(0, 60), d: x.date ? fmtJalali(x.date) : '' })),
+          ...negArr.map(x => ({ t: '-', r: String(x.reason || x.note || 'منفی').slice(0, 60), d: x.date ? fmtJalali(x.date) : '' }))
+        ].slice(-6).reverse();
+
+        // Practical ticks
+        const pTicks = Array.isArray(st.practicalTicks) ? st.practicalTicks.length : 0;
+        const pTarget = Number(va.hw?.practicalTickTarget || 0);
+
+        // Grades list
+        const gradesList = (Array.isArray(st.grades) ? st.grades : [])
+          .filter(g => g && g.score !== undefined && g.score !== null && !isNaN(Number(g.score)))
+          .slice(-10)
+          .reverse()
+          .map(g => ({
+            t: String(g.title || (g.gradeType === 'term_exam' ? 'پایانی ترم' : 'ارزیابی مستمر')).slice(0, 48),
+            s: Math.round(Number(g.score) * 100) / 100,
+            m: Number(g.max || totalMax),
+            d: g.date ? fmtJalali(g.date) : ''
+          }));
+
+        if (c.termScores && c.termScores[st.id] !== undefined && c.termScores[st.id] !== null && c.termScores[st.id] !== '') {
+          const tsVal = Number(c.termScores[st.id]);
+          if (!isNaN(tsVal) && !gradesList.some(g => g.t.includes('پایانی'))) {
+            gradesList.unshift({ t: 'امتحان پایانی ترم', s: Math.round(tsVal * 100) / 100, m: Number(c.termExamInputMax || totalMax), d: '' });
+          }
+        }
+
+        studentsMap[sidStr] = {
+          n: formatLastFirstNameV1090(st),
+          finalScore,
+          maxScore: totalMax,
+          contScore,
+          termScore,
+          pracScore,
+          pracMax,
+          pracTicks: pTicks,
+          pracTarget: pTarget,
+          att: { p: pCnt, a: aCnt, l: lCnt, absentDates: absentDates.slice(-8) },
+          beh: { pos: posArr.length, neg: negArr.length, items: behItems },
+          grades: gradesList
+        };
+      });
+
+      const classAvg = cntFinals > 0 ? Math.max(0, Math.min(totalMax, Math.round((sumFinals / cntFinals) * 100) / 100)) : null;
+      return {
+        updatedAt: new Date().toISOString(),
+        termName: String((typeof db !== 'undefined' && db?.meta?.activeTermName) ? db.meta.activeTermName : 'ترم جاری'),
+        totalMax,
+        classAvg,
+        note: String(va.repNote || '').trim(),
+        students: studentsMap
+      };
+    },
+
+    getLiveDeviceLocks(c) {
+      const va = ensureClassVirtualAtt(c);
+      return this._liveDeviceLocksByClass[va.classCode] || [];
+    },
+
+    async fetchDeviceLocksFromSupabase(c, silent = false) {
+      const va = ensureClassVirtualAtt(c);
+      try {
+        const url = `${SB_URL}/rest/v1/virtual_student_devices?class_code=eq.${encodeURIComponent(va.classCode)}&order=locked_at.desc`;
+        const res = await fetch(url, { headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        this._liveDeviceLocksByClass[va.classCode] = Array.isArray(rows) ? rows : [];
+        if (!silent && typeof toast === 'function') toast(`📱 لیست گوشی‌های متصل‌شده بروزرسانی شد (${toFa(this._liveDeviceLocksByClass[va.classCode].length)} نفر).`);
+        return this._liveDeviceLocksByClass[va.classCode];
+      } catch (_) {
+        if (!silent && typeof toast === 'function') toast('⚠️ دریافت لیست قفل گوشی‌ها ناموفق بود (مطمئن شوید کد SQL جدول قفل گوشی را در Supabase اجرا کرده‌اید).');
+        return this.getLiveDeviceLocks(c);
+      }
+    },
+
+    async unlockStudentDevice(studentId) {
+      const { c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      try {
+        const url = `${SB_URL}/rest/v1/virtual_student_devices?class_code=eq.${encodeURIComponent(va.classCode)}&student_id=eq.${encodeURIComponent(String(studentId))}`;
+        const res = await fetch(url, { method: 'DELETE', headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        this._liveDeviceLocksByClass[va.classCode] = this.getLiveDeviceLocks(c).filter(x => String(x.student_id) !== String(studentId));
+        this.renderModal(true);
+        if (typeof toast === 'function') toast('🔓 قفل گوشی این دانش‌آموز آزاد شد؛ می‌تواند با گوشی جدید وارد شود.');
+      } catch (_) {
+        if (typeof toast === 'function') toast('⚠️ خطا در آزادسازی قفل گوشی.');
+      }
+    },
+
+    async unlockAllDevices() {
+      const { c } = this.getContext();
+      if (!c) return;
+      if (!confirm('قفل گوشی تمام دانش‌آموزان این کلاس آزاد شود؟')) return;
+      const va = ensureClassVirtualAtt(c);
+      try {
+        const url = `${SB_URL}/rest/v1/virtual_student_devices?class_code=eq.${encodeURIComponent(va.classCode)}`;
+        const res = await fetch(url, { method: 'DELETE', headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        this._liveDeviceLocksByClass[va.classCode] = [];
+        this.renderModal(true);
+        if (typeof toast === 'function') toast('🔓 قفل گوشی تمام دانش‌آموزان این کلاس آزاد شد.');
+      } catch (_) {
+        if (typeof toast === 'function') toast('⚠️ خطا در آزادسازی قفل‌ها.');
+      }
+    },
+
+    updateReportNote(val) {
+      const { c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      va.repNote = String(val || '').slice(0, 300);
+      persistPhoneSafe();
+    },
+
+    async publishReportNow() {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const va = ensureClassVirtualAtt(c);
+      va.repIsOpen = true;
+      persistPhoneSafe();
+      const ok = await this.publishConfigToSupabase(s, c, true);
+      if (ok && typeof toast === 'function') toast('✅ آخرین نمرات، غیبت‌ها و وضعیت کلاس روی گزارش تصویری بروزرسانی شد.');
+      else if (!ok && typeof toast === 'function') toast('⚠️ خطا در ارسال گزارش به سرور (کد SQL ستون‌های گزارش را بررسی کنید).');
+      this.renderModal(true);
+    },
+
     async publishConfigToSupabase(s, c, silent = false) {
       const va = ensureClassVirtualAtt(c);
       const orderedStudents = sortStudentsFaLastFirst(c.students || []);
@@ -84699,10 +84891,13 @@ body.theme-amoled-black #sheet label span {
         class_name: c?.name || 'کلاس',
         subject: c?.subject || '',
         is_open: !!va.attIsOpen,
-        active_mode: va.attIsOpen ? 'attendance' : va.hwIsOpen ? 'homework' : va.regIsOpen ? 'register' : 'closed',
+        active_mode: va.attIsOpen ? 'attendance' : va.hwIsOpen ? 'homework' : va.regIsOpen ? 'register' : va.repIsOpen ? 'report' : 'closed',
         att_is_open: !!va.attIsOpen,
         hw_is_open: !!va.hwIsOpen,
         reg_is_open: !!va.regIsOpen,
+        rep_is_open: !!va.repIsOpen,
+        rep_note: String(va.repNote || '').trim(),
+        rep_payload: va.repIsOpen ? this.buildStudentReportPayload(s, c) : null,
         att_start_at: va.attSchedule?.startAt || null,
         att_end_at: va.attSchedule?.endAt || null,
         hw_start_at: va.hwSchedule?.startAt || null,
@@ -84898,12 +85093,13 @@ body.theme-amoled-black #sheet label span {
     },
 
     switchTab(tab) {
-      this.activeTab = (tab === 'homework' || tab === 'register') ? tab : 'attendance';
+      this.activeTab = (tab === 'homework' || tab === 'register' || tab === 'report') ? tab : 'attendance';
       const { c } = this.getContext();
       this.renderModal(false);
       if (c) {
         if (this.activeTab === 'homework') this.fetchHomeworkSubmissionsFromSupabase(c, true).then(() => this.renderModal(true));
         else if (this.activeTab === 'register') this.fetchRegistrationsFromSupabase(c, true).then(() => this.renderModal(true));
+        else if (this.activeTab === 'report') this.fetchDeviceLocksFromSupabase(c, true).then(() => this.renderModal(true));
         else this.fetchLiveLogsFromSupabase(c, this.selectedDate, true).then(() => this.renderModal(true));
       }
     },
@@ -84923,6 +85119,9 @@ body.theme-amoled-black #sheet label span {
       } else if (section === 'reg') {
         va.regIsOpen = !va.regIsOpen;
         msg = va.regIsOpen ? '🟢 وضعیت تغییر کرد: لینک «ثبت‌نام آنلاین» باز شد.' : '🔴 وضعیت تغییر کرد: لینک «ثبت‌نام آنلاین» بسته شد.';
+      } else if (section === 'rep') {
+        va.repIsOpen = !va.repIsOpen;
+        msg = va.repIsOpen ? '🟢 وضعیت تغییر کرد: لینک «گزارش تصویری دانش‌آموز» باز و همگام شد.' : '🔴 وضعیت تغییر کرد: لینک «گزارش تصویری دانش‌آموز» بسته شد.';
       }
       persistPhoneSafe();
       this.renderModal(true);
@@ -85668,6 +85867,7 @@ body.theme-amoled-black #sheet label span {
           <button type="button" class="btn btn-sm ${this.activeTab === 'attendance' ? 'primary' : 'soft'}" onclick="V1050VirtualAttendance.switchTab('attendance')">✋ حضور ${va.attIsOpen ? '🟢' : '🔴'}</button>
           <button type="button" class="btn btn-sm ${this.activeTab === 'homework' ? 'primary' : 'soft'}" onclick="V1050VirtualAttendance.switchTab('homework')">📸 تکلیف ${va.hwIsOpen ? '🟢' : '🔴'}</button>
           <button type="button" class="btn btn-sm ${this.activeTab === 'register' ? 'primary' : 'soft'}" onclick="V1050VirtualAttendance.switchTab('register')">🎓 ثبت‌نام ${va.regIsOpen ? '🟢' : '🔴'}</button>
+          <button type="button" class="btn btn-sm ${this.activeTab === 'report' ? 'primary' : 'soft'}" onclick="V1050VirtualAttendance.switchTab('report')">📊 گزارش ${va.repIsOpen ? '🟢' : '🔴'}</button>
         </div>
       `;
 
@@ -85975,6 +86175,54 @@ body.theme-amoled-black #sheet label span {
         `;
       }
 
+      if (this.activeTab === 'report') {
+        const repLink = this.buildShareLink(s, c, 'rep');
+        const locks = this.getLiveDeviceLocks(c);
+        const lockRowsHtml = locks.map((lk, idx) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;background:var(--card)">
+            <div>
+              <b style="font-size:12px">${toFa(idx + 1)}. ${esc(lk.student_name || lk.student_id)}</b>
+              <div style="font-size:10.5px;color:var(--muted)">📱 شناسه گوشی: <span dir="ltr">${esc(String(lk.device_id || '').slice(0, 12))}</span></div>
+            </div>
+            <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.unlockStudentDevice('${esc(lk.student_id)}')">🔓 آزادسازی</button>
+          </div>
+        `).join('') || '<div style="text-align:center;padding:14px;color:var(--muted);font-size:12px">هنوز هیچ دانش‌آموزی با گوشی خود وارد گزارش نشده است.</div>';
+
+        tabBodyHtml = `
+          <div class="v1050-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+              <b style="font-size:12px;color:var(--primary)">📊 لینک ثابت گزارش تصویری دانش‌آموز (${esc(fullTitle)})</b>
+              <button type="button" class="btn btn-sm ${va.repIsOpen ? 'green' : 'danger'}" onclick="V1050VirtualAttendance.toggleSectionOpen('rep')">
+                ${va.repIsOpen ? '🟢 باز است (لمس برای بستن)' : '🔴 بسته است (لمس برای باز کردن)'}
+              </button>
+            </div>
+            <div class="v1050-link-pill"><span>${esc(repLink)}</span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+              <button type="button" class="btn primary btn-sm" style="flex:1" onclick="V1050VirtualAttendance.copyLink('rep')">📋 کپی لینک گزارش</button>
+              <button type="button" class="btn gray btn-sm" onclick="window.open('${esc(repLink)}','_blank')">👁️ پیش‌نمایش</button>
+            </div>
+            <div style="font-size:11px;color:var(--muted);line-height:1.7;margin-bottom:8px">
+              🔒 <b>قفل اختصاصی گوشی:</b> هر دانش‌آموز فقط با گوشی خودش می‌تواند کارنامه‌اش را ببیند و نامش به همان گوشی قفل می‌شود. ظاهر گزارش هم خودکار با پوسته فعلی شما هماهنگ است.
+            </div>
+            <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:4px">💬 پیام کوتاه معلم بالای کارنامه (اختیاری):</label>
+            <input type="text" value="${esc(va.repNote || '')}" placeholder="مثلاً: مهلت تحویل کار عملی تا شنبه است..." onchange="V1050VirtualAttendance.updateReportNote(this.value)" style="margin-bottom:8px">
+            <button type="button" class="btn soft btn-sm" style="width:100%" onclick="V1050VirtualAttendance.publishReportNow()">🔄 بروزرسانی آخرین نمرات و غیبت‌ها روی ابر</button>
+          </div>
+
+          <div class="v1050-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+              <div style="display:flex;align-items:center;gap:6px">
+                <b style="font-size:12px;color:var(--primary)">📱 گوشی‌های متصل‌شده (قفل دوطرفه)</b>
+                <span class="chip" style="font-size:10.5px;font-weight:900">${toFa(locks.length)} نفر</span>
+              </div>
+              <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.fetchDeviceLocksFromSupabase(V1050VirtualAttendance.getContext().c, false).then(()=>V1050VirtualAttendance.renderModal(true))">🔄 بروزرسانی لیست</button>
+            </div>
+            <div style="max-height:220px;overflow-y:auto">${lockRowsHtml}</div>
+            ${locks.length > 0 ? `<button type="button" class="btn danger btn-sm" style="width:100%;margin-top:8px" onclick="V1050VirtualAttendance.unlockAllDevices()">🔓 آزادسازی قفل همه دانش‌آموزان کلاس</button>` : ''}
+          </div>
+        `;
+      }
+
       openModal(hdr + tabsHtml + tabBodyHtml);
       if (preserveScroll && sheetEl) {
         requestAnimationFrame(() => { sheetEl.scrollTop = prevScrollTop; });
@@ -85994,7 +86242,7 @@ body.theme-amoled-black #sheet label span {
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v11.2.1: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v11.3.0: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -86054,7 +86302,7 @@ body.theme-amoled-black #sheet label span {
 
 
 <style id="v1100FrozenTermsStyles">
-/* ==================== v11.2.1: استایل حالت فریز‌شده (فقط خواندنی — بدون ویرایش و بدون PDF) ==================== */
+/* ==================== v11.3.0: استایل حالت فریز‌شده (فقط خواندنی — بدون ویرایش و بدون PDF) ==================== */
 #v1100FrozenBanner {
   display: none;
   position: sticky;
@@ -86131,7 +86379,7 @@ body.v1100-frozen-mode #globalSearch {
 </style>
 
 <script id="v1100FrozenTermsEngine">
-/* ==================== v11.2.1: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v11.3.0: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -86362,7 +86610,7 @@ body.v1100-frozen-mode #globalSearch {
       window.__V1100_FROZEN_ACTIVE = false;
       document.body.classList.remove('v1100-frozen-mode');
       if (typeof renderAll === 'function') renderAll();
-      if (typeof showView === 'function') showView('terms');
+      if (typeof showView === 'function') showView('termsView');
       if (typeof toast === 'function') toast('✅ به ترم فعال بازگشتید.');
     },
 
@@ -86434,6 +86682,307 @@ body.v1100-frozen-mode #globalSearch {
   window.V1100FrozenTerms = V1100FrozenTerms;
   window.buildLightweightFrozenSchools = buildLightweightFrozenSchools;
   window.resetActiveSchoolsForNextTerm = resetActiveSchoolsForNextTerm;
+})();
+</script>
+
+
+<style id="v1130DarkThemeMasterTokens">
+/* ==================== v11.3.0: تاریخ کسری شمسی گوشه بالا-چپ کارت ساعت ==================== */
+#jarvisCommandDeck {
+  position: relative !important;
+}
+.v1130-frac-date-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 6;
+  min-width: 44px;
+  padding: 6px 9px;
+  border-radius: 14px;
+  background: rgba(255, 247, 237, 0.92);
+  border: 1.5px solid rgba(234, 88, 12, 0.34);
+  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.12);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: auto;
+  transition: transform 0.2s ease;
+}
+.v1130-frac-date-badge:active {
+  transform: scale(0.95);
+}
+.v1130-frac-day,
+.v1130-frac-month {
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.15;
+  color: #9A3412;
+  letter-spacing: 0.2px;
+}
+.v1130-frac-bar {
+  width: 24px;
+  height: 2px;
+  border-radius: 99px;
+  background: #EA580C;
+  display: block;
+  margin: 1px 0;
+}
+body.theme-copper-chronograph .v1130-frac-date-badge {
+  background: rgba(38, 27, 19, 0.92);
+  border-color: rgba(217, 119, 6, 0.55);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+body.theme-copper-chronograph .v1130-frac-day,
+body.theme-copper-chronograph .v1130-frac-month {
+  color: #FDE68A;
+}
+body.theme-copper-chronograph .v1130-frac-bar {
+  background: #F59E0B;
+}
+body.theme-amoled-black .v1130-frac-date-badge {
+  background: rgba(18, 18, 22, 0.94);
+  border-color: rgba(249, 115, 22, 0.52);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+}
+body.theme-amoled-black .v1130-frac-day,
+body.theme-amoled-black .v1130-frac-month {
+  color: #FDBA74;
+}
+body.theme-amoled-black .v1130-frac-bar {
+  background: #F97316;
+}
+
+/* ==================== v11.3.0: اصلاح ریشه‌ای و همیشگی متغیرهای حالت تاریک ==================== */
+body.theme-amoled-black {
+  --primary-light: #1F1712 !important;
+  --panel: #141418 !important;
+  --bg-panel: #141418 !important;
+  --card: #101014 !important;
+  --bg-card: #101014 !important;
+  --border: #2A2A32 !important;
+  --border-subtle: #22222A !important;
+  --success-bg: #0E291A !important;
+  --danger-bg: #2D1316 !important;
+}
+body.theme-copper-chronograph {
+  --primary-light: #2A1E15 !important;
+  --panel: #1E1712 !important;
+  --bg-panel: #1E1712 !important;
+  --card: #18120E !important;
+  --bg-card: #18120E !important;
+  --border: #3D2C1F !important;
+  --border-subtle: #312318 !important;
+  --success-bg: #132A1C !important;
+  --danger-bg: #321619 !important;
+}
+
+/* دکمه‌های نرم (.btn.soft) و برچسب-دکمه‌ها (label.btn.soft) در هر دو پوسته تاریک */
+body.theme-amoled-black .btn.soft,
+body.theme-amoled-black label.btn.soft,
+body.theme-amoled-black a.btn.soft,
+body.theme-amoled-black #sheet .btn.soft,
+body.theme-amoled-black #sheet label.btn.soft {
+  background: #211913 !important;
+  border: 1px solid rgba(249, 115, 22, 0.42) !important;
+  color: #FDBA74 !important;
+  box-shadow: none !important;
+}
+body.theme-copper-chronograph .btn.soft,
+body.theme-copper-chronograph label.btn.soft,
+body.theme-copper-chronograph a.btn.soft,
+body.theme-copper-chronograph #sheet .btn.soft,
+body.theme-copper-chronograph #sheet label.btn.soft {
+  background: #2A1E15 !important;
+  border: 1px solid rgba(217, 119, 6, 0.48) !important;
+  color: #FDE68A !important;
+  box-shadow: none !important;
+}
+
+body.theme-amoled-black .btn.gray,
+body.theme-amoled-black label.btn.gray,
+body.theme-amoled-black #sheet .btn.gray,
+body.theme-amoled-black #sheet label.btn.gray {
+  background: #1B1B22 !important;
+  border: 1px solid #32323D !important;
+  color: #E7E5E4 !important;
+}
+body.theme-copper-chronograph .btn.gray,
+body.theme-copper-chronograph label.btn.gray,
+body.theme-copper-chronograph #sheet .btn.gray,
+body.theme-copper-chronograph #sheet label.btn.gray {
+  background: #261D17 !important;
+  border: 1px solid #443225 !important;
+  color: #F5EFEA !important;
+}
+
+body.theme-amoled-black .chip,
+body.theme-amoled-black #sheet .chip {
+  background: #1C1714 !important;
+  border-color: rgba(249, 115, 22, 0.34) !important;
+  color: #FED7AA !important;
+}
+body.theme-copper-chronograph .chip,
+body.theme-copper-chronograph #sheet .chip {
+  background: #281E17 !important;
+  border-color: rgba(217, 119, 6, 0.4) !important;
+  color: #FDE68A !important;
+}
+
+body.theme-amoled-black .sheethead .close,
+body.theme-copper-chronograph .sheethead .close {
+  background: #231C17 !important;
+  border: 1px solid rgba(249, 115, 22, 0.42) !important;
+  color: #FDBA74 !important;
+}
+
+/* استایل دکمه بازگشت پله‌ای در پنجره‌های تودرتو */
+#sheet .sheethead .close.v1130-back-btn {
+  font-size: 16px !important;
+  font-weight: 900 !important;
+}
+</style>
+
+<script id="v1130CoreEnhancements">
+(function() {
+  'use strict';
+
+  function toFaDigitsV1130(v) {
+    const map = '۰۱۲۳۴۵۶۷۸۹';
+    return String(v ?? '').replace(/\d/g, d => map[+d]);
+  }
+
+  // ==================== ۱. به‌روزرسانی خودکار تاریخ کسری شمسی ====================
+  function computeJalaliDayMonthV1130(dateObj) {
+    const d = dateObj instanceof Date ? dateObj : new Date();
+    try {
+      const parts = new Intl.DateTimeFormat('en-US-u-ca-persian', { day: 'numeric', month: 'numeric' }).formatToParts(d);
+      const dayPart = parts.find(p => p.type === 'day')?.value || '';
+      const monthPart = parts.find(p => p.type === 'month')?.value || '';
+      if (dayPart && monthPart) {
+        return { day: toFaDigitsV1130(dayPart), month: toFaDigitsV1130(monthPart), rawDay: Number(dayPart), rawMonth: Number(monthPart) };
+      }
+    } catch (_) {}
+    try {
+      const s = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'numeric' }).format(d);
+      const nums = s.match(/[۰-۹0-9]+/g) || [];
+      if (nums.length >= 2) return { day: toFaDigitsV1130(nums[1]), month: toFaDigitsV1130(nums[0]), rawDay: 0, rawMonth: 0 };
+    } catch (_) {}
+    return { day: toFaDigitsV1130(d.getDate()), month: toFaDigitsV1130(d.getMonth() + 1), rawDay: d.getDate(), rawMonth: d.getMonth() + 1 };
+  }
+
+  function updateFractionalJalaliDateV1130() {
+    const dayEl = document.getElementById('v1130FracDay');
+    const monthEl = document.getElementById('v1130FracMonth');
+    if (!dayEl || !monthEl) return;
+    const jm = computeJalaliDayMonthV1130(new Date());
+    dayEl.textContent = jm.day;
+    monthEl.textContent = jm.month;
+  }
+
+  window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
+  window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', updateFractionalJalaliDateV1130);
+  } else {
+    updateFractionalJalaliDateV1130();
+  }
+  setInterval(updateFractionalJalaliDateV1130, 60000);
+
+  // ==================== ۲. پشته هوشمند بازگشت پنجره‌ها + حذف دکمه «بستن» تکراری ====================
+  window._v1130ModalStack = window._v1130ModalStack || [];
+
+  function extractSheetTitleV1130(sheetEl) {
+    const h2 = sheetEl?.querySelector('.sheethead h2');
+    return h2 ? String(h2.textContent || '').trim() : '';
+  }
+
+  function decorateModalLayerV1130(sheetEl) {
+    if (!sheetEl) return;
+    const closeBtn = sheetEl.querySelector('.sheethead button.close');
+    const stackLen = window._v1130ModalStack.length;
+    if (closeBtn) {
+      if (stackLen > 0) {
+        closeBtn.textContent = '→';
+        closeBtn.title = 'بازگشت به پنجره قبلی';
+        closeBtn.classList.add('v1130-back-btn');
+      } else {
+        closeBtn.textContent = '×';
+        closeBtn.title = 'بستن';
+        closeBtn.classList.remove('v1130-back-btn');
+      }
+      // حذف دکمه‌های «بستن» تکراری ته پنجره‌هایی که همین الان × بالا دارند (بدون دست زدن به «انصراف» یا فرم‌های ذخیره)
+      const btns = Array.from(sheetEl.querySelectorAll('button'));
+      btns.forEach(b => {
+        if (b === closeBtn) return;
+        const txt = String(b.textContent || '').trim();
+        const oc = String(b.getAttribute('onclick') || '').trim();
+        if ((txt === 'بستن' || txt === 'بستن و بازگشت') && /^closeModal\s*\(\s*\)\s*;?$/.test(oc)) {
+          const parent = b.parentElement;
+          b.remove();
+          if (parent && parent.classList.contains('formactions') && parent.children.length === 0) {
+            parent.remove();
+          }
+        }
+      });
+    }
+  }
+
+  if (typeof window.openModal === 'function' && !window.__v1130ModalStackHooked) {
+    window.__v1130ModalStackHooked = true;
+    const _origOpenModal = window.openModal;
+    const _origCloseModal = window.closeModal;
+
+    window.openModal = function(h, opts) {
+      const m = document.getElementById('modal');
+      const s = document.getElementById('sheet');
+      const options = (opts && typeof opts === 'object') ? opts : {};
+      if (m && s) {
+        if (!m.classList.contains('show') || options.resetStack) {
+          window._v1130ModalStack = [];
+        } else if (!options.replace) {
+          const curTitle = extractSheetTitleV1130(s);
+          const tmp = document.createElement('div');
+          tmp.innerHTML = String(h || '');
+          const nextTitle = extractSheetTitleV1130(tmp);
+          // اگر پنجره جدید عنوان متفاوتی دارد (پنجره تودرتو)، قبلی را در پشته ذخیره کن
+          if (s.innerHTML.trim() && (!nextTitle || nextTitle !== curTitle)) {
+            window._v1130ModalStack.push({
+              html: s.innerHTML,
+              scrollTop: s.scrollTop || 0,
+              title: curTitle
+            });
+            if (window._v1130ModalStack.length > 10) window._v1130ModalStack.shift();
+          }
+        }
+      }
+      const res = _origOpenModal.call(this, h);
+      if (s) decorateModalLayerV1130(s);
+      return res;
+    };
+
+    window.closeModal = function(forceAll) {
+      const m = document.getElementById('modal');
+      const s = document.getElementById('sheet');
+      if (!forceAll && m && s && m.classList.contains('show') && window._v1130ModalStack.length > 0) {
+        const prev = window._v1130ModalStack.pop();
+        s.innerHTML = prev.html;
+        decorateModalLayerV1130(s);
+        requestAnimationFrame(() => { s.scrollTop = prev.scrollTop || 0; });
+        return;
+      }
+      window._v1130ModalStack = [];
+      return _origCloseModal.call(this);
+    };
+
+    try { openModal = window.openModal; closeModal = window.closeModal; } catch (_) {}
+  }
 })();
 </script>
 

@@ -204,7 +204,7 @@
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   
-    /* v11.2.1: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
+    /* v11.3.0: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
     :root, body.theme-classic-orange, body.theme-cyber-orange {
       --t-bg: #FFF7ED;
       --t-card: #FFFFFF;
@@ -380,6 +380,30 @@
     }
     .cd-num { display: block; font-size: 20px; font-weight: 900; color: var(--t-accent); line-height: 1.2; font-variant-numeric: tabular-nums; }
     .cd-lbl { display: block; font-size: 10px; font-weight: 800; color: var(--t-muted); margin-top: 2px; }
+  
+    /* v11.3.0: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
+    .hero.rep-mode { background: linear-gradient(135deg, var(--t-primary), var(--t-primary2)); }
+    .rep-card { background: var(--t-card); border: 1.5px solid var(--t-border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
+    .rep-note-banner { background: var(--t-soft); border: 1.5px dashed var(--t-primary); border-radius: 14px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--t-text); margin-bottom: 12px; line-height: 1.8; }
+    .rep-ring-wrap { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .rep-ring-box { position: relative; width: 108px; height: 108px; flex: 0 0 108px; margin: auto; }
+    .rep-ring-box svg { width: 108px; height: 108px; transform: rotate(-90deg); }
+    .rep-ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .rep-ring-val { font-size: 22px; font-weight: 900; color: var(--t-primary); line-height: 1.1; direction: ltr; }
+    .rep-ring-max { font-size: 10.5px; font-weight: 700; color: var(--t-muted); }
+    .rep-kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+    .rep-kpi { background: var(--t-soft); border: 1px solid var(--t-border); border-radius: 14px; padding: 10px 11px; }
+    .rep-kpi-lbl { font-size: 11px; color: var(--t-muted); font-weight: 700; margin-bottom: 4px; }
+    .rep-kpi-val { font-size: 15px; font-weight: 900; color: var(--t-text); }
+    .rep-kpi-sub { font-size: 10.5px; color: var(--t-muted); margin-top: 3px; line-height: 1.6; }
+    .rep-list-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 10px; border: 1px solid var(--t-border); margin-bottom: 6px; font-size: 12px; }
+    .rep-badge-ok { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; background: rgba(22, 163, 74, 0.14); color: #16A34A; }
+    .rep-badge-warn { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; background: rgba(234, 88, 12, 0.14); color: var(--t-primary); }
+    .rep-lock-pill { font-size: 11px; font-weight: 700; color: var(--t-muted); background: var(--t-soft); border: 1px solid var(--t-border); border-radius: 12px; padding: 8px 10px; margin-bottom: 10px; line-height: 1.7; text-align: center; }
+    @media print {
+      .no-print-rep { display: none !important; }
+      body { background: #fff !important; color: #111 !important; }
+    }
   </style>
 </head>
 <body>
@@ -504,6 +528,21 @@
       </div>
 
       <!-- رسید موفقیت -->
+      
+      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v11.3.0) -->
+      <div id="repSection" class="hidden">
+        <div id="repPickerBox">
+          <div class="rep-lock-pill">🔒 <b>قفل اختصاصی گوشی فعال است:</b> پس از انتخاب نام خود، این گوشی به پرونده شما متصل می‌شود و دیگران با گوشی دیگر نمی‌توانند گزارش شما را ببینند.</div>
+          <label class="field-lbl" for="repSearchInp">نام خانوادگی یا نام خود را جستجو و انتخاب کنید:</label>
+          <input id="repSearchInp" type="search" class="inp" placeholder="جستجو با فامیل یا نام..." autocomplete="off">
+          <div id="repRosterList" class="roster-list" style="margin-top:8px"></div>
+          <div id="repSelectedBanner" class="selected-banner hidden"></div>
+          <button id="repEnterBtn" type="button" class="btn-main" disabled style="margin-top:10px">📊 مشاهده گزارش تصویری من</button>
+          <div id="repLockError" class="status-bar status-closed hidden" style="margin-top:10px"></div>
+        </div>
+        <div id="repCardWrap" class="hidden"></div>
+      </div>
+
       <div id="receiptBox" class="receipt hidden">
         <div style="font-size:34px;margin-bottom:4px">✅</div>
         <h2 id="receiptTitle">اطلاعات شما با موفقیت ثبت شد</h2>
@@ -515,7 +554,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۱.۲.۱</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۱.۳.۰</div>
   </div>
 
 <script>
@@ -692,6 +731,9 @@
     att_is_open: null,
     hw_is_open: null,
     reg_is_open: null,
+    rep_is_open: false,
+    rep_note: '',
+    rep_payload: null,
     att_start_at: null,
     att_end_at: null,
     hw_start_at: null,
@@ -803,6 +845,9 @@
             att_is_open: typeof r.att_is_open === 'boolean' ? r.att_is_open : (r.active_mode === 'attendance' || r.is_open === true),
             hw_is_open: typeof r.hw_is_open === 'boolean' ? r.hw_is_open : (r.active_mode === 'homework'),
             reg_is_open: typeof r.reg_is_open === 'boolean' ? r.reg_is_open : (r.active_mode === 'register'),
+            rep_is_open: !!r.rep_is_open,
+            rep_note: r.rep_note || '',
+            rep_payload: r.rep_payload || null,
             att_start_at: r.att_start_at || r.schedule_start_at || null,
             att_end_at: r.att_end_at || r.schedule_end_at || null,
             hw_start_at: r.hw_start_at || null,
@@ -818,7 +863,7 @@
             roster: Array.isArray(r.roster) ? r.roster : []
           };
           onlineMode = true;
-          // v11.2.1: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
+          // v11.3.0: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
@@ -960,6 +1005,9 @@
     if (linkModeParam === 'reg') {
       return { target: 'register', isOpen: !!formConfig.reg_is_open, startAt: null, endAt: null };
     }
+    if (linkModeParam === 'rep') {
+      return { target: 'report', isOpen: !!formConfig.rep_is_open, startAt: null, endAt: null };
+    }
     // سازگاری با لینک‌های قدیمی بدون پارامتر m
     const m = formConfig.active_mode || (formConfig.is_open ? 'attendance' : 'closed');
     if (m === 'attendance') return { target: 'attendance', isOpen: true, startAt: formConfig.att_start_at, endAt: formConfig.att_end_at };
@@ -986,14 +1034,16 @@
     const eff = resolveEffectiveMode();
     const todayIso = getTodayIso();
 
-    $('heroBox').classList.remove('hw-mode', 'reg-mode');
+    $('heroBox').classList.remove('hw-mode', 'reg-mode', 'rep-mode');
+    if ($('repSection')) $('repSection').classList.add('hidden');
     $('closedBox').classList.add('hidden');
     $('timerBanner').classList.add('hidden');
 
     if (eff.target === 'homework') $('heroBox').classList.add('hw-mode');
     if (eff.target === 'register') $('heroBox').classList.add('reg-mode');
+    if (eff.target === 'report') $('heroBox').classList.add('rep-mode');
 
-    const sectionTitle = eff.target === 'attendance' ? 'حضور و غیاب' : eff.target === 'homework' ? 'ارسال تکلیف' : eff.target === 'register' ? 'ثبت‌نام آنلاین' : 'فرم کلاس';
+    const sectionTitle = eff.target === 'attendance' ? 'حضور و غیاب' : eff.target === 'homework' ? 'ارسال تکلیف' : eff.target === 'register' ? 'ثبت‌نام آنلاین' : eff.target === 'report' ? 'گزارش تصویری دانش‌آموز' : 'فرم کلاس';
 
     if (!eff.isOpen || eff.target === 'closed') {
       $('statusBar').className = 'status-bar status-closed';
@@ -1038,6 +1088,17 @@
         if (s2.state === 'after') { clearInterval(scheduleTickHandle); location.reload(); }
         else $('timerBanner').textContent = `⏳ مهلت باقی‌مانده تا بسته شدن (${fmtJalaliDateTime(eff.endAt)}): ${fmtRemain(s2.remainMs)}`;
       }, 1000);
+    }
+
+    if (eff.target === 'report') {
+      $('statusBar').className = 'status-bar status-open';
+      $('statusBar').textContent = '📊 گزارش تصویری وضعیت تحصیلی و انضباطی دانش‌آموز';
+      if ($('attSection')) $('attSection').classList.add('hidden');
+      if ($('hwSection')) $('hwSection').classList.add('hidden');
+      if ($('regSection')) $('regSection').classList.add('hidden');
+      $('repSection').classList.remove('hidden');
+      initStudentReportFlow();
+      return;
     }
 
     if (eff.target === 'register') {
@@ -1313,6 +1374,229 @@
 
   loadConfig();
 })();
+
+  // ==================== v11.3.0: گزارش تصویری دانش‌آموز + قفل دوطرفه گوشی ====================
+  let repSelectedStudent = null;
+
+  function renderRepRoster(q) {
+    const listEl = $('repRosterList');
+    if (!listEl) return;
+    const nq = normFaSearch(q || '');
+    const roster = (formConfig.roster || []).filter(st => !nq || normFaSearch(st.n).includes(nq));
+    if (!roster.length) {
+      listEl.innerHTML = '<div style="text-align:center;padding:12px;color:var(--t-muted);font-size:12px">نامی با این عبارت پیدا نشد.</div>';
+      return;
+    }
+    listEl.innerHTML = roster.map(st => {
+      const active = repSelectedStudent && String(repSelectedStudent.id) === String(st.id);
+      return `<button type="button" class="roster-item${active ? ' active' : ''}" data-sid="${String(st.id).replace(/"/g, '&quot;')}">${st.n}</button>`;
+    }).join('');
+    listEl.querySelectorAll('.roster-item').forEach(btn => {
+      btn.onclick = () => {
+        const sid = btn.getAttribute('data-sid');
+        repSelectedStudent = (formConfig.roster || []).find(x => String(x.id) === String(sid)) || null;
+        renderRepRoster($('repSearchInp')?.value || '');
+        if (repSelectedStudent) {
+          $('repSelectedBanner').classList.remove('hidden');
+          $('repSelectedBanner').textContent = '👤 انتخاب‌شده: ' + repSelectedStudent.n;
+          $('repEnterBtn').disabled = false;
+          $('repLockError').classList.add('hidden');
+        }
+      };
+    });
+  }
+
+  function renderStudentReportCard(studentId, studentName) {
+    const payload = formConfig.rep_payload;
+    const wrap = $('repCardWrap');
+    $('repPickerBox').classList.add('hidden');
+    wrap.classList.remove('hidden');
+
+    if (!payload || !payload.students) {
+      wrap.innerHTML = '<div class="rep-card" style="text-align:center;padding:20px"><b>هنوز داده‌های گزارش توسط معلم بروزرسانی نشده است.</b></div>';
+      return;
+    }
+    const rec = payload.students[String(studentId)];
+    if (!rec) {
+      wrap.innerHTML = `<div class="rep-card" style="text-align:center;padding:20px"><b>اطلاعاتی برای «${studentName}» در آخرین بروزرسانی ثبت نشده است.</b></div>`;
+      return;
+    }
+
+    const maxS = Number(rec.maxScore || payload.totalMax || 20);
+    const hasFinal = rec.finalScore !== null && rec.finalScore !== undefined && !isNaN(Number(rec.finalScore));
+    const pct = hasFinal ? Math.max(0, Math.min(100, (Number(rec.finalScore) / maxS) * 100)) : 0;
+    const radius = 44;
+    const circ = 2 * Math.PI * radius;
+    const dashOff = circ - (pct / 100) * circ;
+    const statusLbl = !hasFinal ? 'در انتظار ثبت نمره' : pct >= 85 ? '🌟 عالی و درخشان' : pct >= 70 ? '✅ خوب و قابل قبول' : '📌 نیازمند تلاش بیشتر';
+    const noteText = String(formConfig.rep_note || payload.note || '').trim();
+
+    const gradesHtml = (rec.grades && rec.grades.length)
+      ? rec.grades.map(g => `<div class="rep-list-item"><div><b>${g.t}</b>${g.d ? `<div style="font-size:10.5px;color:var(--t-muted)">📅 ${g.d}</div>` : ''}</div><b style="color:var(--t-primary);direction:ltr">${toFa(g.s)} / ${toFa(g.m)}</b></div>`).join('')
+      : '<div style="font-size:12px;color:var(--t-muted);text-align:center;padding:8px">هنوز نمره امتحانی ثبت نشده است.</div>';
+
+    const behHtml = (rec.beh?.items && rec.beh.items.length)
+      ? rec.beh.items.map(b => `<div class="rep-list-item"><span>${b.t === '+' ? '🟢' : '🔴'} ${b.r}</span><span style="font-size:10.5px;color:var(--t-muted)">${b.d || ''}</span></div>`).join('')
+      : '<div style="font-size:12px;color:var(--t-muted);text-align:center;padding:8px">مورد انضباطی ثبت نشده است.</div>';
+
+    const absText = (rec.att?.absentDates && rec.att.absentDates.length)
+      ? `تاریخ غیبت‌ها: ${rec.att.absentDates.join(' ، ')}`
+      : 'بدون غیبت ثبت‌شده 👏';
+
+    wrap.innerHTML = `
+      ${noteText ? `<div class="rep-note-banner">💬 پیام معلم: ${noteText}</div>` : ''}
+
+      <div class="rep-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px">
+          <div>
+            <div style="font-size:16px;font-weight:900;color:var(--t-text)">👤 ${rec.n || studentName}</div>
+            <div style="font-size:11.5px;color:var(--t-muted);margin-top:2px">🗂️ ${payload.termName || 'ترم جاری'} · 🔒 متصل به این گوشی</div>
+          </div>
+          <span class="${pct >= 70 ? 'rep-badge-ok' : 'rep-badge-warn'}">${statusLbl}</span>
+        </div>
+
+        <div class="rep-ring-wrap">
+          <div class="rep-ring-box">
+            <svg viewBox="0 0 108 108">
+              <circle cx="54" cy="54" r="${radius}" fill="none" stroke="var(--t-border)" stroke-width="9"></circle>
+              <circle cx="54" cy="54" r="${radius}" fill="none" stroke="var(--t-primary)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${dashOff.toFixed(2)}"></circle>
+            </svg>
+            <div class="rep-ring-center">
+              <span class="rep-ring-val">${hasFinal ? toFa(rec.finalScore) : '—'}</span>
+              <span class="rep-ring-max">از ${toFa(maxS)}</span>
+            </div>
+          </div>
+          <div style="flex:1;min-width:165px;display:grid;gap:6px">
+            <div class="rep-list-item" style="margin:0"><span>نمره مستمر:</span><b>${rec.contScore !== null && rec.contScore !== undefined ? toFa(rec.contScore) : '—'}</b></div>
+            <div class="rep-list-item" style="margin:0"><span>امتحان پایانی:</span><b>${rec.termScore !== null && rec.termScore !== undefined ? toFa(rec.termScore) : '—'}</b></div>
+            ${payload.classAvg !== null && payload.classAvg !== undefined ? `<div class="rep-list-item" style="margin:0"><span>میانگین کل کلاس:</span><b style="color:var(--t-primary)">${toFa(payload.classAvg)}</b></div>` : ''}
+          </div>
+        </div>
+      </div>
+
+      <div class="rep-kpi-grid">
+        <div class="rep-kpi">
+          <div class="rep-kpi-lbl">✋ حضور و غیبت</div>
+          <div class="rep-kpi-val">${toFa(rec.att?.p || 0)} حاضر · ${toFa(rec.att?.a || 0)} غایب</div>
+          <div class="rep-kpi-sub">${rec.att?.l ? `تأخیر: ${toFa(rec.att.l)} جلسه · ` : ''}${absText}</div>
+        </div>
+        <div class="rep-kpi">
+          <div class="rep-kpi-lbl">⭐ مشارکت و انضباط</div>
+          <div class="rep-kpi-val">➕ ${toFa(rec.beh?.pos || 0)} &nbsp;|&nbsp; ➖ ${toFa(rec.beh?.neg || 0)}</div>
+          <div class="rep-kpi-sub">${(rec.beh?.neg || 0) === 0 ? 'انضباط عالی بدون منفی 👏' : 'تلاش برای جبران موارد منفی'}</div>
+        </div>
+        <div class="rep-kpi" style="grid-column:span 2">
+          <div class="rep-kpi-lbl">🛠️ کار عملی و تکالیف</div>
+          <div class="rep-kpi-val">
+            ${rec.pracMax > 0 ? `نمره کار عملی: ${rec.pracScore !== null && rec.pracScore !== undefined ? toFa(rec.pracScore) : '۰'} از ${toFa(rec.pracMax)}` : 'کار عملی کلاسی'}
+            ${rec.pracTarget > 0 ? ` (${toFa(rec.pracTicks || 0)} از ${toFa(rec.pracTarget)} مورد)` : (rec.pracTicks > 0 ? ` (${toFa(rec.pracTicks)} مورد تأییدشده)` : '')}
+          </div>
+        </div>
+      </div>
+
+      <div class="rep-card">
+        <b style="font-size:13px;color:var(--t-primary);display:block;margin-bottom:8px">📝 ریز نمرات ثبت‌شده</b>
+        ${gradesHtml}
+      </div>
+
+      <div class="rep-card">
+        <b style="font-size:13px;color:var(--t-primary);display:block;margin-bottom:8px">📋 آخرین موارد مثبت و منفی</b>
+        ${behHtml}
+      </div>
+
+      <button type="button" class="btn-main no-print-rep" onclick="window.print()">🖨️ چاپ یا ذخیره PDF کارنامه</button>
+    `;
+  }
+
+  async function initStudentReportFlow() {
+    const myDev = getDeviceId();
+    try {
+      const r1 = await fetch(`${SB_URL}/rest/v1/virtual_student_devices?class_code=eq.${encodeURIComponent(classCode)}&device_id=eq.${encodeURIComponent(myDev)}&select=*`, {
+        headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' }
+      });
+      if (r1.ok) {
+        const rows = await r1.json();
+        if (Array.isArray(rows) && rows.length > 0) {
+          renderStudentReportCard(rows[0].student_id, rows[0].student_name);
+          return;
+        }
+      }
+    } catch (_) {}
+
+    $('repCardWrap').classList.add('hidden');
+    $('repPickerBox').classList.remove('hidden');
+    renderRepRoster('');
+    if ($('repSearchInp')) {
+      $('repSearchInp').oninput = e => renderRepRoster(e.target.value);
+    }
+    if ($('repEnterBtn')) {
+      $('repEnterBtn').onclick = async () => {
+        if (!repSelectedStudent) return;
+        const btn = $('repEnterBtn');
+        const errEl = $('repLockError');
+        errEl.classList.add('hidden');
+        btn.disabled = true;
+        btn.textContent = 'در حال بررسی قفل گوشی...';
+        try {
+          const rCheck = await fetch(`${SB_URL}/rest/v1/virtual_student_devices?class_code=eq.${encodeURIComponent(classCode)}&student_id=eq.${encodeURIComponent(String(repSelectedStudent.id))}&select=*`, {
+            headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' }
+          });
+          if (rCheck.ok) {
+            const existing = await rCheck.json();
+            if (Array.isArray(existing) && existing.length > 0 && existing[0].device_id !== myDev) {
+              errEl.textContent = '🔒 این پرونده قبلاً به گوشی دیگری متصل شده است. در صورت تعویض گوشی یا پاک شدن مرورگر، به معلم اطلاع دهید تا قفل را آزاد کند.';
+              errEl.classList.remove('hidden');
+              btn.disabled = false;
+              btn.textContent = '📊 مشاهده گزارش تصویری من';
+              return;
+            }
+          }
+
+          try {
+            const rAtt = await fetch(`${SB_URL}/rest/v1/virtual_attendance_logs?class_code=eq.${encodeURIComponent(classCode)}&student_id=eq.${encodeURIComponent(String(repSelectedStudent.id))}&order=created_at.desc&limit=1&select=device_id`, {
+              headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' }
+            });
+            if (rAtt.ok) {
+              const attRows = await rAtt.json();
+              if (Array.isArray(attRows) && attRows[0]?.device_id && attRows[0].device_id !== myDev) {
+                errEl.textContent = '🔒 سابقه حضور و غیاب این نام با گوشی دیگری ثبت شده است. لطفاً با همان گوشی خودتان وارد شوید یا از معلم بخواهید قفل را آزاد کند.';
+                errEl.classList.remove('hidden');
+                btn.disabled = false;
+                btn.textContent = '📊 مشاهده گزارش تصویری من';
+                return;
+              }
+            }
+          } catch (_) {}
+
+          const rIns = await fetch(`${SB_URL}/rest/v1/virtual_student_devices`, {
+            method: 'POST',
+            headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+            body: JSON.stringify([{
+              class_code: classCode,
+              student_id: String(repSelectedStudent.id),
+              student_name: repSelectedStudent.n,
+              device_id: myDev,
+              locked_at: new Date().toISOString()
+            }])
+          });
+          if (!rIns.ok) {
+            errEl.textContent = '⚠️ ثبت قفل گوشی انجام نشد (یا این نام همزمان به گوشی دیگری متصل شد).';
+            errEl.classList.remove('hidden');
+            btn.disabled = false;
+            btn.textContent = '📊 مشاهده گزارش تصویری من';
+            return;
+          }
+          renderStudentReportCard(repSelectedStudent.id, repSelectedStudent.n);
+        } catch (_) {
+          errEl.textContent = '⚠️ خطا در ارتباط با سرور؛ اینترنت گوشی را بررسی کنید.';
+          errEl.classList.remove('hidden');
+          btn.disabled = false;
+          btn.textContent = '📊 مشاهده گزارش تصویری من';
+        }
+      };
+    }
+  }
+
 </script>
 </body>
 </html>
