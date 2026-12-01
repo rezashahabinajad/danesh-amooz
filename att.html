@@ -204,7 +204,7 @@
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   
-    /* v11.2.0: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
+    /* v11.2.1: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
     :root, body.theme-classic-orange, body.theme-cyber-orange {
       --t-bg: #FFF7ED;
       --t-card: #FFFFFF;
@@ -515,7 +515,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۱.۲.۰</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۱.۲.۱</div>
   </div>
 
 <script>
@@ -818,6 +818,32 @@
             roster: Array.isArray(r.roster) ? r.roster : []
           };
           onlineMode = true;
+          // v11.2.1: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
+          if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
+            try {
+              const tIso = getTodayIso();
+              const logRes = await fetch(`${SB_URL}/rest/v1/virtual_attendance_logs?class_code=eq.${encodeURIComponent(classCode)}&date_iso=eq.${encodeURIComponent(tIso)}&select=student_id,student_name`, {
+                headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' }
+              });
+              if (logRes.ok) {
+                const lRows = await logRes.json();
+                if (Array.isArray(lRows) && lRows.length > 0) {
+                  const merged = new Set((formConfig.present_ids || []).map(String));
+                  const nameSet = new Set();
+                  lRows.forEach(lr => {
+                    if (lr.student_id) merged.add(String(lr.student_id));
+                    if (lr.student_name) nameSet.add(normFaSearch(lr.student_name));
+                  });
+                  (formConfig.roster || []).forEach(st => {
+                    const n1 = normFaSearch(st.n || st.name || '');
+                    const n2 = normFaSearch(`${st.fn || ''} ${st.ln || ''}`);
+                    if (nameSet.has(n1) || (n2 && nameSet.has(n2))) merged.add(String(st.id));
+                  });
+                  formConfig.present_ids = Array.from(merged);
+                }
+              }
+            } catch (_) {}
+          }
         }
       }
     } catch (_) {}

@@ -11,8 +11,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="دانش‌آموز من">
-<meta name="version" content="11.2.0">
-<meta name="danesh-app-version" content="11.2.0">
+<meta name="version" content="11.2.1">
+<meta name="danesh-app-version" content="11.2.1">
 <title>دانش‌آموز من</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" media="print" onload="this.media='all'" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -5171,7 +5171,7 @@ body.dark .ws-logout-inner {
 <!-- اعلان به‌روزرسانی نسخه PWA (مدیریت مرکزی نسخه 9.3.0) -->
 <div id="swUpdateBanner" class="sw-update-banner" role="region" aria-label="اعلان به‌روزرسانی نسخه جدید">
   <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:200px">
-    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۱.۲.۰) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
+    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۱.۲.۱) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
     <div id="swUpdateBannerError" style="display:none;font-size:11.5px;color:#FEE2E2;background:rgba(153,27,27,0.88);padding:5px 8px;border-radius:8px;border:1px solid #FCA5A5;line-height:1.6"></div>
   </div>
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -5204,7 +5204,7 @@ body.dark .ws-logout-inner {
         <b>دانش‌آموز من</b>
         <div class="brand-sub-row" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
           <small>دفتر هوشمند معلم</small>
-          <span id="topVersion" class="top-ver-pill" dir="ltr">نسخه ۱۱.۲.۰</span>
+          <span id="topVersion" class="top-ver-pill" dir="ltr">نسخه ۱۱.۲.۱</span>
           <button type="button" id="btnTopCheckUpdate" class="top-ver-pill" style="cursor:pointer;border:1px solid rgba(234,88,12,0.35);background:#FFF7ED;color:#EA580C;font-family:inherit;font-size:10px;padding:1px 6px;border-radius:999px" onclick="if(window.CentralUpdateManager)CentralUpdateManager.checkForUpdatesManual()" title="بررسی به‌روزرسانی">بررسی به‌روزرسانی</button>
         </div>
       </div>
@@ -5212,7 +5212,7 @@ body.dark .ws-logout-inner {
 
     <!-- نوار کشویی هوشمند ابزارهای بالا (Collapsible Quick-Tools Capsule) -->
     <div class="top-icons-capsule" id="topIconsCapsule">
-      <button type="button" class="iconbtn" onclick="openTeacherProToolkitModal()" title="جعبه ابزار حرفه‌ای معلم (ماشین‌حساب، تایمر، قرعه‌کشی)" aria-label="ابزار معلم">🧰</button>
+      <button type="button" class="iconbtn" onclick="openModal(formHeader('🧰 جعبه ابزار حرفه‌ای معلم (🚧 به‌زودی)') + '<div class=&quot;card&quot; style=&quot;text-align:center;padding:18px 12px&quot;><div style=&quot;font-size:34px;margin-bottom:8px&quot;>🧰🚧</div><b style=&quot;font-size:14px;display:block;margin-bottom:6px&quot;>جعبه ابزار معلم — به‌زودی</b><p class=&quot;muted&quot; style=&quot;font-size:12px;line-height:1.8&quot;>این بخش به‌صورت اختصاصی و حرفه‌ای (ماشین‌حساب، تایمر کلاسی و ابزارهای کاربردی) در نسخه آینده تکمیل خواهد شد.</p><button type=&quot;button&quot; class=&quot;btn primary&quot; style=&quot;margin-top:10px&quot; onclick=&quot;closeModal()&quot;>باشه</button></div>')" title="جعبه ابزار معلم (به‌زودی)" aria-label="جعبه ابزار (به‌زودی)">🧰</button>
       <button type="button" class="iconbtn" onclick="openSmartCommandPalette()" title="جستجوی فرماندهی سراسری (Ctrl+K)" aria-label="جستجوی سریع">🔍</button>
       <div class="top-drawer-items" id="topDrawerItems">
         
@@ -5301,17 +5301,17 @@ body.dark .ws-logout-inner {
   <!-- نوار کشویی دسترسی سریع ۱کلیکی معلم در داشبورد -->
   <div class="dash-quick-strip" id="dashQuickStrip">
     
-    <button type="button" class="dash-q-pill" onclick="openTeacherProToolkitModal()" style="border-color:var(--primary);font-weight:900">🧰 جعبه ابزار معلم (ماشین‌حساب/تایمر)</button>
     
     
-    <button type="button" class="dash-q-pill" onclick="openSmartCommandPalette()">⚡ فرمان و جستجوی سریع</button>
-    <button type="button" class="dash-q-pill" onclick="openQuickTodayClassJump()">📋 حاضری سریع امروز</button>
-    <button type="button" class="dash-q-pill" onclick="V102NotebookImportWizard.open()" style="border-color:var(--primary);font-weight:900">📸 ورود کلاس از عکس دفتر</button>
-    <button type="button" class="dash-q-pill" onclick="V102GradedPapers.openView()" style="border-color:#10B981;font-weight:900">📑 برگه‌های تصحیح‌شده</button>
-    <button type="button" class="dash-q-pill" onclick="openExcelPasteImportModal()">📥 ورود فهرست از اکسل / لیست متنی</button>
-    <button type="button" class="dash-q-pill" onclick="showView('examView')">💎 آزمون‌ساز و تصحیح</button>
-    <button type="button" class="dash-q-pill" onclick="showView('teachView')">📖 کتاب‌خوان و جزوه</button>
-    <button type="button" class="dash-q-pill" onclick="openQuickExportForTarget('all')">📊 کارنامه و خروجی رنگی</button>
+    
+    
+    
+    
+    
+    
+    
+    
+    
   </div>
   <div id="dashBirthdaysBox"></div>
   <div id="todayClassesBox"></div>
@@ -5657,7 +5657,7 @@ body.dark .ws-logout-inner {
       <button class="btn soft btn-sm" onclick="ExamApp.exportDirectPDF()" id="btnDirectPdf">📕 PDF</button>
       <button class="btn soft btn-sm" onclick="ExamApp.shareExamSheet()" id="btnShareSheet">📤 اشتراک</button>
       <button class="btn gray btn-sm" onclick="ExamApp.printSheetNow()">🖨️ چاپ</button>
-      <!-- v11.2.0: دکمه دریافت سوالات از بخش آموزش طبق فاز دوم حذف شد -->
+      <!-- v11.2.1: دکمه دریافت سوالات از بخش آموزش طبق فاز دوم حذف شد -->
       
       
     </div>
@@ -5689,8 +5689,8 @@ body.dark .ws-logout-inner {
   </div>
 
   <div id="examPane-ai" class="exam-pane active">
-    <!-- v11.2.0: کارت تکراری کلید هوش مصنوعی در آزمون‌ساز حذف شد (اتصال مستقیم به کلید تنظیمات و سرور واسط برقرار است) -->
-    <!-- v11.2.0: کارت مبحث آزمون حذف شد (دکمه پیشنهاد طبق زمان و فیلد زمان کافی است) -->
+    <!-- v11.2.1: کارت تکراری کلید هوش مصنوعی در آزمون‌ساز حذف شد (اتصال مستقیم به کلید تنظیمات و سرور واسط برقرار است) -->
+    <!-- v11.2.1: کارت مبحث آزمون حذف شد (دکمه پیشنهاد طبق زمان و فیلد زمان کافی است) -->
 <div class="box-card">
       <div class="box-header">
         <span>⏱️ زمان امتحان، گام رُندسازی نمره (۰.۲۵ / ۰.۵ / ۰.۷۵ / ۱) و تراز صفحه</span>
@@ -5792,7 +5792,7 @@ body.dark .ws-logout-inner {
   </div>
 
   <div id="examPane-manual" class="exam-pane">
-    <!-- v11.2.0: کارت نارنجی تبدیل خودکار متن حذف شد و استودیوی طراحی دستی حفظ گردید -->
+    <!-- v11.2.1: کارت نارنجی تبدیل خودکار متن حذف شد و استودیوی طراحی دستی حفظ گردید -->
     <div class="box-card">
       <div class="box-header"><span>🎨 استودیوی طراحی دستی (با نمرات رُند مضرب ۰.۲۵)</span></div>
       <input type="hidden" id="editQId" value=""><input type="hidden" id="mQType" value="mcq">
@@ -5904,7 +5904,7 @@ body.dark .ws-logout-inner {
         <label class="switch-card"><span>💧 نمایش واترمارک کمرنگ پس‌زمینه</span><input type="checkbox" id="swShowWatermark" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
       </div>
     </div>
-    <!-- v11.2.0: کارت بودجه‌بندی رسمی سال تحصیلی حذف شد -->
+    <!-- v11.2.1: کارت بودجه‌بندی رسمی سال تحصیلی حذف شد -->
     <div class="box-card">
       <div class="box-header"><span>🏫 مشخصات جدول سربرگ</span></div>
       <div class="grid-2"><div><label>سرلوحه</label><input type="text" id="hdrGod" oninput="ExamApp.updateHeaderState()"></div><div><label>عنوان سربرگ</label><input type="text" id="hdrMainTitle" oninput="ExamApp.updateHeaderState()"></div></div>
@@ -6450,7 +6450,7 @@ body.dark .ws-logout-inner {
       <div class="actions">
         <button type="button" class="btn primary" style="flex:1" onclick="openOnlineClassLinkModal(currentSchoolId, currentClassId, 'att')">📋 لینک اختصاصی حضور و غیاب</button>
         
-        <button type="button" class="btn soft" style="flex:1" onclick="openLinkClassBuilderModal(currentSchoolId)">🔗 کلاس‌سازی با لینک</button>
+        
         <button type="button" class="btn green" style="flex:1" onclick="openReceiveStudentSyncModal(currentSchoolId, currentClassId)">📡 دریافت پاسخ‌های فرم</button>
       </div>
     </div>
@@ -6540,7 +6540,7 @@ body.dark .ws-logout-inner {
           <path d="M10.5 53C17 49.8 25 49.8 32 53.5C39 49.8 47 49.8 53.5 53" stroke="#EA580C" stroke-width="3.8" stroke-linecap="round"/>
         </svg>
       </div>
-      <h2 style="margin:0 0 4px;color:var(--primary);font-size:19px;font-weight:900">دانش‌آموز من · نسخه v11.2.0 Pro (پوسته اختصاصی Pro)</h2>
+      <h2 style="margin:0 0 4px;color:var(--primary);font-size:19px;font-weight:900">دانش‌آموز من · نسخه v11.2.1 Pro (پوسته اختصاصی Pro)</h2>
       <div class="muted" style="font-size:12.5px;font-weight:700">دفتر هوشمند معلم، کلاس آنلاین، کتاب‌خوان هوش مصنوعی و آزمون‌ساز الماس</div>
       <div style="margin:14px auto;max-width:460px;padding:12px;border-radius:14px;background:var(--bg-panel);border:1px solid var(--border);font-size:12px;line-height:1.75;text-align:right">
         <div>👨‍🏫 <b>طراح و صاحب امتیاز:</b> استاد رضا شهابی‌نژاد</div>
@@ -6623,29 +6623,17 @@ body.dark .ws-logout-inner {
 </section>
 
 <!-- بخش دوازدهم-ب: صفحه مستقل و متمرکز «🌐 کلاس آنلاین و لینک اختصاصی» -->
-<section id="onlineClassView" class="view">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-    <div>
-      <h1 class="title" style="margin:0">🌐 مرکز کلاس آنلاین و لینک اختصاصی</h1>
-      <p class="subtitle" style="margin:2px 0 0">مدیریت یکپارچه فرم حضور و غیاب آنلاین، آزمون آنلاین، ثبت‌نام سفارشی دانش‌آموز و زمان‌بندی فرم‌ها</p>
-    </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <button type="button" class="btn soft btn-sm" onclick="openTeacherAccountModal()">👤 حساب جیمیل / شماره همراه</button>
-      <button type="button" class="btn green btn-sm" onclick="fetchOnlineRoomSubmissions(false)">🔄 دریافت آنی پاسخ‌ها</button>
-    </div>
-  </div>
-  <div id="onlineClassHubContent"></div>
-</section>
+<!-- v11.2.1: onlineClassView removed -->
 
 <!-- تبلیغ و امضای هایلایت ظریف و غیرمزاحم در انتهای صفحات -->
 <footer class="subtle-app-brand-bar" id="subtleAppBrandBar">
   <div class="subtle-brand-inner">
-    <span class="subtle-highlight-pill">✨ دانش‌آموز من · v11.2.0 Pro</span>
+    <span class="subtle-highlight-pill">✨ دانش‌آموز من · v11.2.1 Pro</span>
     <span class="subtle-brand-text">دستیار هوشمند معلم، کلاس آنلاین و آزمون‌ساز</span>
   </div>
   <div style="display:flex;gap:6px;align-items:center">
     <button type="button" class="subtle-brand-share-btn" onclick="shareAppPromoWithColleagues()" title="معرفی ظریف برنامه به همکاران فرهنگی">📤 معرفی به همکاران</button>
-    <button type="button" class="subtle-brand-share-btn" onclick="openSmartStudentRepairModal(currentSchoolId, currentClassId)" title="تعمیرکار هوشمند اسامی و مشخصات">🛠️ تعمیر هوشمند</button>
+    
   </div>
 </footer>
 
@@ -6898,7 +6886,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '11.2.0';
+const APP_VERSION = '11.2.1';
 let db = load(), currentSchoolId = null, currentClassId = null, currentStudentId = null;
 let activeViewerSrc = '', activeViewerName = 'photo.jpg';
 let undoState = null, undoTimer = null;
@@ -7570,7 +7558,7 @@ function openClass(sid, cid) {
   const dates = attendanceDates(c), today = localISODate();
   window.currentListDate = window.currentListDate || (dates.includes(today) ? today : dates.find(d => d >= today) || today);
   let galleryHtml = photos.length ? `<div class="card" style="margin-bottom:12px"><b>📷 عکس‌های کلاس (${fa(photos.length)})</b><div class="class-gallery">${photos.map((src, i) => `<div><img src="${src}" class="photo-clickable" onclick="openPhotoViewer('${src}','کلاس-${safeFileName(c.name)}-${i+1}.jpg')"><button class="btn soft block btn-sm" style="margin-top:5px" onclick="triggerPhotoDownload('${src}','کلاس-${safeFileName(c.name)}-${i+1}.jpg')">⬇️ ذخیره در گالری</button></div>`).join('')}</div></div>` : '';
-  document.getElementById('classDetailContent').innerHTML = `<div id="classMainView"><div class="detailhead"><div class="school-head"><div><h1 class="title">${esc(c.name)}</h1><div class="muted">${esc(s.name)} · پایه ${esc(c.grade || '—')}</div></div><div class="school-icon">🚪</div></div><div class="actions"><button class="btn primary" style="flex:1" onclick="openTodayList('${sid}','${cid}')">📄 لیست امروز (سریع)</button><button class="btn green" style="flex:1" onclick="V1050VirtualAttendance.open('${sid}','${cid}')">📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)</button><button class="btn soft" style="flex:1" onclick="openAttendance('${sid}','${cid}')">📋 جدول جامع و نمره ترم</button></div><div class="actions" style="margin-top:7px"><button class="btn gray" onclick="editClass('${sid}','${cid}')">✎ ویرایش/عکس</button><button class="btn gray" onclick="copyClass('${sid}','${cid}')">📋 کپی کلاس</button><button class="btn danger" onclick="deleteClass('${sid}','${cid}')">حذف</button></div></div>${galleryHtml}<div style="display:flex;gap:7px;flex-wrap:wrap;margin:12px 0"><button class="btn primary" onclick="addStudent('${sid}','${cid}')">＋ دانش‌آموز جدید</button><button class="btn soft" onclick="collectiveBehavior('${sid}','${cid}','positive')">➕ مثبت جمعی</button><button class="btn danger" onclick="collectiveBehavior('${sid}','${cid}','negative')">➖ منفی جمعی</button></div>${isFeatOn('feat_class_chart') ? renderClassLineChart(c) : ''}${isFeatOn('feat_class_leaders') ? renderTopStudents(c) + renderBehaviorLeaders(c) : ''}<div style="margin:14px 0 8px"><b>👨‍🎓 دانش‌آموزان کلاس (${fa(c.students.length)} نفر)</b></div><div class="grid">${c.students.length ? sortStudents(c.students).map(st => studentCard(s, c, st)).join('') : empty('👨‍🎓', 'هنوز دانش‌آموزی اضافه نشده', 'روی «＋ دانش‌آموز جدید» بزنید.')}</div></div><div id="classTodayListContainer" style="display:none"></div>`;
+  document.getElementById('classDetailContent').innerHTML = `<div id="classMainView"><div class="detailhead"><div class="school-head"><div><h1 class="title">${esc(c.name)}</h1><div class="muted">${esc(s.name)} · پایه ${esc(c.grade || '—')}</div></div><div class="school-icon">🚪</div></div><div class="actions"><button class="btn primary" style="flex:1" onclick="openTodayList('${sid}','${cid}')">📄 لیست امروز (سریع)</button><button class="btn green" style="flex:1" onclick="V1050VirtualAttendance.open('${sid}','${cid}')">📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)</button><button class="btn soft" style="flex:1" onclick="openAttendance('${sid}','${cid}')">📋 جدول جامع و نمره ترم</button></div><div class="actions" style="margin-top:7px"><button class="btn soft" onclick="V102NotebookImportWizard.open()" title="نیاز به تکمیل و ارتقا در نسخه بعدی">📸 ثبت اسامی از عکس دفتر 🚧</button><button class="btn gray" onclick="editClass('${sid}','${cid}')">✎ ویرایش/عکس</button><button class="btn gray" onclick="copyClass('${sid}','${cid}')">📋 کپی کلاس</button><button class="btn danger" onclick="deleteClass('${sid}','${cid}')">حذف</button></div></div>${galleryHtml}<div style="display:flex;gap:7px;flex-wrap:wrap;margin:12px 0"><button class="btn primary" onclick="addStudent('${sid}','${cid}')">＋ دانش‌آموز جدید</button><button class="btn soft" onclick="collectiveBehavior('${sid}','${cid}','positive')">➕ مثبت جمعی</button><button class="btn danger" onclick="collectiveBehavior('${sid}','${cid}','negative')">➖ منفی جمعی</button></div>${isFeatOn('feat_class_chart') ? renderClassLineChart(c) : ''}${isFeatOn('feat_class_leaders') ? renderTopStudents(c) + renderBehaviorLeaders(c) : ''}<div style="margin:14px 0 8px"><b>👨‍🎓 دانش‌آموزان کلاس (${fa(c.students.length)} نفر)</b></div><div class="grid">${c.students.length ? sortStudents(c.students).map(st => studentCard(s, c, st)).join('') : empty('👨‍🎓', 'هنوز دانش‌آموزی اضافه نشده', 'روی «＋ دانش‌آموز جدید» بزنید.')}</div></div><div id="classTodayListContainer" style="display:none"></div>`;
   showView('classDetail');
   setTimeout(() => ScrollFX.refresh(), 50);
 }
@@ -13110,7 +13098,7 @@ openClass = function(sid, cid) {
   _origOpenClassV54(sid, cid);
   const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
   if (box && !box.querySelector('.btn-quick-export-cls')) {
-    // v11.2.0: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
+    // v11.2.1: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
     const btnExp = document.createElement('button');
     btnExp.className = 'btn soft btn-quick-export-cls';
@@ -16000,7 +15988,7 @@ openClass = function(sid, cid) {
     btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
     actionsRow.appendChild(btnGrp);
 
-    // v11.2.0: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+    // v11.2.1: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
   }
 
   // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
@@ -26158,9 +26146,7 @@ openSchool = function(id) {
     btn.className = 'btn soft btn-keepsake-school';
     btn.style.borderColor = '#F59E0B';
     btn.style.fontWeight = '900';
-    btn.innerHTML = '🏛️ بایگانی در گنجینه یادگاری';
-    btn.onclick = () => window.openArchiveSchoolForKeepsakeModal(id);
-    box.appendChild(btn);
+    // v11.2.1: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
   }
 };
 
@@ -36120,7 +36106,7 @@ body[data-theme-mode="amoled-black"] #modal #sheet {
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v11.2.0</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v11.2.1</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -36262,7 +36248,7 @@ body[data-theme-mode="amoled-black"] #modal #sheet {
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 11.2.0 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 11.2.1 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -40628,7 +40614,7 @@ body:not(.dam-panel-orbit-on) .school-icon > * {
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '11.2.0';
+  window.DAM_AUDIT_VERSION = '11.2.1';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -41013,7 +40999,7 @@ body:not(.dam-panel-orbit-on) .school-icon > * {
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '11.2.0';
+  window.DANESH_APP_VERSION = '11.2.1';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -46612,7 +46598,7 @@ ${JSON.stringify(batch, null, 2)}
 
       if (rawScore === null) {
         
-      // v11.2.0: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
+      // v11.2.1: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
       const includeVirtTicks = c?.includeVirtualInGrade !== false;
       const rawTicks = Array.isArray(st?.practicalTicks) ? st.practicalTicks : [];
       const activeTicks = rawTicks.filter(t => includeVirtTicks || t?.source !== 'virtual_homework');
@@ -48056,13 +48042,13 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '11.2.0';
-  window.DAM_AUDIT_VERSION = '11.2.0';
+  window.DANESH_APP_VERSION = '11.2.1';
+  window.DAM_AUDIT_VERSION = '11.2.1';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۱.۲.۰';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۱.۲.۱';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '11.2.0');
+    if (metaVer) metaVer.setAttribute('content', '11.2.1');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -52357,7 +52343,7 @@ ${JSON.stringify(batch, null, 2)}
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '11.2.0';
+      payload.appVersion = '11.2.1';
     }
     return payload;
   };
@@ -52931,14 +52917,14 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '11.2.0';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v11.2.0-orange';
+  const V921_VERSION = '11.2.1';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v11.2.1-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۱.۲.۰';
+    if (topVer) topVer.textContent = 'نسخه ۱۱.۲.۱';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -55525,8 +55511,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '11.2.0';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v11.2.0-orange';
+  const UNIFIED_VERSION = '11.2.1';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v11.2.1-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -59383,8 +59369,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '11.2.0';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v11.2.0-orange';
+  const V930_VERSION = '11.2.1';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v11.2.1-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -59394,7 +59380,7 @@ ${JSON.stringify(batch, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۱.۲.۰';
+    if (topVer) topVer.textContent = 'نسخه ۱۱.۲.۱';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -60575,9 +60561,9 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '11.2.0';
-  const V940_VERSION_FA = '۱۱.۲.۰';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v11.2.0-orange';
+  const V940_VERSION = '11.2.1';
+  const V940_VERSION_FA = '۱۱.۲.۱';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v11.2.1-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
@@ -62143,7 +62129,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 (function() {
   'use strict';
 
-  const V950_VER = '11.2.0';
+  const V950_VER = '11.2.1';
   window.DANESH_APP_VERSION = V950_VER;
   window.DAM_AUDIT_VERSION = V950_VER;
 
@@ -63634,7 +63620,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
     renderModernOrangeLogin();
     // Ensure topVersion always displays ۹.۸.۱
     const tv = document.getElementById('topVersion');
-    if (tv) tv.textContent = 'نسخه ۱۱.۲.۰';
+    if (tv) tv.textContent = 'نسخه ۱۱.۲.۱';
     if (typeof window.renderInternalVaultUI === 'function') {
       window.renderInternalVaultUI().catch(() => {});
     }
@@ -63655,8 +63641,8 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 (function() {
   'use strict';
 
-  const V960_VERSION = '11.2.0';
-  const V960_VERSION_FA = '۱۱.۲.۰';
+  const V960_VERSION = '11.2.1';
+  const V960_VERSION_FA = '۱۱.۲.۱';
   window.DANESH_APP_VERSION = V960_VERSION;
   window.DAM_AUDIT_VERSION = V960_VERSION;
 
@@ -66163,8 +66149,8 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 (function() {
   'use strict';
 
-  const V970_VERSION = '11.2.0';
-  const V970_VERSION_FA = '۱۱.۲.۰';
+  const V970_VERSION = '11.2.1';
+  const V970_VERSION_FA = '۱۱.۲.۱';
   window.DANESH_APP_VERSION = V970_VERSION;
   window.DAM_AUDIT_VERSION = V970_VERSION;
 
@@ -68334,8 +68320,8 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
 (function() {
   'use strict';
 
-  const V971_VERSION = '11.2.0';
-  const V971_VERSION_FA = '۱۱.۲.۰';
+  const V971_VERSION = '11.2.1';
+  const V971_VERSION_FA = '۱۱.۲.۱';
   window.DANESH_APP_VERSION = V971_VERSION;
 
   const safeEsc = (s) => typeof esc === 'function' ? esc(s) : String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -68540,7 +68526,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
           pdfBtn.innerHTML = '📄 دانلود فایل PDF رسمی لیست کلاسی (A4)';
         }
 
-        // 5. v11.2.0: حذف کامل فیلتر وضعیت، فیلتر درس و جهت کاغذ (با حفظ مقادیر پیش‌فرض ایمن)
+        // 5. v11.2.1: حذف کامل فیلتر وضعیت، فیلتر درس و جهت کاغذ (با حفظ مقادیر پیش‌فرض ایمن)
         ['repModStatusFilterSel', 'repModSubjectFilterSel', 'repModSubjectSel', 'repModPageOrientSel'].forEach(selId => {
           const sel = document.getElementById(selId);
           if (sel) {
@@ -70347,8 +70333,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V980_VERSION = '11.2.0';
-  const V980_VERSION_FA = '۱۱.۲.۰';
+  const V980_VERSION = '11.2.1';
+  const V980_VERSION_FA = '۱۱.۲.۱';
   const UNIFIED_SOLVE_BTN_LABEL = '✨ حل تمرین‌ها و فعالیت‌های این صفحه';
   const CACHE_MODEL_KEY_V980 = 'v980_cached_gemini_model';
   const CACHE_KEY_SIG_V980 = 'v980_cached_gemini_key_sig';
@@ -71773,8 +71759,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V982_VERSION = '11.2.0';
-  const V982_VERSION_FA = '۱۱.۲.۰';
+  const V982_VERSION = '11.2.1';
+  const V982_VERSION_FA = '۱۱.۲.۱';
   const MULTI_KEY_STORAGE = 'dam_ai_multi_keys_v950';
   const MODEL_CACHE_STORAGE = 'v982_ai_model_cache_map';
   const ENDPOINT_CACHE_STORAGE = 'v982_ai_endpoint_cache_map';
@@ -72535,7 +72521,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v11.2.0'
+              'X-Client-App': 'DaneshAmoozMan-v11.2.1'
             },
             body: payloadStr,
             signal: ctrl ? ctrl.signal : undefined
@@ -72628,7 +72614,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v11.2.0'
+              'X-Client-App': 'DaneshAmoozMan-v11.2.1'
             },
             body: bodyStr,
             signal: ctrl ? ctrl.signal : undefined
@@ -72786,7 +72772,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
         const qN = Number(d.groqKeys || 0);
         const oN = Number(d.openRouterKeys || 0);
         const cfOn = Boolean(d.workersAiBound);
-        const infoTxt = `✅ سرور واسط آنلاین (v${d.version || '11.2.0'}) · Gemini: ${safeFa(gN)} · Groq: ${safeFa(qN)}${cfOn ? ' · Workers AI دیداری: فعال ☁️' : ''}${oN ? ` · OpenRouter: ${safeFa(oN)}` : ''}`;
+        const infoTxt = `✅ سرور واسط آنلاین (v${d.version || '11.2.1'}) · Gemini: ${safeFa(gN)} · Groq: ${safeFa(qN)}${cfOn ? ' · Workers AI دیداری: فعال ☁️' : ''}${oN ? ` · OpenRouter: ${safeFa(oN)}` : ''}`;
         this.proxyState = {
           ...this.proxyState,
           status: (gN + qN + oN > 0 || cfOn) ? 'online' : 'error',
@@ -73846,8 +73832,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V987_VERSION = '11.2.0';
-  const V987_VERSION_FA = '۱۱.۲.۰';
+  const V987_VERSION = '11.2.1';
+  const V987_VERSION_FA = '۱۱.۲.۱';
   const SB_URL = 'https://wazycdrhwlnoylfmsenx.supabase.co';
   const SB_KEY = 'sb_publishable_SjneXL0bzHA-mXFfdQwklw_0x9fwo0N';
   const SESSION_STORAGE_KEY = 'dam_sb_session_v983';
@@ -76231,7 +76217,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           }
         });
         setTimeout(() => {
-          // v11.2.0: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
+          // v11.2.1: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
         }, 2500);
 
         if (!cbResult?.handled && this.isLoggedIn() && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
@@ -76935,7 +76921,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.0 — فاز اول (تم کرنوگراف مسی لوکس، جستجوی لیست امروز،
+     دانش‌آموز من · نسخه 11.2.1 — فاز اول (تم کرنوگراف مسی لوکس، جستجوی لیست امروز،
      کیفیت تصاویر و بکاپ هوشمند، دکمه رفت‌وبرگشت آموزش ↔ لیست امروز)
      ========================================================================== -->
 <style id="v10Phase1Styles">
@@ -77340,7 +77326,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     text-align: center;
   }
 
-  /* v11.2.0: نمایش ساعت کرنوگراف و تاریخ شمسی روی همه تم‌ها + انیمیشن لمس (بدون چرخش صفحه) */
+  /* v11.2.1: نمایش ساعت کرنوگراف و تاریخ شمسی روی همه تم‌ها + انیمیشن لمس (بدون چرخش صفحه) */
   #jarvisCoreWidget {
     display: none !important;
   }
@@ -77406,7 +77392,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     color: #9A3412 !important;
   }
 
-  /* v11.2.0: اصلاح کامل کنتراست و متغیرهای رنگ تم «کرنوگراف مسی لوکس» (رفع کامل مشکل سفید-روی-سفید در تنظیمات و آموزش) */
+  /* v11.2.1: اصلاح کامل کنتراست و متغیرهای رنگ تم «کرنوگراف مسی لوکس» (رفع کامل مشکل سفید-روی-سفید در تنظیمات و آموزش) */
   html[data-theme-mode="copper-chronograph"],
   body[data-theme-mode="copper-chronograph"],
   body.theme-copper-chronograph {
@@ -77496,8 +77482,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V10_VERSION = '11.2.0';
-  const V10_VERSION_FA = '۱۱.۲.۰';
+  const V10_VERSION = '11.2.1';
+  const V10_VERSION_FA = '۱۱.۲.۱';
   const TEACH_RETURN_KEY = 'dam_v10_teach_return_state';
   const TODAY_LAST_CLASS_KEY = 'dam_v10_today_last_class';
   const BACKUP_TARGET_BYTES = 15 * 1024 * 1024; // 15 MB target guidance
@@ -78236,7 +78222,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.0 — فاز دوم (پاکسازی آزمون‌ساز، ارتقای حالت بدون API
+     دانش‌آموز من · نسخه 11.2.1 — فاز دوم (پاکسازی آزمون‌ساز، ارتقای حالت بدون API
      با پارسر هوشمند و پیش‌نمایش قابل ویرایش، بانک نمونه سؤالات کامل)
      ========================================================================== -->
 <style id="v101Phase2Styles">
@@ -78970,7 +78956,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.0 — فاز سوم:
+     دانش‌آموز من · نسخه 11.2.1 — فاز سوم:
      ۱. جادوگر ورود کلاس از عکس دفتر میانه سال
      ۲. تصحیح هوشمند برگه‌های امتحانی با راستی‌آزمایی جمع نمرات و ثبت مستقیم در دفتر
      ۳. بخش مستقل «برگه‌های تصحیح‌شده» + نمایش در پروفایل دانش‌آموز
@@ -80410,7 +80396,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.0 — بازیابی انتخابی از فایل پشتیبان آفلاین
+     دانش‌آموز من · نسخه 11.2.1 — بازیابی انتخابی از فایل پشتیبان آفلاین
      (استخراج جداگانه عکس‌ها، نمرات، آزمون‌ها و انتخاب/دانلود تکی هر عکس)
      ========================================================================== -->
 <style id="v103SelectiveRestoreStyles">
@@ -81020,7 +81006,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.0 — نسخه هنری «کرنوگراف مسی لوکس» (Atelier Copper)
+     دانش‌آموز من · نسخه 11.2.1 — نسخه هنری «کرنوگراف مسی لوکس» (Atelier Copper)
      ۱۰۰٪ ایزوله روی body.theme-copper-chronograph بدون کوچک‌ترین تغییر در سایر تم‌ها
      ========================================================================== -->
 <style id="v1031CopperArtistMasterpiece">
@@ -81340,7 +81326,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.0 — شبیه‌ساز دقیق نمره + هماهنگی قرص‌های سریع تم مسی
+     دانش‌آموز من · نسخه 11.2.1 — شبیه‌ساز دقیق نمره + هماهنگی قرص‌های سریع تم مسی
      ========================================================================== -->
 <style id="v1032PolishStyles">
   /* هماهنگی کامل قرص‌های سریع بالای صفحه خانه در تم کرنوگراف مسی لوکس */
@@ -81486,7 +81472,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.0 — موتور ضدکش بررسی و نصب قطعی به‌روزرسانی PWA
+     دانش‌آموز من · نسخه 11.2.1 — موتور ضدکش بررسی و نصب قطعی به‌روزرسانی PWA
      ========================================================================== -->
 <script id="v1033SmartUpdateModule">
 (function() {
@@ -81560,7 +81546,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       const settingsBtn = document.getElementById('btnSettingsCheckUpdate');
       const localVer = (typeof APP_VERSION !== 'undefined' && APP_VERSION)
         ? String(APP_VERSION)
-        : (document.querySelector('meta[name="version"]')?.content || '11.2.0');
+        : (document.querySelector('meta[name="version"]')?.content || '11.2.1');
 
       if (btn) { btn.disabled = true; btn.textContent = '⏳ بررسی...'; }
       if (settingsBtn) { settingsBtn.disabled = true; settingsBtn.textContent = '⏳ در حال بررسی سرور...'; }
@@ -81611,7 +81597,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.0 — اصلاح ریشه‌ای و جامع موتور آزمون‌ساز
+     دانش‌آموز من · نسخه 11.2.1 — اصلاح ریشه‌ای و جامع موتور آزمون‌ساز
      ۱. تشخیص ۱۰۰٪ دقیق نوع سؤالات (تستی، ص/غ، جاخالی، وصل‌کردنی، تشریحی) بدون افتادن در تشریحی
      ۲. پرامپت استاندارد با اسکیما و مثال دقیق برای هر ۵ نوع سؤال (بدون لو دادن شماره صفحه در hint)
      ۳. شماره‌گذاری پویا و پیوسته بخش‌ها (بخش اول، دوم، سوم... بدون پرش به بخش پنجم)
@@ -82006,7 +81992,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.0 — ارتقای هوشمند آزمون‌ساز به استاندارد آزمون‌های هماهنگ
+     دانش‌آموز من · نسخه 11.2.1 — ارتقای هوشمند آزمون‌ساز به استاندارد آزمون‌های هماهنگ
      ۱. سطوح استاندارد سه‌گانه: آسان، استاندارد (هماهنگ)، سخت
      ۲. پالایش هوشمند صفحات زیاد (حذف شناسنامه/جلد/فهرست و نمونه‌برداری متوازن از همه صفحات انتخاب‌شده)
      ۳. الگوی تخصصی آزمون‌های هماهنگ هر درس + مسدودسازی خودکار سؤالات نامربوط و بی‌ربط
@@ -82195,7 +82181,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.0 — توزیع متوازن سؤالات بین همه صفحات انتخابی +
+     دانش‌آموز من · نسخه 11.2.1 — توزیع متوازن سؤالات بین همه صفحات انتخابی +
      جلوگیری از سؤالات تکراری + جایگزینی زنده سؤال از هوش مصنوعی
      ========================================================================== -->
 <script id="v1037StratifiedAndLiveReplaceModule">
@@ -82447,7 +82433,7 @@ ${existingList}
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.0 — ابزارهای حرفه‌ای معلم در آزمون‌ساز:
+     دانش‌آموز من · نسخه 11.2.1 — ابزارهای حرفه‌ای معلم در آزمون‌ساز:
      ۱. دکمه‌های تک‌لمسی «⬆️سخت‌تر» و «⬇️ساده‌تر» برای تغییر زنده سطح هر سؤال
      ۲. کلید پاسخنامه تشریحی آماده چاپ A4 با ریزبارم هر قسمت (برای تصحیح و پاسخ به اعتراض)
      ۳. برچسب غیرقابل‌چاپ «📄 منبع: صفحه ...» در پیش‌نمایش معلم (خودکار مخفی در چاپ و PDF)
@@ -82777,7 +82763,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.0 — تشخیص خودکار صفحات آموزشی + نمونه‌برداری تصادفی هوشمند
+     دانش‌آموز من · نسخه 11.2.1 — تشخیص خودکار صفحات آموزشی + نمونه‌برداری تصادفی هوشمند
      (در بازه‌های بزرگ مثل ۸۰ صفحه: انتخاب تصادفی لایه‌ای بدون اسکن همه صفحات + جایگزینی خودکار صفحات غیرآموزشی؛
       در بازه‌های کوچک مثل ۱ درس: پوشش متوازن همه صفحات آموزشی)
      ========================================================================== -->
@@ -83034,7 +83020,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.0 — حذف کادر بازه صفحات + تنظیم سریع نوع و بارم هر صفحه
+     دانش‌آموز من · نسخه 11.2.1 — حذف کادر بازه صفحات + تنظیم سریع نوع و بارم هر صفحه
      + قفل بارم واقعی + جبران خودکار سؤال حذف‌شده + نوار آمار پوشش صفحات معلم
      ========================================================================== -->
 <style id="v1040ExamProStyles">
@@ -83586,7 +83572,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.0 — موتور واحد، شفاف و تصویرمحور آزمون‌ساز
+     دانش‌آموز من · نسخه 11.2.1 — موتور واحد، شفاف و تصویرمحور آزمون‌ساز
      الهام‌گرفته از سادگی و دقت gemini-code + حفظ کامل بارم صفحه‌به‌صفحه، قفل بارم و فیلتر صفحات آموزشی
      ========================================================================== -->
 <script id="v1042UnifiedCleanExamEngine">
@@ -83870,7 +83856,7 @@ ${sourceBlock}
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 11.2.0 — پنل اختصاصی «📡 حضور و غیاب مجازی» داخل هر کلاس
+     دانش‌آموز من · نسخه 11.2.1 — پنل اختصاصی «📡 حضور و غیاب مجازی» داخل هر کلاس
      الهام‌گرفته از سادگی دیجی‌فرم + لینک ثابت کلاس + جدول روزمحور با ساعت دقیق تا ثانیه
      + «اطلاعات روزهای قبل» + اتصال مستقیم به «لیست امروز» و «جدول جامع»
      ========================================================================== -->
@@ -83921,13 +83907,13 @@ ${sourceBlock}
 </style>
 
 <style id="v1080PerfStyle">
-/* v11.2.0: بهینه‌سازی ضدلگ موبایل در پنجره‌ها و بخش کلاس مجازی */
+/* v11.2.1: بهینه‌سازی ضدلگ موبایل در پنجره‌ها و بخش کلاس مجازی */
 #modal { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(15, 23, 42, 0.52) !important; }
 #sheet { -webkit-overflow-scrolling: touch; contain: layout style; will-change: scroll-position; }
 .v1050-box, .v1050-table { contain: layout style; }
 .v1060-virt-col-tag { display:inline-block; margin-top:3px; padding:1px 6px; border-radius:999px; background:#E0F2FE; color:#0369A1; border:1px solid #BAE6FD; font-size:9.5px; font-weight:900; line-height:1.4; white-space:nowrap; }
 
-/* v11.2.0: یکدست‌سازی نوار پایین و کادرهای هشدار در حالت شب مشکی خالص (AMOLED) */
+/* v11.2.1: یکدست‌سازی نوار پایین و کادرهای هشدار در حالت شب مشکی خالص (AMOLED) */
 body.theme-amoled-black .nav {
   background: rgba(8, 8, 10, 0.96) !important;
   border-top: 1px solid #27272A !important;
@@ -83958,7 +83944,7 @@ body.theme-amoled-black #homeAttentionCard {
   color: #FECACA !important;
 }
 
-/* v11.2.0: محافظ سراسری کنتراست تم‌های تیره (رفع متن سفید روی کادر سفید) + جلوگیری از سرریز متن دکمه‌ها و چک‌باکس‌ها */
+/* v11.2.1: محافظ سراسری کنتراست تم‌های تیره (رفع متن سفید روی کادر سفید) + جلوگیری از سرریز متن دکمه‌ها و چک‌باکس‌ها */
 #sheet { max-width: 100% !important; overflow-x: hidden !important; }
 #sheet .btn { max-width: 100%; white-space: normal !important; line-height: 1.45; }
 .rep-v84-col-toggles, #repV84ColTogglesBox {
@@ -84006,7 +83992,7 @@ body.theme-amoled-black #sheet label span {
   color: #F5F5F4 !important;
 }
 
-/* v11.2.0: رفع کامل تداخل ستون اسم جدول جامع هنگام اسکرول افقی + استایل چرخ‌دنده لمسی تاریخ شمسی */
+/* v11.2.1: رفع کامل تداخل ستون اسم جدول جامع هنگام اسکرول افقی + استایل چرخ‌دنده لمسی تاریخ شمسی */
 .att-table th:first-child,
 .att-table td:first-child {
   position: sticky !important;
@@ -84087,7 +84073,7 @@ body.theme-amoled-black #sheet label span {
 }
 </style>
 <script id="v1050VirtualAttendanceModule">
-/* ==================== v11.2.0: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v11.2.1: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -86008,6 +85994,28 @@ body.theme-amoled-black #sheet label span {
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
+  // v11.2.1: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
+    const _origOpenTodayV1121 = window.openTodayList;
+    window.openTodayList = function(sid, cid) {
+      const r = _origOpenTodayV1121.apply(this, arguments);
+      try {
+        const s = typeof findSchool === 'function' ? findSchool(sid) : null;
+        const c = typeof findClass === 'function' ? findClass(sid, cid) : null;
+        if (s && c && c.virtualAttendance?.classCode) {
+          const dIso = window.currentListDate || todayIsoStr();
+          V1050VirtualAttendance.sid = sid;
+          V1050VirtualAttendance.cid = cid;
+          V1050VirtualAttendance.fetchLiveLogsFromSupabase(c, dIso, true).then(ok => {
+            if (ok) V1050VirtualAttendance.refreshBackgroundTodayList();
+          }).catch(() => {});
+        }
+      } catch (_) {}
+      return r;
+    };
+    window.__v1121TodayAutoSyncHooked = true;
+  }
+
   // فرمت‌کننده خلاصه تنظیمات نمره‌دهی هر کلاس برای نمایش در تنظیمات
   window.formatClassGradingBadgeV1120 = function(cls) {
     if (!cls) return '';
@@ -86046,7 +86054,7 @@ body.theme-amoled-black #sheet label span {
 
 
 <style id="v1100FrozenTermsStyles">
-/* ==================== v11.2.0: استایل حالت فریز‌شده (فقط خواندنی — بدون ویرایش و بدون PDF) ==================== */
+/* ==================== v11.2.1: استایل حالت فریز‌شده (فقط خواندنی — بدون ویرایش و بدون PDF) ==================== */
 #v1100FrozenBanner {
   display: none;
   position: sticky;
@@ -86123,7 +86131,7 @@ body.v1100-frozen-mode #globalSearch {
 </style>
 
 <script id="v1100FrozenTermsEngine">
-/* ==================== v11.2.0: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v11.2.1: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
