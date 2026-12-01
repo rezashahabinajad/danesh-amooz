@@ -6375,8 +6375,12 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
                   if (_ev.behavior && Number.isFinite(Number(_ev.behavior.effectiveGradeDelta))) {
                     ex.behaviorImpact = Math.round(Number(_ev.behavior.effectiveGradeDelta) * 100) / 100;
                   }
+                  const _behEnabled = (_ev.config ? _ev.config.includeBehaviorInFinal !== false : (sec.cls?.gradingConfig?.includeBehaviorInFinal !== false));
                   const _rawF = _ev.finalScore ?? _ev.totalScore ?? _ev.provisionalScore ?? ex.continuousScore;
-                  if (_rawF !== null && _rawF !== undefined && Number.isFinite(Number(_rawF))) {
+                  if (_behEnabled && ex.baseFinal !== null && ex.baseFinal !== undefined && Number.isFinite(Number(ex.baseFinal))) {
+                    const _withBeh = Number(ex.baseFinal) + (Number(ex.behaviorImpact) || 0);
+                    ex.finalScore = Math.max(0, Math.min(cap, Math.round(_withBeh * 100) / 100));
+                  } else if (_rawF !== null && _rawF !== undefined && Number.isFinite(Number(_rawF))) {
                     ex.finalScore = Math.max(0, Math.min(cap, Math.round(Number(_rawF) * 100) / 100));
                   }
                 }

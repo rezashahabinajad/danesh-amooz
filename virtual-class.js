@@ -1949,31 +1949,62 @@
         </div>
       `);
 
-      requestAnimationFrame(() => this._wireWheelCols());
+      requestAnimationFrame(() => {
+        this._wireWheelCols();
+        // همگام‌سازی مجدد پس از اتمام انیمیشن باز شدن مودال برای جلوگیری از پرش به ردیف اول در موبایل
+        setTimeout(() => this._positionWheelCols(), 140);
+      });
     },
 
-    _wireWheelCols() {
+    _wheelProgrammaticLock: false,
+    _positionWheelCols() {
+      if (!this._wheelCtx) return;
+      this._wheelProgrammaticLock = true;
       const cols = ['d', 'm', 'y', 'h', 'min'];
       cols.forEach(colKey => {
         const el = document.getElementById('whl_' + colKey);
         if (!el) return;
         const items = Array.from(el.querySelectorAll('.v1110-wheel-item'));
+        if (!items.length) return;
+        const itemH = items[0].offsetHeight || 36;
         const selIdx = Math.max(0, items.findIndex(x => x.dataset.val === this._wheelCtx[colKey]));
-        el.scrollTop = selIdx * 36;
+        el.style.scrollSnapType = 'none';
+        el.scrollTop = selIdx * itemH;
+        items.forEach((it, i) => it.classList.toggle('active', i === selIdx));
+        requestAnimationFrame(() => { el.style.scrollSnapType = 'y mandatory'; });
+      });
+      setTimeout(() => { this._wheelProgrammaticLock = false; }, 120);
+    },
+
+    _wireWheelCols() {
+      const cols = ['d', 'm', 'y', 'h', 'min'];
+      this._positionWheelCols();
+      cols.forEach(colKey => {
+        const el = document.getElementById('whl_' + colKey);
+        if (!el) return;
+        const items = Array.from(el.querySelectorAll('.v1110-wheel-item'));
         let tmr = null;
         el.onscroll = () => {
+          if (this._wheelProgrammaticLock) return;
           clearTimeout(tmr);
           tmr = setTimeout(() => {
-            const idx = Math.max(0, Math.min(items.length - 1, Math.round(el.scrollTop / 36)));
+            if (this._wheelProgrammaticLock || !this._wheelCtx) return;
+            const itemH = items[0]?.offsetHeight || 36;
+            const idx = Math.max(0, Math.min(items.length - 1, Math.round(el.scrollTop / itemH)));
             items.forEach((it, i) => it.classList.toggle('active', i === idx));
             this._wheelCtx[colKey] = items[idx].dataset.val;
-          }, 55);
+          }, 120);
         };
         items.forEach((it, idx) => {
           it.onclick = () => {
-            el.scrollTo({ top: idx * 36, behavior: 'smooth' });
-            items.forEach((x, i) => x.classList.toggle('active', i === idx));
+            const itemH = items[0]?.offsetHeight || 36;
+            this._wheelProgrammaticLock = true;
             this._wheelCtx[colKey] = it.dataset.val;
+            items.forEach((x, i) => x.classList.toggle('active', i === idx));
+            el.style.scrollSnapType = 'none';
+            el.scrollTop = idx * itemH;
+            requestAnimationFrame(() => { el.style.scrollSnapType = 'y mandatory'; });
+            setTimeout(() => { this._wheelProgrammaticLock = false; }, 120);
           };
         });
       });
@@ -1983,19 +2014,11 @@
       const d = new Date();
       d.setDate(d.getDate() + Number(offsetDays || 0));
       const p = isoToJalaliPartsV1091(d.toISOString());
+      if (!this._wheelCtx) return;
       this._wheelCtx.d = p.d;
       this._wheelCtx.m = p.m;
       this._wheelCtx.y = p.y;
-      ['d', 'm', 'y'].forEach(k => {
-        const el = document.getElementById('whl_' + k);
-        if (!el) return;
-        const items = Array.from(el.querySelectorAll('.v1110-wheel-item'));
-        const idx = items.findIndex(x => x.dataset.val === this._wheelCtx[k]);
-        if (idx >= 0) {
-          el.scrollTo({ top: idx * 36, behavior: 'smooth' });
-          items.forEach((x, i) => x.classList.toggle('active', i === idx));
-        }
-      });
+      this._positionWheelCols();
     },
 
     async confirmWheelPicker() {
@@ -2400,7 +2423,7 @@
         `;
       }
 
-      openModal(hdr + tabsHtml + tabBodyHtml);
+      openModal(hdr + tabsHtml + tabBodyHtml, { resetStack: true });
       if (preserveScroll && sheetEl) {
         requestAnimationFrame(() => { sheetEl.scrollTop = prevScrollTop; });
       }
@@ -2988,6 +3011,9 @@
         return;
       }
       window._v1130ModalStack = [];
+      if (window.V1050VirtualAttendance && typeof window.V1050VirtualAttendance.stopAutoPolling === 'function') {
+        window.V1050VirtualAttendance.stopAutoPolling();
+      }
       return _origCloseModal.call(this);
     };
 

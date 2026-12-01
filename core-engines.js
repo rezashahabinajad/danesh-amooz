@@ -36988,7 +36988,7 @@ ${JSON.stringify(batch, null, 2)}
 
       const behSummary = window.SmartBehaviorEngine.computeStudentBehaviorSummary(c, st);
       let finalScoreWithBehavior = academicScore;
-      if (academicScore !== null && cfg.includeBehaviorInFinal) {
+      if (academicScore !== null && cfg.includeBehaviorInFinal !== false) {
         finalScoreWithBehavior = this.roundNum(
           Math.max(0, Math.min(academicMax, academicScore + behSummary.effectiveGradeDelta)),
           cfg
@@ -39927,7 +39927,7 @@ ${JSON.stringify(batch, null, 2)}
     const behSummary = window.SmartBehaviorEngine.computeStudentBehaviorSummary(c, st);
     const scoreBeforeBehavior = academicScore;
     let scoreAfterBehavior = academicScore;
-    if (academicScore !== null && cfg.includeBehaviorInFinal) {
+    if (academicScore !== null && cfg.includeBehaviorInFinal !== false) {
       // سقف نمره نهایی هرگز نباید از academicMax (مثلاً ۲۰) بیشتر یا از ۰ کمتر شود!
       scoreAfterBehavior = this.roundNum(
         Math.max(0, Math.min(academicMax, academicScore + behSummary.effectiveGradeDelta)),
@@ -47072,7 +47072,7 @@ ${JSON.stringify(batch, null, 2)}
     const behSummary = window.SmartBehaviorEngine.computeStudentBehaviorSummary(c, st);
     const scoreBeforeBehavior = academicScore;
     let scoreAfterBehavior = academicScore;
-    if (academicScore !== null && cfg.includeBehaviorInFinal) {
+    if (academicScore !== null && cfg.includeBehaviorInFinal !== false) {
       const capForScore = isCompleteGrade ? academicMax : Math.max(recordedShareOfTotal, academicScore);
       scoreAfterBehavior = this.roundNum(
         Math.max(0, Math.min(isCompleteGrade ? academicMax : Math.max(academicMax, capForScore), academicScore + behSummary.effectiveGradeDelta)),
@@ -49903,7 +49903,7 @@ ${JSON.stringify(batch, null, 2)}
       const behSummary = window.SmartBehaviorEngine.computeStudentBehaviorSummary(c, st);
       const scoreBeforeBehavior = academicScore;
       let scoreAfterBehavior = academicScore;
-      if (academicScore !== null && cfg.includeBehaviorInFinal) {
+      if (academicScore !== null && cfg.includeBehaviorInFinal !== false) {
         const capForScore = isCompleteGrade ? academicMax : Math.max(recordedShareOfTotal, academicScore, academicMax);
         scoreAfterBehavior = this.roundNum(
           Math.max(0, Math.min(isCompleteGrade ? academicMax : capForScore, academicScore + behSummary.effectiveGradeDelta)),
@@ -51095,7 +51095,7 @@ ${JSON.stringify(batch, null, 2)}
       // اصلاح سقف نمره موقت (ناقص): هرگز نباید از recordedShareOfTotal بیشتر شود یا مخرج را به اشتباه ۲۰ نشان دهد
       if (rep.isPartialGrade && rep.academicScore !== null) {
         const partialCap = Math.min(academicMax, Math.max(0, rep.recordedShareOfTotal || academicMax));
-        const rawWithBeh = cfg.includeBehaviorInFinal
+        const rawWithBeh = cfg.includeBehaviorInFinal !== false
           ? (rep.academicScore + (rep.behavior?.effectiveGradeDelta || 0))
           : rep.academicScore;
         const clampedPartial = this.roundNum(Math.max(0, Math.min(academicMax, rawWithBeh)), cfg);
