@@ -7,6 +7,22 @@
 
   const SB_URL = 'https://wazycdrhwlnoylfmsenx.supabase.co';
   const SB_KEY = 'sb_publishable_SjneXL0bzHA-mXFfdQwklw_0x9fwo0N';
+
+  function getTeacherSbHeaders(extra = {}) {
+    let bearer = SB_KEY;
+    try {
+      const rawSess = localStorage.getItem('dam_sb_session_v983');
+      if (rawSess) {
+        const parsed = JSON.parse(rawSess);
+        if (parsed && typeof parsed.access_token === 'string' && parsed.access_token.length > 20) {
+          bearer = parsed.access_token;
+        }
+      }
+    } catch (err) {
+      console.warn('[VirtualClass] Unable to read Supabase session token:', err);
+    }
+    return { 'apikey': SB_KEY, 'Authorization': `Bearer ${bearer}`, ...extra };
+  }
   const HW_RETENTION_MS = 24 * 60 * 60 * 1000;
   const ARCHIVE_DB_NAME = 'danesh_virtual_hw_archive_v1';
   const ARCHIVE_STORE = 'homeworks';
@@ -21,6 +37,12 @@
 
   function toFa(v) { return String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
   function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m])); }
+  function safeImgSrc(raw) {
+    const s = String(raw || '').trim();
+    if (/^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return esc(s);
+    if (/^https:\/\//i.test(s)) return esc(s);
+    return '';
+  }
   function normName(s) {
     return String(s || '').normalize('NFKC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[أإآ]/g, 'ا').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
   }
@@ -125,30 +147,7 @@
     ['09','آذر'],['10','دی'],['11','بهمن'],['12','اسفند']
   ];
 
-  function renderJalaliScheduleInputsV1091(prefix, isoVal, labelText) {
-    const p = isoToJalaliPartsV1091(isoVal);
-    const dayOpts = ['<option value="">روز</option>'].concat(Array.from({length:31}, (_,i) => {
-      const v = String(i+1).padStart(2,'0');
-      return `<option value="${v}" ${p.d === v ? 'selected' : ''}>${toFa(i+1)}</option>`;
-    })).join('');
-    const monOpts = ['<option value="">ماه</option>'].concat(FA_MONTHS_V1091.map(([v, nm]) =>
-      `<option value="${v}" ${p.m === v ? 'selected' : ''}>${nm}</option>`
-    )).join('');
-    const yrOpts = ['<option value="">سال</option>'].concat(Array.from({length:17}, (_,i)=>1404+i).map(y =>
-      `<option value="${y}" ${p.y === String(y) ? 'selected' : ''}>${toFa(y)}</option>`
-    )).join('');
-    return `
-      <div style="margin-top:4px">
-        <label style="font-size:10px;font-weight:800;display:block;margin-bottom:3px">${labelText}</label>
-        <div style="display:grid;grid-template-columns:1fr 1.3fr 1fr 1.2fr;gap:4px">
-          <select id="${prefix}D" style="padding:5px 4px;font-size:11px">${dayOpts}</select>
-          <select id="${prefix}M" style="padding:5px 4px;font-size:11px">${monOpts}</select>
-          <select id="${prefix}Y" style="padding:5px 4px;font-size:11px">${yrOpts}</select>
-          <input id="${prefix}T" type="time" value="${p.time}" style="padding:4px 5px;font-size:11px">
-        </div>
-      </div>
-    `;
-  }
+
   function formatRemaining24h(expiresIso) {
     if (!expiresIso) return '';
     const diffMs = new Date(expiresIso).getTime() - Date.now();
@@ -530,31 +529,47 @@
       return changed;
     },
 
+    _isPolling: false,
+    _isUserTypingInModal() {
+      const sheet = document.getElementById('sheet');
+      const active = document.activeElement;
+      if (!sheet || !active || !sheet.contains(active)) return false;
+      const tag = String(active.tagName || '').toUpperCase();
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    },
+
     startAutoPolling() {
       this.stopAutoPolling();
       this._pollTimer = setInterval(async () => {
+        if (this._isPolling) return;
         const modalEl = document.getElementById('modal');
         if (!modalEl || !modalEl.classList.contains('show')) {
           this.stopAutoPolling();
           return;
         }
-        const { s, c } = this.getContext();
-        if (!s || !c) return;
-        const expChanged = this.syncExpiredSchedules(s, c);
-        if (expChanged) this.renderModal(true);
-        const va = ensureClassVirtualAtt(c);
-        if (this.activeTab === 'attendance' && va.attIsOpen) {
-          const prevLen = (va.logs[this.selectedDate] || []).length;
-          await this.fetchLiveLogsFromSupabase(c, this.selectedDate, true);
-          if ((va.logs[this.selectedDate] || []).length !== prevLen) this.renderModal(true);
-        } else if (this.activeTab === 'homework' && va.hwIsOpen) {
-          const prevLen = this.getLiveHwSubs(c).length;
-          await this.fetchHomeworkSubmissionsFromSupabase(c, true);
-          if (this.getLiveHwSubs(c).length !== prevLen) this.renderModal(true);
-        } else if (this.activeTab === 'register' && va.regIsOpen) {
-          const prevLen = this.getLiveRegs(c).length;
-          await this.fetchRegistrationsFromSupabase(c, true);
-          if (this.getLiveRegs(c).length !== prevLen) this.renderModal(true);
+        this._isPolling = true;
+        try {
+          const { s, c } = this.getContext();
+          if (!s || !c) return;
+          const safeRender = () => { if (!this._isUserTypingInModal()) this.renderModal(true); };
+          const expChanged = this.syncExpiredSchedules(s, c);
+          if (expChanged) safeRender();
+          const va = ensureClassVirtualAtt(c);
+          if (this.activeTab === 'attendance' && va.attIsOpen) {
+            const prevLen = (va.logs[this.selectedDate] || []).length;
+            await this.fetchLiveLogsFromSupabase(c, this.selectedDate, true);
+            if ((va.logs[this.selectedDate] || []).length !== prevLen) safeRender();
+          } else if (this.activeTab === 'homework' && va.hwIsOpen) {
+            const prevLen = this.getLiveHwSubs(c).length;
+            await this.fetchHomeworkSubmissionsFromSupabase(c, true);
+            if (this.getLiveHwSubs(c).length !== prevLen) safeRender();
+          } else if (this.activeTab === 'register' && va.regIsOpen) {
+            const prevLen = this.getLiveRegs(c).length;
+            await this.fetchRegistrationsFromSupabase(c, true);
+            if (this.getLiveRegs(c).length !== prevLen) safeRender();
+          }
+        } finally {
+          this._isPolling = false;
         }
       }, 8000);
     },
@@ -898,7 +913,7 @@
       const va = ensureClassVirtualAtt(c);
       try {
         const url = `${SB_URL}/rest/v1/virtual_student_devices?class_code=eq.${encodeURIComponent(va.classCode)}&order=locked_at.desc`;
-        const res = await fetch(url, { headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' } });
+        const res = await fetch(url, { headers: getTeacherSbHeaders({ 'Accept': 'application/json' }) });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const rows = await res.json();
         this._liveDeviceLocksByClass[va.classCode] = Array.isArray(rows) ? rows : [];
@@ -916,7 +931,7 @@
       const va = ensureClassVirtualAtt(c);
       try {
         const url = `${SB_URL}/rest/v1/virtual_student_devices?class_code=eq.${encodeURIComponent(va.classCode)}&student_id=eq.${encodeURIComponent(String(studentId))}`;
-        const res = await fetch(url, { method: 'DELETE', headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` } });
+        const res = await fetch(url, { method: 'DELETE', headers: getTeacherSbHeaders() });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         this._liveDeviceLocksByClass[va.classCode] = this.getLiveDeviceLocks(c).filter(x => String(x.student_id) !== String(studentId));
         this.renderModal(true);
@@ -933,7 +948,7 @@
       const va = ensureClassVirtualAtt(c);
       try {
         const url = `${SB_URL}/rest/v1/virtual_student_devices?class_code=eq.${encodeURIComponent(va.classCode)}`;
-        const res = await fetch(url, { method: 'DELETE', headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` } });
+        const res = await fetch(url, { method: 'DELETE', headers: getTeacherSbHeaders() });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         this._liveDeviceLocksByClass[va.classCode] = [];
         this.renderModal(true);
@@ -946,6 +961,7 @@
     _autoRepSyncTimer: null,
     syncOpenReportsNow(onlyCid = null) {
       clearTimeout(this._autoRepSyncTimer);
+      if (window.__V1100_FROZEN_ACTIVE) return;
       try {
         if (typeof db === 'undefined' || !Array.isArray(db?.schools)) return;
         db.schools.forEach(s => {
@@ -961,6 +977,7 @@
 
     scheduleAutoReportSync(onlyCid = null) {
       clearTimeout(this._autoRepSyncTimer);
+      if (window.__V1100_FROZEN_ACTIVE) return;
       this._autoRepSyncTimer = setTimeout(() => {
         try {
           if (typeof db === 'undefined' || !Array.isArray(db?.schools)) return;
@@ -1055,7 +1072,7 @@
       try {
         const res = await fetch(`${SB_URL}/rest/v1/virtual_attendance_forms?on_conflict=class_code`, {
           method: 'POST',
-          headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+          headers: getTeacherSbHeaders({ 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
           body: JSON.stringify([row])
         });
         if (res.ok) {
@@ -1071,7 +1088,7 @@
       const va = ensureClassVirtualAtt(c);
       try {
         const url = `${SB_URL}/rest/v1/virtual_attendance_logs?class_code=eq.${encodeURIComponent(va.classCode)}&date_iso=eq.${encodeURIComponent(dateISO)}&order=created_at.asc`;
-        const res = await fetch(url, { headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' } });
+        const res = await fetch(url, { headers: getTeacherSbHeaders({ 'Accept': 'application/json' }) });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const rows = await res.json();
         if (Array.isArray(rows)) {
@@ -1120,14 +1137,14 @@
       const va = ensureClassVirtualAtt(c);
       try {
         const url = `${SB_URL}/rest/v1/virtual_homework_submissions?class_code=eq.${encodeURIComponent(va.classCode)}&expires_at=lt.${encodeURIComponent(new Date().toISOString())}`;
-        await fetch(url, { method: 'DELETE', headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` } });
+        await fetch(url, { method: 'DELETE', headers: getTeacherSbHeaders() });
       } catch (_) {}
     },
     async purgeExpiredRegsFromSupabase(c) {
       const va = ensureClassVirtualAtt(c);
       try {
         const url = `${SB_URL}/rest/v1/virtual_student_registrations?class_code=eq.${encodeURIComponent(va.classCode)}&expires_at=lt.${encodeURIComponent(new Date().toISOString())}`;
-        await fetch(url, { method: 'DELETE', headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` } });
+        await fetch(url, { method: 'DELETE', headers: getTeacherSbHeaders() });
       } catch (_) {}
     },
 
@@ -1138,7 +1155,7 @@
       try {
         const hwId = va.hw.currentId || ('hw_' + todayIsoStr());
         const url = `${SB_URL}/rest/v1/virtual_homework_submissions?class_code=eq.${encodeURIComponent(va.classCode)}&hw_id=eq.${encodeURIComponent(hwId)}&order=created_at.asc`;
-        const res = await fetch(url, { headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' } });
+        const res = await fetch(url, { headers: getTeacherSbHeaders({ 'Accept': 'application/json' }) });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         rows = await res.json();
       } catch (_) {
@@ -1166,7 +1183,7 @@
       let rows = null;
       try {
         const url = `${SB_URL}/rest/v1/virtual_student_registrations?class_code=eq.${encodeURIComponent(va.classCode)}&order=created_at.asc`;
-        const res = await fetch(url, { headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' } });
+        const res = await fetch(url, { headers: getTeacherSbHeaders({ 'Accept': 'application/json' }) });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         rows = await res.json();
       } catch (_) {
@@ -1377,15 +1394,24 @@
       persistPhoneSafe();
       this.refreshBackgroundTodayList();
       this.renderModal(true);
+      let serverOk = false;
       try {
-        await fetch(`${SB_URL}/rest/v1/virtual_homework_submissions?id=eq.${encodeURIComponent(subId)}`, {
+        const pRes = await fetch(`${SB_URL}/rest/v1/virtual_homework_submissions?id=eq.${encodeURIComponent(subId)}`, {
           method: 'PATCH',
-          headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+          headers: getTeacherSbHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }),
           body: JSON.stringify(patch)
         });
-      } catch (_) {}
+        serverOk = Boolean(pRes && pRes.ok);
+        if (!serverOk) console.warn('[VirtualClass] Homework PATCH failed:', pRes?.status);
+      } catch (err) {
+        console.warn('[VirtualClass] Homework PATCH network error:', err);
+      }
       if (typeof toast === 'function') {
-        toast(newStatus === 'approved' ? '✅ تأیید شد، پاداش ثبت و عکس در بایگانی گوشی ذخیره شد.' : '❌ تکلیف رد شد و پاداشش لغو گردید.');
+        if (!serverOk) {
+          toast('⚠️ تغییر روی گوشی ثبت شد اما همگام‌سازی با سرور ناموفق بود؛ اینترنت را بررسی کنید.');
+        } else {
+          toast(newStatus === 'approved' ? '✅ تأیید شد، پاداش ثبت و عکس در بایگانی گوشی ذخیره شد.' : '❌ تکلیف رد شد و پاداشش لغو گردید.');
+        }
       }
     },
 
@@ -1423,7 +1449,7 @@
       try {
         await fetch(`${SB_URL}/rest/v1/virtual_homework_submissions?class_code=eq.${encodeURIComponent(va.classCode)}&hw_id=eq.${encodeURIComponent(va.hw.currentId)}&status=eq.pending`, {
           method: 'PATCH',
-          headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+          headers: getTeacherSbHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }),
           body: JSON.stringify({ status: 'approved', approved_at: approvedAt, expires_at: expiresAt })
         });
       } catch (_) {}
@@ -1441,7 +1467,7 @@
       const va = ensureClassVirtualAtt(c);
       try {
         await fetch(`${SB_URL}/rest/v1/virtual_homework_submissions?class_code=eq.${encodeURIComponent(va.classCode)}&hw_id=eq.${encodeURIComponent(va.hw.currentId)}&status=eq.approved`, {
-          method: 'DELETE', headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` }
+          method: 'DELETE', headers: getTeacherSbHeaders()
         });
         this.setLiveHwSubs(c, this.getLiveHwSubs(c).filter(x => x.status !== 'approved'));
         this.renderModal(true);
@@ -1501,7 +1527,7 @@
         <div style="border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:7px;background:var(--card)">
           <b style="font-size:12.5px;display:block;margin-bottom:6px">${toFa(si + 1)}. ${esc(sub.studentName)} <span style="font-size:10.5px;color:var(--muted)">(${toFa(sub.submittedTime || '—')})</span></b>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            ${(sub.photos || []).map((src, pi) => `<img src="${src}" loading="lazy" decoding="async" onclick="V1050VirtualAttendance.openArchivePhoto(${si}, ${pi})" style="width:58px;height:58px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);cursor:pointer">`).join('')}
+            ${(sub.photos || []).map((src, pi) => `<img src="${safeImgSrc(src)}" loading="lazy" decoding="async" onclick="V1050VirtualAttendance.openArchivePhoto(${si}, ${pi})" style="width:58px;height:58px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);cursor:pointer">`).join('')}
           </div>
         </div>
       `).join('');
@@ -1664,18 +1690,27 @@
       Object.assign(reg, patch);
       persistPhoneSafe();
       this.renderModal(true);
+      let serverOk = false;
       try {
-        await fetch(`${SB_URL}/rest/v1/virtual_student_registrations?id=eq.${encodeURIComponent(regId)}`, {
+        const pRes = await fetch(`${SB_URL}/rest/v1/virtual_student_registrations?id=eq.${encodeURIComponent(regId)}`, {
           method: 'PATCH',
-          headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+          headers: getTeacherSbHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }),
           body: JSON.stringify(patch)
         });
+        serverOk = Boolean(pRes && pRes.ok);
+        if (!serverOk) console.warn('[VirtualClass] Registration PATCH failed:', pRes?.status);
         if (added && s) await this.publishConfigToSupabase(s, c, true);
-      } catch (_) {}
+      } catch (err) {
+        console.warn('[VirtualClass] Registration PATCH network error:', err);
+      }
       if (typeof toast === 'function') {
-        toast(newStatus === 'approved'
-          ? (added ? '✅ دانش‌آموز جدید با عکس و مشخصات در حافظه تلفن و لیست کلاس ثبت شد.' : 'ℹ️ این دانش‌آموز قبلاً در کلاس ثبت شده بود.')
-          : '❌ درخواست ثبت‌نام رد شد.');
+        if (!serverOk) {
+          toast('⚠️ ثبت روی گوشی انجام شد اما وضعیت در سرور به‌روزرسانی نشد؛ اینترنت را بررسی کنید.');
+        } else {
+          toast(newStatus === 'approved'
+            ? (added ? '✅ دانش‌آموز جدید با عکس و مشخصات در حافظه تلفن و لیست کلاس ثبت شد.' : 'ℹ️ این دانش‌آموز قبلاً در کلاس ثبت شده بود.')
+            : '❌ درخواست ثبت‌نام رد شد.');
+        }
       }
     },
 
@@ -1697,7 +1732,7 @@
       try {
         await fetch(`${SB_URL}/rest/v1/virtual_student_registrations?class_code=eq.${encodeURIComponent(va.classCode)}&status=eq.pending`, {
           method: 'PATCH',
-          headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+          headers: getTeacherSbHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }),
           body: JSON.stringify({ status: 'approved', approved_at: approvedAt, expires_at: expiresAt })
         });
         if (s) await this.publishConfigToSupabase(s, c, true);
@@ -1714,7 +1749,7 @@
       const va = ensureClassVirtualAtt(c);
       try {
         await fetch(`${SB_URL}/rest/v1/virtual_student_registrations?class_code=eq.${encodeURIComponent(va.classCode)}&status=eq.approved`, {
-          method: 'DELETE', headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` }
+          method: 'DELETE', headers: getTeacherSbHeaders()
         });
         this.setLiveRegs(c, this.getLiveRegs(c).filter(x => x.status !== 'approved'));
         this.renderModal(true);
@@ -1999,7 +2034,7 @@
 
       const tabsHtml = `
         <div style="font-size:11px;color:var(--muted);margin:-4px 0 8px;text-align:center">🏫 ${esc(s.name)} · هر بخش لینک ثابت و کلید باز/بسته مستقل خودش را دارد</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:10px">
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px">
           <button type="button" class="btn btn-sm ${this.activeTab === 'attendance' ? 'primary' : 'soft'}" onclick="V1050VirtualAttendance.switchTab('attendance')">✋ حضور ${va.attIsOpen ? '🟢' : '🔴'}</button>
           <button type="button" class="btn btn-sm ${this.activeTab === 'homework' ? 'primary' : 'soft'}" onclick="V1050VirtualAttendance.switchTab('homework')">📸 تکلیف ${va.hwIsOpen ? '🟢' : '🔴'}</button>
           <button type="button" class="btn btn-sm ${this.activeTab === 'register' ? 'primary' : 'soft'}" onclick="V1050VirtualAttendance.switchTab('register')">🎓 ثبت‌نام ${va.regIsOpen ? '🟢' : '🔴'}</button>
@@ -2118,7 +2153,7 @@
             : sub.status === 'rejected'
               ? '<span style="background:#FEE2E2;color:#B91C1C;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800">❌ رد شده</span>'
               : '<span class="v1050-time-late">⏳ در انتظار تأیید</span>';
-          const thumbs = photos.map((src, pi) => `<img src="${src}" loading="lazy" decoding="async" onclick="V1050VirtualAttendance.openPhotoLightbox('${esc(sub.id)}', ${pi})" style="width:54px;height:54px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);cursor:pointer">`).join('');
+          const thumbs = photos.map((src, pi) => `<img src="${safeImgSrc(src)}" loading="lazy" decoding="async" onclick="V1050VirtualAttendance.openPhotoLightbox('${esc(sub.id)}', ${pi})" style="width:54px;height:54px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);cursor:pointer">`).join('');
           return `
             <div style="border:1px solid var(--border);border-radius:11px;padding:8px 10px;margin-bottom:7px;background:var(--card)">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
@@ -2240,7 +2275,7 @@
             </div>
           </div>
         `;
-      } else {
+      } else if (this.activeTab === 'register') {
         const regLink = this.buildShareLink(s, c, 'reg');
         const regs = this.getLiveRegs(c);
         const pendingCnt = regs.filter(x => x.status === 'pending').length;
@@ -2255,7 +2290,7 @@
             <div style="border:1px solid var(--border);border-radius:11px;padding:9px 10px;margin-bottom:7px;background:var(--card)">
               <div style="display:flex;gap:9px;align-items:center">
                 <div style="width:46px;height:46px;border-radius:11px;background:var(--panel);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;font-size:20px">
-                  ${reg.photo ? `<img src="${reg.photo}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover">` : '👤'}
+                  ${safeImgSrc(reg.photo) ? `<img src="${safeImgSrc(reg.photo)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover">` : '👤'}
                 </div>
                 <div style="flex:1;min-width:0">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap">
@@ -2458,9 +2493,12 @@
   if (typeof window.savePersistent === 'function' && !window.__v1100SaveGuarded) {
     const _origSavePersistent = window.savePersistent;
     window.savePersistent = async function(...args) {
-      if (window.__V1100_FROZEN_ACTIVE) return;
+      if (window.__V1100_FROZEN_ACTIVE) {
+        return { ok: false, frozen: true, error: 'آرشیو فریز‌شده فقط خواندنی است.' };
+      }
       return _origSavePersistent.apply(this, args);
     };
+    try { savePersistent = window.savePersistent; } catch (_) {}
     window.__v1100SaveGuarded = true;
   }
 
@@ -2920,10 +2958,12 @@
           const tmp = document.createElement('div');
           tmp.innerHTML = String(h || '');
           const nextTitle = extractSheetTitleV1130(tmp);
-          // اگر پنجره جدید عنوان متفاوتی دارد (پنجره تودرتو)، قبلی را در پشته ذخیره کن
-          if (s.innerHTML.trim() && (!nextTitle || nextTitle !== curTitle)) {
+          // اگر پنجره جدید عنوان متفاوتی دارد (پنجره تودرتو)، گره‌های زنده DOM قبلی را حفظ کن تا Event Listenerها و مقادیر ورودی از بین نروند
+          if (s.childNodes.length > 0 && s.innerHTML.trim() && (!nextTitle || nextTitle !== curTitle)) {
+            const frag = document.createDocumentFragment();
+            while (s.firstChild) frag.appendChild(s.firstChild);
             window._v1130ModalStack.push({
-              html: s.innerHTML,
+              fragment: frag,
               scrollTop: s.scrollTop || 0,
               title: curTitle
             });
@@ -2941,7 +2981,8 @@
       const s = document.getElementById('sheet');
       if (!forceAll && m && s && m.classList.contains('show') && window._v1130ModalStack.length > 0) {
         const prev = window._v1130ModalStack.pop();
-        s.innerHTML = prev.html;
+        s.innerHTML = '';
+        if (prev.fragment) s.appendChild(prev.fragment);
         decorateModalLayerV1130(s);
         requestAnimationFrame(() => { s.scrollTop = prev.scrollTop || 0; });
         return;

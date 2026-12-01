@@ -608,6 +608,16 @@
   const SB_URL = 'https://wazycdrhwlnoylfmsenx.supabase.co';
   const SB_KEY = 'sb_publishable_SjneXL0bzHA-mXFfdQwklw_0x9fwo0N';
 
+  async function safeFetch(url, options = {}, timeoutMs = 15000) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tid = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+    try {
+      return await fetch(url, ctrl ? { ...options, signal: ctrl.signal } : options);
+    } finally {
+      if (tid) clearTimeout(tid);
+    }
+  }
+
   const qs = new URLSearchParams(window.location.search);
   const classCode = (qs.get('c') || '').trim();
   const linkModeParam = (qs.get('m') || '').trim().toLowerCase(); // 'att' | 'hw' | 'reg' | ''
@@ -878,7 +888,9 @@
     }
 
     try {
-      const res = await fetch(`${SB_URL}/rest/v1/virtual_attendance_forms?class_code=eq.${encodeURIComponent(classCode)}&select=*`, {
+      const baseCols = 'class_code,school_name,theme_id,grade,class_name,subject,is_open,active_mode,att_is_open,hw_is_open,reg_is_open,rep_is_open,rep_note,att_start_at,att_end_at,schedule_start_at,schedule_end_at,hw_start_at,hw_end_at,once_per_day,late_after_min,opened_at,hw_id,hw_title,hw_max_photos,hw_present_only,present_ids,roster';
+      const selectCols = (linkModeParam === 'rep' || !linkModeParam) ? `${baseCols},rep_payload` : baseCols;
+      const res = await safeFetch(`${SB_URL}/rest/v1/virtual_attendance_forms?class_code=eq.${encodeURIComponent(classCode)}&select=${selectCols}`, {
         headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' }
       });
       if (res.ok) {
@@ -919,7 +931,7 @@
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
-              const logRes = await fetch(`${SB_URL}/rest/v1/virtual_attendance_logs?class_code=eq.${encodeURIComponent(classCode)}&date_iso=eq.${encodeURIComponent(tIso)}&select=student_id,student_name`, {
+              const logRes = await safeFetch(`${SB_URL}/rest/v1/virtual_attendance_logs?class_code=eq.${encodeURIComponent(classCode)}&date_iso=eq.${encodeURIComponent(tIso)}&select=student_id,student_name`, {
                 headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' }
               });
               if (logRes.ok) {
@@ -1257,9 +1269,12 @@
     return { id: '', name: rawName };
   }
 
+  let _attSubmitting = false;
   $('submitAttBtn').onclick = async function() {
+    if (_attSubmitting) return;
     const stu = getValidatedStudent();
     if (!stu) return;
+    _attSubmitting = true;
     const btn = $('submitAttBtn');
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span> در حال ثبت حضور...';
@@ -1279,7 +1294,7 @@
     let sentLive = false;
     if (onlineMode) {
       try {
-        const res = await fetch(`${SB_URL}/rest/v1/virtual_attendance_logs`, {
+        const res = await safeFetch(`${SB_URL}/rest/v1/virtual_attendance_logs`, {
           method: 'POST',
           headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
           body: JSON.stringify([{
@@ -1288,15 +1303,19 @@
           }])
         });
         if (res.ok) sentLive = true;
-      } catch (_) {}
+        else console.warn('[Att] Attendance POST HTTP error:', res.status);
+      } catch (err) {
+        console.warn('[Att] Attendance POST failed, falling back to offline receipt:', err);
+      }
     }
 
     const token = sentLive ? '' : ('VATT:' + encodeB64Url({ c: classCode, d: todayIso, sid: stu.id, n: stu.name, t: nowTime, st: status, trk: trackingCode }));
     try { localStorage.setItem(`dm_vatt_done_${classCode}_${todayIso}`, JSON.stringify({ name: stu.name, time: nowTime, status, trackingCode, token })); } catch (_) {}
 
+    _attSubmitting = false;
     showReceipt(
       sentLive ? 'حضور شما با موفقیت ثبت شد' : 'رسید حضور شما آماده است',
-      `👤 <b>${stu.name.replace(/</g,'&lt;')}</b><br>🕒 ساعت ثبت: <b>${toFa(nowTime)}</b><br>📌 وضعیت: <b>${status === 'late' ? 'حضور با تأخیر' : 'حاضر'}</b>`,
+      `👤 <b>${escHtml(stu.name)}</b><br>🕒 ساعت ثبت: <b>${toFa(nowTime)}</b><br>📌 وضعیت: <b>${status === 'late' ? 'حضور با تأخیر' : 'حاضر'}</b>`,
       trackingCode,
       token
     );
@@ -1310,8 +1329,13 @@
     if (remain <= 0) { alert(`حداکثر ${toFa(maxAllowed)} عکس می‌توانید انتخاب کنید.`); e.target.value = ''; return; }
     const toProcess = files.slice(0, remain);
     if ($('hwDropTitle')) $('hwDropTitle').textContent = '⏳ در حال فشرده‌سازی عکس‌ها...';
+    let failedPhotos = 0;
     for (const f of toProcess) {
-      try { hwPhotos.push(await compressImageFile(f, 900, 0.58, false)); } catch (_) {}
+      try { hwPhotos.push(await compressImageFile(f, 900, 0.58, false)); }
+      catch (err) { failedPhotos++; console.warn('[Att] Image compression failed:', err); }
+    }
+    if (failedPhotos > 0) {
+      alert(`⚠️ ${toFa(failedPhotos)} عکس قابل پردازش نبود؛ لطفاً فرمت تصویر (JPG/PNG) را بررسی کرده و دوباره انتخاب کنید.`);
     }
     if ($('hwDropTitle')) $('hwDropTitle').textContent = `📸 عکس‌های انتخاب‌شده (${toFa(hwPhotos.length)} از ${toFa(maxAllowed)})`;
     e.target.value = '';
@@ -1322,10 +1346,13 @@
   $('hwCamInp').onchange = handleHwPhotoFiles;
   $('hwFileInp').onchange = handleHwPhotoFiles;
 
+  let _hwSubmitting = false;
   $('submitHwBtn').onclick = async function() {
+    if (_hwSubmitting) return;
     const stu = getValidatedStudent();
     if (!stu) return;
     if (!hwPhotos.length) { alert('لطفاً حداقل یک عکس از تکلیف خود انتخاب کنید.'); return; }
+    _hwSubmitting = true;
     const btn = $('submitHwBtn');
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span> در حال ارسال تکلیف...';
@@ -1337,7 +1364,7 @@
     const hwId = formConfig.hw_id || ('hw_' + todayIso);
 
     try {
-      const res = await fetch(`${SB_URL}/rest/v1/virtual_homework_submissions`, {
+      const res = await safeFetch(`${SB_URL}/rest/v1/virtual_homework_submissions`, {
         method: 'POST',
         headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
         body: JSON.stringify([{
@@ -1352,13 +1379,16 @@
       try { localStorage.setItem(hwKey, JSON.stringify({ name: stu.name, hwTitle: formConfig.hw_title || 'تکلیف جلسه مجازی', count: hwPhotos.length, time: nowTime, trackingCode })); } catch (_) {}
       showReceipt(
         'تکلیف شما با موفقیت ارسال شد',
-        `👤 <b>${stu.name.replace(/</g,'&lt;')}</b><br>📚 تکلیف: <b>${(formConfig.hw_title || 'تکلیف مجازی').replace(/</g,'&lt;')}</b><br>📸 تعداد صفحات: <b>${toFa(hwPhotos.length)} صفحه</b><br>🕒 ساعت ارسال: <b>${toFa(nowTime)}</b>`,
+        `👤 <b>${escHtml(stu.name)}</b><br>📚 تکلیف: <b>${escHtml(formConfig.hw_title || 'تکلیف مجازی')}</b><br>📸 تعداد صفحات: <b>${toFa(hwPhotos.length)} صفحه</b><br>🕒 ساعت ارسال: <b>${toFa(nowTime)}</b>`,
         trackingCode, '', hwKey
       );
-    } catch (_) {
+    } catch (err) {
       btn.disabled = false;
       btn.textContent = '📤 ارسال عکس‌های تکلیف';
-      alert('⚠️ خطا در ارسال تکلیف به سرور. اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.');
+      const isTimeout = err && err.name === 'AbortError';
+      alert(isTimeout ? '⏱️ زمان ارسال به پایان رسید؛ لطفاً اینترنت را بررسی کرده و دوباره تلاش کنید.' : '⚠️ خطا در ارسال تکلیف به سرور. اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.');
+    } finally {
+      _hwSubmitting = false;
     }
   };
 
@@ -1404,7 +1434,7 @@
     const deviceId = getDeviceId();
 
     try {
-      const res = await fetch(`${SB_URL}/rest/v1/virtual_student_registrations`, {
+      const res = await safeFetch(`${SB_URL}/rest/v1/virtual_student_registrations`, {
         method: 'POST',
         headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
         body: JSON.stringify([{
@@ -1804,7 +1834,7 @@
         btn.disabled = true;
         btn.textContent = 'در حال بررسی قفل گوشی...';
         try {
-          const rCheck = await fetch(`${SB_URL}/rest/v1/virtual_student_devices?class_code=eq.${encodeURIComponent(classCode)}&student_id=eq.${encodeURIComponent(String(repSelectedStudent.id))}&select=*`, {
+          const rCheck = await safeFetch(`${SB_URL}/rest/v1/virtual_student_devices?class_code=eq.${encodeURIComponent(classCode)}&student_id=eq.${encodeURIComponent(String(repSelectedStudent.id))}&select=*`, {
             headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' }
           });
           if (rCheck.ok) {
@@ -1819,7 +1849,7 @@
           }
 
           try {
-            const rAtt = await fetch(`${SB_URL}/rest/v1/virtual_attendance_logs?class_code=eq.${encodeURIComponent(classCode)}&student_id=eq.${encodeURIComponent(String(repSelectedStudent.id))}&order=created_at.desc&limit=1&select=device_id`, {
+            const rAtt = await safeFetch(`${SB_URL}/rest/v1/virtual_attendance_logs?class_code=eq.${encodeURIComponent(classCode)}&student_id=eq.${encodeURIComponent(String(repSelectedStudent.id))}&order=created_at.desc&limit=1&select=device_id`, {
               headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' }
             });
             if (rAtt.ok) {
@@ -1834,7 +1864,7 @@
             }
           } catch (_) {}
 
-          const rIns = await fetch(`${SB_URL}/rest/v1/virtual_student_devices`, {
+          const rIns = await safeFetch(`${SB_URL}/rest/v1/virtual_student_devices`, {
             method: 'POST',
             headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
             body: JSON.stringify([{
@@ -1867,7 +1897,7 @@
       try {
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const tmr = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
-        const r1 = await fetch(`${SB_URL}/rest/v1/virtual_student_devices?class_code=eq.${encodeURIComponent(classCode)}&device_id=eq.${encodeURIComponent(myDev)}&select=*`, {
+        const r1 = await safeFetch(`${SB_URL}/rest/v1/virtual_student_devices?class_code=eq.${encodeURIComponent(classCode)}&device_id=eq.${encodeURIComponent(myDev)}&select=*`, {
           headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' },
           signal: ctrl ? ctrl.signal : undefined
         });

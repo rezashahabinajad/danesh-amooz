@@ -1463,7 +1463,7 @@
           </svg>
         </div>
         <h2 style="margin:0 0 4px;font-size:20px;font-weight:900;color:#9A3412">ورود به دانش‌آموز من</h2>
-        <p style="margin:0 0 16px;font-size:12.5px;color:#64748B">دفتر هوشمند معلم · نسخه ۹.۸.۱</p>
+        <p style="margin:0 0 16px;font-size:12.5px;color:#64748B">دفتر هوشمند معلم · نسخه ۱۲.۸.۰</p>
         <div style="display:grid;gap:9px">
           <button type="button" class="v950-login-oauth-btn primary-google" onclick="if(typeof signInWithGoogleQuick==='function')signInWithGoogleQuick();document.getElementById('cyberIntroOverlay').classList.add('intro-hidden');">
             <span>🔵</span><span>ورود با حساب گوگل (Google)</span>
@@ -2740,7 +2740,7 @@
         if (pdfBtn) {
           pdfBtn.style.gridColumn = '1 / -1';
           pdfBtn.style.width = '100%';
-          pdfBtn.innerHTML = '📄 دانلود فایل PDF رنگی (نسخه ۹.۸.۱)';
+          pdfBtn.innerHTML = '📄 دانلود فایل PDF رنگی (نسخه ۱۲.۸.۰)';
         }
       }, 25);
       return r;
@@ -2802,7 +2802,7 @@
         document.body.appendChild(a);
         a.click();
         setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
-        if (typeof toast === 'function') toast('✅ فایل PDF رسمی (نسخه ۹.۸.۱) با موفقیت ساخته و دانلود شد!');
+        if (typeof toast === 'function') toast('✅ فایل PDF رسمی (نسخه ۱۲.۸.۰) با موفقیت ساخته و دانلود شد!');
         return { ok: true, format: 'pdf', size: blob.size, blob };
       }
       return { ok: false, format: 'pdf' };
@@ -3518,7 +3518,7 @@
     const card = document.getElementById('v950ReportStudioMainCard');
     if (card) {
       const p = card.querySelector('p');
-      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی و رنگی با قالب ۱۲ ستونه متقارن، واترمارک شیک و خروجی اختصاصی PDF (نسخه ۹.۸.۱)';
+      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی و رنگی با قالب ۱۲ ستونه متقارن، واترمارک شیک و خروجی اختصاصی PDF (نسخه ۱۲.۸.۰)';
     }
   }
 
@@ -5537,7 +5537,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
     const card = document.getElementById('v950ReportStudioMainCard');
     if (card) {
       const p = card.querySelector('p');
-      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی، گرافیکی و رنگی با نمودار توزیع وضعیت کلاس، آواتار دانش‌آموزان و خروجی اختصاصی PDF (نسخه ۹.۸.۱)';
+      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی، گرافیکی و رنگی با نمودار توزیع وضعیت کلاس، آواتار دانش‌آموزان و خروجی اختصاصی PDF (نسخه ۱۲.۸.۰)';
     }
   }
 
@@ -6754,7 +6754,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
 
       window.__v971LastWordExportHtml = wHtml;
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\ufeff', wHtml], { type: 'application/msword' }));
+      a.href = (typeof window.damSafeBlobUrl === 'function' ? window.damSafeBlobUrl : URL.createObjectURL)(new Blob(['\ufeff', wHtml], { type: 'application/msword' }));
       a.download = `آزمون-${h.subject || 'کلاسی'}-v${V971_VERSION}.doc`;
       a.click();
       return wHtml;
@@ -6787,7 +6787,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
           await navigator.share({ title: this.state.header.subject, files: [f] });
         } else {
           const a = document.createElement('a');
-          a.href = URL.createObjectURL(b);
+          a.href = (typeof window.damSafeBlobUrl === 'function' ? window.damSafeBlobUrl : URL.createObjectURL)(b);
           a.download = `azmoon-v${V971_VERSION}.png`;
           a.click();
         }
@@ -10458,13 +10458,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     'feat_dash_birthdays',
     'feat_dash_chart',
     'feat_dash_today_classes',
-    'dam_ai_multi_keys_v950',
-    'dam_ai_active_idx_v982',
-    'central_ai_api_key',
-    'danesh_unified_ai_key',
-    'danesh_gemini_api_key',
-    'gemini_api_key',
-    'dam_ai_key_v1',
+    // کلیدهای شخصی API برای امنیت بیشتر به ابر همگام‌سازی نمی‌شوند و فقط به‌صورت محلی روی دستگاه باقی می‌مانند
     'dam_teacher_image_ai_consent_v9',
     'v980_cached_gemini_model'
   ];
@@ -11939,6 +11933,10 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 
     /* سینک امن با قفل ترتیبی (Single-Flight Queue) جهت جلوگیری از تداخل آپدیت‌های هم‌زمان */
     async syncUp(silent = false, includeMedia = true) {
+      if (window.__V1100_FROZEN_ACTIVE) {
+        if (!silent) notify('🧊 در حالت آرشیو فریز‌شده (فقط خواندنی) همگام‌سازی ابری برای حفظ داده‌های ترم فعال متوقف است.');
+        return false;
+      }
       if (!this.isLoggedIn()) return false;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
         this.pendingDirty = true;
@@ -12162,7 +12160,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     },
 
     scheduleAutoSync() {
-      if (this._isRestoring || !this.isLoggedIn()) return;
+      if (window.__V1100_FROZEN_ACTIVE || this._isRestoring || !this.isLoggedIn()) return;
       this.pendingDirty = true;
       this.saveSyncMeta();
       clearTimeout(this._debounceTimer);

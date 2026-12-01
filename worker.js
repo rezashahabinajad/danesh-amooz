@@ -10,12 +10,65 @@
 //        (@cf/meta/llama-3.3-70b-instruct-fp8-fast, 100% VPN-free) solves strictly from the provided
 //        full lesson text of this textbook and outputs clean structured JSON.
 
-let cachedG = 'gemini-3.8-flash';
-let cachedQT = 'qwen/qwen3.8-27b';
+let cachedG = 'gemini-2.5-flash';
+let cachedQT = 'llama-3.3-70b-versatile';
 let cachedOR = 'google/gemini-2.0-flash-exp:free';
 let cfVisionAgreed = false;
 let groqRegionBlockedUntil = 0;
 const keyCooldowns = {};
+const ipRateBuckets = new Map();
+const MAX_REQ_PER_MIN = 30;
+const MAX_PROMPT_CHARS = 60000;
+const MAX_IMAGE_B64_CHARS = 6 * 1024 * 1024;
+const ALLOWED_ORIGINS = new Set([
+  'https://rezashahabinajad.github.io',
+  'http://localhost:3000',
+  'http://localhost:5173',
+  'http://localhost:8080',
+  'http://127.0.0.1:8080'
+]);
+
+function checkRateLimit(request) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const now = Date.now();
+  let bucket = ipRateBuckets.get(ip);
+  if (!bucket || now - bucket.windowStart >= 60000) {
+    bucket = { windowStart: now, count: 1 };
+    ipRateBuckets.set(ip, bucket);
+    if (ipRateBuckets.size > 1000) {
+      for (const [k, v] of ipRateBuckets) {
+        if (now - v.windowStart >= 60000) ipRateBuckets.delete(k);
+      }
+    }
+    return { allowed: true, retryAfter: 0 };
+  }
+  bucket.count += 1;
+  if (bucket.count > MAX_REQ_PER_MIN) {
+    const retryAfter = Math.max(1, Math.ceil((60000 - (now - bucket.windowStart)) / 1000));
+    return { allowed: false, retryAfter };
+  }
+  return { allowed: true, retryAfter: 0 };
+}
+
+function isAuthorizedRequest(request, env) {
+  const origin = request.headers.get('Origin') || '';
+  const referer = request.headers.get('Referer') || '';
+  const sharedToken = String(env?.PROXY_SHARED_TOKEN || '').trim();
+  if (sharedToken) {
+    const auth = request.headers.get('Authorization') || '';
+    const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+    if (token === sharedToken) return true;
+  }
+  if (origin && ALLOWED_ORIGINS.has(origin)) return true;
+  if (!origin && referer) {
+    try {
+      const refOrigin = new URL(referer).origin;
+      if (ALLOWED_ORIGINS.has(refOrigin)) return true;
+    } catch (_) {}
+  }
+  if (String(env?.ALLOW_DIRECT_API || '').toLowerCase() === 'true') return true;
+  return false;
+}
 
 const CF_VISION_MODEL = '@cf/meta/llama-3.2-11b-vision-instruct';
 const CF_TEXT_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
@@ -78,7 +131,9 @@ async function ensureCfVisionAgreed(env) {
   try {
     await env.AI.run(CF_VISION_MODEL, { prompt: 'agree' });
     cfVisionAgreed = true;
-  } catch (_) {}
+  } catch (err) {
+    console.warn('[Worker] CF Vision license accept failed:', err?.message || err);
+  }
 }
 
 async function extractPageTextViaCfVision(env, imgObj, purpose = 'questions') {
@@ -119,7 +174,9 @@ async function extractPageTextViaCfVision(env, imgObj, purpose = 'questions') {
         cfVisionAgreed = true;
         const retryOut = await env.AI.run(CF_VISION_MODEL, { messages, image: dataUri, max_tokens: maxTokens });
         return extractCfAiText(retryOut);
-      } catch (_) {}
+      } catch (retryErr) {
+        console.warn('[Worker] CF Vision retry failed:', retryErr?.message || retryErr);
+      }
     }
     throw err;
   }
@@ -139,7 +196,9 @@ async function runCfTextSolver(env, promptText) {
       const out = await env.AI.run(mdl, { messages, max_tokens: 1700 });
       const txt = extractCfAiText(out);
       if (txt) return { text: txt, model: `cf/${mdl.split('/').pop()}` };
-    } catch (_) {}
+    } catch (err) {
+      console.warn('[Worker] CF text model failed:', mdl, err?.message || err);
+    }
   }
   return { text: '', model: '' };
 }
@@ -173,36 +232,47 @@ export default {
     const hasCfAi = Boolean(env?.AI && typeof env.AI.run === 'function');
     const now = Date.now();
 
-    if (request.method !== 'POST') {
-      const activeCooldowns = Object.keys(keyCooldowns).filter(k => keyCooldowns[k] > now).length;
+    if (request.method === 'GET') {
       return jsonResp({
         ok: true,
         service: 'danesh-ai-proxy',
-        version: '9.9.9',
-        geminiKeys: gKeys.length,
-        groqKeys: qKeys.length,
-        openRouterKeys: oKeys.length,
-        workersAiBound: hasCfAi,
-        activeCooldowns,
-        models: {
-          gemini: cachedG,
-          groqText: cachedQT,
-          cfVision: hasCfAi ? CF_VISION_MODEL : 'disabled',
-          cfText: hasCfAi ? CF_TEXT_MODEL : 'disabled'
-        }
+        version: '12.8.0',
+        status: (gKeys.length || qKeys.length || oKeys.length || hasCfAi) ? 'ready' : 'unconfigured'
       }, 200);
+    }
+    if (request.method !== 'POST') {
+      return jsonResp({ ok: false, error: 'Method Not Allowed' }, 405);
+    }
+
+    if (!isAuthorizedRequest(request, env)) {
+      return jsonResp({ ok: false, error: 'Forbidden', faError: 'دسترسی غیرمجاز به سرور واسط.' }, 403);
+    }
+
+    const rl = checkRateLimit(request);
+    if (!rl.allowed) {
+      return new Response(JSON.stringify({
+        ok: false,
+        error: 'Too Many Requests',
+        faError: 'تعداد درخواست‌ها بیش از حد مجاز است؛ کمی صبر کرده و دوباره تلاش کنید.'
+      }), {
+        status: 429,
+        headers: { ...CORS_HEADERS, 'Content-Type': 'application/json; charset=utf-8', 'Retry-After': String(rl.retryAfter) }
+      });
     }
 
     const deadline = now + 45000;
     const timeLeft = () => Math.max(0, deadline - Date.now());
 
     try {
-      const b = await request.json().catch(() => ({}));
+      const b = await request.json().catch(() => null);
+      if (!b || typeof b !== 'object') {
+        return jsonResp({ ok: false, error: 'Invalid JSON body', faError: 'بدنه درخواست نامعتبر است.' }, 400);
+      }
 
       // 0. Fast Parallel Batch OCR Mode for Full-Lesson Scanning (up to 3 pages in parallel)
       if (b.mode === 'ocr_pages' && Array.isArray(b.pages)) {
         const reqPages = b.pages
-          .filter(p => p && p.base64 && Number(p.pageNo) > 0)
+          .filter(p => p && typeof p.base64 === 'string' && p.base64.length > 0 && p.base64.length <= MAX_IMAGE_B64_CHARS && Number(p.pageNo) > 0)
           .slice(0, 3);
         if (!reqPages.length) {
           return jsonResp({ ok: true, mode: 'ocr_pages', pages: {}, model: 'none' }, 200);
@@ -227,8 +297,17 @@ export default {
       }
 
       const prompt = String(b.prompt || '').trim();
-      const imgs = Array.isArray(b.images) ? b.images.filter(x => x && x.base64).slice(0, 1) : [];
-      const temp = typeof b.temperature === 'number' ? b.temperature : 0.2;
+      if (prompt.length > MAX_PROMPT_CHARS) {
+        return jsonResp({ ok: false, error: 'Prompt too large', faError: 'متن درخواست بیش از حد طولانی است.' }, 413);
+      }
+      const imgs = Array.isArray(b.images)
+        ? b.images.filter(x => x && typeof x.base64 === 'string' && x.base64.length > 0 && x.base64.length <= MAX_IMAGE_B64_CHARS).slice(0, 1)
+        : [];
+      if (!prompt && !imgs.length) {
+        return jsonResp({ ok: false, error: 'Empty request', faError: 'متن یا تصویری برای پردازش ارسال نشده است.' }, 400);
+      }
+      const rawTemp = Number(b.temperature);
+      const temp = Number.isFinite(rawTemp) ? Math.max(0, Math.min(2, rawTemp)) : 0.2;
       const errs = [];
 
       // 1. Primary: Gemini Pool
@@ -319,7 +398,7 @@ export default {
                 headers: {
                   'Content-Type': 'application/json',
                   'Authorization': `Bearer ${item.key}`,
-                  'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/9.9.9'
+                  'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/12.8.0'
                 },
                 body: JSON.stringify({ model: m, messages: [{ role: 'user', content: solverPrompt }], temperature: temp })
               },
@@ -331,7 +410,7 @@ export default {
 
             if ((r.status === 404 || r.status === 400) && timeLeft() > 6000) {
               const lr = await fetchWithTimeout('https://api.groq.com/openai/v1/models', {
-                headers: { 'Authorization': `Bearer ${item.key}`, 'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/9.9.9' }
+                headers: { 'Authorization': `Bearer ${item.key}`, 'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/12.8.0' }
               }, 4000);
               const ld = await lr.json().catch(() => ({}));
               const ids = (ld?.data || []).map(x => x.id).filter(id => id && !/whisper|tts|guard|embed/i.test(id));
@@ -386,7 +465,7 @@ export default {
             headers: {
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${item.key}`,
-              'HTTP-Referer': 'https://danesh-amooz-man.github.io',
+              'HTTP-Referer': 'https://rezashahabinajad.github.io',
               'X-Title': 'DaneshAmoozMan'
             },
             body: JSON.stringify({ model: cachedOR, messages: [{ role: 'user', content: solverPrompt }], temperature: temp })

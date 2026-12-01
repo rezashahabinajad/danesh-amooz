@@ -79,7 +79,21 @@ const KEY = 'danesh_amooz_man_v1';
 })();
 
 const APP_VERSION = '12.8.0';
+window.damSafeBlobUrl = function(blob, ttlMs = 15000) {
+  const url = URL.createObjectURL(blob);
+  setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, ttlMs);
+  return url;
+};
 let db = load(), currentSchoolId = null, currentClassId = null, currentStudentId = null;
+try {
+  Object.defineProperty(window, 'db', {
+    get() { return db; },
+    set(v) { db = v; },
+    configurable: true
+  });
+} catch (err) {
+  console.warn('[Core] Failed to bind window.db accessor:', err);
+}
 let activeViewerSrc = '', activeViewerName = 'photo.jpg';
 let undoState = null, undoTimer = null;
 
@@ -1261,17 +1275,17 @@ window.exportCustomReport = function(kind) {
   if (!rows.length) { window.smartAlert('دانش‌آموزی ثبت نشده.'); return; }
   if (kind === 'excel') {
     let csv = '\ufeff' + [headers, ...rows].map(e => e.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
-    let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `گزارش-${localISODate()}.csv`; a.click();
+    let a = document.createElement('a'); a.href = window.damSafeBlobUrl(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `گزارش-${localISODate()}.csv`; a.click();
   } else if (kind === 'word') {
     let h = `<html dir="rtl"><head><meta charset="utf-8"></head><body style="font-family:Tahoma"><h2>گزارش جامع دانش‌آموزان</h2><table border="1" style="border-collapse:collapse;width:100%"><tr style="background:#ffedd5">${headers.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></body></html>`;
-    let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + h], { type: 'application/msword' })); a.download = `گزارش-${localISODate()}.doc`; a.click();
+    let a = document.createElement('a'); a.href = window.damSafeBlobUrl(new Blob(['\ufeff' + h], { type: 'application/msword' })); a.download = `گزارش-${localISODate()}.doc`; a.click();
   } else {
     let w = window.open('', '_blank'); w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Tahoma;padding:20px;direction:rtl}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:6px;text-align:right;font-size:12px}</style></head><body><table><tr>${headers.map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></body></html>`); w.document.close(); setTimeout(() => w.print(), 350);
   }
 };
 function exportRawData() { downloadJson({ version: 1, backupType: 'raw', schools: db.schools.map(s => ({ id: s.id, name: s.name, year: s.year, classes: s.classes.map(c => ({ id: c.id, name: c.name, grade: c.grade, students: c.students.map(st => ({ id: st.id, name: st.name, lastName: st.lastName, fatherName: st.fatherName || '', birth: st.birth || '', phone: st.phone || '', photo: st.photo || '', interests: st.interests || '' })) })) })) }, `پشتیبان-خام-${localISODate()}.json`); }
 function exportFullData() { downloadJson({ ...db, examData: window.ExamApp ? ExamApp.state : null, backupType: 'full' }, `پشتیبان-کامل-${localISODate()}.json`); }
-function downloadJson(d, n) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' })); a.download = n; a.click(); }
+function downloadJson(d, n) { const a = document.createElement('a'); a.href = window.damSafeBlobUrl(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' })); a.download = n; a.click(); }
 function importData(e) {
   const f = e.target.files?.[0]; if (!f) return;
   const r = new FileReader();
@@ -2548,7 +2562,7 @@ ${src.slice(0, 1800)}
     } else {
       const blob = new Blob(['\ufeff' + docHtml], { type: 'application/msword;charset=utf-8' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = window.damSafeBlobUrl(blob);
       a.download = `جزوه_${safeFileName(bookTitle)}_صفحه_${pageNo}.doc`;
       a.click();
       toast('جزوه رنگی درس دانلود شد 📘');
@@ -3046,7 +3060,7 @@ const ExamApp = {
       return `<tr><td style="border:1px solid #000;padding:6px;text-align:center;width:35px"><b>${this.toFa(i + 1)}</b></td><td style="border:1px solid #000;padding:6px;text-align:right"><b>${esc(q.text)}</b>${ex}</td><td style="border:1px solid #000;padding:6px;text-align:center;width:55px"><b>${this.toFa(q.score)}</b></td></tr>`;
     }).join('');
     const wHtml = `<html dir="rtl" lang="fa"><head><meta charset="utf-8"><style>body,table{font-family:${f},Tahoma;direction:rtl;width:100%;border-collapse:collapse}</style></head><body><h3 style="text-align:center">${esc(h.god)}</h3><p style="border:2px solid #000;padding:4px;text-align:center;font-weight:bold">${esc(h.mandatoryWarn)}</p><p><b>درس:</b> ${esc(h.subject)} | <b>پایه:</b> ${esc(h.grade)} | <b>شعبه:</b> ${this.currentBranch} | <b>بارم:</b> ${this.toFa(total)}</p><table border="1">${rows}</table></body></html>`;
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff', wHtml], { type: 'application/msword' })); a.download = `آزمون-${h.subject}.doc`; a.click();
+    const a = document.createElement('a'); a.href = window.damSafeBlobUrl(new Blob(['\ufeff', wHtml], { type: 'application/msword' })); a.download = `آزمون-${h.subject}.doc`; a.click();
   },
   async exportDirectPDF() {
     this.openTab('preview', document.getElementById('mobPreviewTabBtn'));
@@ -3060,7 +3074,7 @@ const ExamApp = {
     try {
       const c = await html2canvas(sh, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }), b = await new Promise(r => c.toBlob(r, 'image/png')), f = new File([b], 'azmoon.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ title: this.state.header.subject, files: [f] });
-      else { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'azmoon.png'; a.click(); }
+      else { const a = document.createElement('a'); a.href = window.damSafeBlobUrl(b); a.download = 'azmoon.png'; a.click(); }
     } finally { sh.style.transform = prev; if (!this.hideTools) sh.classList.remove('hide-tools'); }
   },
   selectManualTypeCard(t, btn) {
@@ -6144,7 +6158,7 @@ window.exportCustomReport = function(kind, overrideOpts = null) {
     }
     const csv = '\ufeff' + csvLines.map(row => row.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.href = window.damSafeBlobUrl(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     a.download = `گزارش-${fileScopeLabel}-${localISODate()}.csv`;
     a.click();
     toast('فایل اکسل (CSV) تفکیک‌شده دانلود شد 📊');
@@ -6170,7 +6184,7 @@ window.exportCustomReport = function(kind, overrideOpts = null) {
 
     if (kind === 'word') {
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\ufeff' + fullDoc], { type: 'application/msword' }));
+      a.href = window.damSafeBlobUrl(new Blob(['\ufeff' + fullDoc], { type: 'application/msword' }));
       a.download = `گزارش-${fileScopeLabel}-${localISODate()}.doc`;
       a.click();
       toast('فایل Word تفکیک‌شده دانلود شد 📘');
@@ -6219,7 +6233,7 @@ window.exportSingleStudentFullDossier = function(s, c, item, kind) {
     ];
     const csv = '\ufeff' + rows.map(r => r.map(x => `"${String(x ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.href = window.damSafeBlobUrl(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     a.download = `پرونده-${safeName}-${localISODate()}.csv`;
     a.click();
     toast(`پرونده اکسل «${fullName}» دانلود شد 📊`);
@@ -6243,7 +6257,7 @@ window.exportSingleStudentFullDossier = function(s, c, item, kind) {
 
   if (kind === 'word') {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['\ufeff' + docHtml], { type: 'application/msword' }));
+    a.href = window.damSafeBlobUrl(new Blob(['\ufeff' + docHtml], { type: 'application/msword' }));
     a.download = `پرونده-${safeName}-${localISODate()}.doc`;
     a.click();
     toast(`پرونده Word «${fullName}» دانلود شد 📘`);
@@ -8672,13 +8686,13 @@ window.exportCustomReport = function(kind, overrideOpts = null) {
 
   if (kind === 'excel_color') {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['\ufeff' + fullDoc], { type: 'application/vnd.ms-excel;charset=utf-8' }));
+    a.href = window.damSafeBlobUrl(new Blob(['\ufeff' + fullDoc], { type: 'application/vnd.ms-excel;charset=utf-8' }));
     a.download = `گزارش-رنگی-${fileScopeLabel}-${localISODate()}.xls`;
     a.click();
     toast('فایل اکسل رنگی و گرافیکی (.xls) دانلود شد 🎨');
   } else if (kind === 'word') {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['\ufeff' + fullDoc], { type: 'application/msword;charset=utf-8' }));
+    a.href = window.damSafeBlobUrl(new Blob(['\ufeff' + fullDoc], { type: 'application/msword;charset=utf-8' }));
     a.download = `گزارش-رنگی-${fileScopeLabel}-${localISODate()}.doc`;
     a.click();
     toast('فایل Word رنگی و زنده (.doc) دانلود شد 📘');
@@ -9748,7 +9762,7 @@ TeachAssistant.exportLessonHandout = function(mode = 'word') {
   } else {
     const blob = new Blob(['\ufeff' + fullDoc], { type: 'application/msword;charset=utf-8' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = window.damSafeBlobUrl(blob);
     a.download = `جزوه-بچه-درس‌خون-${safeFileName(bookTitle)}.doc`;
     a.click();
     toast('🌟 جزوهٔ رنگی بچه درس‌خون دانلود شد!');
@@ -10666,7 +10680,7 @@ window.openTeacherAccountModal = function() {
 
     <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
       <span class="muted" style="font-size:11px">👑 سازنده برنامه: رضا شهابی‌نژاد</span>
-      <button type="button" class="btn soft btn-sm" onclick="openCreatorSuperAdminModal()">👑 پنل مدیریت اکانت‌ها (ویژه سازنده برنامه)</button>
+      
     </div>
 
     <div class="formactions">
@@ -12080,7 +12094,7 @@ window.openTeacherAccountModal = function() {
 
     <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
       <span class="muted" style="font-size:11px">👑 سازنده برنامه: استاد رضا شهابی‌نژاد</span>
-      <button type="button" class="btn soft btn-sm" onclick="openCreatorSuperAdminModal()">👑 پنل مدیریت سازنده برنامه (دسترسی به اکانت‌ها)</button>
+      
     </div>
 
     <div class="formactions">
@@ -19243,7 +19257,7 @@ window.exportOnlineFormResponses = function(format = 'excel', sid = null, cid = 
   const ext = format === 'word' ? 'doc' : 'xls';
   const blob = new Blob(['\ufeff' + tableHtml], { type: mime });
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  a.href = window.damSafeBlobUrl(blob);
   a.download = `جواب-فرم-آنلاین-${safeFileName(data.className)}-${data.dateISO}.${ext}`;
   a.click();
   toast(`✅ فایل ${ext.toUpperCase()} جواب فرم‌ها دانلود شد!`);
@@ -26639,13 +26653,13 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
 
       if (kind === 'excel_color' || kind === 'excel') {
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob(['\ufeff' + fullDoc], { type: 'application/vnd.ms-excel;charset=utf-8' }));
+        a.href = window.damSafeBlobUrl(new Blob(['\ufeff' + fullDoc], { type: 'application/vnd.ms-excel;charset=utf-8' }));
         a.download = `گزارش-${fileScopeLabel}-${localISODate()}.xls`;
         a.click();
         toast(`✅ فایل اکسل «${fileScopeLabel}» دانلود شد!`);
       } else if (kind === 'word') {
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob(['\ufeff' + fullDoc], { type: 'application/msword;charset=utf-8' }));
+        a.href = window.damSafeBlobUrl(new Blob(['\ufeff' + fullDoc], { type: 'application/msword;charset=utf-8' }));
         a.download = `گزارش-${fileScopeLabel}-${localISODate()}.doc`;
         a.click();
         toast(`✅ فایل Word «${fileScopeLabel}» دانلود شد!`);
@@ -31041,13 +31055,13 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 
       if (kind === 'excel_color' || kind === 'excel') {
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob(['\ufeff' + fullDoc], { type: 'application/vnd.ms-excel;charset=utf-8' }));
+        a.href = window.damSafeBlobUrl(new Blob(['\ufeff' + fullDoc], { type: 'application/vnd.ms-excel;charset=utf-8' }));
         a.download = `گزارش-${fileScopeLabel}-${localISODate()}.xls`;
         a.click();
         toast(`✅ فایل اکسل «${fileScopeLabel}» دانلود شد!`);
       } else if (kind === 'word') {
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob(['\ufeff' + fullDoc], { type: 'application/msword;charset=utf-8' }));
+        a.href = window.damSafeBlobUrl(new Blob(['\ufeff' + fullDoc], { type: 'application/msword;charset=utf-8' }));
         a.download = `گزارش-${fileScopeLabel}-${localISODate()}.doc`;
         a.click();
         toast(`✅ فایل Word «${fileScopeLabel}» دانلود شد!`);
@@ -31146,7 +31160,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
       fileEntries.forEach((entry, idx) => {
         setTimeout(() => {
           const a = document.createElement('a');
-          a.href = URL.createObjectURL(new Blob([entry.content], { type: entry.mime }));
+          a.href = window.damSafeBlobUrl(new Blob([entry.content], { type: entry.mime }));
           a.download = `${cleanFolder}__${entry.fileName}`;
           document.body.appendChild(a);
           a.click();
@@ -51844,28 +51858,31 @@ ${JSON.stringify(batch, null, 2)}
   /* ==========================================================================================
      ۶. محافظ ذخیره‌سازی و امنیت داده پیش از خروج از برنامه
      ========================================================================================== */
+  window._damPendingSaveCount = 0;
   window._damPendingSaveFlag = false;
   if (typeof window.savePersistent === 'function') {
     const _origSavePersV940 = window.savePersistent;
     window.savePersistent = async function(opts = {}) {
+      window._damPendingSaveCount = (Number(window._damPendingSaveCount) || 0) + 1;
       window._damPendingSaveFlag = true;
       try {
-        const res = await _origSavePersV940(opts);
-        window._damPendingSaveFlag = false;
-        return res;
+        return await _origSavePersV940(opts);
       } catch (err) {
-        window._damPendingSaveFlag = false;
         const msg = String(err && err.message ? err.message : err);
         if (msg.includes('QuotaExceeded') && typeof toast === 'function') {
           toast('⚠️ حافظه دستگاه پر شده است؛ لطفاً از بخش پشتیبان‌گیری یک نسخه خروجی بگیرید و فضای دستگاه را آزاد کنید.');
         }
         return { ok: false, indexedDbOk: false, error: msg };
+      } finally {
+        window._damPendingSaveCount = Math.max(0, (Number(window._damPendingSaveCount) || 1) - 1);
+        window._damPendingSaveFlag = window._damPendingSaveCount > 0;
       }
     };
+    try { savePersistent = window.savePersistent; } catch (_) {}
   }
 
   window.addEventListener('beforeunload', (e) => {
-    if (window._damPendingSaveFlag) {
+    if (window._damPendingSaveCount > 0 || window._damPendingSaveFlag) {
       e.preventDefault();
       e.returnValue = '';
     }

@@ -16,6 +16,11 @@ const ASSETS = [
 const REQUIRED_CORE_FOR_CLEANUP = [
   './',
   './index.html',
+  './styles.css',
+  './core-engines.js',
+  './reports-pdf.js',
+  './exam-studio.js',
+  './virtual-class.js',
   './att.html',
   './manifest.webmanifest',
   './icon-192.png',
@@ -256,10 +261,11 @@ self.addEventListener('fetch', event => {
           cache.put(event.request, res.clone()).catch(() => {});
         }
         return res;
-      } catch (_) {
-        const fallback = await caches.match(event.request, { ignoreSearch: true })
-          || await caches.match('./index.html', { ignoreSearch: true });
-        return fallback || Response.error();
+      } catch (err) {
+        const fallback = await caches.match(event.request, { ignoreSearch: true });
+        if (fallback) return fallback;
+        console.warn('[SW] Offline fetch failed for subresource:', event.request.url, err);
+        return Response.error();
       }
     })
   );

@@ -1015,7 +1015,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
       } else {
         const blob = new Blob([docHtml], { type: 'text/html;charset=utf-8' });
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
+        a.href = (typeof window.damSafeBlobUrl === 'function' ? window.damSafeBlobUrl : URL.createObjectURL)(blob);
         a.download = `کلید-معلم-${(this.state.header?.subject || 'آزمون').replace(/\s+/g, '-')}.html`;
         document.body.appendChild(a);
         a.click();
