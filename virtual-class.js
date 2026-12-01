@@ -1,0 +1,2886 @@
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v12.2.0 - فاز ب) */
+
+/* === Module: v1050VirtualAttendanceModule === */
+/* ==================== v12.2.0: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+(function() {
+  'use strict';
+
+  const SB_URL = 'https://wazycdrhwlnoylfmsenx.supabase.co';
+  const SB_KEY = 'sb_publishable_SjneXL0bzHA-mXFfdQwklw_0x9fwo0N';
+  const HW_RETENTION_MS = 24 * 60 * 60 * 1000;
+  const ARCHIVE_DB_NAME = 'danesh_virtual_hw_archive_v1';
+  const ARCHIVE_STORE = 'homeworks';
+
+  let _saveTimer = null;
+  function persistPhoneSafe() {
+    clearTimeout(_saveTimer);
+    _saveTimer = setTimeout(() => {
+      try { if (typeof savePersistent === 'function') savePersistent(); } catch (_) {}
+    }, 100);
+  }
+
+  function toFa(v) { return String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m])); }
+  function normName(s) {
+    return String(s || '').normalize('NFKC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[أإآ]/g, 'ا').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  function normCompact(s) { return normName(s).replace(/\s+/g, ''); }
+
+  // ترتیب رسمی: اول فامیل بعد نام
+  function formatLastFirstNameV1090(st) {
+    const fn = String(st?.firstName || st?.name || '').trim();
+    const ln = String(st?.lastName || st?.family || '').trim();
+    return ln ? `${ln} ${fn}`.trim() : fn;
+  }
+  function sortStudentsFaLastFirst(arr) {
+    return [...(arr || [])].sort((a, b) => {
+      const la = String(a?.lastName || a?.family || '').trim();
+      const lb = String(b?.lastName || b?.family || '').trim();
+      const c1 = la.localeCompare(lb, 'fa');
+      if (c1 !== 0) return c1;
+      const fa = String(a?.firstName || a?.name || '').trim();
+      const fb = String(b?.firstName || b?.name || '').trim();
+      return fa.localeCompare(fb, 'fa');
+    });
+  }
+  function studentMatchesName(st, rawName, stuId) {
+    if (stuId && String(st.id) === String(stuId)) return true;
+    const t = normCompact(rawName);
+    if (!t) return false;
+    const lf = normCompact(formatLastFirstNameV1090(st));
+    const fl = normCompact(`${st?.firstName || st?.name || ''} ${st?.lastName || st?.family || ''}`);
+    return t === lf || t === fl;
+  }
+
+  // عنوان کامل کلاس: مثلاً «کلاس نهم ب — درس پیام‌های آسمان»
+  function formatFullClassTitleV1090(s, c) {
+    if (!c) return 'کلاس مجازی';
+    const g = String(c.grade || '').trim();
+    const cn = String(c.name || '').trim();
+    const sj = String(c.subject || '').trim();
+    let base = (g && !cn.includes(g)) ? `کلاس ${g} ${cn}` : (cn.startsWith('کلاس') ? cn : `کلاس ${cn}`);
+    if (sj) base += ` — درس ${sj}`;
+    return base;
+  }
+
+  function todayIsoStr() {
+    if (typeof localISODate === 'function') return localISODate();
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function fmtJalali(iso) { return typeof formatJalaliDate === 'function' ? formatJalaliDate(iso) : iso; }
+  function fmtJalaliDT(iso) {
+    if (!iso) return '';
+    try {
+      const d = new Date(iso);
+      const ds = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: '2-digit', month: 'long' }).format(d);
+      const ts = toFa(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
+      return `${ds} · ${ts}`;
+    } catch (_) { return ''; }
+  }
+  function getActiveAppThemeIdV1091() {
+    try {
+      const cls = String(document.body?.className || '');
+      const m = cls.match(/theme-([a-zA-Z0-9_-]+)/);
+      if (m && m[1]) return m[1];
+    } catch (_) {}
+    return 'classic-orange';
+  }
+
+  function isoToJalaliPartsV1091(iso) {
+    if (!iso) return { y: '', m: '', d: '', time: '' };
+    try {
+      const dt = new Date(iso);
+      if (Number.isNaN(dt.getTime())) return { y: '', m: '', d: '', time: '' };
+      const pad = n => String(n).padStart(2, '0');
+      const dIso = `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
+      const jStr = toEnDigitsV1091(fmtJalali(dIso));
+      const parts = jStr.split('/').map(s => s.trim());
+      return {
+        y: parts[0] || '',
+        m: parts[1] ? parts[1].padStart(2, '0') : '',
+        d: parts[2] ? parts[2].padStart(2, '0') : '',
+        time: `${pad(dt.getHours())}:${pad(dt.getMinutes())}`
+      };
+    } catch (_) { return { y: '', m: '', d: '', time: '' }; }
+  }
+
+  function toEnDigitsV1091(s) {
+    return String(s ?? '').replace(/[۰-۹]/g, d => '0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(d)]).replace(/[٠-٩]/g, d => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
+  }
+
+  function jalaliPartsToIsoV1091(y, m, d, timeStr) {
+    if (!y || !m || !d) return '';
+    const jFormatted = `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+    const gDate = typeof jalaliToISO === 'function' ? jalaliToISO(jFormatted) : '';
+    if (!gDate) return '';
+    const tm = timeStr && /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : '00:00';
+    const dt = new Date(`${gDate}T${tm}:00`);
+    return Number.isNaN(dt.getTime()) ? '' : dt.toISOString();
+  }
+
+  const FA_MONTHS_V1091 = [
+    ['01','فروردین'],['02','اردیبهشت'],['03','خرداد'],['04','تیر'],
+    ['05','مرداد'],['06','شهریور'],['07','مهر'],['08','آبان'],
+    ['09','آذر'],['10','دی'],['11','بهمن'],['12','اسفند']
+  ];
+
+  function renderJalaliScheduleInputsV1091(prefix, isoVal, labelText) {
+    const p = isoToJalaliPartsV1091(isoVal);
+    const dayOpts = ['<option value="">روز</option>'].concat(Array.from({length:31}, (_,i) => {
+      const v = String(i+1).padStart(2,'0');
+      return `<option value="${v}" ${p.d === v ? 'selected' : ''}>${toFa(i+1)}</option>`;
+    })).join('');
+    const monOpts = ['<option value="">ماه</option>'].concat(FA_MONTHS_V1091.map(([v, nm]) =>
+      `<option value="${v}" ${p.m === v ? 'selected' : ''}>${nm}</option>`
+    )).join('');
+    const yrOpts = ['<option value="">سال</option>'].concat(Array.from({length:17}, (_,i)=>1404+i).map(y =>
+      `<option value="${y}" ${p.y === String(y) ? 'selected' : ''}>${toFa(y)}</option>`
+    )).join('');
+    return `
+      <div style="margin-top:4px">
+        <label style="font-size:10px;font-weight:800;display:block;margin-bottom:3px">${labelText}</label>
+        <div style="display:grid;grid-template-columns:1fr 1.3fr 1fr 1.2fr;gap:4px">
+          <select id="${prefix}D" style="padding:5px 4px;font-size:11px">${dayOpts}</select>
+          <select id="${prefix}M" style="padding:5px 4px;font-size:11px">${monOpts}</select>
+          <select id="${prefix}Y" style="padding:5px 4px;font-size:11px">${yrOpts}</select>
+          <input id="${prefix}T" type="time" value="${p.time}" style="padding:4px 5px;font-size:11px">
+        </div>
+      </div>
+    `;
+  }
+  function formatRemaining24h(expiresIso) {
+    if (!expiresIso) return '';
+    const diffMs = new Date(expiresIso).getTime() - Date.now();
+    if (diffMs <= 0) return 'آماده پاک‌سازی خودکار از سرور';
+    const totalMin = Math.ceil(diffMs / 60000);
+    const hrs = Math.floor(totalMin / 60);
+    const mins = totalMin % 60;
+    return hrs > 0 ? `${toFa(hrs)} ساعت و ${toFa(mins)} دقیقه` : `${toFa(mins)} دقیقه`;
+  }
+  function decodeB64Url(str) {
+    try {
+      let s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      const bin = atob(s);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    } catch (_) { return null; }
+  }
+
+  // ==================== مخزن مستقل IndexedDB برای بایگانی عکس‌های تکالیف روی گوشی ====================
+  const V1090HwArchiveDB = {
+    open() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open(ARCHIVE_DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(ARCHIVE_STORE)) {
+            db.createObjectStore(ARCHIVE_STORE, { keyPath: 'archiveKey' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    },
+    async saveHomework(record) {
+      try {
+        const d = await this.open();
+        await new Promise((res, rej) => {
+          const tx = d.transaction(ARCHIVE_STORE, 'readwrite');
+          tx.objectStore(ARCHIVE_STORE).put(record);
+          tx.oncomplete = res;
+          tx.onerror = () => rej(tx.error);
+        });
+        d.close();
+        return true;
+      } catch (_) { return false; }
+    },
+    async listByClass(classCode) {
+      try {
+        const d = await this.open();
+        const all = await new Promise((res, rej) => {
+          const tx = d.transaction(ARCHIVE_STORE, 'readonly');
+          const r = tx.objectStore(ARCHIVE_STORE).getAll();
+          r.onsuccess = () => res(r.result || []);
+          r.onerror = () => rej(r.error);
+        });
+        d.close();
+        return all.filter(x => x && x.classCode === classCode).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+      } catch (_) { return []; }
+    },
+    async getOne(archiveKey) {
+      try {
+        const d = await this.open();
+        const item = await new Promise((res, rej) => {
+          const tx = d.transaction(ARCHIVE_STORE, 'readonly');
+          const r = tx.objectStore(ARCHIVE_STORE).get(archiveKey);
+          r.onsuccess = () => res(r.result || null);
+          r.onerror = () => rej(r.error);
+        });
+        d.close();
+        return item;
+      } catch (_) { return null; }
+    },
+    async removeOne(archiveKey) {
+      try {
+        const d = await this.open();
+        await new Promise((res, rej) => {
+          const tx = d.transaction(ARCHIVE_STORE, 'readwrite');
+          tx.objectStore(ARCHIVE_STORE).delete(archiveKey);
+          tx.oncomplete = res;
+          tx.onerror = () => rej(tx.error);
+        });
+        d.close();
+        return true;
+      } catch (_) { return false; }
+    }
+  };
+
+  function makeClassCode(c) {
+    const raw = String(c?.id || Math.random()).replace(/[^a-zA-Z0-9]/g, '');
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return 'cls' + (h >>> 0).toString(36) + raw.slice(-4).toLowerCase();
+  }
+
+  function ensureClassVirtualAtt(c) {
+    if (!c) return null;
+    if (!c.virtualAttendance || typeof c.virtualAttendance !== 'object') {
+      c.virtualAttendance = {
+        classCode: makeClassCode(c),
+        attIsOpen: true,
+        hwIsOpen: false,
+        regIsOpen: false,
+        oncePerDay: true,
+        lateAfterMin: 0,
+        openedAt: new Date().toISOString(),
+        attSchedule: { startAt: '', endAt: '' },
+        hwSchedule: { startAt: '', endAt: '' },
+        logs: {},
+        hw: {
+          currentId: 'hw_' + todayIsoStr(),
+          title: 'تکلیف جلسه مجازی',
+          maxPhotos: 10,
+          autoApprove: false,
+          rewardType: 'positive',
+          rewardScore: 20,
+          dateISO: todayIsoStr(),
+          submissions: [],
+          history: {}
+        }
+      };
+    }
+    const va = c.virtualAttendance;
+    if (!va.classCode) va.classCode = makeClassCode(c);
+    if (typeof va.attIsOpen !== 'boolean') va.attIsOpen = va.activeMode ? (va.activeMode === 'attendance') : (va.isOpen !== false);
+    if (typeof va.hwIsOpen !== 'boolean') va.hwIsOpen = va.activeMode === 'homework';
+    if (typeof va.regIsOpen !== 'boolean') va.regIsOpen = va.activeMode === 'register';
+    if (!va.attSchedule || typeof va.attSchedule !== 'object') va.attSchedule = { startAt: va.schedule?.startAt || '', endAt: va.schedule?.endAt || '' };
+    if (!va.hwSchedule || typeof va.hwSchedule !== 'object') va.hwSchedule = { startAt: '', endAt: '' };
+    if (!va.logs || typeof va.logs !== 'object') va.logs = {};
+    if (!va.hw || typeof va.hw !== 'object') {
+      va.hw = { currentId: 'hw_' + todayIsoStr(), title: 'تکلیف جلسه مجازی', maxPhotos: 10, autoApprove: false, rewardType: 'positive', rewardScore: 20, dateISO: todayIsoStr(), submissions: [], history: {} };
+    }
+    if (!va.hw.history || typeof va.hw.history !== 'object') va.hw.history = {};
+    if (!va.hw.rewardType) va.hw.rewardType = 'positive';
+    if (!Number(va.hw.rewardScore)) va.hw.rewardScore = 20;
+    if (typeof va.hw.presentOnly !== 'boolean') va.hw.presentOnly = false;
+    if (!Number(va.hw.practicalTickTarget)) va.hw.practicalTickTarget = 5;
+    return va;
+  }
+
+  function isVirtualSessionDateV1060(c, dateISO) {
+    if (!c || !dateISO) return false;
+    if (Array.isArray(c.virtualAttendance?.logs?.[dateISO]) && c.virtualAttendance.logs[dateISO].length > 0) return true;
+    const dayAtt = c.attendance?.[dateISO];
+    if (dayAtt && typeof dayAtt === 'object') {
+      for (const k of Object.keys(dayAtt)) {
+        if (dayAtt[k]?.source === 'virtual_attendance') return true;
+      }
+    }
+    const note = String(c.sessionNotes?.[dateISO] || '');
+    return note.includes('کلاس مجازی') || note.includes('جلسه مجازی');
+  }
+
+  function tagVirtualSessionNote(c, dateISO) {
+    if (!c || !dateISO) return;
+    if (!c.sessionNotes || typeof c.sessionNotes !== 'object') c.sessionNotes = {};
+    const cur = String(c.sessionNotes[dateISO] || '').trim();
+    if (!cur) c.sessionNotes[dateISO] = '📡 کلاس مجازی';
+    else if (!cur.includes('مجازی')) c.sessionNotes[dateISO] = '📡 کلاس مجازی — ' + cur;
+  }
+
+  function enableClassPracticalSectionNow(c) {
+    if (!c) return false;
+    try {
+      if (window.FlexibleGradingEngine && typeof window.FlexibleGradingEngine.ensureClassConfig === 'function') {
+        const cfg = window.FlexibleGradingEngine.ensureClassConfig(c);
+        const pracSec = cfg?.sections?.find(s => s && (s.key === 'practical' || s.type === 'system_practical'));
+        if (pracSec) { pracSec.enabled = true; persistPhoneSafe(); return true; }
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function syncVirtualLogsToClassAttendanceV1050(c, dateISO, markUncheckedAbsent = false) {
+    if (!c || !dateISO) return { presentCount: 0, lateCount: 0, absentCount: 0 };
+    const va = ensureClassVirtualAtt(c);
+    const logs = Array.isArray(va.logs[dateISO]) ? va.logs[dateISO] : [];
+    if (!c.attendance || typeof c.attendance !== 'object') c.attendance = {};
+    if (!c.attendance[dateISO] || typeof c.attendance[dateISO] !== 'object') c.attendance[dateISO] = {};
+
+    let presentCount = 0, lateCount = 0, absentCount = 0;
+    sortStudentsFaLastFirst(c.students || []).forEach(st => {
+      const hit = logs.find(l => studentMatchesName(st, l.studentName, l.studentId));
+      const prev = c.attendance[dateISO][st.id] && typeof c.attendance[dateISO][st.id] === 'object' ? c.attendance[dateISO][st.id] : {};
+      if (hit) {
+        const stVal = hit.status === 'late' ? 'late' : 'present';
+        c.attendance[dateISO][st.id] = { ...prev, status: stVal, virtualTime: hit.checkedTime || '', source: 'virtual_attendance' };
+        if (stVal === 'late') lateCount++; else presentCount++;
+      } else if (markUncheckedAbsent) {
+        c.attendance[dateISO][st.id] = { ...prev, status: 'absent', source: 'virtual_attendance' };
+        absentCount++;
+      }
+    });
+    if (presentCount > 0 || lateCount > 0 || absentCount > 0) tagVirtualSessionNote(c, dateISO);
+    return { presentCount, lateCount, absentCount };
+  }
+
+  function awardVirtualHomeworkPositiveV1060(c, st, hwId, hwTitle, dateISO, rewardType = 'positive', rewardScore = 20) {
+    if (!c || !st || !hwId) return false;
+    const titleClean = String(hwTitle || 'تکلیف جلسه مجازی').trim();
+    const dIso = dateISO || todayIsoStr();
+    const numScore = Math.max(0.25, Math.min(20, Number(rewardScore) || 20));
+
+    if (rewardType === 'practical_tick') {
+      enableClassPracticalSectionNow(c);
+      if (!Array.isArray(st.practicalTicks)) st.practicalTicks = [];
+      if (st.practicalTicks.some(t => t && t.hwId === hwId)) return false;
+      st.practicalTicks.push({
+        hwId,
+        title: `📡 تکلیف عملی: ${titleClean}`,
+        dateISO: dIso,
+        source: 'virtual_homework',
+        createdAt: new Date().toISOString()
+      });
+      return true;
+    }
+
+    if (rewardType === 'practical') {
+      enableClassPracticalSectionNow(c);
+      if (!Array.isArray(c.practicalWorks)) c.practicalWorks = [];
+      const pwId = 'pw_vhw_' + hwId;
+      let pw = c.practicalWorks.find(w => w && w.id === pwId);
+      if (!pw) {
+        if (window.PracticalWorkManager && typeof window.PracticalWorkManager.addPracticalWork === 'function') {
+          pw = window.PracticalWorkManager.addPracticalWork(c, {
+            id: pwId, title: `📡 تکلیف مجازی: ${titleClean}`, maxScore: numScore, weight: 1,
+            date: dIso, description: 'ثبت خودکار از بخش تکالیف مجازی', transferToReportCard: true, submissions: {}
+          });
+        } else {
+          pw = { id: pwId, title: `📡 تکلیف مجازی: ${titleClean}`, maxScore: numScore, weight: 1, date: dIso, description: 'ثبت خودکار از بخش تکالیف مجازی', transferToReportCard: true, submissions: {} };
+          c.practicalWorks.push(pw);
+        }
+      }
+      if (!pw.submissions || typeof pw.submissions !== 'object') pw.submissions = {};
+      if (pw.submissions[st.id]?.source === 'virtual_homework') return false;
+      pw.submissions[st.id] = { score: numScore, note: `📡 تکلیف مجازی: ${titleClean}`, date: dIso, source: 'virtual_homework', hwId };
+      return true;
+    }
+
+    if (rewardType === 'grade') {
+      if (!c.attendance || typeof c.attendance !== 'object') c.attendance = {};
+      if (!c.attendance[dIso] || typeof c.attendance[dIso] !== 'object') c.attendance[dIso] = {};
+      const prev = c.attendance[dIso][st.id] && typeof c.attendance[dIso][st.id] === 'object' ? c.attendance[dIso][st.id] : {};
+      if (prev.hwGradeId === hwId) return false;
+      c.attendance[dIso][st.id] = { ...prev, status: prev.status || 'present', score: numScore, hwGradeId: hwId, hwTitle: titleClean };
+      tagVirtualSessionNote(c, dIso);
+      return true;
+    }
+
+    const b = typeof behaviorData === 'function' ? behaviorData(st) : (st.behaviors || (st.behaviors = { positives: [], negatives: [] }));
+    if (!Array.isArray(b.positives)) b.positives = [];
+    if (b.positives.some(p => p && p.source === 'virtual_homework' && p.hwId === hwId)) return false;
+    const val = typeof getRules === 'function' ? getRules().positiveValue : 1;
+    b.positives.push({
+      id: typeof uid === 'function' ? uid() : ('vhw_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+      date: new Date().toISOString(), reason: `📡 تکلیف مجازی: ${titleClean}`, value: val, code: '',
+      source: 'virtual_homework', hwId, hwDateISO: dIso
+    });
+    if (typeof evaluateAutoStatus === 'function') evaluateAutoStatus(c, st);
+    return true;
+  }
+
+  function revokeVirtualHomeworkPositiveV1064(c, st, hwId, dateISO) {
+    if (!c || !st || !hwId) return false;
+    let changed = false;
+    const b = typeof behaviorData === 'function' ? behaviorData(st) : st.behaviors;
+    if (b && Array.isArray(b.positives)) {
+      const before = b.positives.length;
+      b.positives = b.positives.filter(p => !(p && p.source === 'virtual_homework' && p.hwId === hwId));
+      if (b.positives.length !== before) { changed = true; if (typeof evaluateAutoStatus === 'function') evaluateAutoStatus(c, st); }
+    }
+    if (Array.isArray(c.practicalWorks)) {
+      const pw = c.practicalWorks.find(w => w && w.id === ('pw_vhw_' + hwId));
+      if (pw && pw.submissions && pw.submissions[st.id]) { delete pw.submissions[st.id]; changed = true; }
+    }
+    const dIso = dateISO || todayIsoStr();
+    if (c.attendance?.[dIso]?.[st.id]?.hwGradeId === hwId) {
+      delete c.attendance[dIso][st.id].score;
+      delete c.attendance[dIso][st.id].hwGradeId;
+      changed = true;
+    }
+    if (Array.isArray(st.practicalTicks)) {
+      const bLen = st.practicalTicks.length;
+      st.practicalTicks = st.practicalTicks.filter(t => !(t && t.hwId === hwId));
+      if (st.practicalTicks.length !== bLen) changed = true;
+    }
+    return changed;
+  }
+
+  function detectDuplicatePhotoOwnersV1060(submissions) {
+    const hashOwners = new Map();
+    (submissions || []).forEach(sub => {
+      if (sub.status === 'rejected') return;
+      const ownerKey = String(sub.student_id || normCompact(sub.student_name));
+      (Array.isArray(sub.photo_hashes) ? sub.photo_hashes : []).forEach(h => {
+        if (!h) return;
+        if (!hashOwners.has(h)) hashOwners.set(h, new Set());
+        hashOwners.get(h).add(ownerKey);
+      });
+    });
+    const dupSet = new Set();
+    hashOwners.forEach((owners, h) => { if (owners.size > 1) dupSet.add(h); });
+    return dupSet;
+  }
+
+  function parseBulkReceiptsV1050(rawText) {
+    const matches = String(rawText || '').match(/VATT:[A-Za-z0-9_-]+/g) || [];
+    const out = [];
+    for (const tok of matches) {
+      const obj = decodeB64Url(tok.slice(5));
+      if (obj && obj.n) {
+        out.push({
+          studentId: String(obj.sid || ''), studentName: String(obj.n).trim(),
+          checkedTime: String(obj.t || ''), status: obj.st === 'late' ? 'late' : 'present',
+          trackingCode: String(obj.trk || ''), dateISO: String(obj.d || todayIsoStr())
+        });
+      }
+    }
+    return out;
+  }
+
+  const V1050VirtualAttendance = {
+    sid: null,
+    cid: null,
+    selectedDate: todayIsoStr(),
+    activeTab: 'attendance', // 'attendance' | 'homework' | 'register' | 'report'
+    _liveHwByClass: {},
+    _liveRegByClass: {},
+    _liveDeviceLocksByClass: {},
+
+    _pollTimer: null,
+
+    computeTodayPresentIds(c) {
+      if (!c) return [];
+      const va = ensureClassVirtualAtt(c);
+      const dIso = todayIsoStr();
+      const dayAtt = c.attendance?.[dIso] || {};
+      const vLogs = Array.isArray(va.logs?.[dIso]) ? va.logs[dIso] : [];
+      const hasAnyAtt = Object.keys(dayAtt).length > 0 || vLogs.length > 0;
+      if (!hasAnyAtt) return [];
+      const out = [];
+      (c.students || []).forEach(st => {
+        const rec = dayAtt[st.id];
+        if (rec && rec.status === 'absent') return;
+        const inVirt = vLogs.some(l => studentMatchesName(st, l.studentName, l.studentId));
+        if (inVirt || (rec && (rec.status === 'present' || rec.status === 'late')) || (Object.keys(dayAtt).length > 0 && !rec)) {
+          out.push(String(st.id));
+        }
+      });
+      return out;
+    },
+
+    syncExpiredSchedules(s, c) {
+      if (!c) return false;
+      const va = ensureClassVirtualAtt(c);
+      const now = Date.now();
+      let changed = false;
+      if (va.attIsOpen && va.attSchedule?.endAt) {
+        const endMs = new Date(va.attSchedule.endAt).getTime();
+        if (endMs && !Number.isNaN(endMs) && now > endMs) {
+          va.attIsOpen = false;
+          changed = true;
+        }
+      }
+      if (va.hwIsOpen && va.hwSchedule?.endAt) {
+        const endMs = new Date(va.hwSchedule.endAt).getTime();
+        if (endMs && !Number.isNaN(endMs) && now > endMs) {
+          va.hwIsOpen = false;
+          changed = true;
+        }
+      }
+      if (changed) {
+        persistPhoneSafe();
+        if (s) this.publishConfigToSupabase(s, c, true);
+      }
+      return changed;
+    },
+
+    startAutoPolling() {
+      this.stopAutoPolling();
+      this._pollTimer = setInterval(async () => {
+        const modalEl = document.getElementById('modal');
+        if (!modalEl || !modalEl.classList.contains('show')) {
+          this.stopAutoPolling();
+          return;
+        }
+        const { s, c } = this.getContext();
+        if (!s || !c) return;
+        const expChanged = this.syncExpiredSchedules(s, c);
+        if (expChanged) this.renderModal(true);
+        const va = ensureClassVirtualAtt(c);
+        if (this.activeTab === 'attendance' && va.attIsOpen) {
+          const prevLen = (va.logs[this.selectedDate] || []).length;
+          await this.fetchLiveLogsFromSupabase(c, this.selectedDate, true);
+          if ((va.logs[this.selectedDate] || []).length !== prevLen) this.renderModal(true);
+        } else if (this.activeTab === 'homework' && va.hwIsOpen) {
+          const prevLen = this.getLiveHwSubs(c).length;
+          await this.fetchHomeworkSubmissionsFromSupabase(c, true);
+          if (this.getLiveHwSubs(c).length !== prevLen) this.renderModal(true);
+        } else if (this.activeTab === 'register' && va.regIsOpen) {
+          const prevLen = this.getLiveRegs(c).length;
+          await this.fetchRegistrationsFromSupabase(c, true);
+          if (this.getLiveRegs(c).length !== prevLen) this.renderModal(true);
+        }
+      }, 8000);
+    },
+
+    stopAutoPolling() {
+      if (this._pollTimer) { clearInterval(this._pollTimer); this._pollTimer = null; }
+    },
+
+    getContext() {
+      const s = typeof findSchool === 'function' ? findSchool(this.sid) : null;
+      const c = typeof findClass === 'function' ? findClass(this.sid, this.cid) : null;
+      return { s, c };
+    },
+
+    getLiveHwSubs(c) {
+      const va = ensureClassVirtualAtt(c);
+      if (!va) return [];
+      if (Array.isArray(va.hw.submissions) && va.hw.submissions.length > 0) {
+        if (!Array.isArray(this._liveHwByClass[va.classCode])) this._liveHwByClass[va.classCode] = va.hw.submissions;
+        va.hw.submissions = [];
+      }
+      return Array.isArray(this._liveHwByClass[va.classCode]) ? this._liveHwByClass[va.classCode] : [];
+    },
+    setLiveHwSubs(c, rows) {
+      const va = ensureClassVirtualAtt(c);
+      if (!va) return;
+      this._liveHwByClass[va.classCode] = Array.isArray(rows) ? rows : [];
+      va.hw.submissions = [];
+    },
+    getLiveRegs(c) {
+      const va = ensureClassVirtualAtt(c);
+      return va && Array.isArray(this._liveRegByClass[va.classCode]) ? this._liveRegByClass[va.classCode] : [];
+    },
+    setLiveRegs(c, rows) {
+      const va = ensureClassVirtualAtt(c);
+      if (va) this._liveRegByClass[va.classCode] = Array.isArray(rows) ? rows : [];
+    },
+
+    refreshBackgroundTodayList() {
+      try {
+        const ctl = document.getElementById('classTodayListContainer');
+        if (ctl && ctl.style.display !== 'none' && typeof renderTodayListInner === 'function') {
+          renderTodayListInner(this.sid, this.cid);
+        }
+      } catch (_) {}
+    },
+
+    // ۳ لینک ثابت و مجزا برای هر کلاس
+    buildShareLink(s, c, modeShort = 'att') {
+      const va = ensureClassVirtualAtt(c);
+      const base = new URL('./att.html', window.location.href);
+      base.searchParams.set('c', va.classCode);
+      base.searchParams.set('m', modeShort);
+      return base.toString();
+    },
+
+    buildStudentReportPayload(s, c) {
+      if (!c) return null;
+      const va = ensureClassVirtualAtt(c);
+      const guideObj = typeof window.buildRealClassGradingGuideV1150 === 'function' ? window.buildRealClassGradingGuideV1150(c) : null;
+      const totalMax = guideObj ? guideObj.totalMax : Math.max(1, Number(c?.gradingConfig?.totalMaxScore || c?.maxScore || 20));
+      const pracEnabled = guideObj ? !!guideObj.pracEnabled : false;
+      const termEnabled = guideObj ? !!guideObj.termEnabled : false;
+      const contSec = Array.isArray(c?.gradingConfig?.sections) ? c.gradingConfig.sections.find(x => x && (x.key === 'continuous' || x.id === 'continuous')) : null;
+      const contMaxCfg = Number(contSec?.maxScore || c?.contExamMax || totalMax);
+      const termMaxCfg = guideObj && guideObj.termMax > 0 ? guideObj.termMax : Number(c?.termExamInputMax || totalMax);
+      const studentsMap = {};
+      let sumFinals = 0, cntFinals = 0, classMax = 0;
+
+      const safeFmtDate = (raw) => {
+        if (!raw) return '';
+        const str = String(raw).trim();
+        if (!str || str === '—' || str === '-') return '';
+        if (/^1[34]\d{2}[\/\-]/.test(str)) return toFa(str);
+        try {
+          const out = fmtJalali(str);
+          return (out && out !== '—' && out !== 'Invalid Date') ? out : '';
+        } catch (_) { return ''; }
+      };
+
+      (c.students || []).forEach(st => {
+        const sidStr = String(st.id);
+        let finalScore = null, contScore = null, termScore = null, pracScore = null, pracMax = 0;
+        try {
+          if (window.CentralGradeEngine && typeof window.CentralGradeEngine.evaluateStudent === 'function') {
+            const ev = window.CentralGradeEngine.evaluateStudent(c, st);
+            if (ev) {
+              const rawFinal = ev.finalScore ?? ev.totalScore ?? ev.provisionalScore;
+              if (rawFinal !== null && rawFinal !== undefined && !isNaN(Number(rawFinal))) {
+                finalScore = Math.max(0, Math.min(totalMax, Math.round(Number(rawFinal) * 100) / 100));
+              }
+              if (ev.continuousScore !== null && ev.continuousScore !== undefined && !isNaN(Number(ev.continuousScore))) {
+                contScore = Math.round(Number(ev.continuousScore) * 100) / 100;
+              }
+              if (ev.finalExamScore !== null && ev.finalExamScore !== undefined && !isNaN(Number(ev.finalExamScore))) {
+                termScore = Math.round(Number(ev.finalExamScore) * 100) / 100;
+              }
+            }
+          }
+        } catch (_) {}
+
+        try {
+          if (window.CentralGradeEngine && typeof window.CentralGradeEngine.computePractical === 'function') {
+            const pr = window.CentralGradeEngine.computePractical(c, st);
+            if (pr && pr.maxScore > 0) {
+              pracMax = Number(pr.maxScore) || 0;
+              if (pr.score !== null && pr.score !== undefined && !isNaN(Number(pr.score))) {
+                pracScore = Math.round(Number(pr.score) * 100) / 100;
+              }
+            }
+          }
+        } catch (_) {}
+
+        if (finalScore !== null) {
+          sumFinals += finalScore;
+          cntFinals++;
+          if (finalScore > classMax) classMax = finalScore;
+        }
+
+        let pCnt = 0, aCnt = 0, lCnt = 0;
+        const absentDates = [], lateDates = [];
+        const attObj = c.attendance || {};
+        const dailyScores = [];
+        Object.keys(attObj).sort().forEach(dIso => {
+          const rec = attObj[dIso]?.[st.id];
+          if (!rec) return;
+          const jDate = safeFmtDate(dIso);
+          if (rec.status === 'absent') { aCnt++; if (jDate) absentDates.push(jDate); }
+          else if (rec.status === 'late') { lCnt++; if (jDate) lateDates.push(jDate); }
+          else if (rec.status === 'present') { pCnt++; }
+          if (rec.score !== undefined && rec.score !== null && rec.score !== '' && !isNaN(Number(rec.score))) {
+            dailyScores.push({
+              t: rec.note ? `ارزیابی کلاسی (${String(rec.note).slice(0, 28)})` : 'ارزیابی / پرسش کلاسی',
+              s: Math.round(Number(rec.score) * 100) / 100,
+              m: contMaxCfg,
+              d: jDate
+            });
+          }
+        });
+        const attTotal = pCnt + aCnt + lCnt;
+        const attRate = attTotal > 0 ? Math.round(((pCnt + lCnt) / attTotal) * 100) : 100;
+
+        const posArr = Array.isArray(st.behavior?.positives) ? st.behavior.positives : [];
+        const negArr = Array.isArray(st.behavior?.negatives) ? st.behavior.negatives : [];
+        const behItems = [
+          ...posArr.map(x => ({ t: '+', r: String(x.reason || x.note || 'مشارکت و فعالیت مثبت').slice(0, 65), d: safeFmtDate(x.date || x.dateISO || x.createdAt), v: Number(x.value || 1) })),
+          ...negArr.map(x => ({ t: '-', r: String(x.reason || x.note || 'مورد انضباطی / کلاسی').slice(0, 65), d: safeFmtDate(x.date || x.dateISO || x.createdAt), v: Number(x.value || 1) }))
+        ].slice(-12).reverse();
+
+        const pTicksArr = pracEnabled && Array.isArray(st.practicalTicks) ? st.practicalTicks : [];
+        const pTicks = pracEnabled ? pTicksArr.length : 0;
+        const pTarget = pracEnabled ? Number(va.hw?.practicalTickTarget || 0) : 0;
+        if (!pracEnabled) { pracMax = 0; pracScore = null; }
+        const pracItems = [];
+        if (pracEnabled) (Array.isArray(c.practicalWorks) ? c.practicalWorks : []).forEach(pw => {
+          const sub = pw?.submissions?.[st.id];
+          pracItems.push({
+            t: String(pw.title || 'کار عملی').slice(0, 48),
+            done: !!(sub && (sub.recorded || sub.score !== undefined)),
+            s: sub && sub.score !== undefined && sub.score !== null ? Math.round(Number(sub.score) * 100) / 100 : null,
+            m: Number(pw.maxScore || pracMax || 10),
+            d: safeFmtDate(sub?.date || pw.date)
+          });
+        });
+        pTicksArr.forEach(tk => {
+          pracItems.push({
+            t: String(tk.title || 'تکلیف / کار عملی تأییدشده').slice(0, 48),
+            done: true,
+            s: null,
+            m: null,
+            d: safeFmtDate(tk.dateISO || tk.date)
+          });
+        });
+
+        const gradesList = [];
+        const seenG = new Set();
+        (Array.isArray(st.grades) ? st.grades : []).forEach(g => {
+          if (!g || g.score === undefined || g.score === null || isNaN(Number(g.score))) return;
+          const title = String(g.title || (g.gradeType === 'term_exam' ? 'امتحان پایانی ترم' : g.gradeType === 'practical' ? 'کار عملی' : 'ارزیابی مستمر')).slice(0, 52);
+          const sc = Math.round(Number(g.score) * 100) / 100;
+          const mx = Number(g.max || totalMax);
+          const dt = safeFmtDate(g.date || g.dateISO || g.createdAt);
+          const sig = `${title}|${sc}|${dt}`;
+          if (!seenG.has(sig)) {
+            seenG.add(sig);
+            gradesList.push({ t: title, s: sc, m: mx, d: dt });
+          }
+        });
+        dailyScores.forEach(dg => {
+          const sig = `${dg.t}|${dg.s}|${dg.d}`;
+          if (!seenG.has(sig)) {
+            seenG.add(sig);
+            gradesList.push(dg);
+          }
+        });
+        if (c.termScores && c.termScores[st.id] !== undefined && c.termScores[st.id] !== null && c.termScores[st.id] !== '') {
+          const tsVal = Number(c.termScores[st.id]);
+          if (!isNaN(tsVal) && !gradesList.some(g => g.t.includes('پایانی'))) {
+            gradesList.push({ t: 'امتحان پایانی ترم', s: Math.round(tsVal * 100) / 100, m: termMaxCfg, d: '' });
+          }
+        }
+
+        studentsMap[sidStr] = {
+          n: formatLastFirstNameV1090(st),
+          finalScore,
+          maxScore: totalMax,
+          contScore,
+          contMax: contMaxCfg,
+          termScore,
+          termMax: termMaxCfg,
+          pracScore,
+          pracMax,
+          pracTicks: pTicks,
+          pracTarget: pTarget,
+          pracItems: pracItems.slice(-10),
+          att: { p: pCnt, a: aCnt, l: lCnt, total: attTotal, rate: attRate, absentDates: absentDates.slice(-10), lateDates: lateDates.slice(-8) },
+          beh: { pos: posArr.length, neg: negArr.length, items: behItems },
+          grades: gradesList.slice(-14)
+        };
+      });
+
+      const classAvg = cntFinals > 0 ? Math.max(0, Math.min(totalMax, Math.round((sumFinals / cntFinals) * 100) / 100)) : null;
+
+      Object.values(studentsMap).forEach(st => {
+        const strengths = [];
+        const focus = [];
+        const plan = [];
+        const pct = st.finalScore !== null ? Math.round((st.finalScore / st.maxScore) * 100) : null;
+
+        if (st.beh.neg === 0) strengths.push('انضباط کلاسی بسیار خوب و بدون هیچ مورد منفی');
+        if (st.beh.pos >= 3) strengths.push(`مشارکت فعال در کلاس با ${toFa(st.beh.pos)} امتیاز مثبت`);
+        if (st.att.a === 0 && st.att.total > 0) strengths.push(`حضور کامل و منظم در تمام ${toFa(st.att.total)} جلسه کلاس`);
+        else if (st.att.rate >= 85 && st.att.total > 0) strengths.push(`نرخ حضور عالی (${toFa(st.att.rate)}٪) در کلاس`);
+        if (st.finalScore !== null && classAvg !== null && st.finalScore >= classAvg) {
+          strengths.push(`عملکرد بالاتر از میانگین کلاس (${toFa(st.finalScore)} در برابر میانگین ${toFa(classAvg)})`);
+        }
+        if (st.pracTarget > 0 && st.pracTicks >= st.pracTarget) {
+          strengths.push(`تحویل کامل تمام ${toFa(st.pracTarget)} کار عملی تعیین‌شده`);
+        }
+        if (!strengths.length) strengths.push('حضور در مسیر یادگیری و امکان رشد سریع با برنامه‌ریزی منظم');
+
+        if (st.finalScore !== null && classAvg !== null && st.finalScore < classAvg) {
+          const gap = Math.round((classAvg - st.finalScore) * 100) / 100;
+          focus.push(`فاصله ${toFa(gap)} نمره‌ای تا میانگین کلاس (${toFa(classAvg)}) — با تمرکز روی ارزیابی‌های آینده کاملاً قابل جبران است.`);
+        }
+        if (st.pracTarget > 0 && st.pracTicks < st.pracTarget) {
+          const rem = st.pracTarget - st.pracTicks;
+          const perTick = st.pracMax > 0 ? Math.round((st.pracMax / st.pracTarget) * 100) / 100 : 0;
+          const gain = perTick > 0 ? Math.round(rem * perTick * 100) / 100 : 0;
+          focus.push(gain > 0
+            ? `${toFa(rem)} کار عملی باقی‌مانده دارید؛ تحویل هر مورد ${toFa(perTick)} نمره و در مجموع تا ${toFa(gain)} نمره به کارنامه شما اضافه می‌کند.`
+            : `${toFa(rem)} مورد از کارهای عملی کلاسی هنوز تحویل داده نشده است.`);
+        } else if (st.pracMax > 0 && (st.pracScore === null || st.pracScore < st.pracMax * 0.7)) {
+          focus.push(`بخش کار عملی (${toFa(st.pracScore || 0)} از ${toFa(st.pracMax)}) بهترین فرصت برای بالا بردن سریع نمره کل شماست.`);
+        }
+        if (st.att.a > 0) {
+          focus.push(`${toFa(st.att.a)} جلسه غیبت ثبت شده (${st.att.absentDates.slice(-3).join('، ') || 'اخیر'})؛ حتماً جزوه و تمرین آن جلسات را مرور کنید.`);
+        }
+        if (st.beh.neg > 0) {
+          focus.push(`${toFa(st.beh.neg)} مورد منفی ثبت شده که با پاسخ‌گویی داوطلبانه و فعالیت کلاسی قابل جبران است.`);
+        }
+        if (st.grades.length >= 2) {
+          const first = st.grades[0].s / (st.grades[0].m || 20);
+          const last = st.grades[st.grades.length - 1].s / (st.grades[st.grades.length - 1].m || 20);
+          if (last > first + 0.05) strengths.push('روند رو‌به‌رشد در آخرین ارزیابی‌ها نسبت به ابتدای ترم');
+          else if (last < first - 0.08) focus.push('در آخرین ارزیابی افت جزئی دیده می‌شود؛ مرور منظم درس‌های اخیر پیشنهاد می‌شود.');
+        }
+
+        if (st.pracTarget > 0 && st.pracTicks < st.pracTarget) {
+          plan.push(`تکمیل و تحویل ${toFa(Math.min(2, st.pracTarget - st.pracTicks))} کار عملی باقی‌مانده در هفته پیش‌رو`);
+        } else {
+          plan.push('مرور ۱۵ دقیقه‌ای درس هر جلسه در همان روز برای تثبیت حافظه');
+        }
+        if (st.att.a > 0) {
+          plan.push('تکمیل جزوه و تمرین‌های جلسات غیبت و رفع اشکال با معلم');
+        } else {
+          plan.push('آمادگی برای پرسش کلاسی جلسه آینده جهت کسب امتیاز مثبت');
+        }
+        if (pct !== null && pct < 75) {
+          plan.push('تمرین نمونه‌سؤال‌های امتحانی درس‌های قبلی برای جهش نمره مستمر');
+        } else {
+          plan.push('حفظ همین روند منظم و هدف‌گذاری برای کسب نمره کامل در امتحان پایانی');
+        }
+
+        const headline = pct === null
+          ? 'پرونده شما فعال است؛ به محض ثبت ارزیابی‌ها تحلیل دقیق پیشرفت شما نمایش داده می‌شود.'
+          : pct >= 85
+            ? 'عملکرد تحصیلی بسیار درخشان است! با تداوم همین نظم، نتیجه پایانی فوق‌العاده‌ای خواهید گرفت.'
+            : pct >= 70
+              ? 'وضعیت کلی شما خوب و رو‌به‌جلو است؛ با تکمیل جزئیات زیر به راحتی وارد سطح عالی می‌شوید.'
+              : (pracEnabled ? 'الان بهترین زمان برای یک جهش جدی است؛ با تمرکز روی کار عملی و مرور منظم می‌توانید نمره خود را سریع بالا ببرید.' : 'الان بهترین زمان برای یک جهش جدی است؛ با مرور منظم درس‌ها و آمادگی برای ارزیابی‌های آینده می‌توانید نمره خود را سریع بالا ببرید.');
+
+        const parentTip = pct !== null && pct < 70
+          ? (pracEnabled ? 'پیشنهاد به اولیا: همراهی روزانه ۲۰ دقیقه‌ای برای مرور درس‌ها و پیگیری تحویل کارهای عملی، بیشترین اثر سریع را روی رشد نمره خواهد داشت.' : 'پیشنهاد به اولیا: همراهی روزانه ۲۰ دقیقه‌ای برای مرور درس‌ها و آمادگی پیش از پرسش‌های کلاسی، بیشترین اثر سریع را روی رشد نمره خواهد داشت.')
+          : st.att.a > 0
+            ? 'پیشنهاد به اولیا: پیگیری منظم حضور در کلاس و جبران درس جلسات غیبت به تثبیت پیشرفت فرزندتان کمک می‌کند.'
+            : 'پیشنهاد به اولیا: تشویق بابت نظم و تلاش فعلی، انگیزه دانش‌آموز را برای درخشش در امتحانات پایانی دوچندان می‌کند.';
+
+        st.ai = { headline, strengths: strengths.slice(0, 4), focus: focus.slice(0, 4), plan: plan.slice(0, 3), parentTip };
+      });
+
+      return {
+        updatedAt: new Date().toISOString(),
+        termName: String((typeof db !== 'undefined' && db?.meta?.activeTermName) ? db.meta.activeTermName : 'ترم جاری'),
+        totalMax,
+        classAvg,
+        classMax: cntFinals > 0 ? classMax : totalMax,
+        note: String(va.repNote || '').trim(),
+        deviceLock: va.repDeviceLock !== false,
+        pracEnabled,
+        termEnabled,
+        gradingGuide: guideObj,
+        students: studentsMap
+      };
+    },
+
+    getLiveDeviceLocks(c) {
+      const va = ensureClassVirtualAtt(c);
+      return this._liveDeviceLocksByClass[va.classCode] || [];
+    },
+
+    async fetchDeviceLocksFromSupabase(c, silent = false) {
+      const va = ensureClassVirtualAtt(c);
+      try {
+        const url = `${SB_URL}/rest/v1/virtual_student_devices?class_code=eq.${encodeURIComponent(va.classCode)}&order=locked_at.desc`;
+        const res = await fetch(url, { headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        this._liveDeviceLocksByClass[va.classCode] = Array.isArray(rows) ? rows : [];
+        if (!silent && typeof toast === 'function') toast(`📱 لیست گوشی‌های متصل‌شده بروزرسانی شد (${toFa(this._liveDeviceLocksByClass[va.classCode].length)} نفر).`);
+        return this._liveDeviceLocksByClass[va.classCode];
+      } catch (_) {
+        if (!silent && typeof toast === 'function') toast('⚠️ دریافت لیست قفل گوشی‌ها ناموفق بود (مطمئن شوید کد SQL جدول قفل گوشی را در Supabase اجرا کرده‌اید).');
+        return this.getLiveDeviceLocks(c);
+      }
+    },
+
+    async unlockStudentDevice(studentId) {
+      const { c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      try {
+        const url = `${SB_URL}/rest/v1/virtual_student_devices?class_code=eq.${encodeURIComponent(va.classCode)}&student_id=eq.${encodeURIComponent(String(studentId))}`;
+        const res = await fetch(url, { method: 'DELETE', headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        this._liveDeviceLocksByClass[va.classCode] = this.getLiveDeviceLocks(c).filter(x => String(x.student_id) !== String(studentId));
+        this.renderModal(true);
+        if (typeof toast === 'function') toast('🔓 قفل گوشی این دانش‌آموز آزاد شد؛ می‌تواند با گوشی جدید وارد شود.');
+      } catch (_) {
+        if (typeof toast === 'function') toast('⚠️ خطا در آزادسازی قفل گوشی.');
+      }
+    },
+
+    async unlockAllDevices() {
+      const { c } = this.getContext();
+      if (!c) return;
+      if (!confirm('قفل گوشی تمام دانش‌آموزان این کلاس آزاد شود؟')) return;
+      const va = ensureClassVirtualAtt(c);
+      try {
+        const url = `${SB_URL}/rest/v1/virtual_student_devices?class_code=eq.${encodeURIComponent(va.classCode)}`;
+        const res = await fetch(url, { method: 'DELETE', headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        this._liveDeviceLocksByClass[va.classCode] = [];
+        this.renderModal(true);
+        if (typeof toast === 'function') toast('🔓 قفل گوشی تمام دانش‌آموزان این کلاس آزاد شد.');
+      } catch (_) {
+        if (typeof toast === 'function') toast('⚠️ خطا در آزادسازی قفل‌ها.');
+      }
+    },
+
+    updateReportNote(val) {
+      const { c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      va.repNote = String(val || '').slice(0, 300);
+      persistPhoneSafe();
+    },
+
+    async toggleReportDeviceLock() {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const va = ensureClassVirtualAtt(c);
+      va.repDeviceLock = (va.repDeviceLock === false) ? true : false;
+      persistPhoneSafe();
+      this.renderModal(true);
+      if (typeof toast === 'function') {
+        toast(va.repDeviceLock ? '🔒 قفل اختصاصی گوشی روشن شد.' : '🔓 قفل اختصاصی گوشی خاموش شد (مشاهده آزاد با انتخاب نام).');
+      }
+      await this.publishConfigToSupabase(s, c, true);
+    },
+
+    async publishReportNow() {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const va = ensureClassVirtualAtt(c);
+      va.repIsOpen = true;
+      persistPhoneSafe();
+      const ok = await this.publishConfigToSupabase(s, c, true);
+      if (ok && typeof toast === 'function') toast('✅ آخرین نمرات، غیبت‌ها و وضعیت کلاس روی گزارش تصویری بروزرسانی شد.');
+      else if (!ok && typeof toast === 'function') toast('⚠️ خطا در ارسال گزارش به سرور (کد SQL ستون‌های گزارش را بررسی کنید).');
+      this.renderModal(true);
+    },
+
+    async publishConfigToSupabase(s, c, silent = false) {
+      const va = ensureClassVirtualAtt(c);
+      const orderedStudents = sortStudentsFaLastFirst(c.students || []);
+      const roster = orderedStudents.map(st => ({
+        id: String(st.id),
+        n: formatLastFirstNameV1090(st),
+        fn: String(st.firstName || st.name || '').trim(),
+        ln: String(st.lastName || st.family || '').trim()
+      }));
+      const row = {
+        class_code: va.classCode,
+        school_name: s?.name || 'دانش‌آموز من',
+        theme_id: getActiveAppThemeIdV1091(),
+        grade: c?.grade || '',
+        class_name: c?.name || 'کلاس',
+        subject: c?.subject || '',
+        is_open: !!va.attIsOpen,
+        active_mode: va.attIsOpen ? 'attendance' : va.hwIsOpen ? 'homework' : va.regIsOpen ? 'register' : va.repIsOpen ? 'report' : 'closed',
+        att_is_open: !!va.attIsOpen,
+        hw_is_open: !!va.hwIsOpen,
+        reg_is_open: !!va.regIsOpen,
+        rep_is_open: !!va.repIsOpen,
+        rep_note: String(va.repNote || '').trim(),
+        rep_payload: va.repIsOpen ? this.buildStudentReportPayload(s, c) : null,
+        att_start_at: va.attSchedule?.startAt || null,
+        att_end_at: va.attSchedule?.endAt || null,
+        hw_start_at: va.hwSchedule?.startAt || null,
+        hw_end_at: va.hwSchedule?.endAt || null,
+        schedule_start_at: va.attSchedule?.startAt || null,
+        schedule_end_at: va.attSchedule?.endAt || null,
+        once_per_day: !!va.oncePerDay,
+        late_after_min: Number(va.lateAfterMin) || 0,
+        opened_at: va.openedAt || new Date().toISOString(),
+        hw_id: va.hw.currentId || ('hw_' + todayIsoStr()),
+        hw_title: va.hw.title || 'تکلیف جلسه مجازی',
+        hw_max_photos: Number(va.hw.maxPhotos) || 10,
+        hw_auto_approve: !!va.hw.autoApprove,
+        hw_present_only: !!va.hw.presentOnly,
+        present_ids: this.computeTodayPresentIds(c),
+        roster,
+        updated_at: new Date().toISOString()
+      };
+      try {
+        const res = await fetch(`${SB_URL}/rest/v1/virtual_attendance_forms?on_conflict=class_code`, {
+          method: 'POST',
+          headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify([row])
+        });
+        if (res.ok) {
+          if (!silent && typeof toast === 'function') toast('✅ تغییرات روی سرور ذخیره شد.');
+          return true;
+        }
+      } catch (_) {}
+      if (!silent && typeof toast === 'function') toast('⚠️ اتصال به سرور برقرار نشد؛ اینترنت را بررسی کنید.');
+      return false;
+    },
+
+    async fetchLiveLogsFromSupabase(c, dateISO, silent = false) {
+      const va = ensureClassVirtualAtt(c);
+      try {
+        const url = `${SB_URL}/rest/v1/virtual_attendance_logs?class_code=eq.${encodeURIComponent(va.classCode)}&date_iso=eq.${encodeURIComponent(dateISO)}&order=created_at.asc`;
+        const res = await fetch(url, { headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          if (!Array.isArray(va.logs[dateISO])) va.logs[dateISO] = [];
+          const existingKeys = new Set(va.logs[dateISO].map(x => String(x.studentId || normCompact(x.studentName))));
+          let added = 0;
+          rows.forEach(r => {
+            const k = String(r.student_id || normCompact(r.student_name));
+            if (k && !existingKeys.has(k)) {
+              existingKeys.add(k);
+              va.logs[dateISO].push({
+                studentId: r.student_id || '', studentName: r.student_name || '',
+                checkedTime: r.checked_time || '', status: r.status === 'late' ? 'late' : 'present',
+                trackingCode: r.tracking_code || '', deviceId: r.device_id || ''
+              });
+              added++;
+            }
+          });
+          if (!c.attendance || typeof c.attendance !== 'object') c.attendance = {};
+          if (!c.attendance[dateISO] || typeof c.attendance[dateISO] !== 'object') c.attendance[dateISO] = {};
+          let autoSynced = 0;
+          (c.students || []).forEach(st => {
+            const hit = va.logs[dateISO].find(l => studentMatchesName(st, l.studentName, l.studentId));
+            if (!hit) return;
+            const prev = c.attendance[dateISO][st.id];
+            if (!prev || !prev.status) {
+              c.attendance[dateISO][st.id] = { ...(prev && typeof prev === 'object' ? prev : {}), status: hit.status === 'late' ? 'late' : 'present', virtualTime: hit.checkedTime || '', source: 'virtual_attendance' };
+              autoSynced++;
+            }
+          });
+          if (va.logs[dateISO].length > 0) tagVirtualSessionNote(c, dateISO);
+          persistPhoneSafe();
+          if (autoSynced > 0) this.refreshBackgroundTodayList();
+          if (!silent && typeof toast === 'function') {
+            toast(added ? `✅ ${toFa(added)} حضور جدید دریافت و خودکار در لیست ثبت شد!` : 'ℹ️ لیست حضور امروز به‌روز است.');
+          }
+          return true;
+        }
+      } catch (_) {
+        if (!silent && typeof toast === 'function') toast('⚠️ دریافت آنلاین حضور انجام نشد؛ اینترنت را بررسی کنید.');
+      }
+      return false;
+    },
+
+    async purgeExpiredHomeworkFromSupabase(c) {
+      const va = ensureClassVirtualAtt(c);
+      try {
+        const url = `${SB_URL}/rest/v1/virtual_homework_submissions?class_code=eq.${encodeURIComponent(va.classCode)}&expires_at=lt.${encodeURIComponent(new Date().toISOString())}`;
+        await fetch(url, { method: 'DELETE', headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` } });
+      } catch (_) {}
+    },
+    async purgeExpiredRegsFromSupabase(c) {
+      const va = ensureClassVirtualAtt(c);
+      try {
+        const url = `${SB_URL}/rest/v1/virtual_student_registrations?class_code=eq.${encodeURIComponent(va.classCode)}&expires_at=lt.${encodeURIComponent(new Date().toISOString())}`;
+        await fetch(url, { method: 'DELETE', headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` } });
+      } catch (_) {}
+    },
+
+    async fetchHomeworkSubmissionsFromSupabase(c, silent = false) {
+      const va = ensureClassVirtualAtt(c);
+      await this.purgeExpiredHomeworkFromSupabase(c);
+      let rows = null;
+      try {
+        const hwId = va.hw.currentId || ('hw_' + todayIsoStr());
+        const url = `${SB_URL}/rest/v1/virtual_homework_submissions?class_code=eq.${encodeURIComponent(va.classCode)}&hw_id=eq.${encodeURIComponent(hwId)}&order=created_at.asc`;
+        const res = await fetch(url, { headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        rows = await res.json();
+      } catch (_) {
+        if (!silent && typeof toast === 'function') toast('⚠️ خطا در ارتباط با سرور؛ اینترنت را بررسی کنید.');
+        return false;
+      }
+      if (Array.isArray(rows)) {
+        this.setLiveHwSubs(c, rows);
+        if (va.hw.autoApprove && rows.some(r => r.status === 'pending')) {
+          await this.approveAllHomework(true);
+          return true;
+        }
+        persistPhoneSafe();
+        if (!silent && typeof toast === 'function') {
+          toast(rows.length ? `📥 ${toFa(rows.length)} تکلیف از سرور دریافت شد.` : 'ℹ️ هنوز تکلیف جدیدی ارسال نشده است.');
+        }
+        return true;
+      }
+      return false;
+    },
+
+    async fetchRegistrationsFromSupabase(c, silent = false) {
+      const va = ensureClassVirtualAtt(c);
+      await this.purgeExpiredRegsFromSupabase(c);
+      let rows = null;
+      try {
+        const url = `${SB_URL}/rest/v1/virtual_student_registrations?class_code=eq.${encodeURIComponent(va.classCode)}&order=created_at.asc`;
+        const res = await fetch(url, { headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        rows = await res.json();
+      } catch (_) {
+        if (!silent && typeof toast === 'function') toast('⚠️ خطا در دریافت لیست ثبت‌نام از سرور.');
+        return false;
+      }
+      if (Array.isArray(rows)) {
+        this.setLiveRegs(c, rows);
+        if (!silent && typeof toast === 'function') {
+          toast(rows.length ? `📥 ${toFa(rows.length)} درخواست ثبت‌نام دریافت شد.` : 'ℹ️ درخواست ثبت‌نام جدیدی نیست.');
+        }
+        return true;
+      }
+      return false;
+    },
+
+    async saveHomeworkToLocalArchive(s, c, subs) {
+      const va = ensureClassVirtualAtt(c);
+      const validSubs = (subs || []).filter(x => x && x.status !== 'rejected');
+      if (!validSubs.length) return;
+      const packedSubs = validSubs.map(x => ({
+        studentId: x.student_id || '',
+        studentName: x.student_name || '',
+        submittedTime: x.submitted_time || '',
+        photos: Array.isArray(x.photos) ? x.photos : [],
+        status: x.status || 'approved'
+      }));
+      const totalBytes = packedSubs.reduce((acc, sub) => acc + sub.photos.reduce((a, p) => a + Math.round((String(p).length * 3) / 4), 0), 0);
+      await V1090HwArchiveDB.saveHomework({
+        archiveKey: `${va.classCode}__${va.hw.currentId}`,
+        classCode: va.classCode,
+        classLabel: formatFullClassTitleV1090(s, c),
+        hwId: va.hw.currentId,
+        hwTitle: va.hw.title || 'تکلیف جلسه مجازی',
+        dateISO: va.hw.dateISO || todayIsoStr(),
+        savedAt: Date.now(),
+        totalBytes,
+        submissions: packedSubs
+      });
+    },
+
+    async open(sid, cid) {
+      this.sid = sid || window.currentSchoolId;
+      this.cid = cid || window.currentClassId;
+      this.selectedDate = todayIsoStr();
+      const { s, c } = this.getContext();
+      if (!s || !c) { if (typeof toast === 'function') toast('ابتدا وارد یک کلاس شوید.'); return; }
+      ensureClassVirtualAtt(c);
+      persistPhoneSafe();
+      this.syncExpiredSchedules(s, c);
+      this.renderModal(false);
+      this.startAutoPolling();
+      await this.publishConfigToSupabase(s, c, true);
+      await this.purgeExpiredHomeworkFromSupabase(c);
+      await this.purgeExpiredRegsFromSupabase(c);
+      if (this.activeTab === 'homework') await this.fetchHomeworkSubmissionsFromSupabase(c, true);
+      else if (this.activeTab === 'register') await this.fetchRegistrationsFromSupabase(c, true);
+      else await this.fetchLiveLogsFromSupabase(c, this.selectedDate, true);
+      this.renderModal(true);
+    },
+
+    switchTab(tab) {
+      this.activeTab = (tab === 'homework' || tab === 'register' || tab === 'report') ? tab : 'attendance';
+      const { c } = this.getContext();
+      this.renderModal(false);
+      if (c) {
+        if (this.activeTab === 'homework') this.fetchHomeworkSubmissionsFromSupabase(c, true).then(() => this.renderModal(true));
+        else if (this.activeTab === 'register') this.fetchRegistrationsFromSupabase(c, true).then(() => this.renderModal(true));
+        else if (this.activeTab === 'report') this.fetchDeviceLocksFromSupabase(c, true).then(() => this.renderModal(true));
+        else this.fetchLiveLogsFromSupabase(c, this.selectedDate, true).then(() => this.renderModal(true));
+      }
+    },
+
+    async toggleSectionOpen(section) {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const va = ensureClassVirtualAtt(c);
+      let msg = '';
+      if (section === 'att') {
+        va.attIsOpen = !va.attIsOpen;
+        if (va.attIsOpen) va.openedAt = new Date().toISOString();
+        msg = va.attIsOpen ? '🟢 وضعیت تغییر کرد: لینک «حضور و غیاب» باز شد.' : '🔴 وضعیت تغییر کرد: لینک «حضور و غیاب» بسته شد.';
+      } else if (section === 'hw') {
+        va.hwIsOpen = !va.hwIsOpen;
+        msg = va.hwIsOpen ? '🟢 وضعیت تغییر کرد: لینک «ارسال تکلیف» باز شد.' : '🔴 وضعیت تغییر کرد: لینک «ارسال تکلیف» بسته شد.';
+      } else if (section === 'reg') {
+        va.regIsOpen = !va.regIsOpen;
+        msg = va.regIsOpen ? '🟢 وضعیت تغییر کرد: لینک «ثبت‌نام آنلاین» باز شد.' : '🔴 وضعیت تغییر کرد: لینک «ثبت‌نام آنلاین» بسته شد.';
+      } else if (section === 'rep') {
+        va.repIsOpen = !va.repIsOpen;
+        msg = va.repIsOpen ? '🟢 وضعیت تغییر کرد: لینک «گزارش تصویری دانش‌آموز» باز و همگام شد.' : '🔴 وضعیت تغییر کرد: لینک «گزارش تصویری دانش‌آموز» بسته شد.';
+      }
+      persistPhoneSafe();
+      this.renderModal(true);
+      if (typeof toast === 'function') toast(msg);
+      await this.publishConfigToSupabase(s, c, true);
+    },
+
+    fillJalaliQuickDate(section, dayOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + Number(dayOffset || 0));
+      const pad = n => String(n).padStart(2, '0');
+      const iso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T08:00:00`;
+      const parts = isoToJalaliPartsV1091(iso);
+      const pStart = section === 'hw' ? 'v1091HwS' : 'v1091AttS';
+      const pEnd = section === 'hw' ? 'v1091HwE' : 'v1091AttE';
+      [pStart, pEnd].forEach(pf => {
+        const dy = document.getElementById(pf + 'D'); if (dy) dy.value = parts.d;
+        const mn = document.getElementById(pf + 'M'); if (mn) mn.value = parts.m;
+        const yr = document.getElementById(pf + 'Y'); if (yr) yr.value = parts.y;
+      });
+      if (typeof toast === 'function') toast(dayOffset === 0 ? '📅 تاریخ شمسی امروز تنظیم شد.' : '📅 تاریخ شمسی فردا تنظیم شد.');
+    },
+
+    async saveSectionSchedule(section) {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const va = ensureClassVirtualAtt(c);
+      const pS = section === 'hw' ? 'v1091HwS' : 'v1091AttS';
+      const pE = section === 'hw' ? 'v1091HwE' : 'v1091AttE';
+      const startAt = jalaliPartsToIsoV1091(
+        document.getElementById(pS + 'Y')?.value,
+        document.getElementById(pS + 'M')?.value,
+        document.getElementById(pS + 'D')?.value,
+        document.getElementById(pS + 'T')?.value || '00:00'
+      );
+      const endAt = jalaliPartsToIsoV1091(
+        document.getElementById(pE + 'Y')?.value,
+        document.getElementById(pE + 'M')?.value,
+        document.getElementById(pE + 'D')?.value,
+        document.getElementById(pE + 'T')?.value || '23:59'
+      );
+      const sched = { startAt, endAt };
+      if (section === 'hw') { va.hwSchedule = sched; va.hwIsOpen = true; }
+      else { va.attSchedule = sched; va.attIsOpen = true; }
+      persistPhoneSafe();
+      this.renderModal(true);
+      if (typeof toast === 'function') toast(`⏰ زمان‌بندی شمسی «${section === 'hw' ? 'تکلیف' : 'حضور و غیاب'}» ذخیره و فعال شد.`);
+      await this.publishConfigToSupabase(s, c, true);
+    },
+
+    async clearSectionSchedule(section) {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const va = ensureClassVirtualAtt(c);
+      if (section === 'hw') va.hwSchedule = { startAt: '', endAt: '' };
+      else va.attSchedule = { startAt: '', endAt: '' };
+      persistPhoneSafe();
+      this.renderModal(true);
+      if (typeof toast === 'function') toast('⏰ زمان‌بندی حذف شد (حالت کنترل دستی).');
+      await this.publishConfigToSupabase(s, c, true);
+    },
+
+    async startNewHomework() {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const va = ensureClassVirtualAtt(c);
+      va.hw.title = (document.getElementById('v1060HwTitleInp')?.value || '').trim() || 'تکلیف جلسه مجازی';
+      va.hw.maxPhotos = Number(document.getElementById('v1060HwMaxSel')?.value) || 10;
+      va.hw.autoApprove = (document.getElementById('v1060HwAutoSel')?.value === '1');
+      va.hw.currentId = 'hw_' + todayIsoStr() + '_' + Date.now().toString(36).slice(-4);
+      va.hw.dateISO = todayIsoStr();
+      this.setLiveHwSubs(c, []);
+      va.hwIsOpen = true;
+      persistPhoneSafe();
+      this.renderModal(true);
+      if (typeof toast === 'function') toast(`📸 تکلیف جدید «${va.hw.title}» ساخته شد و لینک تکلیف باز شد.`);
+      await this.publishConfigToSupabase(s, c, true);
+    },
+
+    async updateHwField(key, val) {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const va = ensureClassVirtualAtt(c);
+      va.hw[key] = val;
+      if (key === 'rewardType' && (val === 'practical' || val === 'practical_tick')) {
+        enableClassPracticalSectionNow(c);
+        if (typeof toast === 'function') toast('🛠️ پاداش روی «کار عملی» تنظیم شد و بخش کار عملی این کلاس روشن گردید.');
+      } else if (key === 'rewardType') {
+        if (typeof toast === 'function') toast(`✅ نوع پاداش تکلیف تغییر کرد (${val === 'grade' ? 'نمره مستقیم جلسه' : 'مثبت تکلیف مجازی'}).`);
+      }
+      persistPhoneSafe();
+      if (key === 'rewardType') this.renderModal(true);
+      await this.publishConfigToSupabase(s, c, true);
+    },
+
+    async setSubmissionStatus(subId, newStatus) {
+      const { s, c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      const subs = this.getLiveHwSubs(c);
+      const sub = subs.find(x => String(x.id) === String(subId));
+      if (!sub) return;
+      const patch = { status: newStatus };
+      const matchedSt = (c.students || []).find(st => studentMatchesName(st, sub.student_name, sub.student_id));
+      if (newStatus === 'approved') {
+        const now = Date.now();
+        patch.approved_at = new Date(now).toISOString();
+        patch.expires_at = new Date(now + HW_RETENTION_MS).toISOString();
+        if (matchedSt) awardVirtualHomeworkPositiveV1060(c, matchedSt, va.hw.currentId, va.hw.title, sub.date_iso || va.hw.dateISO, va.hw.rewardType, va.hw.rewardScore);
+      } else if (newStatus === 'rejected') {
+        patch.approved_at = null;
+        patch.expires_at = null;
+        if (matchedSt) revokeVirtualHomeworkPositiveV1064(c, matchedSt, va.hw.currentId, sub.date_iso || va.hw.dateISO);
+      }
+      Object.assign(sub, patch);
+      if (newStatus === 'approved') await this.saveHomeworkToLocalArchive(s, c, subs);
+      persistPhoneSafe();
+      this.refreshBackgroundTodayList();
+      this.renderModal(true);
+      try {
+        await fetch(`${SB_URL}/rest/v1/virtual_homework_submissions?id=eq.${encodeURIComponent(subId)}`, {
+          method: 'PATCH',
+          headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+          body: JSON.stringify(patch)
+        });
+      } catch (_) {}
+      if (typeof toast === 'function') {
+        toast(newStatus === 'approved' ? '✅ تأیید شد، پاداش ثبت و عکس در بایگانی گوشی ذخیره شد.' : '❌ تکلیف رد شد و پاداشش لغو گردید.');
+      }
+    },
+
+    async approveAllHomework(silent = false) {
+      const { s, c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      const subs = this.getLiveHwSubs(c).filter(x => x.status !== 'rejected');
+      if (!subs.length) { if (!silent && typeof toast === 'function') toast('تکلیفی برای تأیید وجود ندارد.'); return; }
+      const now = Date.now();
+      const approvedAt = new Date(now).toISOString();
+      const expiresAt = new Date(now + HW_RETENTION_MS).toISOString();
+      let awarded = 0;
+
+      for (const sub of subs) {
+        if (!sub.approved_at) { sub.status = 'approved'; sub.approved_at = approvedAt; sub.expires_at = expiresAt; }
+        const st = (c.students || []).find(x => studentMatchesName(x, sub.student_name, sub.student_id));
+        if (st && awardVirtualHomeworkPositiveV1060(c, st, va.hw.currentId, va.hw.title, sub.date_iso || va.hw.dateISO, va.hw.rewardType, va.hw.rewardScore)) awarded++;
+      }
+
+      const submittedNames = [], missingNames = [];
+      sortStudentsFaLastFirst(c.students || []).forEach(st => {
+        const nm = formatLastFirstNameV1090(st);
+        if (subs.some(x => studentMatchesName(st, x.student_name, x.student_id))) submittedNames.push(nm);
+        else missingNames.push(nm);
+      });
+      va.hw.history[va.hw.currentId] = {
+        title: va.hw.title || 'تکلیف جلسه مجازی', dateISO: va.hw.dateISO || todayIsoStr(),
+        approvedCount: submittedNames.length, submittedNames, missingNames, approvedAt
+      };
+      await this.saveHomeworkToLocalArchive(s, c, subs);
+      persistPhoneSafe();
+      this.refreshBackgroundTodayList();
+
+      try {
+        await fetch(`${SB_URL}/rest/v1/virtual_homework_submissions?class_code=eq.${encodeURIComponent(va.classCode)}&hw_id=eq.${encodeURIComponent(va.hw.currentId)}&status=eq.pending`, {
+          method: 'PATCH',
+          headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+          body: JSON.stringify({ status: 'approved', approved_at: approvedAt, expires_at: expiresAt })
+        });
+      } catch (_) {}
+
+      this.renderModal(true);
+      if (!silent && typeof toast === 'function') {
+        const rLbl = va.hw.rewardType === 'practical' ? 'نمره کار عملی' : va.hw.rewardType === 'grade' ? 'نمره جلسه' : 'مثبت تکلیف مجازی';
+        toast(`✅ ${rLbl} برای ${toFa(awarded)} نفر ثبت و عکس‌ها در بایگانی گوشی ذخیره شدند.`);
+      }
+    },
+
+    async purgeApprovedNow() {
+      const { c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      try {
+        await fetch(`${SB_URL}/rest/v1/virtual_homework_submissions?class_code=eq.${encodeURIComponent(va.classCode)}&hw_id=eq.${encodeURIComponent(va.hw.currentId)}&status=eq.approved`, {
+          method: 'DELETE', headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` }
+        });
+        this.setLiveHwSubs(c, this.getLiveHwSubs(c).filter(x => x.status !== 'approved'));
+        this.renderModal(true);
+        if (typeof toast === 'function') toast('🗑️ عکس‌های تأییدشده از سرور پاک شدند (نسخه بایگانی روی گوشی محفوظ است).');
+      } catch (_) {
+        if (typeof toast === 'function') toast('⚠️ خطا در پاک‌سازی سرور.');
+      }
+    },
+
+    // ==================== نمایش و مدیریت بایگانی محلی عکس‌های تکالیف روی گوشی ====================
+    async openLocalHwArchive() {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const va = ensureClassVirtualAtt(c);
+      const list = await V1090HwArchiveDB.listByClass(va.classCode);
+      const totalKB = Math.round(list.reduce((a, x) => a + (x.totalBytes || 0), 0) / 1024);
+      const sizeText = totalKB > 1024 ? `${toFa((totalKB / 1024).toFixed(1))} مگابایت` : `${toFa(totalKB)} کیلوبایت`;
+      const hdr = typeof formHeader === 'function' ? formHeader(`🗄️ بایگانی تکالیف روی گوشی — ${formatFullClassTitleV1090(s, c)}`) : '<h3>🗄️ بایگانی تکالیف</h3>';
+
+      const cards = list.map(item => {
+        const kb = Math.round((item.totalBytes || 0) / 1024);
+        const sz = kb > 1024 ? `${toFa((kb / 1024).toFixed(1))} MB` : `${toFa(kb)} KB`;
+        return `
+          <div style="border:1px solid var(--border);border-radius:11px;padding:10px;margin-bottom:8px;background:var(--card)">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+              <b style="font-size:13px">📚 ${esc(item.hwTitle)}</b>
+              <span class="chip" style="font-size:10.5px">${toFa(item.submissions?.length || 0)} نفر · ${sz}</span>
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin:4px 0 8px">📅 تاریخ: ${fmtJalali(item.dateISO)}</div>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn primary btn-sm" style="flex:1" onclick="V1050VirtualAttendance.viewArchivedHomework('${esc(item.archiveKey)}')">👁️ مشاهده عکس‌ها</button>
+              <button type="button" class="btn danger btn-sm" onclick="V1050VirtualAttendance.deleteArchivedHomework('${esc(item.archiveKey)}')">🗑️ حذف از گوشی</button>
+            </div>
+          </div>
+        `;
+      }).join('') || '<div style="text-align:center;padding:22px;color:var(--muted);font-size:12.5px">هنوز تکلیف تأییدشده‌ای در بایگانی گوشی ذخیره نشده است.</div>';
+
+      openModal(hdr + `
+        <div class="v1050-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+            <span style="font-size:11.5px;color:var(--muted)">این عکس‌ها فقط روی حافظه گوشی شما هستند و هر زمان بخواهید می‌توانید حذفشان کنید.</span>
+            <span class="chip" style="font-size:11px;font-weight:900">💾 حجم کل: ${sizeText}</span>
+          </div>
+          <div style="max-height:320px;overflow-y:auto">${cards}</div>
+          <button type="button" class="btn gray btn-sm" style="margin-top:8px;width:100%" onclick="V1050VirtualAttendance.renderModal(false)">← بازگشت به پنل کلاس مجازی</button>
+        </div>
+      `);
+    },
+
+    async viewArchivedHomework(archiveKey) {
+      const item = await V1090HwArchiveDB.getOne(archiveKey);
+      if (!item) { if (typeof toast === 'function') toast('بایگانی پیدا نشد.'); return; }
+      this._viewingArchive = item;
+      const hdr = typeof formHeader === 'function' ? formHeader(`📚 ${item.hwTitle} (${fmtJalali(item.dateISO)})`) : `<h3>${esc(item.hwTitle)}</h3>`;
+      const subs = [...(item.submissions || [])].sort((a, b) => String(a.studentName || '').localeCompare(String(b.studentName || ''), 'fa'));
+      const htmlList = subs.map((sub, si) => `
+        <div style="border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:7px;background:var(--card)">
+          <b style="font-size:12.5px;display:block;margin-bottom:6px">${toFa(si + 1)}. ${esc(sub.studentName)} <span style="font-size:10.5px;color:var(--muted)">(${toFa(sub.submittedTime || '—')})</span></b>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${(sub.photos || []).map((src, pi) => `<img src="${src}" loading="lazy" decoding="async" onclick="V1050VirtualAttendance.openArchivePhoto(${si}, ${pi})" style="width:58px;height:58px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);cursor:pointer">`).join('')}
+          </div>
+        </div>
+      `).join('');
+      openModal(hdr + `
+        <div class="v1050-box">
+          <div style="max-height:360px;overflow-y:auto">${htmlList}</div>
+          <button type="button" class="btn gray btn-sm" style="margin-top:8px;width:100%" onclick="V1050VirtualAttendance.openLocalHwArchive()">← بازگشت به فهرست بایگانی</button>
+        </div>
+      `);
+    },
+
+    openArchivePhoto(si, pi) {
+      const subs = [...(this._viewingArchive?.submissions || [])].sort((a, b) => String(a.studentName || '').localeCompare(String(b.studentName || ''), 'fa'));
+      const src = subs[si]?.photos?.[pi];
+      if (!src) return;
+      if (typeof openPhotoViewer === 'function') openPhotoViewer(src, `بایگانی-${subs[si].studentName || 'تکلیف'}-${pi + 1}.jpg`);
+      else window.open(src, '_blank');
+    },
+
+    async deleteArchivedHomework(archiveKey) {
+      await V1090HwArchiveDB.removeOne(archiveKey);
+      if (typeof toast === 'function') toast('🗑️ این تکلیف از بایگانی گوشی حذف شد.');
+      this.openLocalHwArchive();
+    },
+
+    openPhotoLightbox(subId, photoIdx) {
+      const { c } = this.getContext();
+      if (!c) return;
+      const sub = this.getLiveHwSubs(c).find(x => String(x.id) === String(subId));
+      const src = sub?.photos?.[photoIdx];
+      if (!src) return;
+      if (typeof openPhotoViewer === 'function') openPhotoViewer(src, `تکلیف-${sub.student_name || 'دانش‌آموز'}-${photoIdx + 1}.jpg`);
+      else window.open(src, '_blank');
+    },
+
+    getHwMissingReportData(c, targetHwId) {
+      const va = ensureClassVirtualAtt(c);
+      const hwId = targetHwId || va.hw.currentId;
+      const liveSubs = this.getLiveHwSubs(c);
+      if (hwId === va.hw.currentId && liveSubs.length > 0) {
+        const subs = liveSubs.filter(x => x.status !== 'rejected');
+        const missing = [];
+        let doneCnt = 0;
+        sortStudentsFaLastFirst(c.students || []).forEach(st => {
+          const nm = formatLastFirstNameV1090(st);
+          if (subs.some(x => studentMatchesName(st, x.student_name, x.student_id))) doneCnt++;
+          else missing.push(nm);
+        });
+        return { hwId, title: va.hw.title || 'تکلیف جلسه مجازی', dateISO: va.hw.dateISO || todayIsoStr(), doneCnt, missing };
+      }
+      const hist = va.hw.history?.[hwId];
+      if (hist && Array.isArray(hist.missingNames)) {
+        return { hwId, title: hist.title || 'تکلیف جلسه مجازی', dateISO: hist.dateISO || todayIsoStr(), doneCnt: Number(hist.approvedCount) || 0, missing: hist.missingNames };
+      }
+      return { hwId, title: va.hw.title || 'تکلیف جلسه مجازی', dateISO: va.hw.dateISO || todayIsoStr(), doneCnt: 0, missing: sortStudentsFaLastFirst(c.students || []).map(st => formatLastFirstNameV1090(st)) };
+    },
+
+    buildHwMissingText(s, c, targetHwId) {
+      const data = this.getHwMissingReportData(c, targetHwId);
+      return [
+        `📋 گزارش کسانی که تکلیف ننوشتند — ${formatFullClassTitleV1090(s, c)} (${s.name})`,
+        `📚 تکلیف: ${data.title} · 📅 ${fmtJalali(data.dateISO)}`,
+        `✅ ارسال کرده‌اند: ${toFa(data.doneCnt)} نفر | ❌ ننوشته‌اند: ${toFa(data.missing.length)} نفر`,
+        data.missing.length ? `\nاسامی کسانی که تکلیف ارسال نکردند:\n${data.missing.map((n, i) => `${toFa(i + 1)}. ${n}`).join('\n')}` : '\n🎉 همه دانش‌آموزان تکلیف خود را ارسال کرده‌اند.'
+      ].join('\n');
+    },
+
+    copyHwReport(targetHwId) {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      navigator.clipboard?.writeText(this.buildHwMissingText(s, c, targetHwId));
+      if (typeof toast === 'function') toast('📋 گزارش کسانی که تکلیف ننوشتند کپی شد!');
+    },
+
+    openMissingHwReport(targetHwId) {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const va = ensureClassVirtualAtt(c);
+      const allHwIds = Array.from(new Set([va.hw.currentId, ...Object.keys(va.hw.history || {})])).filter(Boolean);
+      const selId = targetHwId || va.hw.currentId;
+      const data = this.getHwMissingReportData(c, selId);
+      const hdr = typeof formHeader === 'function' ? formHeader(`❌ گزارش کسانی که تکلیف ننوشتند — ${formatFullClassTitleV1090(s, c)}`) : '<h3>❌ ننوشته‌ها</h3>';
+      const listHtml = data.missing.length
+        ? data.missing.map((nm, i) => `<div style="padding:7px 10px;border-bottom:1px solid var(--border-subtle);font-size:13px;font-weight:800;display:flex;justify-content:space-between"><span>${toFa(i + 1)}. ${esc(nm)}</span><span style="color:#DC2626;font-size:11px">❌ ارسال نشده</span></div>`).join('')
+        : '<div style="padding:18px;text-align:center;color:#15803D;font-weight:900">🎉 همه دانش‌آموزان این تکلیف را ارسال کرده‌اند!</div>';
+
+      openModal(hdr + `
+        <div class="v1050-box">
+          ${allHwIds.length > 1 ? `
+            <div style="margin-bottom:8px">
+              <label style="font-size:11px;font-weight:800">انتخاب تکلیف:</label>
+              <select onchange="V1050VirtualAttendance.openMissingHwReport(this.value)">
+                ${allHwIds.map(id => {
+                  const h = va.hw.history?.[id];
+                  const lbl = id === va.hw.currentId ? `${va.hw.title || 'تکلیف فعلی'} (${fmtJalali(va.hw.dateISO || todayIsoStr())})` : `${h?.title || 'تکلیف'} (${fmtJalali(h?.dateISO || '')})`;
+                  return `<option value="${esc(id)}" ${id === selId ? 'selected' : ''}>📚 ${esc(lbl)}</option>`;
+                }).join('')}
+              </select>
+            </div>
+          ` : ''}
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+            <b style="font-size:12.5px;color:var(--primary)">📚 ${esc(data.title)}</b>
+            <span class="chip" style="font-size:11px;font-weight:900">✅ ${toFa(data.doneCnt)} ارسال · ❌ ${toFa(data.missing.length)} ننوشته</span>
+          </div>
+          <div style="max-height:260px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;background:var(--card)">${listHtml}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+            <button type="button" class="btn primary btn-sm" style="flex:1" onclick="V1050VirtualAttendance.copyHwReport('${esc(selId)}')">📋 کپی لیست ننوشته‌ها</button>
+            <button type="button" class="btn gray btn-sm" onclick="V1050VirtualAttendance.renderModal(false)">← بازگشت</button>
+          </div>
+        </div>
+      `);
+    },
+
+    isAlreadyInClassV1070(c, firstName, lastName) {
+      const a = normCompact(`${firstName || ''} ${lastName || ''}`);
+      const b = normCompact(`${lastName || ''} ${firstName || ''}`);
+      if (!a) return false;
+      return (c.students || []).some(st => {
+        const lf = normCompact(formatLastFirstNameV1090(st));
+        const fl = normCompact(`${st.firstName || st.name || ''} ${st.lastName || st.family || ''}`);
+        return lf === a || lf === b || fl === a || fl === b;
+      });
+    },
+
+    addRegisteredStudentToClassV1070(c, reg) {
+      if (!c || !reg) return false;
+      const fn = String(reg.first_name || '').trim();
+      const ln = String(reg.last_name || '').trim();
+      if (!fn || !ln || this.isAlreadyInClassV1070(c, fn, ln)) return false;
+      if (!Array.isArray(c.students)) c.students = [];
+      const birthVal = typeof normalizeJalaliInput === 'function' ? normalizeJalaliInput(reg.birth_date || '') : String(reg.birth_date || '');
+      const st = {
+        id: typeof uid === 'function' ? uid() : ('st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        name: fn, lastName: ln, fatherName: String(reg.father_name || '').trim(), birth: birthVal,
+        phone: String(reg.phone || '').trim(), photo: String(reg.photo || ''),
+        attnNote: String(reg.medical_note || '').trim(), interests: String(reg.interests || '').trim(),
+        notes: '', status: 'none'
+      };
+      if (typeof behaviorData === 'function') behaviorData(st);
+      if (typeof gradesData === 'function') gradesData(st);
+      c.students.push(st);
+      return true;
+    },
+
+    async setRegistrationStatus(regId, newStatus) {
+      const { s, c } = this.getContext();
+      if (!c) return;
+      const reg = this.getLiveRegs(c).find(x => String(x.id) === String(regId));
+      if (!reg) return;
+      const patch = { status: newStatus };
+      let added = false;
+      if (newStatus === 'approved') {
+        const now = Date.now();
+        patch.approved_at = new Date(now).toISOString();
+        patch.expires_at = new Date(now + HW_RETENTION_MS).toISOString();
+        added = this.addRegisteredStudentToClassV1070(c, reg);
+      } else if (newStatus === 'rejected') {
+        patch.approved_at = null; patch.expires_at = null;
+      }
+      Object.assign(reg, patch);
+      persistPhoneSafe();
+      this.renderModal(true);
+      try {
+        await fetch(`${SB_URL}/rest/v1/virtual_student_registrations?id=eq.${encodeURIComponent(regId)}`, {
+          method: 'PATCH',
+          headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+          body: JSON.stringify(patch)
+        });
+        if (added && s) await this.publishConfigToSupabase(s, c, true);
+      } catch (_) {}
+      if (typeof toast === 'function') {
+        toast(newStatus === 'approved'
+          ? (added ? '✅ دانش‌آموز جدید با عکس و مشخصات در حافظه تلفن و لیست کلاس ثبت شد.' : 'ℹ️ این دانش‌آموز قبلاً در کلاس ثبت شده بود.')
+          : '❌ درخواست ثبت‌نام رد شد.');
+      }
+    },
+
+    async approveAllRegistrations() {
+      const { s, c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      const pending = this.getLiveRegs(c).filter(x => x.status === 'pending');
+      if (!pending.length) { if (typeof toast === 'function') toast('ثبت‌نام جدیدی در انتظار تأیید نیست.'); return; }
+      const now = Date.now();
+      const approvedAt = new Date(now).toISOString();
+      const expiresAt = new Date(now + HW_RETENTION_MS).toISOString();
+      let addedCount = 0, skippedCount = 0;
+      for (const reg of pending) {
+        reg.status = 'approved'; reg.approved_at = approvedAt; reg.expires_at = expiresAt;
+        if (this.addRegisteredStudentToClassV1070(c, reg)) addedCount++; else skippedCount++;
+      }
+      persistPhoneSafe();
+      try {
+        await fetch(`${SB_URL}/rest/v1/virtual_student_registrations?class_code=eq.${encodeURIComponent(va.classCode)}&status=eq.pending`, {
+          method: 'PATCH',
+          headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+          body: JSON.stringify({ status: 'approved', approved_at: approvedAt, expires_at: expiresAt })
+        });
+        if (s) await this.publishConfigToSupabase(s, c, true);
+      } catch (_) {}
+      this.renderModal(true);
+      if (typeof toast === 'function') {
+        toast(`✅ ${toFa(addedCount)} دانش‌آموز جدید به کلاس اضافه شدند${skippedCount ? ` (${toFa(skippedCount)} مورد تکراری رد شد)` : ''}.`);
+      }
+    },
+
+    async purgeApprovedRegsNow() {
+      const { c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      try {
+        await fetch(`${SB_URL}/rest/v1/virtual_student_registrations?class_code=eq.${encodeURIComponent(va.classCode)}&status=eq.approved`, {
+          method: 'DELETE', headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` }
+        });
+        this.setLiveRegs(c, this.getLiveRegs(c).filter(x => x.status !== 'approved'));
+        this.renderModal(true);
+        if (typeof toast === 'function') toast('🗑️ رکوردهای ثبت‌نام از سرور پاک شدند (دانش‌آموزان در حافظه تلفن محفوظ هستند).');
+      } catch (_) {
+        if (typeof toast === 'function') toast('⚠️ خطا در پاک‌سازی سرور.');
+      }
+    },
+
+    copyLink(modeShort) {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const link = this.buildShareLink(s, c, modeShort);
+      const va = ensureClassVirtualAtt(c);
+      const fullTitle = formatFullClassTitleV1090(s, c);
+      const prefix = modeShort === 'hw'
+        ? `📸 لینک ثابت ارسال تکلیف (${va.hw.title || 'تکلیف مجازی'})`
+        : modeShort === 'reg'
+          ? '🎓 لینک ثابت ثبت‌نام آنلاین'
+          : '✋ لینک ثابت حضور و غیاب آنلاین';
+      const msg = `${prefix}\n🏫 ${fullTitle} (${s.name}):\n${link}`;
+      navigator.clipboard?.writeText(msg);
+      if (typeof toast === 'function') toast(`📋 ${prefix} کپی شد!`);
+    },
+
+    async updatePolicy(key, val) {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const va = ensureClassVirtualAtt(c);
+      va[key] = val;
+      persistPhoneSafe();
+      if (typeof toast === 'function') toast('✅ تنظیم ذخیره شد.');
+      await this.publishConfigToSupabase(s, c, true);
+    },
+
+    async changeDate(newIso) {
+      this.selectedDate = newIso;
+      const { c } = this.getContext();
+      if (c) await this.fetchLiveLogsFromSupabase(c, newIso, true);
+      this.renderModal(true);
+    },
+
+    async refreshLive() {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      await this.publishConfigToSupabase(s, c, true);
+      await this.fetchLiveLogsFromSupabase(c, this.selectedDate, false);
+      this.renderModal(true);
+    },
+
+    async refreshHomework() {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      await this.publishConfigToSupabase(s, c, true);
+      await this.fetchHomeworkSubmissionsFromSupabase(c, false);
+      this.renderModal(true);
+    },
+
+    async refreshRegistrations() {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      await this.publishConfigToSupabase(s, c, true);
+      await this.fetchRegistrationsFromSupabase(c, false);
+      this.renderModal(true);
+    },
+
+    copyReport() {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const va = ensureClassVirtualAtt(c);
+      const logs = Array.isArray(va.logs[this.selectedDate]) ? va.logs[this.selectedDate] : [];
+      const absents = [];
+      let presentCnt = 0;
+      sortStudentsFaLastFirst(c.students || []).forEach(st => {
+        const nm = formatLastFirstNameV1090(st);
+        const att = c.attendance?.[this.selectedDate]?.[st.id];
+        const hit = logs.find(l => studentMatchesName(st, l.studentName, l.studentId));
+        if (att?.status === 'absent') absents.push(nm);
+        else if (att?.status === 'present' || att?.status === 'late' || hit) presentCnt++;
+        else absents.push(nm);
+      });
+      const lines = [
+        `📡 گزارش حضور و غیاب (کلاس مجازی) — ${formatFullClassTitleV1090(s, c)} (${s.name})`,
+        `📅 تاریخ: ${fmtJalali(this.selectedDate)}`,
+        `✅ حاضر: ${toFa(presentCnt)} نفر | ❌ غایب: ${toFa(absents.length)} نفر`,
+        absents.length ? `\nغایبین:\n${absents.map((n, i) => `${toFa(i + 1)}. ${n}`).join('\n')}` : '\n🎉 همه دانش‌آموزان حاضر بودند.'
+      ];
+      navigator.clipboard?.writeText(lines.join('\n'));
+      if (typeof toast === 'function') toast('📋 گزارش غایبین کلاس مجازی کپی شد!');
+    },
+
+    applyToClass(markAbsent) {
+      const { c } = this.getContext();
+      if (!c) return;
+      const res = syncVirtualLogsToClassAttendanceV1050(c, this.selectedDate, markAbsent);
+      persistPhoneSafe();
+      this.refreshBackgroundTodayList();
+      if (typeof toast === 'function') {
+        toast(`✅ در لیست امروز و جدول جامع ثبت شد: ${toFa(res.presentCount)} حاضر، ${toFa(res.lateCount)} تأخیر، ${toFa(res.absentCount)} غایب.`);
+      }
+    },
+
+    openPasteReceipts() {
+      const hdr = typeof formHeader === 'function' ? formHeader('📥 پیست دسته‌جمعی رسیدهای چت') : '<h3>📥 پیست رسیدها</h3>';
+      openModal(hdr + `
+        <div class="v1050-box">
+          <textarea id="v1050BulkPasteInp" rows="6" placeholder="پیام‌های رسید دانش‌آموزان (VATT:...) را اینجا جای‌گذاری کنید..."></textarea>
+          <div style="display:flex;gap:6px;margin-top:8px">
+            <button type="button" class="btn primary btn-sm" style="flex:1" onclick="V1050VirtualAttendance.processBulkPaste()">✅ استخراج و ثبت</button>
+            <button type="button" class="btn gray btn-sm" onclick="V1050VirtualAttendance.renderModal(false)">بازگشت</button>
+          </div>
+        </div>
+      `);
+    },
+
+    processBulkPaste() {
+      const { c } = this.getContext();
+      if (!c) return;
+      const parsed = parseBulkReceiptsV1050(document.getElementById('v1050BulkPasteInp')?.value || '');
+      if (!parsed.length) { if (typeof toast === 'function') toast('⚠️ رسید معتبری پیدا نشد.'); return; }
+      const va = ensureClassVirtualAtt(c);
+      let added = 0;
+      parsed.forEach(item => {
+        const d = item.dateISO || this.selectedDate;
+        if (!Array.isArray(va.logs[d])) va.logs[d] = [];
+        const dup = va.logs[d].some(x => (x.studentId && x.studentId === item.studentId) || normCompact(x.studentName) === normCompact(item.studentName));
+        if (!dup) { va.logs[d].push(item); added++; }
+      });
+      syncVirtualLogsToClassAttendanceV1050(c, this.selectedDate, false);
+      persistPhoneSafe();
+      this.refreshBackgroundTodayList();
+      if (typeof toast === 'function') toast(`✅ ${toFa(added)} حضور جدید استخراج و ثبت شد!`);
+      this.renderModal(false);
+    },
+
+    toggleIncludeVirtualInGrade(checked) {
+      const { c } = this.getContext();
+      if (!c) return;
+      c.includeVirtualInGrade = !!checked;
+      persistPhoneSafe();
+      this.refreshBackgroundTodayList();
+      if (typeof toast === 'function') {
+        toast(checked ? '✅ نمرات، کار عملی و مثبت‌های مجازی در نمره نهایی محاسبه می‌شوند.' : '🔇 نمرات، کار عملی و مثبت‌های مجازی از نمره نهایی این کلاس کنار گذاشته شدند (بدون حذف داده).');
+      }
+    },
+
+    openWheelPicker(section, which) {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const va = ensureClassVirtualAtt(c);
+      const curIso = section === 'hw'
+        ? (which === 'end' ? va.hwSchedule?.endAt : va.hwSchedule?.startAt)
+        : (which === 'end' ? va.attSchedule?.endAt : va.attSchedule?.startAt);
+      const baseIso = curIso || new Date().toISOString();
+      const parts = isoToJalaliPartsV1091(baseIso);
+      const [hStr, mStr] = (parts.time || '08:00').split(':');
+      const days = Array.from({ length: 31 }, (_, i) => ({ v: String(i + 1).padStart(2, '0'), l: toFa(i + 1) }));
+      const months = FA_MONTHS_V1091.map(([v, l]) => ({ v, l }));
+      const years = Array.from({ length: 17 }, (_, i) => ({ v: String(1404 + i), l: toFa(1404 + i) }));
+      const hours = Array.from({ length: 24 }, (_, i) => ({ v: String(i).padStart(2, '0'), l: toFa(String(i).padStart(2, '0')) }));
+      const mins = Array.from({ length: 60 }, (_, i) => ({ v: String(i).padStart(2, '0'), l: toFa(String(i).padStart(2, '0')) }));
+
+      this._wheelCtx = { section, which, d: parts.d || '01', m: parts.m || '09', y: parts.y || '1405', h: hStr || '08', min: String(Number(mStr) || 0).padStart(2, '0') };
+
+      const buildCol = (colId, items, selVal) => `
+        <div class="v1110-wheel-col" id="whl_${colId}" data-col="${colId}">
+          <div class="v1110-wheel-pad"></div>
+          ${items.map(it => `<div class="v1110-wheel-item ${it.v === selVal ? 'active' : ''}" data-val="${it.v}">${it.l}</div>`).join('')}
+          <div class="v1110-wheel-pad"></div>
+        </div>
+      `;
+
+      const titleTxt = `⏰ انتخاب ${which === 'end' ? 'زمان پایان' : 'زمان شروع'} (${section === 'hw' ? 'تکلیف' : 'حضور و غیاب'})`;
+      const hdr = typeof formHeader === 'function' ? formHeader(titleTxt) : `<h3>${titleTxt}</h3>`;
+
+      openModal(hdr + `
+        <div class="v1110-wheel-modal">
+          <div style="display:flex;gap:6px;margin-bottom:8px">
+            <button type="button" class="btn soft btn-sm" style="flex:1" onclick="V1050VirtualAttendance.jumpWheelQuickDay(0)">📅 امروز</button>
+            <button type="button" class="btn soft btn-sm" style="flex:1" onclick="V1050VirtualAttendance.jumpWheelQuickDay(1)">📅 فردا</button>
+          </div>
+          <div class="v1110-wheel-hdrs">
+            <span>روز</span><span>ماه</span><span>سال</span><span>ساعت</span><span>دقیقه</span>
+          </div>
+          <div class="v1110-wheels-row">
+            <div class="v1110-wheel-band"></div>
+            ${buildCol('d', days, this._wheelCtx.d)}
+            ${buildCol('m', months, this._wheelCtx.m)}
+            ${buildCol('y', years, this._wheelCtx.y)}
+            ${buildCol('h', hours, this._wheelCtx.h)}
+            ${buildCol('min', mins, this._wheelCtx.min)}
+          </div>
+          <div style="display:flex;gap:6px;margin-top:12px">
+            <button type="button" class="btn primary" style="flex:1" onclick="V1050VirtualAttendance.confirmWheelPicker()">✅ تأیید و ذخیره زمان</button>
+            <button type="button" class="btn gray" onclick="V1050VirtualAttendance.renderModal(false)">انصراف</button>
+          </div>
+        </div>
+      `);
+
+      requestAnimationFrame(() => this._wireWheelCols());
+    },
+
+    _wireWheelCols() {
+      const cols = ['d', 'm', 'y', 'h', 'min'];
+      cols.forEach(colKey => {
+        const el = document.getElementById('whl_' + colKey);
+        if (!el) return;
+        const items = Array.from(el.querySelectorAll('.v1110-wheel-item'));
+        const selIdx = Math.max(0, items.findIndex(x => x.dataset.val === this._wheelCtx[colKey]));
+        el.scrollTop = selIdx * 36;
+        let tmr = null;
+        el.onscroll = () => {
+          clearTimeout(tmr);
+          tmr = setTimeout(() => {
+            const idx = Math.max(0, Math.min(items.length - 1, Math.round(el.scrollTop / 36)));
+            items.forEach((it, i) => it.classList.toggle('active', i === idx));
+            this._wheelCtx[colKey] = items[idx].dataset.val;
+          }, 55);
+        };
+        items.forEach((it, idx) => {
+          it.onclick = () => {
+            el.scrollTo({ top: idx * 36, behavior: 'smooth' });
+            items.forEach((x, i) => x.classList.toggle('active', i === idx));
+            this._wheelCtx[colKey] = it.dataset.val;
+          };
+        });
+      });
+    },
+
+    jumpWheelQuickDay(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + Number(offsetDays || 0));
+      const p = isoToJalaliPartsV1091(d.toISOString());
+      this._wheelCtx.d = p.d;
+      this._wheelCtx.m = p.m;
+      this._wheelCtx.y = p.y;
+      ['d', 'm', 'y'].forEach(k => {
+        const el = document.getElementById('whl_' + k);
+        if (!el) return;
+        const items = Array.from(el.querySelectorAll('.v1110-wheel-item'));
+        const idx = items.findIndex(x => x.dataset.val === this._wheelCtx[k]);
+        if (idx >= 0) {
+          el.scrollTo({ top: idx * 36, behavior: 'smooth' });
+          items.forEach((x, i) => x.classList.toggle('active', i === idx));
+        }
+      });
+    },
+
+    async confirmWheelPicker() {
+      const { s, c } = this.getContext();
+      if (!s || !c || !this._wheelCtx) return;
+      const va = ensureClassVirtualAtt(c);
+      const { section, which, y, m, d, h, min } = this._wheelCtx;
+      const iso = jalaliPartsToIsoV1091(y, m, d, `${h}:${min}`);
+      if (!iso) { if (typeof toast === 'function') toast('⚠️ تاریخ انتخاب‌شده معتبر نیست.'); return; }
+      if (section === 'hw') {
+        if (!va.hwSchedule) va.hwSchedule = { startAt: '', endAt: '' };
+        if (which === 'end') va.hwSchedule.endAt = iso; else va.hwSchedule.startAt = iso;
+        va.hwIsOpen = true;
+      } else {
+        if (!va.attSchedule) va.attSchedule = { startAt: '', endAt: '' };
+        if (which === 'end') va.attSchedule.endAt = iso; else va.attSchedule.startAt = iso;
+        va.attIsOpen = true;
+      }
+      persistPhoneSafe();
+      this.renderModal(false);
+      if (typeof toast === 'function') toast(`⏰ زمان ${which === 'end' ? 'پایان' : 'شروع'} ذخیره و روی سرور فعال شد!`);
+      await this.publishConfigToSupabase(s, c, true);
+    },
+
+    renderModal(preserveScroll = true) {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const sheetEl = document.getElementById('sheet');
+      const prevScrollTop = (preserveScroll && sheetEl) ? sheetEl.scrollTop : 0;
+
+      const va = ensureClassVirtualAtt(c);
+      const fullTitle = formatFullClassTitleV1090(s, c);
+      const hdr = typeof formHeader === 'function'
+        ? formHeader(`📡 ${fullTitle}`)
+        : `<h3>📡 ${esc(fullTitle)}</h3>`;
+
+      const tabsHtml = `
+        <div style="font-size:11px;color:var(--muted);margin:-4px 0 8px;text-align:center">🏫 ${esc(s.name)} · هر بخش لینک ثابت و کلید باز/بسته مستقل خودش را دارد</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:10px">
+          <button type="button" class="btn btn-sm ${this.activeTab === 'attendance' ? 'primary' : 'soft'}" onclick="V1050VirtualAttendance.switchTab('attendance')">✋ حضور ${va.attIsOpen ? '🟢' : '🔴'}</button>
+          <button type="button" class="btn btn-sm ${this.activeTab === 'homework' ? 'primary' : 'soft'}" onclick="V1050VirtualAttendance.switchTab('homework')">📸 تکلیف ${va.hwIsOpen ? '🟢' : '🔴'}</button>
+          <button type="button" class="btn btn-sm ${this.activeTab === 'register' ? 'primary' : 'soft'}" onclick="V1050VirtualAttendance.switchTab('register')">🎓 ثبت‌نام ${va.regIsOpen ? '🟢' : '🔴'}</button>
+          <button type="button" class="btn btn-sm ${this.activeTab === 'report' ? 'primary' : 'soft'}" onclick="V1050VirtualAttendance.switchTab('report')">📊 گزارش ${va.repIsOpen ? '🟢' : '🔴'}</button>
+        </div>
+      `;
+
+      let tabBodyHtml = '';
+
+      if (this.activeTab === 'attendance') {
+        const attLink = this.buildShareLink(s, c, 'att');
+        const logs = Array.isArray(va.logs[this.selectedDate]) ? va.logs[this.selectedDate] : [];
+        const allDates = Array.from(new Set([todayIsoStr(), ...Object.keys(va.logs || {})])).sort().reverse();
+        const presentList = [], absentList = [];
+        sortStudentsFaLastFirst(c.students || []).forEach(st => {
+          const hit = logs.find(l => studentMatchesName(st, l.studentName, l.studentId));
+          if (hit) presentList.push({ name: formatLastFirstNameV1090(st), time: hit.checkedTime, status: hit.status });
+          else absentList.push({ name: formatLastFirstNameV1090(st) });
+        });
+        const rowsHtml = presentList.map((item, idx) => `
+          <tr>
+            <td style="text-align:center;width:32px;font-weight:900">${toFa(idx + 1)}</td>
+            <td style="font-weight:800">${esc(item.name)}</td>
+            <td style="text-align:center"><span class="${item.status === 'late' ? 'v1050-time-late' : 'v1050-time-ok'}">${item.status === 'late' ? '🟡 تأخیر' : '🟢 حضور'} ${toFa(item.time || '—')}</span></td>
+          </tr>
+        `).join('') || '<tr><td colspan="3" style="text-align:center;padding:16px;color:var(--muted)">هنوز حضوری برای این تاریخ ثبت نشده است.</td></tr>';
+
+        const hasAttSched = !!(va.attSchedule?.startAt || va.attSchedule?.endAt);
+        tabBodyHtml = `
+          <div class="v1050-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+              <b style="font-size:12px;color:var(--primary)">✋ لینک ثابت حضور و غیاب (${esc(fullTitle)})</b>
+              <button type="button" class="btn btn-sm ${va.attIsOpen ? 'green' : 'danger'}" onclick="V1050VirtualAttendance.toggleSectionOpen('att')">
+                ${va.attIsOpen ? '🟢 باز است (لمس برای بستن)' : '🔴 بسته است (لمس برای باز کردن)'}
+              </button>
+            </div>
+            <div class="v1050-link-pill"><span>${esc(attLink)}</span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn primary btn-sm" style="flex:1" onclick="V1050VirtualAttendance.copyLink('att')">📋 کپی لینک حضور و غیاب</button>
+              <button type="button" class="btn gray btn-sm" onclick="window.open('${esc(attLink)}','_blank')">👁️ پیش‌نمایش</button>
+            </div>
+            <details style="margin-top:8px;padding-top:7px;border-top:1px dashed var(--border)" ${hasAttSched ? 'open' : ''}>
+              <summary style="cursor:pointer;font-size:11px;font-weight:800;color:var(--primary)">
+                ⏰ زمان‌بندی تاریخ و ساعت حضور و غیاب ${hasAttSched ? `(${fmtJalaliDT(va.attSchedule.startAt) || 'از الان'} تا ${fmtJalaliDT(va.attSchedule.endAt) || 'آزاد'})` : '(اختیاری)'}
+              </summary>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px">
+                <button type="button" class="btn soft btn-sm" style="justify-content:center;padding:8px 6px" onclick="V1050VirtualAttendance.openWheelPicker('att','start')">
+                  🟢 شروع: ${va.attSchedule?.startAt ? fmtJalaliDT(va.attSchedule.startAt) : 'انتخاب با چرخ‌دنده'}
+                </button>
+                <button type="button" class="btn soft btn-sm" style="justify-content:center;padding:8px 6px" onclick="V1050VirtualAttendance.openWheelPicker('att','end')">
+                  🔴 پایان: ${va.attSchedule?.endAt ? fmtJalaliDT(va.attSchedule.endAt) : 'انتخاب با چرخ‌دنده'}
+                </button>
+              </div>
+              ${hasAttSched ? `<button type="button" class="btn gray btn-sm" style="width:100%;margin-top:6px" onclick="V1050VirtualAttendance.clearSectionSchedule('att')">🗑️ حذف زمان‌بندی حضور</button>` : ''}
+            </details>
+          </div>
+
+          <div class="v1050-box">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px">
+              <div>
+                <label style="font-size:10.5px;font-weight:800">محدودیت ثبت:</label>
+                <select onchange="V1050VirtualAttendance.updatePolicy('oncePerDay', this.value === '1')">
+                  <option value="1" ${va.oncePerDay ? 'selected' : ''}>هر کاربر یکبار (در روز)</option>
+                  <option value="0" ${!va.oncePerDay ? 'selected' : ''}>بدون محدودیت</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:10.5px;font-weight:800">تشخیص خودکار تأخیر:</label>
+                <select onchange="V1050VirtualAttendance.updatePolicy('lateAfterMin', Number(this.value))">
+                  <option value="0" ${!va.lateAfterMin ? 'selected' : ''}>خاموش</option>
+                  <option value="5" ${va.lateAfterMin === 5 ? 'selected' : ''}>بعد از ۵ دقیقه</option>
+                  <option value="10" ${va.lateAfterMin === 10 ? 'selected' : ''}>بعد از ۱۰ دقیقه</option>
+                  <option value="15" ${va.lateAfterMin === 15 ? 'selected' : ''}>بعد از ۱۵ دقیقه</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+              <div style="display:flex;align-items:center;gap:6px">
+                <b style="font-size:12px;color:var(--primary)">📋 حاضران (فامیل + نام)</b>
+                <span class="chip" style="font-size:10.5px;font-weight:900">${toFa(presentList.length)} حاضر · ${toFa(absentList.length)} غایب</span>
+              </div>
+              <div style="display:flex;gap:5px;align-items:center">
+                <select style="width:auto;padding:4px 7px;font-size:11px" onchange="V1050VirtualAttendance.changeDate(this.value)">
+                  ${allDates.map(d => `<option value="${d}" ${d === this.selectedDate ? 'selected' : ''}>📅 ${fmtJalali(d)}</option>`).join('')}
+                </select>
+                <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.refreshLive()">🔄 بروزرسانی</button>
+              </div>
+            </div>
+            <div style="max-height:210px;overflow-y:auto">
+              <table class="v1050-table">
+                <thead><tr><th style="text-align:center">#</th><th>نام خانوادگی و نام</th><th style="text-align:center">${esc(fmtJalali(this.selectedDate))}</th></tr></thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
+              <button type="button" class="btn primary btn-sm" style="flex:1" onclick="V1050VirtualAttendance.applyToClass(true)">✅ ثبت غایبین</button>
+              <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.copyReport()">📋 کپی غایبین</button>
+              <button type="button" class="btn gray btn-sm" onclick="V1050VirtualAttendance.openPasteReceipts()">📥 رسید</button>
+            </div>
+          </div>
+        `;
+      } else if (this.activeTab === 'homework') {
+        const hwLink = this.buildShareLink(s, c, 'hw');
+        const subs = [...this.getLiveHwSubs(c)].sort((a, b) => String(a.student_name || '').localeCompare(String(b.student_name || ''), 'fa'));
+        const dupHashes = detectDuplicatePhotoOwnersV1060(subs);
+        const approvedCount = subs.filter(x => x.status === 'approved').length;
+        const firstExp = subs.find(x => x.expires_at)?.expires_at || '';
+        const hasHwSched = !!(va.hwSchedule?.startAt || va.hwSchedule?.endAt);
+        const pracOn = typeof window.isClassSectionEnabled === 'function' ? window.isClassSectionEnabled(c, 'practical', false) : false;
+
+        const subCardsHtml = subs.map((sub, idx) => {
+          const photos = Array.isArray(sub.photos) ? sub.photos : [];
+          const hasDup = (Array.isArray(sub.photo_hashes) ? sub.photo_hashes : []).some(h => dupHashes.has(h));
+          const stBadge = sub.status === 'approved'
+            ? '<span class="v1050-time-ok">✅ تأیید + بایگانی شد</span>'
+            : sub.status === 'rejected'
+              ? '<span style="background:#FEE2E2;color:#B91C1C;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800">❌ رد شده</span>'
+              : '<span class="v1050-time-late">⏳ در انتظار تأیید</span>';
+          const thumbs = photos.map((src, pi) => `<img src="${src}" loading="lazy" decoding="async" onclick="V1050VirtualAttendance.openPhotoLightbox('${esc(sub.id)}', ${pi})" style="width:54px;height:54px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);cursor:pointer">`).join('');
+          return `
+            <div style="border:1px solid var(--border);border-radius:11px;padding:8px 10px;margin-bottom:7px;background:var(--card)">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+                <b style="font-size:12.5px">${toFa(idx + 1)}. ${esc(sub.student_name)} <span style="font-size:10.5px;color:var(--muted);font-weight:600">(${toFa(sub.submitted_time || '—')})</span></b>
+                ${stBadge}
+              </div>
+              ${hasDup ? '<div style="margin-top:4px;font-size:11px;font-weight:900;color:#DC2626">⚠️ هشدار: یکی از عکس‌ها مشابه عکس دانش‌آموز دیگری است!</div>' : ''}
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center">
+                ${thumbs || '<span style="font-size:11px;color:var(--muted)">عکسی ثبت نشده</span>'}
+                <div style="margin-right:auto;display:flex;gap:4px">
+                  ${sub.status !== 'approved' ? `<button type="button" class="btn green btn-sm" onclick="V1050VirtualAttendance.setSubmissionStatus('${esc(sub.id)}','approved')">✅ تأیید</button>` : ''}
+                  ${sub.status !== 'rejected' ? `<button type="button" class="btn danger btn-sm" onclick="V1050VirtualAttendance.setSubmissionStatus('${esc(sub.id)}','rejected')">❌ رد</button>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('') || '<div style="text-align:center;padding:16px;color:var(--muted);font-size:12px">هنوز تکلیفی برای این عنوان ارسال نشده است.</div>';
+
+        tabBodyHtml = `
+          <div class="v1050-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+              <b style="font-size:12px;color:var(--primary)">📸 لینک ثابت تکالیف (${esc(fullTitle)})</b>
+              <button type="button" class="btn btn-sm ${va.hwIsOpen ? 'green' : 'danger'}" onclick="V1050VirtualAttendance.toggleSectionOpen('hw')">
+                ${va.hwIsOpen ? '🟢 باز است (لمس برای بستن)' : '🔴 بسته است (لمس برای باز کردن)'}
+              </button>
+            </div>
+            <div class="v1050-link-pill"><span>${esc(hwLink)}</span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn primary btn-sm" style="flex:1" onclick="V1050VirtualAttendance.copyLink('hw')">📋 کپی لینک ارسال تکلیف</button>
+              <button type="button" class="btn gray btn-sm" onclick="window.open('${esc(hwLink)}','_blank')">👁️ پیش‌نمایش</button>
+              <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.openLocalHwArchive()">🗄️ بایگانی گوشی</button>
+            </div>
+            <details style="margin-top:8px;padding-top:7px;border-top:1px dashed var(--border)" ${hasHwSched ? 'open' : ''}>
+              <summary style="cursor:pointer;font-size:11px;font-weight:800;color:var(--primary)">
+                ⏰ زمان‌بندی تاریخ و ساعت تکلیف ${hasHwSched ? `(${fmtJalaliDT(va.hwSchedule.startAt) || 'از الان'} تا ${fmtJalaliDT(va.hwSchedule.endAt) || 'آزاد'})` : '(اختیاری)'}
+              </summary>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px">
+                <button type="button" class="btn soft btn-sm" style="justify-content:center;padding:8px 6px" onclick="V1050VirtualAttendance.openWheelPicker('hw','start')">
+                  🟢 شروع: ${va.hwSchedule?.startAt ? fmtJalaliDT(va.hwSchedule.startAt) : 'انتخاب با چرخ‌دنده'}
+                </button>
+                <button type="button" class="btn soft btn-sm" style="justify-content:center;padding:8px 6px" onclick="V1050VirtualAttendance.openWheelPicker('hw','end')">
+                  🔴 پایان: ${va.hwSchedule?.endAt ? fmtJalaliDT(va.hwSchedule.endAt) : 'انتخاب با چرخ‌دنده'}
+                </button>
+              </div>
+              ${hasHwSched ? `<button type="button" class="btn gray btn-sm" style="width:100%;margin-top:6px" onclick="V1050VirtualAttendance.clearSectionSchedule('hw')">🗑️ حذف زمان‌بندی تکلیف</button>` : ''}
+            </details>
+          </div>
+
+          <div class="v1050-box" style="background:#FFFBEB;border-color:#FDE68A;color:#92400E;font-size:11px;line-height:1.65">
+            <b>🗄️ بایگانی امن:</b> پس از تأیید، عکس‌ها در <b>بایگانی گوشی شما</b> ذخیره می‌شوند (تا هر وقت خواستید حذف کنید) و <b>۲۴ ساعت بعد</b> خودکار از سرور پاک می‌شوند.
+            ${firstExp ? `<div style="margin-top:3px;font-weight:900">🕒 پاک‌سازی خودکار سرور: ${formatRemaining24h(firstExp)} دیگر</div>` : ''}
+          </div>
+
+          <div class="v1050-box">
+            <div style="display:grid;gap:7px">
+              <div><label style="font-size:11px;font-weight:800">عنوان تکلیف:</label><input id="v1060HwTitleInp" type="text" value="${esc(va.hw.title || '')}" placeholder="مثلاً: تمرین درس ۴" onchange="V1050VirtualAttendance.updateHwField('title', this.value.trim())"></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+                <div>
+                  <label style="font-size:10.5px;font-weight:800">حداکثر عکس:</label>
+                  <select id="v1060HwMaxSel" onchange="V1050VirtualAttendance.updateHwField('maxPhotos', Number(this.value))">
+                    ${[1,2,3,4,5,6,8,10].map(n => `<option value="${n}" ${(va.hw.maxPhotos || 10) === n ? 'selected' : ''}>${toFa(n)} صفحه</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:10.5px;font-weight:800">نحوه تأیید:</label>
+                  <select id="v1060HwAutoSel" onchange="V1050VirtualAttendance.updateHwField('autoApprove', this.value === '1')">
+                    <option value="0" ${!va.hw.autoApprove ? 'selected' : ''}>تأیید سریع معلم</option>
+                    <option value="1" ${va.hw.autoApprove ? 'selected' : ''}>خودکار</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:${(!va.hw.rewardType || va.hw.rewardType === 'positive') ? '1fr' : '2fr 1fr'};gap:7px">
+                <div>
+                  <label style="font-size:10.5px;font-weight:800">نوع پاداش تکلیف:</label>
+                  <select id="v1080HwRewardType" onchange="V1050VirtualAttendance.updateHwField('rewardType', this.value)">
+                    <option value="positive" ${(!va.hw.rewardType || va.hw.rewardType === 'positive') ? 'selected' : ''}>➕ مثبت (📡 تکلیف مجازی)</option>
+                    <option value="practical_tick" ${va.hw.rewardType === 'practical_tick' ? 'selected' : ''}>☑️ تیک شمارشی کار عملی (تقسیم خودکار نمره)</option>
+                    <option value="practical" ${va.hw.rewardType === 'practical' ? 'selected' : ''}>🛠️ نمره مستقیم کار عملی</option>
+                    <option value="grade" ${va.hw.rewardType === 'grade' ? 'selected' : ''}>📝 نمره مستقیم جلسه</option>
+                  </select>
+                </div>
+                ${va.hw.rewardType === 'practical_tick' ? `
+                <div>
+                  <label style="font-size:10.5px;font-weight:800">کل کار عملی ترم:</label>
+                  <input id="v1120TickTarget" type="number" step="1" min="1" max="50" value="${va.hw.practicalTickTarget || 5}" onchange="V1050VirtualAttendance.updateHwField('practicalTickTarget', Math.max(1, Number(this.value) || 5))">
+                </div>` : (!va.hw.rewardType || va.hw.rewardType === 'positive') ? '' : `
+                <div>
+                  <label style="font-size:10.5px;font-weight:800">نمره (از ۲۰):</label>
+                  <input id="v1080HwRewardScore" type="number" step="0.5" min="0.5" max="20" value="${va.hw.rewardScore || 20}" onchange="V1050VirtualAttendance.updateHwField('rewardScore', Number(this.value) || 20)">
+                </div>`}
+              </div>
+              <label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--border);cursor:pointer;font-size:11.5px;font-weight:800">
+                <span>✅ فقط اسامی حاضرین امروز در لیست تکلیف نمایش داده شوند</span>
+                <input type="checkbox" ${va.hw.presentOnly ? 'checked' : ''} onchange="V1050VirtualAttendance.updateHwField('presentOnly', this.checked)" style="width:18px;height:18px;accent-color:var(--primary)">
+              </label>
+              <label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--border);cursor:pointer;font-size:11.5px;font-weight:800">
+                <span>📡 احتساب نمرات، کار عملی و مثبت‌های مجازی در نمره نهایی کلاس</span>
+                <input type="checkbox" ${c.includeVirtualInGrade !== false ? 'checked' : ''} onchange="V1050VirtualAttendance.toggleIncludeVirtualInGrade(this.checked)" style="width:18px;height:18px;accent-color:var(--primary)">
+              </label>
+              ${va.hw.rewardType === 'practical' ? `<div style="font-size:11px;font-weight:900;color:#15803D;background:#DCFCE7;padding:5px 9px;border-radius:8px">🟢 بخش «کار عملی» برای ${esc(fullTitle)} فعال است ${pracOn ? '✅' : ''}</div>` : ''}
+              <button type="button" class="btn green btn-sm" onclick="V1050VirtualAttendance.startNewHomework()">🚀 شروع تکلیف جدید و باز کردن لینک</button>
+            </div>
+          </div>
+
+          <div class="v1050-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+              <div style="display:flex;align-items:center;gap:6px">
+                <b style="font-size:12px;color:var(--primary)">📸 تکالیف ارسال‌شده</b>
+                <span class="chip" style="font-size:10.5px;font-weight:900">${toFa(subs.length)} ارسال · ${toFa(approvedCount)} تأیید</span>
+              </div>
+              <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.refreshHomework()">🔄 دریافت تکالیف</button>
+            </div>
+            <div style="max-height:240px;overflow-y:auto">${subCardsHtml}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
+              <button type="button" class="btn primary btn-sm" style="flex:1" onclick="V1050VirtualAttendance.approveAllHomework(false)">✅ تأیید همه و ذخیره در بایگانی</button>
+              <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.openMissingHwReport()">❌ گزارش ننوشته‌ها</button>
+              <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.copyHwReport()">📋 کپی ننوشته‌ها</button>
+              ${approvedCount > 0 ? `<button type="button" class="btn gray btn-sm" onclick="V1050VirtualAttendance.purgeApprovedNow()">🗑️ پاک‌سازی سرور</button>` : ''}
+            </div>
+          </div>
+        `;
+      } else {
+        const regLink = this.buildShareLink(s, c, 'reg');
+        const regs = this.getLiveRegs(c);
+        const pendingCnt = regs.filter(x => x.status === 'pending').length;
+        const approvedCnt = regs.filter(x => x.status === 'approved').length;
+        const regCardsHtml = regs.map((reg, idx) => {
+          const already = this.isAlreadyInClassV1070(c, reg.first_name, reg.last_name);
+          const stBadge = reg.status === 'approved' ? '<span class="v1050-time-ok">✅ به کلاس اضافه شد</span>'
+            : reg.status === 'rejected' ? '<span style="background:#FEE2E2;color:#B91C1C;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800">❌ رد شده</span>'
+            : already ? '<span style="background:#FEF3C7;color:#B45309;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800">⚠️ قبلاً ثبت شده</span>'
+            : '<span class="v1050-time-late">🆕 در انتظار تأیید</span>';
+          return `
+            <div style="border:1px solid var(--border);border-radius:11px;padding:9px 10px;margin-bottom:7px;background:var(--card)">
+              <div style="display:flex;gap:9px;align-items:center">
+                <div style="width:46px;height:46px;border-radius:11px;background:var(--panel);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;font-size:20px">
+                  ${reg.photo ? `<img src="${reg.photo}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover">` : '👤'}
+                </div>
+                <div style="flex:1;min-width:0">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap">
+                    <b style="font-size:12.5px">${toFa(idx + 1)}. ${esc(reg.last_name)} ${esc(reg.first_name)}</b>
+                    ${stBadge}
+                  </div>
+                  <div style="font-size:11px;color:var(--muted);margin-top:3px;line-height:1.6">
+                    پدر: ${esc(reg.father_name || '—')} · 📱 ${toFa(reg.phone || '—')} · 🎂 ${toFa(reg.birth_date || '—')}
+                  </div>
+                  ${reg.medical_note ? `<div style="font-size:11px;color:#B91C1C;font-weight:800;margin-top:2px">🏥 ${esc(reg.medical_note)}</div>` : ''}
+                  ${reg.interests ? `<div style="font-size:11px;color:var(--primary);margin-top:2px">❤️ ${esc(reg.interests)}</div>` : ''}
+                </div>
+              </div>
+              ${reg.status === 'pending' ? `
+                <div style="display:flex;gap:5px;margin-top:7px;justify-content:flex-end">
+                  ${!already ? `<button type="button" class="btn green btn-sm" onclick="V1050VirtualAttendance.setRegistrationStatus('${esc(reg.id)}','approved')">✅ تأیید و افزودن به کلاس</button>` : ''}
+                  <button type="button" class="btn danger btn-sm" onclick="V1050VirtualAttendance.setRegistrationStatus('${esc(reg.id)}','rejected')">❌ رد</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('') || '<div style="text-align:center;padding:16px;color:var(--muted);font-size:12px">هنوز درخواست ثبت‌نام جدیدی ارسال نشده است.</div>';
+
+        tabBodyHtml = `
+          <div class="v1050-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+              <b style="font-size:12px;color:var(--primary)">🎓 لینک ثابت ثبت‌نام (${esc(fullTitle)})</b>
+              <button type="button" class="btn btn-sm ${va.regIsOpen ? 'green' : 'danger'}" onclick="V1050VirtualAttendance.toggleSectionOpen('reg')">
+                ${va.regIsOpen ? '🟢 باز است (لمس برای بستن)' : '🔴 بسته است (لمس برای باز کردن)'}
+              </button>
+            </div>
+            <div class="v1050-link-pill"><span>${esc(regLink)}</span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn primary btn-sm" style="flex:1" onclick="V1050VirtualAttendance.copyLink('reg')">📋 کپی لینک ثبت‌نام</button>
+              <button type="button" class="btn gray btn-sm" onclick="window.open('${esc(regLink)}','_blank')">👁️ پیش‌نمایش</button>
+            </div>
+          </div>
+
+          <div class="v1050-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+              <div style="display:flex;align-items:center;gap:6px">
+                <b style="font-size:12px;color:var(--primary)">🎓 درخواست‌های ثبت‌نام</b>
+                <span class="chip" style="font-size:10.5px;font-weight:900">${toFa(pendingCnt)} جدید · ${toFa(approvedCnt)} تأیید</span>
+              </div>
+              <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.refreshRegistrations()">🔄 دریافت ثبت‌نام‌ها</button>
+            </div>
+            <div style="max-height:260px;overflow-y:auto">${regCardsHtml}</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
+              <button type="button" class="btn primary btn-sm" style="flex:1" onclick="V1050VirtualAttendance.approveAllRegistrations()">✅ تأیید همه و افزودن به کلاس</button>
+              ${approvedCnt > 0 ? `<button type="button" class="btn gray btn-sm" onclick="V1050VirtualAttendance.purgeApprovedRegsNow()">🗑️ پاک‌سازی سرور</button>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      if (this.activeTab === 'report') {
+        const repLink = this.buildShareLink(s, c, 'rep');
+        const locks = this.getLiveDeviceLocks(c);
+        const lockRowsHtml = locks.map((lk, idx) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:7px 9px;border:1px solid var(--border);border-radius:10px;margin-bottom:6px;background:var(--card)">
+            <div>
+              <b style="font-size:12px">${toFa(idx + 1)}. ${esc(lk.student_name || lk.student_id)}</b>
+              <div style="font-size:10.5px;color:var(--muted)">📱 شناسه گوشی: <span dir="ltr">${esc(String(lk.device_id || '').slice(0, 12))}</span></div>
+            </div>
+            <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.unlockStudentDevice('${esc(lk.student_id)}')">🔓 آزادسازی</button>
+          </div>
+        `).join('') || '<div style="text-align:center;padding:14px;color:var(--muted);font-size:12px">هنوز هیچ دانش‌آموزی با گوشی خود وارد گزارش نشده است.</div>';
+
+        tabBodyHtml = `
+          <div class="v1050-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+              <b style="font-size:12px;color:var(--primary)">📊 لینک ثابت گزارش تصویری دانش‌آموز (${esc(fullTitle)})</b>
+              <button type="button" class="btn btn-sm ${va.repIsOpen ? 'green' : 'danger'}" onclick="V1050VirtualAttendance.toggleSectionOpen('rep')">
+                ${va.repIsOpen ? '🟢 باز است (لمس برای بستن)' : '🔴 بسته است (لمس برای باز کردن)'}
+              </button>
+            </div>
+            <div class="v1050-link-pill"><span>${esc(repLink)}</span></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+              <button type="button" class="btn primary btn-sm" style="flex:1" onclick="V1050VirtualAttendance.copyLink('rep')">📋 کپی لینک گزارش</button>
+              <button type="button" class="btn gray btn-sm" onclick="window.open('${esc(repLink)}','_blank')">👁️ پیش‌نمایش</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--border);border-radius:11px;margin-bottom:8px;background:var(--card)">
+              <div style="font-size:11.5px;line-height:1.6">
+                <b>${va.repDeviceLock !== false ? '🔒 قفل اختصاصی گوشی: روشن' : '🔓 قفل اختصاصی گوشی: خاموش'}</b>
+                <div style="font-size:10.5px;color:var(--muted)">${va.repDeviceLock !== false ? 'هر دانش‌آموز فقط با گوشی خودش کارنامه‌اش را می‌بیند.' : 'بدون قفل گوشی؛ هرکس با انتخاب نام، گزارش را می‌بیند.'}</div>
+              </div>
+              <button type="button" class="btn btn-sm ${va.repDeviceLock !== false ? 'primary' : 'soft'}" onclick="V1050VirtualAttendance.toggleReportDeviceLock()">
+                ${va.repDeviceLock !== false ? 'خاموش کردن قفل' : 'روشن کردن قفل'}
+              </button>
+            </div>
+            <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:4px">💬 پیام کوتاه معلم بالای کارنامه (اختیاری):</label>
+            <input type="text" value="${esc(va.repNote || '')}" placeholder="مثلاً: مهلت تحویل کار عملی تا شنبه است..." onchange="V1050VirtualAttendance.updateReportNote(this.value)" style="margin-bottom:8px">
+            <button type="button" class="btn soft btn-sm" style="width:100%" onclick="V1050VirtualAttendance.publishReportNow()">🔄 بروزرسانی آخرین نمرات و غیبت‌ها روی ابر</button>
+          </div>
+
+          <div class="v1050-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+              <div style="display:flex;align-items:center;gap:6px">
+                <b style="font-size:12px;color:var(--primary)">📱 گوشی‌های متصل‌شده (قفل دوطرفه)</b>
+                <span class="chip" style="font-size:10.5px;font-weight:900">${toFa(locks.length)} نفر</span>
+              </div>
+              <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.fetchDeviceLocksFromSupabase(V1050VirtualAttendance.getContext().c, false).then(()=>V1050VirtualAttendance.renderModal(true))">🔄 بروزرسانی لیست</button>
+            </div>
+            <div style="max-height:220px;overflow-y:auto">${lockRowsHtml}</div>
+            ${locks.length > 0 ? `<button type="button" class="btn danger btn-sm" style="width:100%;margin-top:8px" onclick="V1050VirtualAttendance.unlockAllDevices()">🔓 آزادسازی قفل همه دانش‌آموزان کلاس</button>` : ''}
+          </div>
+        `;
+      }
+
+      openModal(hdr + tabsHtml + tabBodyHtml);
+      if (preserveScroll && sheetEl) {
+        requestAnimationFrame(() => { sheetEl.scrollTop = prevScrollTop; });
+      }
+    }
+  };
+
+  window.V1050VirtualAttendance = V1050VirtualAttendance;
+  window.V1090HwArchiveDB = V1090HwArchiveDB;
+  window.formatFullClassTitleV1090 = formatFullClassTitleV1090;
+  window.formatLastFirstNameV1090 = formatLastFirstNameV1090;
+  window.sortStudentsFaLastFirst = sortStudentsFaLastFirst;
+  window.isVirtualSessionDateV1060 = isVirtualSessionDateV1060;
+  window.syncVirtualLogsToClassAttendanceV1050 = syncVirtualLogsToClassAttendanceV1050;
+  window.awardVirtualHomeworkPositiveV1060 = awardVirtualHomeworkPositiveV1060;
+  window.revokeVirtualHomeworkPositiveV1064 = revokeVirtualHomeworkPositiveV1064;
+  window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
+  window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
+
+  // v12.2.0: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
+    const _origOpenTodayV1121 = window.openTodayList;
+    window.openTodayList = function(sid, cid) {
+      const r = _origOpenTodayV1121.apply(this, arguments);
+      try {
+        const s = typeof findSchool === 'function' ? findSchool(sid) : null;
+        const c = typeof findClass === 'function' ? findClass(sid, cid) : null;
+        if (s && c && c.virtualAttendance?.classCode) {
+          const dIso = window.currentListDate || todayIsoStr();
+          V1050VirtualAttendance.sid = sid;
+          V1050VirtualAttendance.cid = cid;
+          V1050VirtualAttendance.fetchLiveLogsFromSupabase(c, dIso, true).then(ok => {
+            if (ok) V1050VirtualAttendance.refreshBackgroundTodayList();
+          }).catch(() => {});
+        }
+      } catch (_) {}
+      return r;
+    };
+    window.__v1121TodayAutoSyncHooked = true;
+  }
+
+  // فرمت‌کننده خلاصه تنظیمات نمره‌دهی هر کلاس برای نمایش در تنظیمات
+  window.formatClassGradingBadgeV1120 = function(cls) {
+    if (!cls) return '';
+    try {
+      const secs = cls.gradingConfig?.sections;
+      if (Array.isArray(secs) && secs.length) {
+        const parts = secs.filter(s => s && s.enabled).map(s => `${s.title || s.key} (${toFa(s.maxScore || 20)})`);
+        return parts.length ? ('⚙️ ' + parts.join(' · ')) : '⚙️ تنظیمات پیش‌فرض (۲۰)';
+      }
+      const cap = cls.maxScoreCap || 20;
+      const pracOn = typeof window.isClassSectionEnabled === 'function' && window.isClassSectionEnabled(cls, 'practical', false);
+      return `⚙️ سقف ${toFa(cap)} · کار عملی: ${pracOn ? 'روشن' : 'خاموش'}`;
+    } catch (_) { return ''; }
+  };
+
+  // همگام‌سازی خودکار لیست حاضرین با لینک تکلیف هنگام زدن حاضری دستی در لیست امروز
+  if (typeof window.inlAtt === 'function' && !window.__v1120InlAttHooked) {
+    const _origInlAttV1120 = window.inlAtt;
+    let _attSyncTmr = null;
+    window.inlAtt = function(sid, cid, stid) {
+      const r = _origInlAttV1120.apply(this, arguments);
+      try {
+        const s = typeof findSchool === 'function' ? findSchool(sid) : null;
+        const c = typeof findClass === 'function' ? findClass(sid, cid) : null;
+        if (s && c && c.virtualAttendance?.hw?.presentOnly) {
+          clearTimeout(_attSyncTmr);
+          _attSyncTmr = setTimeout(() => V1050VirtualAttendance.publishConfigToSupabase(s, c, true), 450);
+        }
+      } catch (_) {}
+      return r;
+    };
+    window.__v1120InlAttHooked = true;
+  }
+})();
+
+
+/* === Module: v1100FrozenTermsEngine === */
+/* ==================== v12.2.0: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+(function() {
+  'use strict';
+
+  function toFa(v) { return String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m])); }
+  function fmtDateFa(iso) {
+    try { return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: '2-digit', month: 'long', year: 'numeric' }).format(new Date(iso)); }
+    catch (_) { return toFa(iso || ''); }
+  }
+
+  // قفل ایمن ذخیره در حالت فریز‌شده تا هیچ‌وقت دیتای فریز‌شده روی ترم فعال ذخیره نشود
+  if (typeof window.savePersistent === 'function' && !window.__v1100SaveGuarded) {
+    const _origSavePersistent = window.savePersistent;
+    window.savePersistent = async function(...args) {
+      if (window.__V1100_FROZEN_ACTIVE) return;
+      return _origSavePersistent.apply(this, args);
+    };
+    window.__v1100SaveGuarded = true;
+  }
+
+  function ensureFrozenBanner() {
+    let el = document.getElementById('v1100FrozenBanner');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'v1100FrozenBanner';
+      document.body.prepend(el);
+    }
+    return el;
+  }
+
+  // ساخت کپی فریز‌شده فوق‌سبک (بدون ذخیره مجدد هیچ عکس base64!)
+  function buildLightweightFrozenSchools(schools) {
+    const cleanSchools = JSON.parse(JSON.stringify(schools || []));
+    let classCount = 0, studentCount = 0, gradeCount = 0;
+    cleanSchools.forEach(s => {
+      if (s.photo && String(s.photo).startsWith('data:')) { s._photoRef = 'school_' + s.id; s.photo = ''; }
+      (s.classes || []).forEach(c => {
+        classCount++;
+        if (Array.isArray(c.photos)) c.photos = [];
+        if (c.virtualAttendance && c.virtualAttendance.hw) c.virtualAttendance.hw.submissions = [];
+        (c.students || []).forEach(st => {
+          studentCount++;
+          if (st.photo && String(st.photo).startsWith('data:')) {
+            st._photoRef = String(st.id);
+            st.photo = ''; // هرگز عکس حجیم دوباره ذخیره نشود
+          } else if (st._photoHash) {
+            st._photoRef = String(st.id);
+          }
+          if (Array.isArray(st.grades)) gradeCount += st.grades.length;
+        });
+      });
+    });
+    return {
+      schools: cleanSchools,
+      stats: { schools: cleanSchools.length, classes: classCount, students: studentCount, grades: gradeCount }
+    };
+  }
+
+  // صفر کردن نمرات، حضور و غیاب و مثبت/منفی‌ها برای شروع نیمسال جدید (با حفظ کامل مدارس، کلاس‌ها، دانش‌آموزان و عکس‌ها)
+  function resetActiveSchoolsForNextTerm(schools, nextTermName) {
+    (schools || []).forEach(s => {
+      (s.classes || []).forEach(c => {
+        c.currentTermName = nextTermName;
+        c.attendance = {};
+        c.termScores = {};
+        c.contExamScores = {};
+        c.sessionNotes = {};
+        if (Array.isArray(c.practicalWorks)) {
+          c.practicalWorks = [];
+        }
+        if (c.virtualAttendance && typeof c.virtualAttendance === 'object') {
+          c.virtualAttendance.logs = {};
+        }
+        (c.students || []).forEach(st => {
+          st.grades = [];
+          st.behavior = { positives: [], negatives: [] };
+          st.behaviors = { positives: [], negatives: [] };
+        });
+      });
+    });
+  }
+
+  const V1100FrozenTerms = {
+    _liveSchoolsBackup: null,
+    _liveTermNameBackup: '',
+    _activeFrozenId: null,
+
+    ensureStore() {
+      if (typeof db === 'undefined' || !db) return [];
+      if (!Array.isArray(db.frozenTerms)) db.frozenTerms = [];
+      return db.frozenTerms;
+    },
+
+    buildPhotoMapFromLive(liveSchools) {
+      const map = new Map();
+      (liveSchools || []).forEach(s => {
+        if (s.photo) map.set('school_' + s.id, s.photo);
+        (s.classes || []).forEach(c => {
+          (c.students || []).forEach(st => {
+            if (st.photo) map.set(String(st.id), st.photo);
+          });
+        });
+      });
+      return map;
+    },
+
+    // تغذیه دولایه عکس‌ها: ۱) از حافظه ترم فعال (آنی و آفلاین) ۲) در صورت حذف در سال‌های بعد، از باکت student-photos سرور Supabase
+    hydrateFrozenPhotos(frozenSchools, liveSchools) {
+      const photoMap = this.buildPhotoMapFromLive(liveSchools);
+      const missingForCloud = [];
+      const cloned = JSON.parse(JSON.stringify(frozenSchools || []));
+      cloned.forEach(s => {
+        if (!s.photo && s._photoRef && photoMap.has(s._photoRef)) s.photo = photoMap.get(s._photoRef);
+        (s.classes || []).forEach(c => {
+          (c.students || []).forEach(st => {
+            const ref = String(st._photoRef || st.id || '');
+            if (!st.photo && ref && photoMap.has(ref)) {
+              st.photo = photoMap.get(ref);
+            } else if (!st.photo && ref) {
+              missingForCloud.push(st);
+            }
+          });
+        });
+      });
+      // تغذیه پس‌زمینه از سرور Supabase فقط برای دانش‌آموزانی که دیگر در ترم فعال نیستند
+      if (missingForCloud.length && window.SupabaseCloudSync && typeof window.SupabaseCloudSync.downloadStudentPhotoUrl === 'function') {
+        missingForCloud.slice(0, 60).forEach(st => {
+          Promise.resolve(window.SupabaseCloudSync.downloadStudentPhotoUrl(st.id)).then(url => {
+            if (url && window.__V1100_FROZEN_ACTIVE) { st.photo = url; }
+          }).catch(() => {});
+        });
+      }
+      return cloned;
+    },
+
+    openFreezeWizard() {
+      if (window.__V1100_FROZEN_ACTIVE) {
+        if (typeof toast === 'function') toast('ابتدا از حالت فریز‌شده به ترم فعال برگردید.');
+        return;
+      }
+      const curName = db.activeTermName || 'نیمسال اول ۱۴۰۵-۱۴۰۶';
+      const suggestedNext = curName.includes('اول') ? curName.replace('اول', 'دوم') : 'نیمسال جدید';
+      const hdr = typeof formHeader === 'function' ? formHeader('🧊 فریز کامل ترم فعلی و شروع ترم جدید') : '<h3>🧊 فریز ترم</h3>';
+      openModal(hdr + `
+        <div class="v1050-box" style="background:#F0F9FF;border-color:#7DD3FC;color:#0C4A6E;font-size:12px;line-height:1.7">
+          <b>✨ فریز هوشمند بدون سنگین شدن برنامه:</b> کل مدارس، کلاس‌ها، دانش‌آموزان، نمرات و غیبت‌های ترم فعلی به‌صورت <b>فقط خواندنی</b> بایگانی می‌شوند (بدون تکرار فایل عکس‌ها). در ترم جدید، همه کلاس‌ها و دانش‌آموزان با عکس‌هایشان سر جایشان می‌مانند و فقط نمرات و حضور برای نیمسال جدید صفر می‌شود.
+        </div>
+        <div class="field" style="margin-top:8px">
+          <label>🏷️ نام ترمِ در حال بایگانی (فریز):</label>
+          <input id="v1100ArchiveTermName" type="text" value="${esc(curName)}">
+        </div>
+        <div class="field" style="margin-top:8px">
+          <label>🚀 نام ترم جدید (که الان شروع می‌شود):</label>
+          <input id="v1100NextTermName" type="text" value="${esc(suggestedNext)}">
+        </div>
+        <div class="field" style="margin-top:8px">
+          <label>📝 یادداشت یادگاری این ترم (اختیاری):</label>
+          <textarea id="v1100ArchiveNote" rows="2" placeholder="مثلاً: ترم بسیار عالی و پرانرژی با بچه‌های هفتم و نهم..."></textarea>
+        </div>
+        <div class="formactions" style="margin-top:12px">
+          <button type="button" class="btn primary" onclick="V1100FrozenTerms.executeFreezeAndStartNext()">🧊 فریز ترم فعلی و شروع ترم جدید</button>
+          <button type="button" class="btn gray" onclick="closeModal()">انصراف</button>
+        </div>
+      `);
+    },
+
+    executeFreezeAndStartNext() {
+      const archiveName = (document.getElementById('v1100ArchiveTermName')?.value || '').trim() || (db.activeTermName || 'ترم بایگانی‌شده');
+      const nextName = (document.getElementById('v1100NextTermName')?.value || '').trim() || 'ترم جدید';
+      const note = (document.getElementById('v1100ArchiveNote')?.value || '').trim();
+
+      const built = buildLightweightFrozenSchools(db.schools || []);
+      const approxKB = Math.max(1, Math.round(JSON.stringify(built.schools).length / 1024));
+      const store = this.ensureStore();
+      store.unshift({
+        id: 'frz_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        termName: archiveName,
+        archivedAt: new Date().toISOString(),
+        note,
+        approxKB,
+        stats: built.stats,
+        schools: built.schools
+      });
+
+      resetActiveSchoolsForNextTerm(db.schools || [], nextName);
+      db.activeTermName = nextName;
+      if (typeof closeModal === 'function') closeModal();
+      if (typeof save === 'function') save();
+      else if (typeof savePersistent === 'function') savePersistent();
+      if (typeof toast === 'function') toast(`🧊 «${archiveName}» با حجم فقط ${toFa(approxKB)} کیلوبایت فریز شد و «${nextName}» شروع شد!`);
+    },
+
+    enterFrozenTerm(frozenId) {
+      const store = this.ensureStore();
+      const item = store.find(x => x.id === frozenId);
+      if (!item) return;
+      if (!window.__V1100_FROZEN_ACTIVE) {
+        this._liveSchoolsBackup = db.schools;
+        this._liveTermNameBackup = db.activeTermName || '';
+      }
+      this._activeFrozenId = frozenId;
+      window.__V1100_FROZEN_ACTIVE = true;
+      db.schools = this.hydrateFrozenPhotos(item.schools, this._liveSchoolsBackup);
+      db.activeTermName = item.termName;
+      document.body.classList.add('v1100-frozen-mode');
+
+      const banner = ensureFrozenBanner();
+      banner.innerHTML = `
+        <div style="font-size:12px;font-weight:900;line-height:1.5">
+          🧊 آرشیو فریز‌شده (فقط خواندنی): <span>${esc(item.termName)}</span>
+        </div>
+        <button type="button" class="btn primary btn-sm" style="background:#FFFFFF;color:#0369A1;border:none;font-weight:900" onclick="V1100FrozenTerms.exitFrozenTerm()">↩️ بازگشت به ترم فعال</button>
+      `;
+
+      if (typeof renderSchools === 'function') renderSchools();
+      if (typeof showView === 'function') showView('schools');
+      if (typeof toast === 'function') toast(`🧊 وارد آرشیو فریز‌شده «${item.termName}» شدید (فقط خواندنی).`);
+    },
+
+    exitFrozenTerm() {
+      if (!window.__V1100_FROZEN_ACTIVE) return;
+      if (this._liveSchoolsBackup) {
+        db.schools = this._liveSchoolsBackup;
+        db.activeTermName = this._liveTermNameBackup;
+      }
+      this._liveSchoolsBackup = null;
+      this._activeFrozenId = null;
+      window.__V1100_FROZEN_ACTIVE = false;
+      document.body.classList.remove('v1100-frozen-mode');
+      if (typeof renderAll === 'function') renderAll();
+      if (typeof showView === 'function') showView('termsView');
+      if (typeof toast === 'function') toast('✅ به ترم فعال بازگشتید.');
+    },
+
+    deleteFrozenTerm(frozenId) {
+      if (window.__V1100_FROZEN_ACTIVE) return;
+      const store = this.ensureStore();
+      const item = store.find(x => x.id === frozenId);
+      if (!item) return;
+      if (!confirm(`آیا از حذف آرشیو فریز‌شده «${item.termName}» مطمئن هستید؟`)) return;
+      db.frozenTerms = store.filter(x => x.id !== frozenId);
+      if (typeof save === 'function') save();
+      if (typeof renderTermsView === 'function') renderTermsView();
+      if (typeof toast === 'function') toast('🗑️ آرشیو فریز‌شده حذف شد.');
+    },
+
+    renderFrozenTermsIntoView() {
+      const ovBox = document.getElementById('termsManagementOverview');
+      const listBox = document.getElementById('pastTermsListContainer');
+      if (!listBox) return;
+
+      // اتصال دکمه «شروع ترم جدید» به ویزارد فریز هوشمند نسخه ۱۱
+      if (ovBox) {
+        const startBtn = ovBox.querySelector('button[onclick*="openNewTermModal"]');
+        if (startBtn) {
+          startBtn.setAttribute('onclick', 'V1100FrozenTerms.openFreezeWizard()');
+          startBtn.innerHTML = '🧊 فریز ترم فعلی و شروع ترم جدید (بدون تکرار عکس)';
+        }
+      }
+
+      const store = this.ensureStore();
+      if (!store.length) return;
+
+      const cardsHtml = store.map(item => `
+        <div class="v1100-frozen-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px">
+            <b style="font-size:14px;color:var(--primary)">🧊 ${esc(item.termName)}</b>
+            <span class="chip" style="font-size:10.5px;font-weight:900">فقط خواندنی · ${toFa(item.approxKB || 1)} KB</span>
+          </div>
+          <div class="muted" style="font-size:11.5px;margin-bottom:6px">
+            📅 بایگانی در ${fmtDateFa(item.archivedAt)} · 🏫 ${toFa(item.stats?.schools || 0)} مدرسه · 🚪 ${toFa(item.stats?.classes || 0)} کلاس · 👨‍🎓 ${toFa(item.stats?.students || 0)} دانش‌آموز
+          </div>
+          ${item.note ? `<div style="font-size:11.5px;padding:6px 9px;border-radius:8px;background:var(--panel);margin-bottom:8px">📝 ${esc(item.note)}</div>` : ''}
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn primary btn-sm" style="flex:1" onclick="V1100FrozenTerms.enterFrozenTerm('${esc(item.id)}')">👁️ ورود و مشاهده کامل (فریز‌شده)</button>
+            <button type="button" class="btn danger btn-sm" onclick="V1100FrozenTerms.deleteFrozenTerm('${esc(item.id)}')">🗑️ حذف</button>
+          </div>
+        </div>
+      `).join('');
+
+      listBox.innerHTML = `
+        <div style="margin-bottom:10px">
+          <b style="font-size:13.5px;color:var(--primary);display:block;margin-bottom:8px">🧊 آرشیو ترم‌های فریز‌شده (${toFa(store.length)} ترم)</b>
+          ${cardsHtml}
+        </div>
+      `;
+    }
+  };
+
+  // قلاب کردن renderTermsView برای نمایش کارت‌های فریز‌شده
+  if (typeof window.renderTermsView === 'function') {
+    const _origRenderTermsV11 = window.renderTermsView;
+    window.renderTermsView = function(...args) {
+      const r = _origRenderTermsV11.apply(this, args);
+      try { V1100FrozenTerms.renderFrozenTermsIntoView(); } catch (_) {}
+      return r;
+    };
+  }
+
+  window.V1100FrozenTerms = V1100FrozenTerms;
+  window.buildLightweightFrozenSchools = buildLightweightFrozenSchools;
+  window.resetActiveSchoolsForNextTerm = resetActiveSchoolsForNextTerm;
+})();
+
+
+/* === Module: v1130CoreEnhancements === */
+(function() {
+  'use strict';
+
+  function toFaDigitsV1130(v) {
+    const map = '۰۱۲۳۴۵۶۷۸۹';
+    return String(v ?? '').replace(/\d/g, d => map[+d]);
+  }
+
+  // ==================== ۱. به‌روزرسانی خودکار تاریخ کسری شمسی ====================
+  function computeJalaliDayMonthV1130(dateObj) {
+    const d = dateObj instanceof Date ? dateObj : new Date();
+    try {
+      const parts = new Intl.DateTimeFormat('en-US-u-ca-persian', { day: 'numeric', month: 'numeric' }).formatToParts(d);
+      const dayPart = parts.find(p => p.type === 'day')?.value || '';
+      const monthPart = parts.find(p => p.type === 'month')?.value || '';
+      if (dayPart && monthPart) {
+        return { day: toFaDigitsV1130(dayPart), month: toFaDigitsV1130(monthPart), rawDay: Number(dayPart), rawMonth: Number(monthPart) };
+      }
+    } catch (_) {}
+    try {
+      const s = new Intl.DateTimeFormat('fa-IR-u-ca-persian', { day: 'numeric', month: 'numeric' }).format(d);
+      const nums = s.match(/[۰-۹0-9]+/g) || [];
+      if (nums.length >= 2) return { day: toFaDigitsV1130(nums[1]), month: toFaDigitsV1130(nums[0]), rawDay: 0, rawMonth: 0 };
+    } catch (_) {}
+    return { day: toFaDigitsV1130(d.getDate()), month: toFaDigitsV1130(d.getMonth() + 1), rawDay: d.getDate(), rawMonth: d.getMonth() + 1 };
+  }
+
+  function updateFractionalJalaliDateV1130() {
+    const dayEl = document.getElementById('v1130FracDay');
+    const monthEl = document.getElementById('v1130FracMonth');
+    if (!dayEl || !monthEl) return;
+    const jm = computeJalaliDayMonthV1130(new Date());
+    dayEl.textContent = jm.day;
+    monthEl.textContent = jm.month;
+  }
+
+  window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
+  window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
+
+  // ==================== v12.2.0: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  window.buildRealClassGradingGuideV1150 = function(cls) {
+    const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
+    const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)
+      ? window.CentralGradeEngine.ensureConfig(cls)
+      : (cls?.gradingConfig || {});
+    const totalMax = Math.max(1, Number(cfg.totalMaxScore || cls?.maxScoreCap || 20));
+    const secs = Array.isArray(cfg.sections) ? cfg.sections : [];
+    const enabledSecs = secs.filter(s => s && s.enabled);
+
+    const pracSec = enabledSecs.find(s => s.key === 'practical' || s.id === 'practical');
+    const termSec = enabledSecs.find(s => s.key === 'final_exam' || s.id === 'final_exam');
+    const pracEnabled = Boolean(pracSec && Number(pracSec.maxScore || 0) > 0);
+    const termEnabled = Boolean(termSec && Number(termSec.maxScore || 0) > 0);
+
+    const modeLbl = cfg.calculationMode === 'direct_sum' ? 'جمع مستقیم بخش‌ها' : 'میانگین وزنی';
+    const secParts = enabledSecs.length
+      ? enabledSecs.map(s => {
+          const wPart = (cfg.calculationMode !== 'direct_sum' && Number(s.weight) > 0) ? ` [ضریب ${toFaNum(s.weight)}]` : '';
+          return `${s.title || s.key} (${toFaNum(s.maxScore || totalMax)}${wPart})`;
+        })
+      : [`نمره مستمر (${toFaNum(totalMax)})`];
+
+    const beh = cfg.behaviorConfig || {};
+    const posVal = Number(beh.positiveValue ?? 0.25);
+    const negVal = Number(beh.negativeValue ?? 0.5);
+    const maxNeg = Number(beh.maxNegativesAllowed ?? 2);
+    const bonusNoNeg = Number(beh.bonusNoNegative ?? 0.5);
+    const behParts = [];
+    if (cfg.includeBehaviorInFinal !== false) {
+      if (posVal > 0) behParts.push(`هر مثبت +${toFaNum(posVal)}`);
+      if (bonusNoNeg > 0) behParts.push(`پاداش بدون منفی +${toFaNum(bonusNoNeg)}`);
+      if (negVal > 0) behParts.push(`منفی مجاز ${toFaNum(maxNeg)} (کسر ${toFaNum(negVal)})`);
+    } else {
+      behParts.push('تأثیر مثبت/منفی در نمره: خاموش');
+    }
+
+    const zeroOff = (typeof localStorage !== 'undefined' && localStorage.getItem('rule_include_zero_score') === '0');
+    const zeroText = zeroOff ? 'نمره صفر در میانگین بی‌اثر است' : 'نمره صفر در میانگین لحاظ می‌شود';
+    const summaryText = `سقف ${toFaNum(totalMax)} (${modeLbl}) · بخش‌های فعال: ${secParts.join(' + ')} | ${behParts.join(' · ')}${zeroOff ? ' · نمره صفر بی‌اثر' : ''}`;
+
+    return {
+      totalMax, modeLbl, pracEnabled, termEnabled,
+      pracMax: pracEnabled ? Number(pracSec.maxScore || 0) : 0,
+      termMax: termEnabled ? Number(termSec.maxScore || 0) : 0,
+      sections: secParts, behaviorText: behParts.join(' · '),
+      zeroRuleText: zeroText, summaryText
+    };
+  };
+
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', updateFractionalJalaliDateV1130);
+  } else {
+    updateFractionalJalaliDateV1130();
+  }
+  setInterval(updateFractionalJalaliDateV1130, 60000);
+
+  // ==================== ۲. پشته هوشمند بازگشت پنجره‌ها + حذف دکمه «بستن» تکراری ====================
+  window._v1130ModalStack = window._v1130ModalStack || [];
+
+  function extractSheetTitleV1130(sheetEl) {
+    const h2 = sheetEl?.querySelector('.sheethead h2');
+    return h2 ? String(h2.textContent || '').trim() : '';
+  }
+
+  function decorateModalLayerV1130(sheetEl) {
+    if (!sheetEl) return;
+    const closeBtn = sheetEl.querySelector('.sheethead button.close');
+    const stackLen = window._v1130ModalStack.length;
+    if (closeBtn) {
+      if (stackLen > 0) {
+        closeBtn.textContent = '→';
+        closeBtn.title = 'بازگشت به پنجره قبلی';
+        closeBtn.classList.add('v1130-back-btn');
+      } else {
+        closeBtn.textContent = '×';
+        closeBtn.title = 'بستن';
+        closeBtn.classList.remove('v1130-back-btn');
+      }
+      // حذف دکمه‌های «بستن» تکراری ته پنجره‌هایی که همین الان × بالا دارند (بدون دست زدن به «انصراف» یا فرم‌های ذخیره)
+      const btns = Array.from(sheetEl.querySelectorAll('button'));
+      btns.forEach(b => {
+        if (b === closeBtn) return;
+        const txt = String(b.textContent || '').trim();
+        const oc = String(b.getAttribute('onclick') || '').trim();
+        if ((txt === 'بستن' || txt === 'بستن و بازگشت') && /^closeModal\s*\(\s*\)\s*;?$/.test(oc)) {
+          const parent = b.parentElement;
+          b.remove();
+          if (parent && parent.classList.contains('formactions') && parent.children.length === 0) {
+            parent.remove();
+          }
+        }
+      });
+    }
+  }
+
+  if (typeof window.openModal === 'function' && !window.__v1130ModalStackHooked) {
+    window.__v1130ModalStackHooked = true;
+    const _origOpenModal = window.openModal;
+    const _origCloseModal = window.closeModal;
+
+    window.openModal = function(h, opts) {
+      const m = document.getElementById('modal');
+      const s = document.getElementById('sheet');
+      const options = (opts && typeof opts === 'object') ? opts : {};
+      if (m && s) {
+        if (!m.classList.contains('show') || options.resetStack) {
+          window._v1130ModalStack = [];
+        } else if (!options.replace) {
+          const curTitle = extractSheetTitleV1130(s);
+          const tmp = document.createElement('div');
+          tmp.innerHTML = String(h || '');
+          const nextTitle = extractSheetTitleV1130(tmp);
+          // اگر پنجره جدید عنوان متفاوتی دارد (پنجره تودرتو)، قبلی را در پشته ذخیره کن
+          if (s.innerHTML.trim() && (!nextTitle || nextTitle !== curTitle)) {
+            window._v1130ModalStack.push({
+              html: s.innerHTML,
+              scrollTop: s.scrollTop || 0,
+              title: curTitle
+            });
+            if (window._v1130ModalStack.length > 10) window._v1130ModalStack.shift();
+          }
+        }
+      }
+      const res = _origOpenModal.call(this, h);
+      if (s) decorateModalLayerV1130(s);
+      return res;
+    };
+
+    window.closeModal = function(forceAll) {
+      const m = document.getElementById('modal');
+      const s = document.getElementById('sheet');
+      if (!forceAll && m && s && m.classList.contains('show') && window._v1130ModalStack.length > 0) {
+        const prev = window._v1130ModalStack.pop();
+        s.innerHTML = prev.html;
+        decorateModalLayerV1130(s);
+        requestAnimationFrame(() => { s.scrollTop = prev.scrollTop || 0; });
+        return;
+      }
+      window._v1130ModalStack = [];
+      return _origCloseModal.call(this);
+    };
+
+    try { openModal = window.openModal; closeModal = window.closeModal; } catch (_) {}
+  }
+})();

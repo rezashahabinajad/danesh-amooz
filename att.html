@@ -204,7 +204,7 @@
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   
-    /* v11.5.0: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
+    /* v12.2.0: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
     :root, body.theme-classic-orange, body.theme-cyber-orange {
       --t-bg: #FFF7ED;
       --t-card: #FFFFFF;
@@ -381,7 +381,7 @@
     .cd-num { display: block; font-size: 20px; font-weight: 900; color: var(--t-accent); line-height: 1.2; font-variant-numeric: tabular-nums; }
     .cd-lbl { display: block; font-size: 10px; font-weight: 800; color: var(--t-muted); margin-top: 2px; }
   
-    /* v11.5.0: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
+    /* v12.2.0: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
     .hero.rep-mode { background: linear-gradient(135deg, var(--t-primary), var(--t-primary2)); }
     .rep-card { background: var(--t-card); border: 1.5px solid var(--t-border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
     .rep-note-banner { background: var(--t-soft); border: 1.5px dashed var(--t-primary); border-radius: 14px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--t-text); margin-bottom: 12px; line-height: 1.8; }
@@ -405,7 +405,7 @@
       body { background: #fff !important; color: #111 !important; }
     }
   
-    /* v11.5.0: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
+    /* v12.2.0: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
     .rep-sec-title { font-size: 13px; font-weight: 900; color: var(--t-primary); display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
     .rep-att-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 8px; }
     .rep-att-pill { border-radius: 12px; padding: 8px 6px; text-align: center; border: 1px solid var(--t-border); background: var(--t-soft); }
@@ -561,7 +561,7 @@
 
       <!-- رسید موفقیت -->
       
-      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v11.5.0) -->
+      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v12.2.0) -->
       <div id="repSection" class="hidden">
         <div id="repPickerBox">
           <div id="repLockPill" class="rep-lock-pill">🔒 <b>قفل اختصاصی گوشی فعال است:</b> پس از انتخاب نام خود، این گوشی به پرونده شما متصل می‌شود و دیگران با گوشی دیگر نمی‌توانند گزارش شما را ببینند.</div>
@@ -586,7 +586,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۱.۵.۰</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۲.۲.۰</div>
   </div>
 
 <script>
@@ -614,6 +614,14 @@
       .toLowerCase();
   }
 
+  function escHtml(v) {
+    return String(v ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
   function getTodayIso() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -895,7 +903,7 @@
             roster: Array.isArray(r.roster) ? r.roster : []
           };
           onlineMode = true;
-          // v11.5.0: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
+          // v12.2.0: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
@@ -1407,7 +1415,7 @@
   };
 
 
-// ==================== v11.5.0: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
+// ==================== v12.2.0: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
   let repSelectedStudent = null;
 
   function isRepDeviceLockEnabled() {
@@ -1499,7 +1507,7 @@
     const rec = payload.students[String(studentId)];
     if (!rec) {
       wrap.innerHTML = `
-        <div class="rep-card" style="text-align:center;padding:20px"><b>اطلاعاتی برای «${studentName}» در آخرین بروزرسانی ثبت نشده است.</b></div>
+        <div class="rep-card" style="text-align:center;padding:20px"><b>اطلاعاتی برای «${escHtml(studentName)}» در آخرین بروزرسانی ثبت نشده است.</b></div>
         ${!lockOn ? `<button type="button" class="btn btn-soft no-print-rep" onclick="backToRepPicker()">← بازگشت به لیست اسامی</button>` : ''}
       `;
       return;
@@ -1564,7 +1572,7 @@
       ).join('') + `</div>`;
     }
     const pracItemsHtml = (Array.isArray(rec.pracItems) && rec.pracItems.length)
-      ? rec.pracItems.map(pi => `<div class="rep-list-item"><span>${pi.done ? '✅' : '⏳'} ${pi.t}${pi.d ? ` <small style="color:var(--t-muted)">(${pi.d})</small>` : ''}</span><b style="direction:ltr;color:${pi.done ? '#16A34A' : 'var(--t-muted)'}">${pi.s !== null ? `${toFa(pi.s)} / ${toFa(pi.m)}` : (pi.done ? 'تأییدشده' : 'باقی‌مانده')}</b></div>`).join('')
+      ? rec.pracItems.map(pi => `<div class="rep-list-item"><span>${pi.done ? '✅' : '⏳'} ${escHtml(pi.t)}${pi.d ? ` <small style="color:var(--t-muted)">(${escHtml(pi.d)})</small>` : ''}</span><b style="direction:ltr;color:${pi.done ? '#16A34A' : 'var(--t-muted)'}">${pi.s !== null ? `${toFa(pi.s)} / ${toFa(pi.m)}` : (pi.done ? 'تأییدشده' : 'باقی‌مانده')}</b></div>`).join('')
       : '';
 
     const gradesHtml = (rec.grades && rec.grades.length)
@@ -1574,7 +1582,7 @@
           return `
             <div class="rep-list-item" style="display:block">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px">
-                <div><b>${g.t}</b>${g.d ? `<div style="font-size:10.5px;color:var(--t-muted)">📅 ${g.d}</div>` : ''}</div>
+                <div><b>${escHtml(g.t)}</b>${g.d ? `<div style="font-size:10.5px;color:var(--t-muted)">📅 ${escHtml(g.d)}</div>` : ''}</div>
                 <b style="color:var(--t-primary);direction:ltr;font-size:13px">${toFa(g.s)} / ${toFa(g.m)} <span style="font-size:10px;color:var(--t-muted)">(${toFa(gp)}٪)</span></b>
               </div>
               <div class="rep-bar-track" style="height:6px"><div class="rep-bar-fill ${cCls}" style="width:${gp}%"></div></div>
@@ -1584,27 +1592,27 @@
       : '<div style="font-size:12px;color:var(--t-muted);text-align:center;padding:8px">هنوز نمره امتحانی ثبت نشده است.</div>';
 
     const behHtml = (rec.beh?.items && rec.beh.items.length)
-      ? rec.beh.items.map(b => `<div class="rep-list-item"><span>${b.t === '+' ? '🟢' : '🔴'} ${b.r}</span><span style="font-size:10.5px;color:var(--t-muted);direction:ltr">${b.d || ''}</span></div>`).join('')
+      ? rec.beh.items.map(b => `<div class="rep-list-item"><span>${b.t === '+' ? '🟢' : '🔴'} ${escHtml(b.r)}</span><span style="font-size:10.5px;color:var(--t-muted);direction:ltr">${escHtml(b.d || '')}</span></div>`).join('')
       : '<div style="font-size:12px;color:var(--t-muted);text-align:center;padding:8px">مورد انضباطی ثبت نشده است.</div>';
 
     const ai = rec.ai || null;
     const aiHtml = ai ? `
       <div class="rep-ai-card">
         <div class="rep-ai-head">🤖 تحلیل و توصیه‌های هوشمند هوش مصنوعی</div>
-        <div class="rep-ai-sub">${ai.headline}</div>
+        <div class="rep-ai-sub">${escHtml(ai.headline)}</div>
         ${ai.strengths?.length ? `
           <div style="font-size:11.5px;font-weight:900;color:#16A34A;margin-bottom:5px">🌟 نقاط قوت شما:</div>
-          <ul class="rep-ai-list">${ai.strengths.map(x => `<li>✅ ${x}</li>`).join('')}</ul>
+          <ul class="rep-ai-list">${ai.strengths.map(x => `<li>✅ ${escHtml(x)}</li>`).join('')}</ul>
         ` : ''}
         ${ai.focus?.length ? `
           <div style="font-size:11.5px;font-weight:900;color:var(--t-primary);margin-bottom:5px">🎯 فرصت‌های طلایی برای جهش نمره:</div>
-          <ul class="rep-ai-list">${ai.focus.map(x => `<li>💡 ${x}</li>`).join('')}</ul>
+          <ul class="rep-ai-list">${ai.focus.map(x => `<li>💡 ${escHtml(x)}</li>`).join('')}</ul>
         ` : ''}
         ${ai.plan?.length ? `
           <div style="font-size:11.5px;font-weight:900;color:var(--t-text);margin-bottom:5px">🗓️ برنامه پیشنهادی هفته آینده:</div>
-          <ul class="rep-ai-list">${ai.plan.map((x, i) => `<li><b>${toFa(i + 1)}.</b> ${x}</li>`).join('')}</ul>
+          <ul class="rep-ai-list">${ai.plan.map((x, i) => `<li><b>${toFa(i + 1)}.</b> ${escHtml(x)}</li>`).join('')}</ul>
         ` : ''}
-        ${ai.parentTip ? `<div class="rep-ai-parent">👨‍👩‍👦 ${ai.parentTip}</div>` : ''}
+        ${ai.parentTip ? `<div class="rep-ai-parent">👨‍👩‍👦 ${escHtml(ai.parentTip)}</div>` : ''}
       </div>
     ` : '';
 
@@ -1618,13 +1626,13 @@
 
     wrap.innerHTML = `
       ${!lockOn ? `<button type="button" class="btn btn-soft no-print-rep" style="margin-bottom:10px" onclick="backToRepPicker()">← انتخاب دانش‌آموز دیگر</button>` : ''}
-      ${noteText ? `<div class="rep-note-banner">💬 پیام معلم: ${noteText}</div>` : ''}
+      ${noteText ? `<div class="rep-note-banner">💬 پیام معلم: ${escHtml(noteText)}</div>` : ''}
 
       <div class="rep-card">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:10px">
           <div>
-            <div style="font-size:16.5px;font-weight:900;color:var(--t-text)">👤 ${rec.n || studentName}</div>
-            <div style="font-size:11.5px;color:var(--t-muted);margin-top:2px">🗂️ ${payload.termName || 'ترم جاری'}${lockOn ? ' · 🔒 متصل به این گوشی' : ''}</div>
+            <div style="font-size:16.5px;font-weight:900;color:var(--t-text)">👤 ${escHtml(rec.n || studentName)}</div>
+            <div style="font-size:11.5px;color:var(--t-muted);margin-top:2px">🗂️ ${escHtml(payload.termName || 'ترم جاری')}${lockOn ? ' · 🔒 متصل به این گوشی' : ''}</div>
           </div>
           <span class="${pct >= 70 ? 'rep-badge-ok' : 'rep-badge-warn'}">${statusLbl}</span>
         </div>
@@ -1702,9 +1710,9 @@
       <div class="rep-card" style="background:var(--t-soft)">
         <div class="rep-sec-title"><span>⚖️ راهنمای ضرایب و نحوه محاسبه نمره این کلاس</span><span style="font-size:10.5px;color:var(--t-muted)">سقف ${toFa(payload.gradingGuide.totalMax || maxS)}</span></div>
         <div style="font-size:11.5px;line-height:1.9;color:var(--t-text)">
-          <div><b>📌 بخش‌های فعال:</b> ${(payload.gradingGuide.sections || []).join(' + ')} <span style="color:var(--t-muted)">(${payload.gradingGuide.modeLbl || ''})</span></div>
-          <div><b>⭐ قانون مثبت و منفی:</b> ${payload.gradingGuide.behaviorText || ''}</div>
-          <div style="color:var(--t-muted)"><b>ℹ️ قانون نمره صفر:</b> ${payload.gradingGuide.zeroRuleText || ''}</div>
+          <div><b>📌 بخش‌های فعال:</b> ${escHtml((payload.gradingGuide.sections || []).join(' + '))} <span style="color:var(--t-muted)">(${escHtml(payload.gradingGuide.modeLbl || '')})</span></div>
+          <div><b>⭐ قانون مثبت و منفی:</b> ${escHtml(payload.gradingGuide.behaviorText || '')}</div>
+          <div style="color:var(--t-muted)"><b>ℹ️ قانون نمره صفر:</b> ${escHtml(payload.gradingGuide.zeroRuleText || '')}</div>
         </div>
       </div>
       ` : ''}

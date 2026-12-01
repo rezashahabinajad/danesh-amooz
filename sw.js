@@ -1,8 +1,13 @@
-const APP_VERSION = '11.5.0';
-const CACHE_NAME = 'danesh-amooz-man-v11.5.0-orange';
+const APP_VERSION = '12.2.0';
+const CACHE_NAME = 'danesh-amooz-man-v12.2.0-orange';
 const ASSETS = [
   './',
   './index.html',
+  './styles.css',
+  './core-engines.js',
+  './reports-pdf.js',
+  './exam-studio.js',
+  './virtual-class.js',
   './att.html',
   './manifest.webmanifest',
   './icon-192.png',
