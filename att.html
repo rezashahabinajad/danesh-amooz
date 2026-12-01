@@ -204,7 +204,7 @@
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   
-    /* v11.1.0: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
+    /* v11.2.0: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
     :root, body.theme-classic-orange, body.theme-cyber-orange {
       --t-bg: #FFF7ED;
       --t-card: #FFFFFF;
@@ -427,10 +427,15 @@
       <!-- حالت ۲: ارسال تکلیف -->
       <div id="hwFormBox" class="hidden">
         <div id="hwTitleBox" style="background:#F0FDFA;border:1px solid #99F6E4;border-radius:11px;padding:10px 12px;margin-bottom:10px;font-size:13px;font-weight:900;color:#0F766E"></div>
+        <input id="hwCamInp" type="file" accept="image/*" capture="environment" class="hidden">
         <input id="hwFileInp" type="file" accept="image/*" multiple class="hidden">
-        <div class="hw-drop" id="hwDropBtn">
-          <b>📸 انتخاب یا گرفتن عکس از صفحات تکلیف</b>
-          <small id="hwLimitHint">حداکثر ۱۰ صفحه — فشرده‌سازی خودکار برای ارسال سریع</small>
+        <div class="hw-drop" style="cursor:default">
+          <b id="hwDropTitle">📸 ارسال عکس صفحات تکلیف</b>
+          <small id="hwLimitHint" style="display:block;margin-bottom:9px">حداکثر ۱۰ صفحه — فشرده‌سازی خودکار برای ارسال سریع</small>
+          <div class="grid-2">
+            <button type="button" id="hwCamBtn" class="btn btn-soft" style="margin-top:0;padding:10px 6px;font-size:12.5px">📷 دوربین (عکس زنده)</button>
+            <button type="button" id="hwDropBtn" class="btn btn-soft" style="margin-top:0;padding:10px 6px;font-size:12.5px">🖼️ انتخاب از گالری</button>
+          </div>
         </div>
         <div id="hwThumbs" class="thumb-grid hidden"></div>
         <button type="button" id="submitHwBtn" class="btn btn-teal" disabled>📤 ارسال عکس‌های تکلیف</button>
@@ -443,8 +448,12 @@
           <div style="flex:1">
             <b style="font-size:12.5px;color:#3730A3;display:block;margin-bottom:4px">📸 عکس دانش‌آموز <span class="req">*</span> (اجباری)</b>
             <small style="font-size:11px;color:#64748B;display:block;margin-bottom:6px">عکس واضح از چهره — فشرده‌سازی خودکار</small>
+            <input id="regCamInp" type="file" accept="image/*" capture="user" class="hidden">
             <input id="regPhotoInp" type="file" accept="image/*" class="hidden">
-            <button type="button" class="btn btn-soft" style="margin-top:0;padding:7px 10px;font-size:12px" onclick="document.getElementById('regPhotoInp').click()">📷 انتخاب یا گرفتن عکس</button>
+            <div class="grid-2" style="gap:6px">
+              <button type="button" class="btn btn-soft" style="margin-top:0;padding:7px 6px;font-size:11.5px" onclick="document.getElementById('regCamInp').click()">📷 دوربین</button>
+              <button type="button" class="btn btn-soft" style="margin-top:0;padding:7px 6px;font-size:11.5px" onclick="document.getElementById('regPhotoInp').click()">🖼️ گالری</button>
+            </div>
           </div>
         </div>
 
@@ -506,7 +515,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۱.۱.۰</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۱.۲.۰</div>
   </div>
 
 <script>
@@ -695,6 +704,8 @@
     hw_id: '',
     hw_title: '',
     hw_max_photos: 10,
+    hw_present_only: false,
+    present_ids: [],
     roster: []
   };
   let onlineMode = false;
@@ -802,6 +813,8 @@
             hw_id: r.hw_id || '',
             hw_title: r.hw_title || 'تکلیف جلسه مجازی',
             hw_max_photos: Math.max(1, Math.min(10, Number(r.hw_max_photos) || 10)),
+            hw_present_only: !!r.hw_present_only,
+            present_ids: Array.isArray(r.present_ids) ? r.present_ids.map(String) : [],
             roster: Array.isArray(r.roster) ? r.roster : []
           };
           onlineMode = true;
@@ -816,7 +829,8 @@
     const listEl = $('rosterList');
     const q = normFaSearch(filterText);
     // مرتب‌سازی الفبایی فارسی بر اساس فامیل + نام
-    const sorted = [...(formConfig.roster || [])].sort((a, b) => {
+    const srcList = Array.isArray(formConfig._filteredRoster) ? formConfig._filteredRoster : (formConfig.roster || []);
+    const sorted = [...srcList].sort((a, b) => {
       const la = String(a.ln || a.n || a.name || '');
       const lb = String(b.ln || b.n || b.name || '');
       return la.localeCompare(lb, 'fa');
@@ -1010,11 +1024,21 @@
       return;
     }
 
+    let activeRoster = Array.isArray(formConfig.roster) ? formConfig.roster : [];
+    if (eff.target === 'homework' && formConfig.hw_present_only) {
+      const pSet = new Set((formConfig.present_ids || []).map(String));
+      activeRoster = activeRoster.filter(st => pSet.has(String(st.id)));
+      formConfig._filteredRoster = activeRoster;
+    } else {
+      formConfig._filteredRoster = activeRoster;
+    }
     hasStrictRoster = Array.isArray(formConfig.roster) && formConfig.roster.length > 0;
     if (hasStrictRoster) {
       $('rosterWrap').classList.remove('hidden');
       $('manualWrap').classList.add('hidden');
-      $('rosterCountChip').textContent = `${toFa(formConfig.roster.length)} نفر`;
+      $('rosterCountChip').textContent = (eff.target === 'homework' && formConfig.hw_present_only)
+        ? `حاضرین امروز: ${toFa(activeRoster.length)} نفر`
+        : `${toFa(activeRoster.length)} نفر`;
       renderRoster('');
       $('searchInp').oninput = e => renderRoster(e.target.value);
     } else {
@@ -1137,22 +1161,25 @@
     );
   };
 
-  $('hwDropBtn').onclick = () => $('hwFileInp').click();
-  $('hwFileInp').onchange = async function(e) {
+  async function handleHwPhotoFiles(e) {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
     const maxAllowed = formConfig.hw_max_photos || 10;
     const remain = maxAllowed - hwPhotos.length;
     if (remain <= 0) { alert(`حداکثر ${toFa(maxAllowed)} عکس می‌توانید انتخاب کنید.`); e.target.value = ''; return; }
     const toProcess = files.slice(0, remain);
-    $('hwDropBtn').innerHTML = '<b>⏳ در حال فشرده‌سازی عکس‌ها...</b><small>لطفاً چند ثانیه صبر کنید</small>';
+    if ($('hwDropTitle')) $('hwDropTitle').textContent = '⏳ در حال فشرده‌سازی عکس‌ها...';
     for (const f of toProcess) {
       try { hwPhotos.push(await compressImageFile(f, 900, 0.58, false)); } catch (_) {}
     }
-    $('hwDropBtn').innerHTML = `<b>📸 افزودن یا تغییر عکس‌های تکلیف (${toFa(hwPhotos.length)} از ${toFa(maxAllowed)})</b><small>برای افزودن صفحه بعدی دوباره لمس کنید</small>`;
+    if ($('hwDropTitle')) $('hwDropTitle').textContent = `📸 عکس‌های انتخاب‌شده (${toFa(hwPhotos.length)} از ${toFa(maxAllowed)})`;
     e.target.value = '';
     renderHwThumbs();
-  };
+  }
+  $('hwCamBtn').onclick = () => $('hwCamInp').click();
+  $('hwDropBtn').onclick = () => $('hwFileInp').click();
+  $('hwCamInp').onchange = handleHwPhotoFiles;
+  $('hwFileInp').onchange = handleHwPhotoFiles;
 
   $('submitHwBtn').onclick = async function() {
     const stu = getValidatedStudent();
@@ -1194,7 +1221,7 @@
     }
   };
 
-  $('regPhotoInp').onchange = async function(e) {
+  async function handleRegPhoto(e) {
     const f = e.target.files?.[0];
     if (!f) return;
     try {
@@ -1205,7 +1232,9 @@
       alert('خطا در خواندن عکس؛ لطفاً عکس دیگری انتخاب کنید.');
     }
     e.target.value = '';
-  };
+  }
+  $('regPhotoInp').onchange = handleRegPhoto;
+  if ($('regCamInp')) $('regCamInp').onchange = handleRegPhoto;
 
   $('submitRegBtn').onclick = async function() {
     const firstName = $('regFirst').value.trim();
