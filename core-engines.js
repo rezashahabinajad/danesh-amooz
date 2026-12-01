@@ -1,4 +1,4 @@
-/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v12.4.2 - فاز ج) */
+/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v12.5.0 - فاز ج) */
 
 
 /* --- Block #4 (inline) --- */
@@ -78,7 +78,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '12.4.2';
+const APP_VERSION = '12.5.0';
 let db = load(), currentSchoolId = null, currentClassId = null, currentStudentId = null;
 let activeViewerSrc = '', activeViewerName = 'photo.jpg';
 let undoState = null, undoTimer = null;
@@ -6290,7 +6290,7 @@ openClass = function(sid, cid) {
   _origOpenClassV54(sid, cid);
   const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
   if (box && !box.querySelector('.btn-quick-export-cls')) {
-    // v12.4.2: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
+    // v12.5.0: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
     const btnExp = document.createElement('button');
     btnExp.className = 'btn soft btn-quick-export-cls';
@@ -9180,7 +9180,7 @@ openClass = function(sid, cid) {
     btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
     actionsRow.appendChild(btnGrp);
 
-    // v12.4.2: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+    // v12.5.0: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
   }
 
   // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
@@ -19338,7 +19338,7 @@ openSchool = function(id) {
     btn.className = 'btn soft btn-keepsake-school';
     btn.style.borderColor = '#F59E0B';
     btn.style.fontWeight = '900';
-    // v12.4.2: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
+    // v12.5.0: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
   }
 };
 
@@ -27732,7 +27732,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v12.4.2</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v12.5.0</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -27874,7 +27874,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 12.4.2 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 12.5.0 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -31212,7 +31212,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '12.4.2';
+  window.DAM_AUDIT_VERSION = '12.5.0';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -31594,7 +31594,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '12.4.2';
+  window.DANESH_APP_VERSION = '12.5.0';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -36868,7 +36868,7 @@ ${JSON.stringify(batch, null, 2)}
 
       if (rawScore === null) {
         
-      // v12.4.2: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
+      // v12.5.0: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
       const includeVirtTicks = c?.includeVirtualInGrade !== false;
       const rawTicks = Array.isArray(st?.practicalTicks) ? st.practicalTicks : [];
       const activeTicks = rawTicks.filter(t => includeVirtTicks || t?.source !== 'virtual_homework');
@@ -37592,7 +37592,7 @@ ${JSON.stringify(batch, null, 2)}
       let effectiveGradeDelta = 0;
       if (basis === 'raw_neg_count') {
         // فقط منفی‌ها کسر می‌کنند (یا مازاد بر سقف منفی مجاز)
-        const maxAllowed = Math.max(0, Number(behCfg.maxNegAllowed) || 0);
+        const maxAllowed = Math.max(0, Number(behCfg.maxNegativesAllowed ?? behCfg.maxNegAllowed) || 0);
         const excessNeg = Math.max(0, negCount - maxAllowed);
         effectiveGradeDelta = -(excessNeg * defaultNegVal);
       } else if (basis === 'net_count') {
@@ -37605,8 +37605,9 @@ ${JSON.stringify(batch, null, 2)}
         effectiveGradeDelta = netValue;
       }
 
-      if (negCount === 0 && effectivePosCount > 0 && Number(behCfg.bonusNoNeg) > 0) {
-        effectiveGradeDelta += Number(behCfg.bonusNoNeg);
+      const _noNegBonusL1 = Math.max(0, Number(behCfg.bonusNoNegative ?? behCfg.bonusNoNeg) || 0);
+      if (negCount === 0 && _noNegBonusL1 > 0) {
+        effectiveGradeDelta += _noNegBonusL1;
       }
       effectiveGradeDelta = Math.round(effectiveGradeDelta * 100) / 100;
 
@@ -38052,7 +38053,9 @@ ${JSON.stringify(batch, null, 2)}
       save();
       document.querySelectorAll('.gs-copy-target-cls').forEach(x => { x.checked = false; });
       if (this._inlineMode && document.getElementById('v988EmbeddedGradingDashboard')) this.renderInline(sid, cid);
-      if (window.V1050VirtualAttendance && typeof window.V1050VirtualAttendance.scheduleAutoReportSync === 'function') {
+      if (window.V1050VirtualAttendance && typeof window.V1050VirtualAttendance.syncOpenReportsNow === 'function') {
+        window.V1050VirtualAttendance.syncOpenReportsNow();
+      } else if (window.V1050VirtualAttendance && typeof window.V1050VirtualAttendance.scheduleAutoReportSync === 'function') {
         window.V1050VirtualAttendance.scheduleAutoReportSync();
       }
       else this.openModal(sid, cid);
@@ -38117,7 +38120,9 @@ ${JSON.stringify(batch, null, 2)}
 
       localStorage.setItem('behavior_positive_value', String(cfg.behaviorConfig.positiveValue));
       cfg.behaviorConfig.bonusNoNegative = Math.max(0, Number(enDigits(document.getElementById('gsBonusNoNegInp')?.value || '0.5')));
+      cfg.behaviorConfig.bonusNoNeg = cfg.behaviorConfig.bonusNoNegative;
       cfg.behaviorConfig.maxNegativesAllowed = Math.max(0, Number(enDigits(document.getElementById('gsMaxNegAllowedInp')?.value || '2')));
+      cfg.behaviorConfig.maxNegAllowed = cfg.behaviorConfig.maxNegativesAllowed;
       cfg.lowScoreAttn = Math.max(0, Number(enDigits(document.getElementById('gsLowScoreAttnInp')?.value || '12')));
       cfg.classScoreWeight = Math.max(0, Number(enDigits(document.getElementById('gsWeightClassInp')?.value || '1')));
       cfg.writtenContWeight = Math.max(0, Number(enDigits(document.getElementById('gsWeightContExamInp')?.value || '2')));
@@ -38320,13 +38325,13 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '12.4.2';
-  window.DAM_AUDIT_VERSION = '12.4.2';
+  window.DANESH_APP_VERSION = '12.5.0';
+  window.DAM_AUDIT_VERSION = '12.5.0';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۲.۴.۲';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۲.۵.۰';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '12.4.2');
+    if (metaVer) metaVer.setAttribute('content', '12.5.0');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -42621,7 +42626,7 @@ ${JSON.stringify(batch, null, 2)}
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '12.4.2';
+      payload.appVersion = '12.5.0';
     }
     return payload;
   };
@@ -43140,14 +43145,14 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '12.4.2';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v12.4.2-orange';
+  const V921_VERSION = '12.5.0';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v12.5.0-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۲.۴.۲';
+    if (topVer) topVer.textContent = 'نسخه ۱۲.۵.۰';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -45631,8 +45636,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '12.4.2';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v12.4.2-orange';
+  const UNIFIED_VERSION = '12.5.0';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v12.5.0-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -49405,8 +49410,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '12.4.2';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v12.4.2-orange';
+  const V930_VERSION = '12.5.0';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v12.5.0-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -49416,7 +49421,7 @@ ${JSON.stringify(batch, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۲.۴.۲';
+    if (topVer) topVer.textContent = 'نسخه ۱۲.۵.۰';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -50552,9 +50557,9 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '12.4.2';
-  const V940_VERSION_FA = '۱۲.۴.۲';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v12.4.2-orange';
+  const V940_VERSION = '12.5.0';
+  const V940_VERSION_FA = '۱۲.۵.۰';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v12.5.0-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
@@ -50993,7 +50998,7 @@ ${JSON.stringify(batch, null, 2)}
       const cfg = window.FlexibleGradingEngine.ensureClassConfig(c);
       const behCfg = cfg.behaviorConfig || {};
       const bonusEnabled = behCfg.enableNoNegBonus !== false;
-      const bonusVal = Math.max(0, Number(behCfg.bonusNoNeg) || 0);
+      const bonusVal = Math.max(0, Number(behCfg.bonusNoNegative ?? behCfg.bonusNoNeg) || 0);
       const allowOnNeutralized = behCfg.bonusOnNeutralizedZero !== false;
 
       // محاسبه دقیق مجدد پاداش عدم منفی (بدون دوبارشماری و با احترام به تنظیمات معلم)
@@ -51002,7 +51007,7 @@ ${JSON.stringify(batch, null, 2)}
 
       let newNoNegBonus = 0;
       if (bonusEnabled && bonusVal > 0 && (summary.autoNoNegPosCount || 0) === 0) {
-        const hasNoNegs = (summary.negCount || 0) === 0 && (summary.manualPosCount || 0) > 0;
+        const hasNoNegs = (summary.negCount || 0) === 0;
         const isNeutralizedZero = allowOnNeutralized
           && summary.nettingEnabled !== false
           && (summary.negCount || 0) > 0

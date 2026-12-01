@@ -11911,3 +11911,56 @@ body.theme-copper-chronograph .sheethead .close {
     -webkit-backdrop-filter: none !important;
   }
 }
+
+
+/* ==================== v12.5.0: v1250SmoothPerf — روان‌کاری ۶۰ فریم جدول جامع و کل برنامه روی موبایل ==================== */
+@media (max-width: 900px) {
+  html, body {
+    scroll-behavior: auto !important;
+  }
+  /* توقف انیمیشن‌های بی‌نهایت تزئینی و فیلترهای سنگین در صفحات کاری برای اسکرول ابریشمی */
+  #attendance *,
+  #classDetail *,
+  #backup *,
+  #schools *,
+  #schoolDetail *,
+  #studentDetail * {
+    animation-iteration-count: 1 !important;
+  }
+  .view.active {
+    contain: layout style;
+  }
+}
+
+/* بهینه‌سازی اختصاصی کادر و ردیف‌های جدول جامع (#attMainTable / .tablewrap) */
+#attendance .tablewrap,
+#attendance .att-table-wrap,
+#attendance [style*="overflow-x:auto"],
+#attendance [style*="overflow:auto"] {
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain;
+  transform: translateZ(0);
+  will-change: scroll-position;
+  scroll-behavior: auto !important;
+}
+#attMainTable {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+#attMainTable tbody tr {
+  contain: layout style;
+}
+#attMainTable td,
+#attMainTable th {
+  box-shadow: none !important;
+  transition: none !important;
+}
+#attMainTable .btn,
+#attMainTable button,
+#attMainTable input {
+  box-shadow: none !important;
+  transition: background-color 0.12s ease !important;
+}
+#attMainTable img {
+  content-visibility: auto;
+}

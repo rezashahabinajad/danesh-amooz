@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v12.4.2 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v12.5.0 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v12.4.2: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v12.5.0: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -928,6 +928,21 @@
     },
 
     _autoRepSyncTimer: null,
+    syncOpenReportsNow(onlyCid = null) {
+      clearTimeout(this._autoRepSyncTimer);
+      try {
+        if (typeof db === 'undefined' || !Array.isArray(db?.schools)) return;
+        db.schools.forEach(s => {
+          (s.classes || []).forEach(c => {
+            if (onlyCid && String(c.id) !== String(onlyCid)) return;
+            if (c?.virtualAttendance?.repIsOpen) {
+              this.publishConfigToSupabase(s, c, true);
+            }
+          });
+        });
+      } catch (_) {}
+    },
+
     scheduleAutoReportSync(onlyCid = null) {
       clearTimeout(this._autoRepSyncTimer);
       this._autoRepSyncTimer = setTimeout(() => {
@@ -2353,7 +2368,7 @@
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v12.4.2: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v12.5.0: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -2412,7 +2427,7 @@
 
 
 /* === Module: v1100FrozenTermsEngine === */
-/* ==================== v12.4.2: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v12.5.0: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -2758,7 +2773,7 @@
   window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
   window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
 
-  // v12.4.2: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
+  // v12.5.0: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
   if (typeof window.savePersistent === 'function' && !window.__v1230AutoReportSyncHooked) {
     window.__v1230AutoReportSyncHooked = true;
     const _origSavePersV1230 = window.savePersistent;
@@ -2775,7 +2790,7 @@
   }
 
 
-  // ==================== v12.4.2: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  // ==================== v12.5.0: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
   window.buildRealClassGradingGuideV1150 = function(cls) {
     const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)
@@ -2801,8 +2816,8 @@
     const beh = cfg.behaviorConfig || {};
     const posVal = Number(beh.positiveValue ?? 0.25);
     const negVal = Number(beh.negativeValue ?? 0.5);
-    const maxNeg = Number(beh.maxNegativesAllowed ?? 2);
-    const bonusNoNeg = Number(beh.bonusNoNegative ?? 0.5);
+    const maxNeg = Number(beh.maxNegativesAllowed ?? beh.maxNegAllowed ?? 2);
+    const bonusNoNeg = Number(beh.bonusNoNegative ?? beh.bonusNoNeg ?? 0.5);
     const behParts = [];
     if (cfg.includeBehaviorInFinal !== false) {
       if (posVal > 0) behParts.push(`هر مثبت +${toFaNum(posVal)}`);
