@@ -1,11 +1,11 @@
-/* دانش‌آموز من — موتور گزارش‌های PDF، آموزش، هوش مصنوعی و همگام‌سازی ابری (v12.3.0 - فاز ج) */
+/* دانش‌آموز من — موتور گزارش‌های PDF، آموزش، هوش مصنوعی و همگام‌سازی ابری (v12.4.0 - فاز ج) */
 
 
 /* --- Block #23 (id="v950MasterUpgradeSuite") --- */
 (function() {
   'use strict';
 
-  const V950_VER = '12.3.0';
+  const V950_VER = '12.4.0';
   window.DANESH_APP_VERSION = V950_VER;
   window.DAM_AUDIT_VERSION = V950_VER;
 
@@ -1496,7 +1496,7 @@
     renderModernOrangeLogin();
     // Ensure topVersion always displays ۹.۸.۱
     const tv = document.getElementById('topVersion');
-    if (tv) tv.textContent = 'نسخه ۱۲.۳.۰';
+    if (tv) tv.textContent = 'نسخه ۱۲.۴.۰';
     if (typeof window.renderInternalVaultUI === 'function') {
       window.renderInternalVaultUI().catch(() => {});
     }
@@ -1514,8 +1514,8 @@
 (function() {
   'use strict';
 
-  const V960_VERSION = '12.3.0';
-  const V960_VERSION_FA = '۱۲.۳.۰';
+  const V960_VERSION = '12.4.0';
+  const V960_VERSION_FA = '۱۲.۴.۰';
   window.DANESH_APP_VERSION = V960_VERSION;
   window.DAM_AUDIT_VERSION = V960_VERSION;
 
@@ -3579,8 +3579,8 @@
 (function() {
   'use strict';
 
-  const V970_VERSION = '12.3.0';
-  const V970_VERSION_FA = '۱۲.۳.۰';
+  const V970_VERSION = '12.4.0';
+  const V970_VERSION_FA = '۱۲.۴.۰';
   window.DANESH_APP_VERSION = V970_VERSION;
   window.DAM_AUDIT_VERSION = V970_VERSION;
 
@@ -5554,8 +5554,8 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
 (function() {
   'use strict';
 
-  const V971_VERSION = '12.3.0';
-  const V971_VERSION_FA = '۱۲.۳.۰';
+  const V971_VERSION = '12.4.0';
+  const V971_VERSION_FA = '۱۲.۴.۰';
   window.DANESH_APP_VERSION = V971_VERSION;
 
   const safeEsc = (s) => typeof esc === 'function' ? esc(s) : String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -5760,7 +5760,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
           pdfBtn.innerHTML = '📄 دانلود فایل PDF رسمی لیست کلاسی (A4)';
         }
 
-        // 5. v12.3.0: حذف کامل فیلتر وضعیت، فیلتر درس و جهت کاغذ (با حفظ مقادیر پیش‌فرض ایمن)
+        // 5. v12.4.0: حذف کامل فیلتر وضعیت، فیلتر درس و جهت کاغذ (با حفظ مقادیر پیش‌فرض ایمن)
         ['repModStatusFilterSel', 'repModSubjectFilterSel', 'repModSubjectSel', 'repModPageOrientSel'].forEach(selId => {
           const sel = document.getElementById(selId);
           if (sel) {
@@ -6337,18 +6337,44 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
           const computed = items.map((it, origIdx) => {
             const ex = window.v950CalculateExactStudentReport(sec.cls, it.st, res.subjectFilter || null);
             try {
+              // ۱. استخراج نمرات جلسه‌ای ثبت‌شده در «لیست امروز / جدول جامع» (c.attendance[d][id].score)
+              const _attObj = sec.cls?.attendance || {};
+              const _seenOral = new Set((ex.oralItems || []).map(o => `${o.score}|${o.date || ''}`));
+              Object.keys(_attObj).sort().forEach(_dIso => {
+                const _rec = _attObj[_dIso]?.[it.st.id];
+                if (_rec && _rec.score !== undefined && _rec.score !== null && _rec.score !== '' && Number.isFinite(Number(_rec.score))) {
+                  const _sc = Number(_rec.score);
+                  const _sig = `${_sc}|${_dIso}`;
+                  if (!_seenOral.has(_sig)) {
+                    _seenOral.add(_sig);
+                    ex.oralItems.push({ score: _sc, maxScore: cap, scaled: Math.round(_sc * 100) / 100, date: _dIso, title: 'ارزیابی کلاسی' });
+                  }
+                }
+              });
+              if (ex.oralAvg === null && ex.oralItems.length > 0) {
+                ex.oralAvg = Math.round((ex.oralItems.reduce((a, b) => a + Number(b.scaled ?? b.score), 0) / ex.oralItems.length) * 100) / 100;
+              }
+              // ۲. خواندن دقیق و مستقیم از موتور مرکزی CentralGradeEngine با کلیدهای واقعی آن
               if (window.CentralGradeEngine && typeof window.CentralGradeEngine.evaluateStudent === 'function') {
                 const _ev = window.CentralGradeEngine.evaluateStudent(sec.cls, it.st, res.subjectFilter || null);
                 if (_ev) {
-                  const _rawF = _ev.finalScore ?? _ev.totalScore ?? _ev.provisionalScore;
+                  const _cVal = (_ev.continuous && _ev.continuous.recorded && Number.isFinite(Number(_ev.continuous.scaledToSectionMax)))
+                    ? Number(_ev.continuous.scaledToSectionMax)
+                    : (Number.isFinite(Number(_ev.continuousScore)) ? Number(_ev.continuousScore) : null);
+                  if (_cVal !== null) ex.continuousScore = Math.round(_cVal * 100) / 100;
+                  else if (ex.continuousScore === null && ex.oralAvg !== null) ex.continuousScore = ex.oralAvg;
+
+                  const _tVal = (_ev.finalExam && _ev.finalExam.recorded && Number.isFinite(Number(_ev.finalExam.scaledToSectionMax)))
+                    ? Number(_ev.finalExam.scaledToSectionMax)
+                    : (Number.isFinite(Number(_ev.finalExamScore)) ? Number(_ev.finalExamScore) : null);
+                  if (_tVal !== null) ex.termScore = Math.round(_tVal * 100) / 100;
+
+                  if (_ev.academicScore !== null && _ev.academicScore !== undefined && Number.isFinite(Number(_ev.academicScore))) {
+                    ex.baseFinal = Math.round(Number(_ev.academicScore) * 100) / 100;
+                  }
+                  const _rawF = _ev.finalScore ?? _ev.totalScore ?? _ev.provisionalScore ?? ex.continuousScore;
                   if (_rawF !== null && _rawF !== undefined && Number.isFinite(Number(_rawF))) {
                     ex.finalScore = Math.max(0, Math.min(cap, Math.round(Number(_rawF) * 100) / 100));
-                  }
-                  if (_ev.continuousScore !== null && _ev.continuousScore !== undefined && Number.isFinite(Number(_ev.continuousScore))) {
-                    ex.contCombined = Math.round(Number(_ev.continuousScore) * 100) / 100;
-                  }
-                  if (_ev.finalExamScore !== null && _ev.finalExamScore !== undefined && Number.isFinite(Number(_ev.finalExamScore))) {
-                    ex.termScore = Math.round(Number(_ev.finalExamScore) * 100) / 100;
                   }
                 }
               }
@@ -6455,8 +6481,10 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
 
               const textBaselineY = cur.y + rowH * 0.68;
               let rx = pageW - marginX;
+              const _finalRowCW = getSecColWidthsV1230(sec);
               cells.forEach((val, ci) => {
-                const cw = colWidths[ci];
+                const cw = _finalRowCW[ci];
+                if (cw <= 0.1) return;
                 rx -= cw;
                 ctx.fillStyle = globalIdx % 2 === 0 ? 'rgba(255,255,255,0.97)' : 'rgba(255,247,237,0.85)';
                 ctx.fillRect(rx, cur.y, cw, rowH);
@@ -6622,7 +6650,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
           ctx.textAlign = 'left';
           ctx.fillStyle = '#9A3412';
           ctx.font = 'bold 7.5px Vazirmatn, Tahoma, sans-serif';
-          ctx.fillText(`نسخه ${safeFa(window.APP_VERSION || '12.3.0')} · صفحه ${safeFa(idx + 1)} از ${safeFa(totalPages)}`, marginX + 7, sigBarY + 12.0);
+          ctx.fillText(`نسخه ${safeFa(window.APP_VERSION || '12.4.0')} · صفحه ${safeFa(idx + 1)} از ${safeFa(totalPages)}`, marginX + 7, sigBarY + 12.0);
           ctx.fillStyle = '#64748B';
           ctx.font = '6.6px Vazirmatn, Tahoma, sans-serif';
           ctx.fillText(`${activeTerm} · ${todayFa}`, marginX + 7, sigBarY + 22.4);
@@ -7365,8 +7393,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V980_VERSION = '12.3.0';
-  const V980_VERSION_FA = '۱۲.۳.۰';
+  const V980_VERSION = '12.4.0';
+  const V980_VERSION_FA = '۱۲.۴.۰';
   const UNIFIED_SOLVE_BTN_LABEL = '✨ حل تمرین‌ها و فعالیت‌های این صفحه';
   const CACHE_MODEL_KEY_V980 = 'v980_cached_gemini_model';
   const CACHE_KEY_SIG_V980 = 'v980_cached_gemini_key_sig';
@@ -8635,8 +8663,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V982_VERSION = '12.3.0';
-  const V982_VERSION_FA = '۱۲.۳.۰';
+  const V982_VERSION = '12.4.0';
+  const V982_VERSION_FA = '۱۲.۴.۰';
   const MULTI_KEY_STORAGE = 'dam_ai_multi_keys_v950';
   const MODEL_CACHE_STORAGE = 'v982_ai_model_cache_map';
   const ENDPOINT_CACHE_STORAGE = 'v982_ai_endpoint_cache_map';
@@ -9397,7 +9425,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v12.3.0'
+              'X-Client-App': 'DaneshAmoozMan-v12.4.0'
             },
             body: payloadStr,
             signal: ctrl ? ctrl.signal : undefined
@@ -9490,7 +9518,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v12.3.0'
+              'X-Client-App': 'DaneshAmoozMan-v12.4.0'
             },
             body: bodyStr,
             signal: ctrl ? ctrl.signal : undefined
@@ -9648,7 +9676,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
         const qN = Number(d.groqKeys || 0);
         const oN = Number(d.openRouterKeys || 0);
         const cfOn = Boolean(d.workersAiBound);
-        const infoTxt = `✅ سرور واسط آنلاین (v${d.version || '12.3.0'}) · Gemini: ${safeFa(gN)} · Groq: ${safeFa(qN)}${cfOn ? ' · Workers AI دیداری: فعال ☁️' : ''}${oN ? ` · OpenRouter: ${safeFa(oN)}` : ''}`;
+        const infoTxt = `✅ سرور واسط آنلاین (v${d.version || '12.4.0'}) · Gemini: ${safeFa(gN)} · Groq: ${safeFa(qN)}${cfOn ? ' · Workers AI دیداری: فعال ☁️' : ''}${oN ? ` · OpenRouter: ${safeFa(oN)}` : ''}`;
         this.proxyState = {
           ...this.proxyState,
           status: (gN + qN + oN > 0 || cfOn) ? 'online' : 'error',
@@ -10368,8 +10396,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V987_VERSION = '12.3.0';
-  const V987_VERSION_FA = '۱۲.۳.۰';
+  const V987_VERSION = '12.4.0';
+  const V987_VERSION_FA = '۱۲.۴.۰';
   const SB_URL = 'https://wazycdrhwlnoylfmsenx.supabase.co';
   const SB_KEY = 'sb_publishable_SjneXL0bzHA-mXFfdQwklw_0x9fwo0N';
   const SESSION_STORAGE_KEY = 'dam_sb_session_v983';
@@ -12753,7 +12781,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           }
         });
         setTimeout(() => {
-          // v12.3.0: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
+          // v12.4.0: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
         }, 2500);
 
         if (!cbResult?.handled && this.isLoggedIn() && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
@@ -12868,8 +12896,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V10_VERSION = '12.3.0';
-  const V10_VERSION_FA = '۱۲.۳.۰';
+  const V10_VERSION = '12.4.0';
+  const V10_VERSION_FA = '۱۲.۴.۰';
   const TEACH_RETURN_KEY = 'dam_v10_teach_return_state';
   const TODAY_LAST_CLASS_KEY = 'dam_v10_today_last_class';
   const BACKUP_TARGET_BYTES = 15 * 1024 * 1024; // 15 MB target guidance
@@ -16351,7 +16379,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       const settingsBtn = document.getElementById('btnSettingsCheckUpdate');
       const localVer = (typeof APP_VERSION !== 'undefined' && APP_VERSION)
         ? String(APP_VERSION)
-        : (document.querySelector('meta[name="version"]')?.content || '12.3.0');
+        : (document.querySelector('meta[name="version"]')?.content || '12.4.0');
 
       if (btn) { btn.disabled = true; btn.textContent = '⏳ بررسی...'; }
       if (settingsBtn) { settingsBtn.disabled = true; settingsBtn.textContent = '⏳ در حال بررسی سرور...'; }

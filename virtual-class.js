@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v12.3.0 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v12.4.0 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v12.3.0: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v12.4.0: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -646,12 +646,14 @@
               if (rawFinal !== null && rawFinal !== undefined && !isNaN(Number(rawFinal))) {
                 finalScore = Math.max(0, Math.min(totalMax, Math.round(Number(rawFinal) * 100) / 100));
               }
-              if (ev.continuousScore !== null && ev.continuousScore !== undefined && !isNaN(Number(ev.continuousScore))) {
-                contScore = Math.round(Number(ev.continuousScore) * 100) / 100;
-              }
-              if (ev.finalExamScore !== null && ev.finalExamScore !== undefined && !isNaN(Number(ev.finalExamScore))) {
-                termScore = Math.round(Number(ev.finalExamScore) * 100) / 100;
-              }
+              const _cVal = (ev.continuous && ev.continuous.recorded && Number.isFinite(Number(ev.continuous.scaledToSectionMax)))
+                ? Number(ev.continuous.scaledToSectionMax)
+                : (Number.isFinite(Number(ev.continuousScore)) ? Number(ev.continuousScore) : null);
+              if (_cVal !== null) contScore = Math.round(_cVal * 100) / 100;
+              const _tVal = (ev.finalExam && ev.finalExam.recorded && Number.isFinite(Number(ev.finalExam.scaledToSectionMax)))
+                ? Number(ev.finalExam.scaledToSectionMax)
+                : (Number.isFinite(Number(ev.finalExamScore)) ? Number(ev.finalExamScore) : null);
+              if (_tVal !== null) termScore = Math.round(_tVal * 100) / 100;
             }
           }
         } catch (_) {}
@@ -2351,7 +2353,7 @@
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v12.3.0: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v12.4.0: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -2410,7 +2412,7 @@
 
 
 /* === Module: v1100FrozenTermsEngine === */
-/* ==================== v12.3.0: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v12.4.0: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -2756,7 +2758,7 @@
   window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
   window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
 
-  // v12.3.0: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
+  // v12.4.0: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
   if (typeof window.savePersistent === 'function' && !window.__v1230AutoReportSyncHooked) {
     window.__v1230AutoReportSyncHooked = true;
     const _origSavePersV1230 = window.savePersistent;
@@ -2773,7 +2775,7 @@
   }
 
 
-  // ==================== v12.3.0: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  // ==================== v12.4.0: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
   window.buildRealClassGradingGuideV1150 = function(cls) {
     const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)
