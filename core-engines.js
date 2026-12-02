@@ -1,4 +1,4 @@
-/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v12.9.1 - فاز ج) */
+/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v12.9.2 - فاز ج) */
 
 
 /* --- Block #4 (inline) --- */
@@ -78,7 +78,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '12.9.1';
+const APP_VERSION = '12.9.2';
 window.damSafeBlobUrl = function(blob, ttlMs = 15000) {
   const url = URL.createObjectURL(blob);
   setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, ttlMs);
@@ -1068,15 +1068,76 @@ function saveGradeForm(sid, cid, stid) {
   evaluateAutoStatus(c, st); closeModal(); save(); toast('نمره ثبت شد ✅');
 }
 function editGrade(sid, cid, stid, gid) {
-  const st = findStudent(sid, cid, stid), g = gradesData(st).find(x => x.id === gid); if (!g) return;
-  openModal(formHeader('✎ ویرایش نمره') + `<div class="formgrid"><div class="field"><label>نوع</label><select id="editGType"><option value="cont_exam" ${g.gradeType === 'cont_exam' ? 'selected' : ''}>📝 کتبی مستمر</option><option value="class_score" ${g.gradeType !== 'cont_exam' ? 'selected' : ''}>🗣️ کلاسی</option></select></div><div class="field"><label>عنوان</label><input id="editGSub" value="${esc(g.subject || '')}"></div><div class="field full"><label>نمره</label><input id="editGScore" type="number" step="0.25" value="${g.score}"></div></div><div class="formactions"><button class="btn primary" onclick="saveEditedGrade('${sid}','${cid}','${stid}','${gid}')">ذخیره</button><button class="btn gray" onclick="closeModal()">انصراف</button></div>`);
+  const st = findStudent(sid, cid, stid), g = gradesData(st).find(x => x && String(x.id) === String(gid)); if (!g) return;
+  openModal(formHeader('✎ ویرایش نمره') + `<div class="formgrid"><div class="field"><label>نوع</label><select id="editGType"><option value="cont_exam" ${g.gradeType === 'cont_exam' ? 'selected' : ''}>📝 کتبی مستمر</option><option value="class_score" ${g.gradeType !== 'cont_exam' ? 'selected' : ''}>🗣️ کلاسی</option></select></div><div class="field"><label>عنوان</label><input id="editGSub" value="${esc(g.subject || '')}"></div><div class="field full"><label>نمره</label><input id="editGScore" type="number" step="0.25" min="0" max="20" value="${g.score ?? ''}"></div></div><div class="formactions"><button class="btn primary" onclick="saveEditedGrade('${sid}','${cid}','${stid}','${esc(String(gid))}')">ذخیره</button><button class="btn danger" onclick="closeModal();deleteGrade('${sid}','${cid}','${stid}','${esc(String(gid))}')">🗑️ حذف این نمره</button><button class="btn gray" onclick="closeModal()">انصراف</button></div>`);
 }
 function saveEditedGrade(sid, cid, stid, gid) {
-  const c = findClass(sid, cid), st = findStudent(sid, cid, stid), g = gradesData(st).find(x => x.id === gid); if (!g) return;
-  g.subject = document.getElementById('editGSub')?.value.trim() || 'ارزیابی'; g.gradeType = document.getElementById('editGType')?.value || 'class_score'; g.score = roundQuarter(enDigits(document.getElementById('editGScore')?.value));
-  evaluateAutoStatus(c, st); closeModal(); save(); toast('ویرایش شد ✅');
+  const c = findClass(sid, cid), st = findStudent(sid, cid, stid), g = gradesData(st).find(x => x && String(x.id) === String(gid)); if (!g) return;
+  const rawScoreStr = enDigits(String(document.getElementById('editGScore')?.value ?? '')).trim();
+  if (rawScoreStr === '') {
+    window.smartAlert('لطفاً نمره معتبر وارد کنید یا برای پاک کردن از دکمه «حذف این نمره» استفاده کنید.');
+    return;
+  }
+  const parsedVal = Number(rawScoreStr);
+  if (!Number.isFinite(parsedVal) || parsedVal < 0 || parsedVal > 20) {
+    window.smartAlert('نمره باید عددی بین ۰ تا ۲۰ باشد.');
+    return;
+  }
+  const prevType = g.gradeType;
+  const prevSource = g.source;
+  g.subject = document.getElementById('editGSub')?.value.trim() || 'ارزیابی';
+  g.gradeType = document.getElementById('editGType')?.value || 'class_score';
+  g.score = roundQuarter(parsedVal);
+  // همگام‌سازی کامل با ستون مستقیم کتبی مستمر و حضور و غیاب تا نمره قدیمی یا کاذب برنگردد
+  if (c && (prevSource === 'direct_cont_col' || prevType === 'cont_exam' || g.gradeType === 'cont_exam')) {
+    if (!c.contExamScores || typeof c.contExamScores !== 'object') c.contExamScores = {};
+    if (g.gradeType === 'cont_exam' && prevSource === 'direct_cont_col') {
+      c.contExamScores[stid] = g.score;
+    } else if (prevSource === 'direct_cont_col' && g.gradeType !== 'cont_exam') {
+      delete g.source;
+      delete c.contExamScores[stid];
+      if (c.contExamInputMaxMap) delete c.contExamInputMaxMap[stid];
+      if (c.contExamLastValMap) delete c.contExamLastValMap[stid];
+    }
+  }
+  if (c && g.source === 'attendance' && g.attendanceDate && c.attendance?.[g.attendanceDate]?.[stid]) {
+    c.attendance[g.attendanceDate][stid].score = g.score;
+  }
+  evaluateAutoStatus(c, st);
+  closeModal();
+  save();
+  if (typeof openStudent === 'function' && currentStudentId === stid) openStudent(sid, cid, stid);
+  toast('ویرایش شد ✅');
 }
-function deleteGrade(sid, cid, stid, gid) { if (!window.smartConfirm('حذف شود؟')) return; const st = findStudent(sid, cid, stid); if (st) { st.grades = gradesData(st).filter(x => x.id !== gid); save(); } }
+function deleteGrade(sid, cid, stid, gid) {
+  if (!window.smartConfirm('حذف شود؟')) return;
+  const c = findClass(sid, cid), st = findStudent(sid, cid, stid);
+  if (!st) return;
+  const list = gradesData(st);
+  const target = list.find(x => x && String(x.id) === String(gid));
+  st.grades = list.filter(x => !(x && String(x.id) === String(gid)));
+  if (c && target) {
+    if (target.source === 'direct_cont_col' || target.gradeType === 'cont_exam') {
+      const remainingCont = st.grades.filter(x => x && x.gradeType === 'cont_exam' && Number.isFinite(Number(x.score)));
+      if (c.contExamScores && typeof c.contExamScores === 'object') {
+        if (remainingCont.length === 0) {
+          delete c.contExamScores[stid];
+          if (c.contExamInputMaxMap) delete c.contExamInputMaxMap[stid];
+          if (c.contExamLastValMap) delete c.contExamLastValMap[stid];
+        } else if (target.source === 'direct_cont_col') {
+          c.contExamScores[stid] = Number(remainingCont[0].score);
+        }
+      }
+    }
+    if (target.source === 'attendance' && target.attendanceDate && c.attendance?.[target.attendanceDate]?.[stid]) {
+      delete c.attendance[target.attendanceDate][stid].score;
+    }
+    evaluateAutoStatus(c, st);
+  }
+  save();
+  if (typeof openStudent === 'function' && currentStudentId === stid) openStudent(sid, cid, stid);
+  toast('نمره حذف شد 🗑️');
+}
 
 function attendanceDates(c) {
   const a = c.attendanceSettings || {}; let start = a.startDate || localISODate(), count = Math.max(8, Math.min(50, Number(a.sessionCount) || 16)), out = [], wds = a.weekDays || [];
@@ -6304,7 +6365,7 @@ openClass = function(sid, cid) {
   _origOpenClassV54(sid, cid);
   const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
   if (box && !box.querySelector('.btn-quick-export-cls')) {
-    // v12.9.1: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
+    // v12.9.2: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
     const btnExp = document.createElement('button');
     btnExp.className = 'btn soft btn-quick-export-cls';
@@ -9194,7 +9255,7 @@ openClass = function(sid, cid) {
     btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
     actionsRow.appendChild(btnGrp);
 
-    // v12.9.1: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+    // v12.9.2: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
   }
 
   // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
@@ -19352,7 +19413,7 @@ openSchool = function(id) {
     btn.className = 'btn soft btn-keepsake-school';
     btn.style.borderColor = '#F59E0B';
     btn.style.fontWeight = '900';
-    // v12.9.1: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
+    // v12.9.2: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
   }
 };
 
@@ -27746,7 +27807,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v12.9.1</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v12.9.2</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -27888,7 +27949,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 12.9.1 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 12.9.2 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -29208,7 +29269,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
     if (!Array.isArray(st.grades)) st.grades = [];
 
     // اگر در c.contExamScores نمره‌ای هست که هنوز در st.grades ثبت نشده، آن را همگام کن
-    if (c && c.contExamScores && c.contExamScores[st.id] !== undefined && c.contExamScores[st.id] !== '') {
+    if (c && c.contExamScores && c.contExamScores[st.id] !== undefined && c.contExamScores[st.id] !== null && String(c.contExamScores[st.id]).trim() !== '') {
       const legacyVal = Number(c.contExamScores[st.id]);
       if (Number.isFinite(legacyVal)) {
         const hasContGrade = st.grades.some(g => g && g.gradeType === 'cont_exam' && Number.isFinite(Number(g.score)));
@@ -31226,7 +31287,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '12.9.1';
+  window.DAM_AUDIT_VERSION = '12.9.2';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -31608,7 +31669,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '12.9.1';
+  window.DANESH_APP_VERSION = '12.9.2';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -36882,7 +36943,7 @@ ${JSON.stringify(batch, null, 2)}
 
       if (rawScore === null) {
         
-      // v12.9.1: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
+      // v12.9.2: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
       const includeVirtTicks = c?.includeVirtualInGrade !== false;
       const rawTicks = Array.isArray(st?.practicalTicks) ? st.practicalTicks : [];
       const activeTicks = rawTicks.filter(t => includeVirtTicks || t?.source !== 'virtual_homework');
@@ -38372,13 +38433,13 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '12.9.1';
-  window.DAM_AUDIT_VERSION = '12.9.1';
+  window.DANESH_APP_VERSION = '12.9.2';
+  window.DAM_AUDIT_VERSION = '12.9.2';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۲.۹.۱';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۲.۹.۲';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '12.9.1');
+    if (metaVer) metaVer.setAttribute('content', '12.9.2');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -42678,7 +42739,7 @@ ${JSON.stringify(batch, null, 2)}
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '12.9.1';
+      payload.appVersion = '12.9.2';
     }
     return payload;
   };
@@ -43197,14 +43258,14 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '12.9.1';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v12.9.1-orange';
+  const V921_VERSION = '12.9.2';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v12.9.2-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۲.۹.۱';
+    if (topVer) topVer.textContent = 'نسخه ۱۲.۹.۲';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -45688,8 +45749,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '12.9.1';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v12.9.1-orange';
+  const UNIFIED_VERSION = '12.9.2';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v12.9.2-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -49463,8 +49524,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '12.9.1';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v12.9.1-orange';
+  const V930_VERSION = '12.9.2';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v12.9.2-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -49474,7 +49535,7 @@ ${JSON.stringify(batch, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۲.۹.۱';
+    if (topVer) topVer.textContent = 'نسخه ۱۲.۹.۲';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -50610,9 +50671,9 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '12.9.1';
-  const V940_VERSION_FA = '۱۲.۹.۱';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v12.9.1-orange';
+  const V940_VERSION = '12.9.2';
+  const V940_VERSION_FA = '۱۲.۹.۲';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v12.9.2-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
