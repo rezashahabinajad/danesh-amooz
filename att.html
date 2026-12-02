@@ -205,7 +205,7 @@
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   
-    /* v12.9.0: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
+    /* v12.9.1: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
     :root, body.theme-classic-orange, body.theme-cyber-orange {
       --t-bg: #FFF7ED;
       --t-card: #FFFFFF;
@@ -382,7 +382,7 @@
     .cd-num { display: block; font-size: 20px; font-weight: 900; color: var(--t-accent); line-height: 1.2; font-variant-numeric: tabular-nums; }
     .cd-lbl { display: block; font-size: 10px; font-weight: 800; color: var(--t-muted); margin-top: 2px; }
   
-    /* v12.9.0: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
+    /* v12.9.1: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
     .hero.rep-mode { background: linear-gradient(135deg, var(--t-primary), var(--t-primary2)); }
     .rep-card { background: var(--t-card); border: 1.5px solid var(--t-border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
     .rep-note-banner { background: var(--t-soft); border: 1.5px dashed var(--t-primary); border-radius: 14px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--t-text); margin-bottom: 12px; line-height: 1.8; }
@@ -406,7 +406,7 @@
       body { background: #fff !important; color: #111 !important; }
     }
   
-    /* v12.9.0: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
+    /* v12.9.1: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
     .rep-sec-title { font-size: 13px; font-weight: 900; color: var(--t-primary); display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
     .rep-att-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 8px; }
     .rep-att-pill { border-radius: 12px; padding: 8px 6px; text-align: center; border: 1px solid var(--t-border); background: var(--t-soft); }
@@ -497,7 +497,7 @@
         <div id="hwTitleBox" style="background:var(--t-soft);border:1px solid var(--t-border);border-radius:11px;padding:10px 12px;margin-bottom:10px;font-size:13px;font-weight:900;color:#0F766E"></div>
         <input id="hwCamInp" type="file" accept="image/*" capture="environment" class="hidden">
         <input id="hwFileInp" type="file" accept="image/*" multiple class="hidden">
-        <div class="hw-drop" style="cursor:default">
+        <div id="hwPhotoBox" class="hw-drop" style="cursor:default">
           <b id="hwDropTitle">📸 ارسال عکس صفحات تکلیف</b>
           <small id="hwLimitHint" style="display:block;margin-bottom:9px">حداکثر ۱۰ صفحه — فشرده‌سازی خودکار برای ارسال سریع</small>
           <div class="grid-2">
@@ -506,7 +506,20 @@
           </div>
         </div>
         <div id="hwThumbs" class="thumb-grid hidden"></div>
-        <button type="button" id="submitHwBtn" class="btn btn-teal" disabled>📤 ارسال عکس‌های تکلیف</button>
+        <div id="hwVoiceBox" class="hw-drop hidden" style="cursor:default;margin-top:10px">
+          <b id="hwVoiceTitle">🎙️ ضبط ویس تکلیف (فقط ضبط زنده با میکروفون)</b>
+          <small id="hwVoiceHint" style="display:block;margin-bottom:9px">حداکثر تا ۱۰ دقیقه — فشرده‌سازی خودکار کم‌حجم</small>
+          <div id="hwVoiceTimer" style="font-size:16px;font-weight:900;color:var(--t-primary);margin-bottom:8px;direction:ltr">۰۰:۰۰ / ۱۰:۰۰</div>
+          <div class="grid-2">
+            <button type="button" id="hwRecStartBtn" class="btn btn-soft" style="margin-top:0;padding:10px 6px;font-size:12.5px">🎙️ شروع ضبط ویس</button>
+            <button type="button" id="hwRecStopBtn" class="btn btn-soft hidden" style="margin-top:0;padding:10px 6px;font-size:12.5px;background:#FEE2E2;color:#B91C1C;border-color:#FCA5A5">⏹️ توقف ضبط</button>
+          </div>
+          <div id="hwVoicePreviewWrap" class="hidden" style="margin-top:10px">
+            <audio id="hwVoiceAudio" controls style="width:100%;height:40px"></audio>
+            <button type="button" id="hwRecClearBtn" class="btn btn-soft" style="margin-top:6px;padding:7px;font-size:11.5px;width:100%">🔄 حذف و ضبط مجدد ویس</button>
+          </div>
+        </div>
+        <button type="button" id="submitHwBtn" class="btn btn-teal" disabled>📤 ارسال تکلیف</button>
       </div>
 
       <!-- حالت ۳: ثبت‌نام آنلاین دانش‌آموز جدید -->
@@ -573,7 +586,7 @@
 
       <!-- رسید موفقیت -->
       
-      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v12.9.0) -->
+      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v12.9.1) -->
       <div id="repSection" class="hidden">
         <div id="repPickerBox">
           <div id="repLockPill" class="rep-lock-pill">🔒 <b>قفل اختصاصی گوشی فعال است:</b> پس از انتخاب نام خود، این گوشی به پرونده شما متصل می‌شود و دیگران با گوشی دیگر نمی‌توانند گزارش شما را ببینند.</div>
@@ -598,7 +611,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۲.۹.۰</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۲.۹.۱</div>
   </div>
 
 <script>
@@ -620,7 +633,17 @@
 
   const qs = new URLSearchParams(window.location.search);
   const classCode = (qs.get('c') || '').trim();
-  const linkModeParam = (qs.get('m') || '').trim().toLowerCase(); // 'att' | 'hw' | 'reg' | ''
+  const linkModeParam = (qs.get('m') || '').trim().toLowerCase(); // 'att' | 'hw' | 'reg' | 'rep' | ''
+  const hwModeParam = ['photo', 'voice', 'both'].includes((qs.get('hm') || '').trim().toLowerCase()) ? (qs.get('hm') || '').trim().toLowerCase() : 'photo';
+  const hwVoiceMaxMin = Math.max(1, Math.min(10, Number(qs.get('vm')) || 10));
+  const hwVoiceMaxSec = hwVoiceMaxMin * 60;
+  let hwVoiceDataUrl = '';
+  let hwVoiceHash = '';
+  let hwMediaRecorder = null;
+  let hwMediaStream = null;
+  let hwVoiceChunks = [];
+  let hwVoiceTick = null;
+  let hwVoiceElapsed = 0;
 
   const $ = id => document.getElementById(id);
   const toFa = s => String(s ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -855,7 +878,7 @@
       : ($('nameInp').value.trim().length >= 3);
 
     if ($('submitAttBtn')) $('submitAttBtn').disabled = !validStudent;
-    if ($('submitHwBtn')) $('submitHwBtn').disabled = !(validStudent && hwPhotos.length > 0);
+    if ($('submitHwBtn')) $('submitHwBtn').disabled = !(validStudent && (hwPhotos.length > 0 || Boolean(hwVoiceDataUrl)));
 
     const pill = $('selectedPill');
     if (pill && hasStrictRoster) {
@@ -927,7 +950,7 @@
             roster: Array.isArray(r.roster) ? r.roster : []
           };
           onlineMode = true;
-          // v12.9.0: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
+          // v12.9.1: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
@@ -1346,12 +1369,122 @@
   $('hwCamInp').onchange = handleHwPhotoFiles;
   $('hwFileInp').onchange = handleHwPhotoFiles;
 
+  function fmtSecFa(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return toFa(`${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`);
+  }
+  function updateHwVoiceUI() {
+    const photoBox = $('hwPhotoBox');
+    const voiceBox = $('hwVoiceBox');
+    if (photoBox) photoBox.classList.toggle('hidden', hwModeParam === 'voice');
+    if (voiceBox) voiceBox.classList.toggle('hidden', hwModeParam === 'photo');
+    if ($('hwVoiceHint')) $('hwVoiceHint').textContent = `حداکثر تا ${toFa(hwVoiceMaxMin)} دقیقه — فشرده‌سازی خودکار کم‌حجم (فقط ضبط زنده)`;
+    if ($('hwVoiceTimer')) $('hwVoiceTimer').textContent = `${fmtSecFa(hwVoiceElapsed)} / ${fmtSecFa(hwVoiceMaxSec)}`;
+  }
+  updateHwVoiceUI();
+
+  function stopVoiceStream() {
+    if (hwVoiceTick) { clearInterval(hwVoiceTick); hwVoiceTick = null; }
+    if (hwMediaStream) {
+      hwMediaStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+      hwMediaStream = null;
+    }
+  }
+
+  function clearRecordedVoice() {
+    hwVoiceDataUrl = '';
+    hwVoiceHash = '';
+    hwVoiceElapsed = 0;
+    if ($('hwVoiceAudio')) $('hwVoiceAudio').src = '';
+    if ($('hwVoicePreviewWrap')) $('hwVoicePreviewWrap').classList.add('hidden');
+    if ($('hwRecStartBtn')) { $('hwRecStartBtn').classList.remove('hidden'); $('hwRecStartBtn').textContent = '🎙️ شروع ضبط ویس'; }
+    if ($('hwRecStopBtn')) $('hwRecStopBtn').classList.add('hidden');
+    updateHwVoiceUI();
+    if (typeof updateSubmitBtn === 'function') updateSubmitBtn();
+  }
+
+  if ($('hwRecClearBtn')) $('hwRecClearBtn').onclick = clearRecordedVoice;
+
+  if ($('hwRecStartBtn')) $('hwRecStartBtn').onclick = async function() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+      alert('⚠️ مرورگر گوشی شما از ضبط مستقیم صدا پشتیبانی نمی‌کند؛ لطفاً با مرورگر Chrome یا Safari باز کنید.');
+      return;
+    }
+    try {
+      clearRecordedVoice();
+      hwMediaStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } });
+      const mimeCand = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+      const recOpts = mimeCand ? { mimeType: mimeCand, audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 };
+      hwMediaRecorder = new MediaRecorder(hwMediaStream, recOpts);
+      hwVoiceChunks = [];
+      hwVoiceElapsed = 0;
+
+      hwMediaRecorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) hwVoiceChunks.push(ev.data);
+      };
+      hwMediaRecorder.onstop = async () => {
+        stopVoiceStream();
+        try {
+          const blobType = (hwMediaRecorder && hwMediaRecorder.mimeType) || mimeCand || 'audio/webm';
+          const blob = new Blob(hwVoiceChunks, { type: blobType });
+          const dataUrl = await new Promise((resolve, reject) => {
+            const fr = new FileReader();
+            fr.onload = () => resolve(String(fr.result || ''));
+            fr.onerror = () => reject(new Error('FileReader error'));
+            fr.readAsDataURL(blob);
+          });
+          hwVoiceDataUrl = dataUrl;
+          hwVoiceHash = 'aud_' + blob.size + '_' + Date.now().toString(36);
+          if ($('hwVoiceAudio')) $('hwVoiceAudio').src = hwVoiceDataUrl;
+          if ($('hwVoicePreviewWrap')) $('hwVoicePreviewWrap').classList.remove('hidden');
+          if ($('hwRecStartBtn')) $('hwRecStartBtn').classList.add('hidden');
+          if ($('hwRecStopBtn')) $('hwRecStopBtn').classList.add('hidden');
+          if (typeof updateSubmitBtn === 'function') updateSubmitBtn();
+        } catch (err) {
+          console.warn('[Att] Voice encode error:', err);
+          alert('⚠️ خطا در آماده‌سازی فایل صوتی؛ دوباره ضبط کنید.');
+        }
+      };
+
+      hwMediaRecorder.start(1000);
+      $('hwRecStartBtn').classList.add('hidden');
+      $('hwRecStopBtn').classList.remove('hidden');
+      updateHwVoiceUI();
+      hwVoiceTick = setInterval(() => {
+        hwVoiceElapsed += 1;
+        updateHwVoiceUI();
+        if (hwVoiceElapsed >= hwVoiceMaxSec) {
+          if (hwMediaRecorder && hwMediaRecorder.state === 'recording') hwMediaRecorder.stop();
+        }
+      }, 1000);
+    } catch (err) {
+      stopVoiceStream();
+      console.warn('[Att] Mic permission/recording error:', err);
+      alert('⚠️ دسترسی میکروفون داده نشد؛ برای ضبط ویس، اجازه میکروفون را در مرورگر تایید کنید.');
+    }
+  };
+
+  if ($('hwRecStopBtn')) $('hwRecStopBtn').onclick = function() {
+    if (hwMediaRecorder && hwMediaRecorder.state === 'recording') {
+      hwMediaRecorder.stop();
+    }
+  };
+
   let _hwSubmitting = false;
   $('submitHwBtn').onclick = async function() {
     if (_hwSubmitting) return;
+    if (hwMediaRecorder && hwMediaRecorder.state === 'recording') {
+      alert('ابتدا دکمه «توقف ضبط» را بزنید تا ویس آماده شود.');
+      return;
+    }
     const stu = getValidatedStudent();
     if (!stu) return;
-    if (!hwPhotos.length) { alert('لطفاً حداقل یک عکس از تکلیف خود انتخاب کنید.'); return; }
+    if (!hwPhotos.length && !hwVoiceDataUrl) {
+      alert(hwModeParam === 'voice' ? 'لطفاً ابتدا ویس تکلیف خود را ضبط کنید.' : 'لطفاً حداقل یک عکس یا ویس تکلیف آماده کنید.');
+      return;
+    }
     _hwSubmitting = true;
     const btn = $('submitHwBtn');
     btn.disabled = true;
@@ -1370,7 +1503,7 @@
         body: JSON.stringify([{
           class_code: classCode, hw_id: hwId, hw_title: formConfig.hw_title || 'تکلیف جلسه مجازی',
           date_iso: todayIso, student_id: stu.id, student_name: stu.name, submitted_time: nowTime,
-          photos: hwPhotos.map(p => p.dataUrl), photo_hashes: hwPhotos.map(p => p.hash),
+          photos: [...hwPhotos.map(p => p.dataUrl), ...(hwVoiceDataUrl ? [hwVoiceDataUrl] : [])], photo_hashes: [...hwPhotos.map(p => p.hash), ...(hwVoiceHash ? [hwVoiceHash] : [])],
           status: 'pending', tracking_code: trackingCode, device_id: deviceId
         }])
       });
@@ -1379,7 +1512,7 @@
       try { localStorage.setItem(hwKey, JSON.stringify({ name: stu.name, hwTitle: formConfig.hw_title || 'تکلیف جلسه مجازی', count: hwPhotos.length, time: nowTime, trackingCode })); } catch (_) {}
       showReceipt(
         'تکلیف شما با موفقیت ارسال شد',
-        `👤 <b>${escHtml(stu.name)}</b><br>📚 تکلیف: <b>${escHtml(formConfig.hw_title || 'تکلیف مجازی')}</b><br>📸 تعداد صفحات: <b>${toFa(hwPhotos.length)} صفحه</b><br>🕒 ساعت ارسال: <b>${toFa(nowTime)}</b>`,
+        `👤 <b>${escHtml(stu.name)}</b><br>📚 تکلیف: <b>${escHtml(formConfig.hw_title || 'تکلیف مجازی')}</b><br>${hwPhotos.length ? `📸 تعداد صفحات: <b>${toFa(hwPhotos.length)} صفحه</b><br>` : ''}${hwVoiceDataUrl ? `🎙️ ویس تکلیف: <b>ضبط و ارسال شد (${fmtSecFa(hwVoiceElapsed)})</b><br>` : ''}🕒 ساعت ارسال: <b>${toFa(nowTime)}</b>`,
         trackingCode, '', hwKey
       );
     } catch (err) {
@@ -1457,7 +1590,7 @@
   };
 
 
-// ==================== v12.9.0: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
+// ==================== v12.9.1: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
   let repSelectedStudent = null;
 
   function isRepDeviceLockEnabled() {

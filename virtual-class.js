@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v12.9.0 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v12.9.1 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v12.9.0: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v12.9.1: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -41,6 +41,14 @@
     const s = String(raw || '').trim();
     if (/^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return esc(s);
     if (/^https:\/\//i.test(s)) return esc(s);
+    return '';
+  }
+  function isAudioDataUrl(raw) {
+    return /^data:audio\//i.test(String(raw || '').trim());
+  }
+  function safeAudioSrc(raw) {
+    const s = String(raw || '').trim();
+    if (/^data:audio\/(?:webm|mp4|ogg|mpeg|aac|wav|x-m4a)(?:;[^;,]+)*;base64,[A-Za-z0-9+/=\s]+$/i.test(s)) return esc(s);
     return '';
   }
   function normName(s) {
@@ -288,6 +296,8 @@
     if (!Number(va.hw.rewardScore)) va.hw.rewardScore = 20;
     if (typeof va.hw.presentOnly !== 'boolean') va.hw.presentOnly = false;
     if (!Number(va.hw.practicalTickTarget)) va.hw.practicalTickTarget = 5;
+    if (!['photo', 'voice', 'both'].includes(va.hw.allowMode)) va.hw.allowMode = 'photo';
+    if (!Number(va.hw.voiceMaxMin) || va.hw.voiceMaxMin < 1 || va.hw.voiceMaxMin > 10) va.hw.voiceMaxMin = 10;
     return va;
   }
 
@@ -623,6 +633,10 @@
       const base = new URL('./att.html', window.location.href);
       base.searchParams.set('c', va.classCode);
       base.searchParams.set('m', modeShort);
+      if (modeShort === 'hw' && va.hw?.allowMode && va.hw.allowMode !== 'photo') {
+        base.searchParams.set('hm', va.hw.allowMode);
+        base.searchParams.set('vm', String(Math.max(1, Math.min(10, Number(va.hw.voiceMaxMin) || 10))));
+      }
       return base.toString();
     },
 
@@ -1366,7 +1380,7 @@
         if (typeof toast === 'function') toast(`✅ نوع پاداش تکلیف تغییر کرد (${val === 'grade' ? 'نمره مستقیم جلسه' : 'مثبت تکلیف مجازی'}).`);
       }
       persistPhoneSafe();
-      if (key === 'rewardType') this.renderModal(true);
+      if (key === 'rewardType' || key === 'allowMode' || key === 'voiceMaxMin') this.renderModal(true);
       await this.publishConfigToSupabase(s, c, true);
     },
 
@@ -1527,7 +1541,7 @@
         <div style="border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:7px;background:var(--card)">
           <b style="font-size:12.5px;display:block;margin-bottom:6px">${toFa(si + 1)}. ${esc(sub.studentName)} <span style="font-size:10.5px;color:var(--muted)">(${toFa(sub.submittedTime || '—')})</span></b>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            ${(sub.photos || []).map((src, pi) => `<img src="${safeImgSrc(src)}" loading="lazy" decoding="async" onclick="V1050VirtualAttendance.openArchivePhoto(${si}, ${pi})" style="width:58px;height:58px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);cursor:pointer">`).join('')}
+            ${(sub.photos || []).map((src, pi) => isAudioDataUrl(src) ? `<audio controls preload="none" src="${safeAudioSrc(src)}" style="width:100%;max-width:250px;height:36px"></audio>` : `<img src="${safeImgSrc(src)}" loading="lazy" decoding="async" onclick="V1050VirtualAttendance.openArchivePhoto(${si}, ${pi})" style="width:58px;height:58px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);cursor:pointer">`).join('')}
           </div>
         </div>
       `).join('');
@@ -1766,10 +1780,12 @@
       const va = ensureClassVirtualAtt(c);
       const fullTitle = formatFullClassTitleV1090(s, c);
       const prefix = modeShort === 'hw'
-        ? `📸 لینک ثابت ارسال تکلیف (${va.hw.title || 'تکلیف مجازی'})`
+        ? `${va.hw.allowMode === 'voice' ? '🎙️' : '📸'} لینک ثابت ارسال تکلیف (${va.hw.title || 'تکلیف مجازی'})`
         : modeShort === 'reg'
           ? '🎓 لینک ثابت ثبت‌نام آنلاین'
-          : '✋ لینک ثابت حضور و غیاب آنلاین';
+          : modeShort === 'rep'
+            ? '📊 لینک ثابت گزارش تصویری و کارنامه دانش‌آموز'
+            : '✋ لینک ثابت حضور و غیاب آنلاین';
       const msg = `${prefix}\n🏫 ${fullTitle} (${s.name}):\n${link}`;
       navigator.clipboard?.writeText(msg);
       if (typeof toast === 'function') toast(`📋 ${prefix} کپی شد!`);
@@ -2176,7 +2192,7 @@
             : sub.status === 'rejected'
               ? '<span style="background:#FEE2E2;color:#B91C1C;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800">❌ رد شده</span>'
               : '<span class="v1050-time-late">⏳ در انتظار تأیید</span>';
-          const thumbs = photos.map((src, pi) => `<img src="${safeImgSrc(src)}" loading="lazy" decoding="async" onclick="V1050VirtualAttendance.openPhotoLightbox('${esc(sub.id)}', ${pi})" style="width:54px;height:54px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);cursor:pointer">`).join('');
+          const thumbs = photos.map((src, pi) => isAudioDataUrl(src) ? `<audio controls preload="none" src="${safeAudioSrc(src)}" style="width:100%;max-width:240px;height:36px"></audio>` : `<img src="${safeImgSrc(src)}" loading="lazy" decoding="async" onclick="V1050VirtualAttendance.openPhotoLightbox('${esc(sub.id)}', ${pi})" style="width:54px;height:54px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);cursor:pointer">`).join('');
           return `
             <div style="border:1px solid var(--border);border-radius:11px;padding:8px 10px;margin-bottom:7px;background:var(--card)">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
@@ -2233,6 +2249,23 @@
           <div class="v1050-box">
             <div style="display:grid;gap:7px">
               <div><label style="font-size:11px;font-weight:800">عنوان تکلیف:</label><input id="v1060HwTitleInp" type="text" value="${esc(va.hw.title || '')}" placeholder="مثلاً: تمرین درس ۴" onchange="V1050VirtualAttendance.updateHwField('title', this.value.trim())"></div>
+              <div style="display:grid;grid-template-columns:${va.hw.allowMode === 'photo' ? '1fr' : '1.35fr 1fr'};gap:7px">
+                <div>
+                  <label style="font-size:10.5px;font-weight:800">نوع پاسخ دانش‌آموز:</label>
+                  <select onchange="V1050VirtualAttendance.updateHwField('allowMode', this.value)">
+                    <option value="photo" ${va.hw.allowMode === 'photo' ? 'selected' : ''}>📸 فقط عکس تکلیف</option>
+                    <option value="voice" ${va.hw.allowMode === 'voice' ? 'selected' : ''}>🎙️ فقط ویس (ضبط زنده بدون انتخاب فایل)</option>
+                    <option value="both" ${va.hw.allowMode === 'both' ? 'selected' : ''}>📸🎙️ عکس + ویس ضبط زنده</option>
+                  </select>
+                </div>
+                ${va.hw.allowMode !== 'photo' ? `
+                <div>
+                  <label style="font-size:10.5px;font-weight:800">سقف زمان ویس:</label>
+                  <select onchange="V1050VirtualAttendance.updateHwField('voiceMaxMin', Number(this.value))">
+                    ${[1, 2, 3, 5, 10].map(m => `<option value="${m}" ${(va.hw.voiceMaxMin || 10) === m ? 'selected' : ''}>تا ${toFa(m)} دقیقه</option>`).join('')}
+                  </select>
+                </div>` : ''}
+              </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
                 <div>
                   <label style="font-size:10.5px;font-weight:800">حداکثر عکس:</label>
@@ -2442,7 +2475,7 @@
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v12.9.0: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v12.9.1: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -2501,7 +2534,7 @@
 
 
 /* === Module: v1100FrozenTermsEngine === */
-/* ==================== v12.9.0: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v12.9.1: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -2850,7 +2883,7 @@
   window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
   window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
 
-  // v12.9.0: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
+  // v12.9.1: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
   if (typeof window.savePersistent === 'function' && !window.__v1230AutoReportSyncHooked) {
     window.__v1230AutoReportSyncHooked = true;
     const _origSavePersV1230 = window.savePersistent;
@@ -2867,7 +2900,7 @@
   }
 
 
-  // ==================== v12.9.0: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  // ==================== v12.9.1: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
   window.buildRealClassGradingGuideV1150 = function(cls) {
     const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)
