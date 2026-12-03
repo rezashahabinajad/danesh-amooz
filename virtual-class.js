@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.25 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.26 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v13.0.25: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v13.0.26: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -878,6 +878,88 @@
           }
         }
 
+        // v13.0.26: تفکیک دقیق امتحانات مجازی (آنلاین) از حضوری و افزودن جزئیات کامل آزمون‌های آنلاین به کارنامه
+        const normTxtCmp = (x) => String(x ?? '').normalize('NFKC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim().toLowerCase();
+        const stFullNorm = normTxtCmp(formatLastFirstNameV1090(st));
+        const stAltNorm = normTxtCmp(`${st.name || ''} ${st.lastName || ''}`);
+        const taggedGrades = gradesList.slice(-20).map(g => {
+          const matchedRaw = Array.isArray(st.grades) ? st.grades.find(rg => rg && String(rg.title || '').trim() === String(g.t || '').trim()) : null;
+          const isVirt = Boolean(g.isVirtual || g.onlineExamId || (matchedRaw && matchedRaw.onlineExamId) || /آنلاین|مجازی/.test(String(g.t || '')));
+          return { ...g, isVirtual: isVirt };
+        });
+
+        const studentOnlineExams = [];
+        const oeData = va.onlineExam || {};
+        const oeQs = Array.isArray(oeData.questions) ? oeData.questions : [];
+        const oeSubs = Array.isArray(oeData.submissions) ? oeData.submissions : [];
+        const matchedSubs = oeSubs.filter(sub => {
+          if (!sub) return false;
+          if (sub.student_id && String(sub.student_id) === sidStr) return true;
+          const sn = normTxtCmp(sub.student_name);
+          return sn && (sn === stFullNorm || sn === stAltNorm);
+        });
+        matchedSubs.forEach(sub => {
+          const subAns = sub.answers || {};
+          const subMan = sub.manual_scores || {};
+          const hasManQ = oeQs.some(q => !['mcq', 'multi', 'tf', 'dropdown'].includes(q.type)) || oeData.gradingMode === 'manual';
+          const isFinalized = !hasManQ || sub.status === 'graded';
+          const items = oeQs.map(q => {
+            const given = subAns[q.id];
+            const isObj = ['mcq', 'multi', 'tf', 'dropdown'].includes(q.type);
+            const isEmpty = given === undefined || given === null || given === '' || (Array.isArray(given) && !given.length);
+            let stCode = 'manual';
+            let earned = subMan[q.id] !== undefined ? Number(subMan[q.id]) : null;
+            if (isObj && oeData.gradingMode !== 'manual') {
+              if (isEmpty) { stCode = 'blank'; earned = 0; }
+              else {
+                let ok = false;
+                if (q.type === 'multi') {
+                  const expSet = new Set((q.answers && q.answers.length ? q.answers : String(q.answer || '').split(',')).map(normTxtCmp).filter(Boolean));
+                  const gotSet = new Set((Array.isArray(given) ? given : String(given).split(',')).map(normTxtCmp).filter(Boolean));
+                  ok = expSet.size > 0 && expSet.size === gotSet.size && [...expSet].every(x => gotSet.has(x));
+                } else if (q.type === 'tf') {
+                  const nb = v => { const x = normTxtCmp(v); return ['true','درست','صحیح','بله','1'].includes(x) ? 'true' : (['false','نادرست','غلط','خیر','0'].includes(x) ? 'false' : x); };
+                  ok = !!q.answer && nb(given) === nb(q.answer);
+                } else {
+                  ok = !!q.answer && normTxtCmp(given) === normTxtCmp(q.answer);
+                }
+                stCode = ok ? 'correct' : 'wrong';
+                earned = ok ? (Number(q.score) || 0) : 0;
+              }
+            } else if (isEmpty) {
+              stCode = 'blank';
+              earned = earned ?? 0;
+            }
+            const givenStr = (typeof given === 'string' && given.startsWith('data:'))
+              ? (given.startsWith('data:audio/') ? '🎙️ پاسخ صوتی' : '🖼️ پاسخ تصویری/تخته')
+              : (Array.isArray(given) ? given.join(' ، ') : String(given ?? '').trim());
+            const keyStr = q.type === 'tf'
+              ? (String(q.answer).toLowerCase() === 'false' ? 'نادرست (غلط)' : (q.answer ? 'درست (صحیح)' : ''))
+              : (q.type === 'multi' && q.answers?.length ? q.answers.join(' ، ') : String(q.answer || ''));
+            return {
+              q: String(q.text || '').slice(0, 220),
+              given: givenStr.slice(0, 220),
+              key: keyStr.slice(0, 220),
+              st: stCode,
+              sc: earned,
+              max: Number(q.score) || 0
+            };
+          });
+          studentOnlineExams.push({
+            examId: sub.exam_id || oeData.examId || '',
+            title: oeData.title || 'آزمون آنلاین',
+            date: safeFmtDate(sub.submitted_at || sub.created_at || ''),
+            status: isFinalized ? 'graded' : 'pending_manual',
+            finalScore: Number(sub.final_score ?? sub.auto_score ?? 0),
+            maxScore: Number(sub.max_score || 20),
+            correct: Number(sub.correct_count || 0),
+            wrong: Number(sub.wrong_count || 0),
+            blank: Number(sub.blank_count || 0),
+            showDetails: oeData.resultVisibility !== 'none',
+            items
+          });
+        });
+
         studentsMap[sidStr] = {
           n: formatLastFirstNameV1090(st),
           finalScore,
@@ -894,7 +976,8 @@
           pracItems: pracItems.slice(-10),
           att: { p: pCnt, a: aCnt, l: lCnt, total: attTotal, rate: attRate, absentDates: absentDates.slice(-10), lateDates: lateDates.slice(-8) },
           beh: { pos: posArr.length, neg: negArr.length, delta: behDelta, posSum: behPosSum, negSum: behNegSum, noNegBonus: behNoNegBonus, netCnt: behNetCnt, items: behItems },
-          grades: gradesList.slice(-20)
+          grades: taggedGrades,
+          onlineExams: studentOnlineExams
         };
       });
 
@@ -3348,9 +3431,52 @@ ${JSON.stringify(payloadQs)}`;
       const qs = oe.questions || [];
       const ans = sub.answers || {};
       const mScores = sub.manual_scores || {};
+      const normCmp = (x) => String(x ?? '').normalize('NFKC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim().toLowerCase();
       const hdr = typeof formHeader === 'function' ? formHeader(`📝 پاسخنامه: ${sub.student_name}`) : `<h3>${esc(sub.student_name)}</h3>`;
+
+      let cntCorrect = 0, cntWrong = 0, cntBlank = 0, cntManual = 0;
       const qRows = qs.map((q, i) => {
         const given = ans[q.id];
+        const isObj = ['mcq', 'multi', 'tf', 'dropdown'].includes(q.type);
+        const isEmpty = given === undefined || given === null || given === '' || (Array.isArray(given) && !given.length);
+        const isManual = !isObj || oe.gradingMode === 'manual';
+
+        let stKey = 'manual';
+        let badgeHtml = '<span class="dam-sub-badge manual">📝 تشریحی</span>';
+        if (!isManual) {
+          if (isEmpty) {
+            stKey = 'blank';
+            cntBlank++;
+            badgeHtml = '<span class="dam-sub-badge blank">⬜ بی‌پاسخ</span>';
+          } else {
+            let ok = false;
+            if (q.type === 'multi') {
+              const expSet = new Set((q.answers && q.answers.length ? q.answers : String(q.answer || '').split(',')).map(normCmp).filter(Boolean));
+              const gotSet = new Set((Array.isArray(given) ? given : String(given).split(',')).map(normCmp).filter(Boolean));
+              ok = expSet.size > 0 && expSet.size === gotSet.size && [...expSet].every(x => gotSet.has(x));
+            } else if (q.type === 'tf') {
+              const nb = v => { const x = normCmp(v); return ['true','درست','صحیح','بله','1'].includes(x) ? 'true' : (['false','نادرست','غلط','خیر','0'].includes(x) ? 'false' : x); };
+              ok = !!q.answer && nb(given) === nb(q.answer);
+            } else {
+              ok = !!q.answer && normCmp(given) === normCmp(q.answer);
+            }
+            if (ok) {
+              stKey = 'correct';
+              cntCorrect++;
+              badgeHtml = `<span class="dam-sub-badge correct">✅ صحیح (+${toFa(q.score)})</span>`;
+            } else {
+              stKey = 'wrong';
+              cntWrong++;
+              badgeHtml = '<span class="dam-sub-badge wrong">❌ غلط (۰)</span>';
+            }
+          }
+        } else {
+          cntManual++;
+          if (mScores[q.id] !== undefined) {
+            badgeHtml = `<span class="dam-sub-badge correct">✅ نمره: ${toFa(mScores[q.id])} از ${toFa(q.score)}</span>`;
+          }
+        }
+
         let ansHtml = '<span style="color:var(--muted)">بی‌پاسخ</span>';
         if (typeof given === 'string' && given.startsWith('data:image/')) {
           const safeSrc = safeImgSrc(given);
@@ -3361,22 +3487,36 @@ ${JSON.stringify(payloadQs)}`;
         } else if (Array.isArray(given)) {
           ansHtml = `<b>${esc(given.join(' ، '))}</b>`;
         } else if (given !== undefined && given !== null && String(given).trim() !== '') {
-          ansHtml = `<div style="white-space:pre-wrap;font-weight:700">${esc(String(given))}</div>`;
+          const dispVal = q.type === 'tf'
+            ? (normCmp(given) === 'false' ? 'نادرست (غلط)' : (normCmp(given) === 'true' ? 'درست (صحیح)' : String(given)))
+            : String(given);
+          ansHtml = `<div class="dam-sub-ans ${stKey}">${esc(dispVal)}</div>`;
         }
-        const isManual = !['mcq', 'multi', 'tf', 'short', 'dropdown'].includes(q.type) || oe.gradingMode === 'manual';
+
+        const keyDisp = q.type === 'tf'
+          ? (String(q.answer).toLowerCase() === 'false' ? 'نادرست (غلط)' : (q.answer ? 'درست (صحیح)' : ''))
+          : (q.type === 'multi' && q.answers?.length ? q.answers.join(' ، ') : (q.answer || ''));
         const curManual = mScores[q.id] !== undefined ? mScores[q.id] : '';
+
         return `
-          <div style="border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:8px">
-            <div style="display:flex;justify-content:space-between;gap:6px;font-size:11.5px;font-weight:900;margin-bottom:4px">
-              <span>${toFa(i + 1)}. ${esc(q.text)}</span>
-              <span class="chip">${toFa(q.score)} نمره</span>
+          <div class="dam-sub-qcard st-${stKey}" data-sub-st="${stKey}">
+            <div class="dam-sub-qhead">
+              <div class="dam-sub-qtitle"><b>${toFa(i + 1)}.</b> ${esc(q.text)}</div>
+              <div class="dam-sub-qmeta">
+                ${badgeHtml}
+                <span class="chip" style="font-size:10px">${toFa(q.score)} نمره</span>
+              </div>
             </div>
-            <div style="font-size:12px;margin-bottom:4px">${ansHtml}</div>
-            ${q.answer ? `<div style="font-size:11px;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:4px 8px;margin-top:4px">🔑 <b>کلید رسمی:</b> ${esc(q.answer)}</div>` : ''}
-            ${isManual ? `<div style="display:flex;align-items:center;gap:6px;margin-top:6px"><label style="font-size:11px;font-weight:800">نمره (قابل ویرایش از ${toFa(q.score)}):</label><input type="number" class="oeManualInp" data-qid="${esc(q.id)}" step="0.25" min="0" max="${esc(q.score)}" value="${esc(curManual)}" style="width:90px"></div>` : ''}
+            <div class="dam-sub-ans-wrap">
+              <span class="dam-sub-ans-lbl">پاسخ دانش‌آموز:</span>
+              ${ansHtml}
+            </div>
+            ${keyDisp ? `<div class="dam-sub-key">🔑 <b>کلید رسمی:</b> ${esc(keyDisp)}</div>` : ''}
+            ${isManual ? `<div style="display:flex;align-items:center;gap:6px;margin-top:7px"><label style="font-size:11px;font-weight:800">نمره (قابل ویرایش از ${toFa(q.score)}):</label><input type="number" class="oeManualInp" data-qid="${esc(q.id)}" step="0.25" min="0" max="${esc(q.score)}" value="${esc(curManual)}" style="width:90px"></div>` : ''}
           </div>
         `;
       }).join('');
+
       const meta = (ans && typeof ans.__studentMeta === 'object' && ans.__studentMeta) ? ans.__studentMeta : {};
       const metaChips = [
         meta.fatherName ? `نام پدر: ${esc(meta.fatherName)}` : '',
@@ -3387,15 +3527,23 @@ ${JSON.stringify(payloadQs)}`;
       ].filter(Boolean);
       const hasManualQ = qs.some(q => !['mcq', 'multi', 'tf', 'dropdown'].includes(q.type) || oe.gradingMode === 'manual');
       const entryImg = sub.entry_photo ? safeImgSrc(sub.entry_photo) : '';
+
       openModal(hdr + `
         <div class="v1050-box">
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:11.5px">
             <span class="chip">نمره کل: <b>${toFa(sub.final_score ?? sub.auto_score ?? 0)}</b> از ${toFa(sub.max_score || 20)}</span>
-            <span class="chip">✅ ${toFa(sub.correct_count || 0)} | ❌ ${toFa(sub.wrong_count || 0)} | ⬜ ${toFa(sub.blank_count || 0)}</span>
+            <span class="chip">✅ ${toFa(cntCorrect)} | ❌ ${toFa(cntWrong)} | ⬜ ${toFa(cntBlank)}</span>
             <span class="chip">🚪 خروج از تب: ${toFa(sub.tab_switches || 0)}</span>
           </div>
           ${metaChips.length ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;font-size:11px;padding:7px 9px;border-radius:10px;background:var(--soft-bg,rgba(0,0,0,0.03));border:1px solid var(--border)">${metaChips.map(x => `<span class="chip" style="font-size:10.5px">${x}</span>`).join('')}</div>` : ''}
           ${entryImg ? `<div style="margin-bottom:8px;text-align:center"><img src="${entryImg}" style="width:88px;height:88px;object-fit:cover;border-radius:12px;border:2px solid var(--primary)"></div>` : ''}
+          <div class="dam-sub-filters">
+            <button type="button" class="dam-sub-fbtn active" onclick="V1050VirtualAttendance.filterSubmissionQuestions('all', this)">همه (${toFa(qs.length)})</button>
+            <button type="button" class="dam-sub-fbtn wrong" onclick="V1050VirtualAttendance.filterSubmissionQuestions('wrong', this)">❌ فقط غلط‌ها (${toFa(cntWrong)})</button>
+            <button type="button" class="dam-sub-fbtn correct" onclick="V1050VirtualAttendance.filterSubmissionQuestions('correct', this)">✅ صحیح‌ها (${toFa(cntCorrect)})</button>
+            ${cntBlank > 0 ? `<button type="button" class="dam-sub-fbtn" onclick="V1050VirtualAttendance.filterSubmissionQuestions('blank', this)">⬜ نزده (${toFa(cntBlank)})</button>` : ''}
+            ${cntManual > 0 ? `<button type="button" class="dam-sub-fbtn" onclick="V1050VirtualAttendance.filterSubmissionQuestions('manual', this)">📝 تشریحی (${toFa(cntManual)})</button>` : ''}
+          </div>
           ${hasManualQ ? `<div style="margin-bottom:8px"><button type="button" id="oeAiGradeBtn" class="btn soft btn-sm" style="width:100%;justify-content:center;font-weight:800" onclick="V1050VirtualAttendance.aiGradeSubmissionEssays(${subIdx})">🤖 پیشنهاد نمره سؤالات تشریحی با هوش مصنوعی</button></div>` : ''}
           <div id="oeSubQList" style="max-height:48vh;overflow-y:auto">${qRows}</div>
           <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
@@ -3407,6 +3555,17 @@ ${JSON.stringify(payloadQs)}`;
           </div>
         </div>
       `);
+    },
+
+    filterSubmissionQuestions(mode, btnEl) {
+      if (btnEl && btnEl.parentElement) {
+        btnEl.parentElement.querySelectorAll('.dam-sub-fbtn').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+      }
+      document.querySelectorAll('#oeSubQList .dam-sub-qcard').forEach(card => {
+        const st = card.dataset.subSt || '';
+        card.style.display = (mode === 'all' || st === mode) ? '' : 'none';
+      });
     },
 
     async aiGradeSubmissionEssays(subIdx) {
@@ -3553,7 +3712,8 @@ ${JSON.stringify(items)}`;
           gradedCount++;
         }
         persistPhoneSafe();
-        if (typeof toast === 'function') toast(gradedCount ? `🤖 ${toFa(gradedCount)} برگه با هوش مصنوعی تصحیح شد — برای ویرایش آنلاین هر نمره، «بررسی» را بزنید.` : '⚠️ برگه‌ای برای تصحیح هوشمند یافت نشد.');
+        if (gradedCount > 0 && typeof this.scheduleAutoReportSync === 'function') this.scheduleAutoReportSync();
+        if (typeof toast === 'function') toast(gradedCount ? `🤖 ${toFa(gradedCount)} برگه با هوش مصنوعی تصحیح و کارنامه آنلاین آپدیت شد.` : '⚠️ برگه‌ای برای تصحیح هوشمند یافت نشد.');
         this.renderModal(true);
       } catch (err) {
         if (typeof toast === 'function') toast(`⚠️ خطا در تصحیح گروهی: ${err?.message || 'اتصال ناموفق'}`);
@@ -3681,7 +3841,8 @@ ${JSON.stringify(items)}`;
       });
       persistPhoneSafe();
       if (typeof save === 'function') save();
-      if (typeof toast === 'function') toast(`✅ نمره ${toFa(applied)} دانش‌آموز با عنوان «${title}» در دفتر کلاس ثبت شد!`);
+      if (typeof this.scheduleAutoReportSync === 'function') this.scheduleAutoReportSync();
+      if (typeof toast === 'function') toast(`✅ نمره ${toFa(applied)} دانش‌آموز با عنوان «${title}» در دفتر کلاس ثبت و کارنامه آنلاین به‌روزرسانی شد!`);
     },
 
     renderOnlineExamTabBody(s, c, va) {
@@ -4433,7 +4594,7 @@ ${JSON.stringify(items)}`;
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v13.0.25: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v13.0.26: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -4492,7 +4653,7 @@ ${JSON.stringify(items)}`;
 
 
 /* === Module: v1100FrozenTermsEngine === */
-/* ==================== v13.0.25: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v13.0.26: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -4841,7 +5002,7 @@ ${JSON.stringify(items)}`;
   window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
   window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
 
-  // v13.0.25: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
+  // v13.0.26: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
   if (typeof window.savePersistent === 'function' && !window.__v1230AutoReportSyncHooked) {
     window.__v1230AutoReportSyncHooked = true;
     const _origSavePersV1230 = window.savePersistent;
@@ -4858,7 +5019,7 @@ ${JSON.stringify(items)}`;
   }
 
 
-  // ==================== v13.0.25: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  // ==================== v13.0.26: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
   window.buildRealClassGradingGuideV1150 = function(cls) {
     const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)
@@ -5013,7 +5174,7 @@ ${JSON.stringify(items)}`;
 })();
 
 
-/* v13.0.25 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
+/* v13.0.26 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
 window.DamClassPicker = (function () {
   const RECENT_KEY = 'dam_recent_classes_v1312';
   let _state = null;
