@@ -1,5 +1,5 @@
-const APP_VERSION = '13.0.9';
-const CACHE_NAME = 'danesh-amooz-man-v13.0.9-orange';
+const APP_VERSION = '13.0.11';
+const CACHE_NAME = 'danesh-amooz-man-v13.0.11-orange';
 const ASSETS = [
   './',
   './index.html',
@@ -76,7 +76,7 @@ self.addEventListener('activate', event => {
       let cleanedKeys = [];
       if (health.ok) {
         const keys = await caches.keys();
-        const oldKeys = keys.filter(key => key !== CACHE_NAME);
+        const oldKeys = keys.filter(key => key !== CACHE_NAME && key !== 'dam-pdfjs-runtime-v1');
         await Promise.all(oldKeys.map(key => caches.delete(key)));
         cleanedKeys = oldKeys;
       }
@@ -187,6 +187,19 @@ self.addEventListener('message', event => {
 
 // ۴. پاسخ‌دهی آفلاین/آنلاین استاندارد با تضمین ثبات نسخه فعال و عدم تحویل فایل خراب
 self.addEventListener('fetch', event => {
+  // v13.0.11: کش دائمی pdf.min.js و pdf.worker.min.js تا صفحات کتاب همیشه تصویری و بدون وابستگی به اینترنت نمایش داده شوند
+  if (/pdf(?:\.worker)?\.min\.js/i.test(event.request.url)) {
+    event.respondWith(
+      caches.open('dam-pdfjs-runtime-v1').then(async (pdfCache) => {
+        const hit = await pdfCache.match(event.request);
+        if (hit) return hit;
+        const netRes = await fetch(event.request);
+        if (netRes && netRes.ok) pdfCache.put(event.request, netRes.clone()).catch(() => {});
+        return netRes;
+      })
+    );
+    return;
+  }
   if (event.request.url.includes('v_check=')) { event.respondWith(fetch(event.request, { cache: 'no-store' })); return; }
   if (event.request.method !== 'GET') return;
 

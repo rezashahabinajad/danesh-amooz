@@ -12,10 +12,10 @@
 
 let cachedG = 'gemini-2.5-flash';
 let cachedQT = 'llama-3.3-70b-versatile';
-let cachedOR = 'google/gemini-2.0-flash-exp:free';
 let cfVisionAgreed = false;
 let groqRegionBlockedUntil = 0;
 const keyCooldowns = {};
+let geminiRrCursor = 0;
 const ipRateBuckets = new Map();
 const MAX_REQ_PER_MIN = 60;
 const MAX_PROMPT_CHARS = 60000;
@@ -228,7 +228,6 @@ export default {
 
     const gKeys = collectEnvKeys(env, 'GEMINI_API_KEY');
     const qKeys = collectEnvKeys(env, 'GROQ_API_KEY');
-    const oKeys = collectEnvKeys(env, 'OPENROUTER_API_KEY');
     const hasCfAi = Boolean(env?.AI && typeof env.AI.run === 'function');
     const now = Date.now();
 
@@ -236,8 +235,9 @@ export default {
       return jsonResp({
         ok: true,
         service: 'danesh-ai-proxy',
-        version: '13.0.9',
-        status: (gKeys.length || qKeys.length || oKeys.length || hasCfAi) ? 'ready' : 'unconfigured'
+        version: '13.0.11',
+        status: (gKeys.length || qKeys.length || hasCfAi) ? 'ready' : 'unconfigured',
+        geminiKeys: gKeys.length
       }, 200);
     }
     if (request.method !== 'POST') {
@@ -321,7 +321,7 @@ export default {
       const errs = [];
 
       // 1. Primary: Gemini Pool
-      const gStart = gKeys.length ? Math.floor(Math.random() * gKeys.length) : 0;
+      const gStart = gKeys.length ? (geminiRrCursor++ % gKeys.length) : 0;
       for (let i = 0; i < gKeys.length && timeLeft() > 10000; i++) {
         const item = gKeys[(gStart + i) % gKeys.length];
         if (keyCooldowns[item.name] && keyCooldowns[item.name] > Date.now()) {
@@ -339,7 +339,7 @@ export default {
           const callG = (m, tMs, forceJson = wantJson, disableThinking = true) => {
             const gCfg = { temperature: temp, maxOutputTokens: reqMaxTokens };
             if (forceJson) gCfg.responseMimeType = 'application/json';
-            // v13.0.9: غیرفعال‌سازی تفکر پنهان در مدل‌های gemini-2.5 برای سرعت ۳ تا ۵ برابر بیشتر و جلوگیری از کم آمدن سؤالات
+            // v13.0.11: غیرفعال‌سازی تفکر پنهان در مدل‌های gemini-2.5 برای سرعت ۳ تا ۵ برابر بیشتر و جلوگیری از کم آمدن سؤالات
             if (disableThinking && /^gemini-2\.5/i.test(String(m || ''))) {
               gCfg.thinkingConfig = { thinkingBudget: 0 };
             }
@@ -376,9 +376,19 @@ export default {
             }
           }
 
-          if (r.status === 429) keyCooldowns[item.name] = Date.now() + 60000;
-          else if (r.status === 503) keyCooldowns[item.name] = Date.now() + 45000;
-          else if (r.status === 401) keyCooldowns[item.name] = Date.now() + 1800000;
+          if (r.status === 429) {
+            const errMsg = String(d?.error?.message || d?.error?.status || '');
+            const isDailyQuota = /per\s*day|PerDay|GenerateRequestsPerDay|daily/i.test(errMsg);
+            const retryHdr = Number(r.headers.get('Retry-After'));
+            const coolMs = isDailyQuota
+              ? 6 * 3600 * 1000
+              : (Number.isFinite(retryHdr) && retryHdr > 0 ? Math.min(180, Math.max(15, retryHdr)) * 1000 : 65000);
+            keyCooldowns[item.name] = Date.now() + coolMs;
+          } else if (r.status === 503) {
+            keyCooldowns[item.name] = Date.now() + 45000;
+          } else if (r.status === 401) {
+            keyCooldowns[item.name] = Date.now() + 1800000;
+          }
 
           const txt = stripThinkTags((d?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join(''));
           if (r.ok && txt) {
@@ -390,7 +400,7 @@ export default {
         }
       }
 
-      // 2A. Fast OCR-only extraction on Cloudflare 11B Vision for the current page
+      // 2. Direct Cloudflare Workers AI Fallback (100% VPN-Free, direct Cloudflare AI without middlemen)
       let ocrExtracted = '';
       if (imgs.length && hasCfAi && timeLeft() > 10000) {
         try {
@@ -401,11 +411,23 @@ export default {
       }
 
       const solverPrompt = ocrExtracted
-        ? `${prompt}\n\n=== متن و سؤالات دقیق استخراج‌شده از تصویر همین صفحه ===\n${ocrExtracted}\n\nهشدار قطعی و غیرقابل نقض آموزشی: اگر «متن کامل همین درس (صفحات قبلی کتاب)» در پیام بالا آورده شده است، پاسخ هر سؤال را منحصراً و دقیقاً از عبارات، تیترها، شمارش‌ها و کلیدواژه‌های همان متن درس استخراج کن! هرگز از مفاهیم پایه‌های دیگر (مثل دین و زندگی دبیرستان به‌جای پیام‌های آسمان) یا دانش عمومی غیرمرتبط استفاده نکن و هرگز متن کادرهای دیگر صفحه (مثل کادر «پیشنهاد») را به‌جای جواب سؤال قبلی کپی نکن. پاسخ را حتماً در قالب JSON استاندارد خواسته‌شده و بدون علامت ستاره (**) برگردان.`
+        ? `${prompt}\n\n=== متن و سؤالات دقیق استخراج‌شده از تصویر همین صفحه ===\n${ocrExtracted}\n\nپاسخ را دقیقاً بر اساس همین متن و در قالب خواسته‌شده برگردان.`
         : prompt;
 
-      // 2B. Deep Reasoning Solver #1: Groq Pool (Qwen3 / Llama 3.3 70B)
-      if (qKeys.length && groqRegionBlockedUntil <= Date.now() && timeLeft() > 6000) {
+      if (hasCfAi && timeLeft() > 4000) {
+        try {
+          const cfRes = await runCfTextSolver(env, solverPrompt);
+          if (cfRes.text) {
+            const mdlName = ocrExtracted ? `cf-ocr+${cfRes.model}` : cfRes.model;
+            return jsonResp({ text: cfRes.text, model: mdlName, provider: 'cloudflare_ai', extractedMainText: ocrExtracted || '' }, 200);
+          }
+        } catch (cfTxtErr) {
+          errs.push(`CF_70B:${String(cfTxtErr?.message || 'err').slice(0, 40)}`);
+        }
+      }
+
+      // 3. Groq Emergency Text-Only Fallback (STRICTLY when imgs.length === 0 and Gemini + Cloudflare AI are exhausted)
+      if (!imgs.length && qKeys.length && groqRegionBlockedUntil <= Date.now() && timeLeft() > 6000) {
         const qStart = Math.floor(Math.random() * qKeys.length);
         for (let i = 0; i < qKeys.length && timeLeft() > 5000; i++) {
           const item = qKeys[(qStart + i) % qKeys.length];
@@ -421,9 +443,9 @@ export default {
                 headers: {
                   'Content-Type': 'application/json',
                   'Authorization': `Bearer ${item.key}`,
-                  'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.9'
+                  'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.11'
                 },
-                body: JSON.stringify({ model: m, messages: [{ role: 'user', content: solverPrompt }], temperature: temp })
+                body: JSON.stringify({ model: m, messages: [{ role: 'user', content: prompt }], temperature: temp })
               },
               Math.min(tMs, timeLeft() - 1000)
             );
@@ -433,7 +455,7 @@ export default {
 
             if ((r.status === 404 || r.status === 400) && timeLeft() > 6000) {
               const lr = await fetchWithTimeout('https://api.groq.com/openai/v1/models', {
-                headers: { 'Authorization': `Bearer ${item.key}`, 'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.9' }
+                headers: { 'Authorization': `Bearer ${item.key}`, 'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.11' }
               }, 4000);
               const ld = await lr.json().catch(() => ({}));
               const ids = (ld?.data || []).map(x => x.id).filter(id => id && !/whisper|tts|guard|embed/i.test(id));
@@ -455,54 +477,12 @@ export default {
 
             const txt = stripThinkTags(d?.choices?.[0]?.message?.content || '');
             if (r.ok && txt) {
-              const mdlName = ocrExtracted ? `cf-ocr+groq/${cachedQT}` : `groq/${cachedQT}`;
-              return jsonResp({ text: txt, model: mdlName, provider: 'groq', extractedMainText: ocrExtracted || '' }, 200);
+              return jsonResp({ text: txt, model: `groq/${cachedQT}`, provider: 'groq', extractedMainText: '' }, 200);
             }
             errs.push(`${item.name}:${r.status}`);
           } catch (e) {
             errs.push(`${item.name}:${e?.name === 'AbortError' ? 'timeout' : 'net'}`);
           }
-        }
-      }
-
-      // 2C. Deep Reasoning Solver #2: Cloudflare 70B Text Solver (100% VPN-Free!)
-      if (hasCfAi && timeLeft() > 4000) {
-        try {
-          const cfRes = await runCfTextSolver(env, solverPrompt);
-          if (cfRes.text) {
-            const mdlName = ocrExtracted ? `cf-ocr+${cfRes.model}` : cfRes.model;
-            return jsonResp({ text: cfRes.text, model: mdlName, provider: 'cloudflare_ai', extractedMainText: ocrExtracted || '' }, 200);
-          }
-        } catch (cfTxtErr) {
-          errs.push(`CF_70B:${String(cfTxtErr?.message || 'err').slice(0, 40)}`);
-        }
-      }
-
-      // 3. Optional OpenRouter Pool
-      for (let i = 0; i < oKeys.length && timeLeft() > 4000; i++) {
-        const item = oKeys[i];
-        if (keyCooldowns[item.name] && keyCooldowns[item.name] > Date.now()) continue;
-        try {
-          const r = await fetchWithTimeout('https://openrouter.ai/api/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${item.key}`,
-              'HTTP-Referer': 'https://rezashahabinajad.github.io',
-              'X-Title': 'DaneshAmoozMan'
-            },
-            body: JSON.stringify({ model: cachedOR, messages: [{ role: 'user', content: solverPrompt }], temperature: temp })
-          }, Math.min(8000, timeLeft() - 500));
-          const d = await r.json().catch(() => ({}));
-          if (r.status === 429) keyCooldowns[item.name] = Date.now() + 300000;
-          if (r.status === 401) keyCooldowns[item.name] = Date.now() + 1800000;
-          const txt = stripThinkTags(d?.choices?.[0]?.message?.content || '');
-          if (r.ok && txt) {
-            return jsonResp({ text: txt, model: `openrouter/${cachedOR}`, provider: 'openrouter', extractedMainText: ocrExtracted || '' }, 200);
-          }
-          errs.push(`${item.name}:${r.status}`);
-        } catch (e) {
-          errs.push(`${item.name}:net`);
         }
       }
 
