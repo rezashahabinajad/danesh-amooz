@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.16 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.20 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v13.0.16: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v13.0.20: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -2422,13 +2422,22 @@
           </div>`
         : '';
 
+      const formatClsFull = (cl) => {
+        const gr = String(cl?.grade || '').trim();
+        const nm = String(cl?.name || '').trim();
+        if (gr && nm && !nm.includes(gr)) return `${gr} ${nm}`;
+        return nm || gr || 'کلاس';
+      };
+
+      this._studioSelectedClasses = firstVal ? [firstVal] : [];
+
       const recentHtml = recentItems.length
         ? `<div class="dam-cls-recent-wrap">
             <div class="dam-cls-section-lbl">⚡ انتخاب سریع (اخیر)</div>
             <div class="dam-cls-recent-row">
               ${recentItems.map(it => `<button type="button" class="dam-cls-recent-chip ${it.val === firstVal ? 'active' : ''}" data-cls-val="${esc(it.val)}" onclick="V1050VirtualAttendance.pickStudioClass('${esc(it.val)}')">
-                <span>${esc(it.cl.name)}</span>
-                <small>${esc(it.cl.subject || it.sc.name)}</small>
+                <span>${esc(formatClsFull(it.cl))}</span>
+                <small>${esc(it.cl.subject || it.cl.lesson || it.sc.name)}</small>
               </button>`).join('')}
             </div>
           </div>`
@@ -2440,21 +2449,29 @@
         return `<div class="dam-cls-school-group" data-school-id="${esc(s.id)}">
           <div class="dam-cls-school-hdr">
             <span>🏫 ${esc(s.name)}</span>
-            <span class="dam-cls-school-cnt">${toFa(clsList.length)} کلاس</span>
+            <div class="dam-cls-school-hdr-actions">
+              <button type="button" class="dam-cls-selall-btn" data-selall-sid="${esc(s.id)}" onclick="V1050VirtualAttendance.toggleSchoolClassesInStudioPicker('${esc(s.id)}')">انتخاب همه</button>
+              <span class="dam-cls-school-cnt">${toFa(clsList.length)} کلاس</span>
+            </div>
           </div>
           <div class="dam-cls-cards-grid">
             ${clsList.map(c => {
               const val = `${s.id}:::${c.id}`;
               const stCount = Array.isArray(c.students) ? c.students.length : 0;
               const subj = c.subject || c.lesson || 'درس عمومی';
-              return `<button type="button" class="dam-cls-card ${val === firstVal ? 'active' : ''}" data-cls-val="${esc(val)}" onclick="V1050VirtualAttendance.pickStudioClass('${esc(val)}')">
+              const fullLbl = formatClsFull(c);
+              const gradeBadge = c.grade ? `<span class="dam-cls-grade-pill">${esc(c.grade)}</span>` : '';
+              return `<button type="button" class="dam-cls-card ${val === firstVal ? 'active' : ''}" data-cls-val="${esc(val)}" data-school-id="${esc(s.id)}" onclick="V1050VirtualAttendance.pickStudioClass('${esc(val)}')">
                 <div class="dam-cls-card-top">
-                  <b class="dam-cls-name">${esc(c.name)}</b>
+                  <div class="dam-cls-name-wrap">
+                    <b class="dam-cls-name">${esc(fullLbl)}</b>
+                    ${gradeBadge}
+                  </div>
                   <span class="dam-cls-check" aria-hidden="true">✓</span>
                 </div>
                 <div class="dam-cls-card-meta">
                   <span class="dam-cls-subj ${subjectColorClass(subj)}">${esc(subj)}</span>
-                  <span class="dam-cls-st">${toFa(stCount)} نفر</span>
+                  <span class="dam-cls-st">👥 ${toFa(stCount)} نفر</span>
                 </div>
               </button>`;
             }).join('')}
@@ -2466,9 +2483,13 @@
       openModal(hdr + `
         <div class="v1050-box dam-cls-picker-modal">
           <div class="dam-cls-top-info">
-            <span>تعداد سؤالات آماده:</span>
-            <span class="chip">${toFa(studioQs.length)} سؤال</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span>سؤالات آماده:</span>
+              <span class="chip">${toFa(studioQs.length)} سؤال</span>
+            </div>
+            <span class="chip dam-cls-selcount-chip" id="damStudioSelCountChip">انتخاب‌شده: ${toFa(this._studioSelectedClasses.length)} کلاس</span>
           </div>
+          <div style="font-size:11px;color:var(--muted);margin:-2px 0 6px">💡 می‌توانید یک یا چند کلاس را هم‌زمان انتخاب کنید</div>
           <input type="hidden" id="oeStudioTargetCls" value="${esc(firstVal)}">
           ${recentHtml}
           ${schoolTabsHtml}
@@ -2476,19 +2497,68 @@
           <label style="display:block;font-size:11.5px;font-weight:800;margin:10px 0 4px">عنوان آزمون آنلاین:</label>
           <input type="text" id="oeStudioTitle" value="${esc(document.getElementById('exTitle')?.value || 'آزمون آنلاین')}" style="margin-bottom:10px">
           <div style="display:flex;gap:8px">
-            <button type="button" class="btn primary" style="flex:1" onclick="V1050VirtualAttendance.confirmPublishFromStudio()">✅ انتقال به کلاس و تنظیمات آزمون</button>
+            <button type="button" class="btn primary" id="damStudioConfirmBtn" style="flex:1" onclick="V1050VirtualAttendance.confirmPublishFromStudio()">✅ انتقال به کلاس و تنظیمات آزمون</button>
             <button type="button" class="btn gray" onclick="closeModal()">انصراف</button>
           </div>
         </div>
       `);
+      this._syncStudioPickerUI();
+    },
+
+    _syncStudioPickerUI() {
+      const sel = Array.isArray(this._studioSelectedClasses) ? this._studioSelectedClasses : [];
+      const set = new Set(sel);
+      const inp = document.getElementById('oeStudioTargetCls');
+      if (inp) inp.value = sel[0] || '';
+      document.querySelectorAll('.dam-cls-card, .dam-cls-recent-chip').forEach(el => {
+        el.classList.toggle('active', set.has(el.getAttribute('data-cls-val')));
+      });
+      document.querySelectorAll('.dam-cls-selall-btn').forEach(btn => {
+        const sid = btn.getAttribute('data-selall-sid');
+        const cards = Array.from(document.querySelectorAll(`.dam-cls-card[data-school-id="${sid}"]`));
+        const allOn = cards.length > 0 && cards.every(c => set.has(c.getAttribute('data-cls-val')));
+        btn.textContent = allOn ? 'لغو همه' : 'انتخاب همه';
+        btn.classList.toggle('all-selected', allOn);
+      });
+      const cntChip = document.getElementById('damStudioSelCountChip');
+      if (cntChip) cntChip.textContent = `انتخاب‌شده: ${toFa(sel.length)} کلاس`;
+      const btn = document.getElementById('damStudioConfirmBtn');
+      if (btn) {
+        btn.disabled = sel.length === 0;
+        btn.textContent = sel.length > 1
+          ? `✅ انتقال هم‌زمان به ${toFa(sel.length)} کلاس`
+          : '✅ انتقال به کلاس و تنظیمات آزمون';
+      }
     },
 
     pickStudioClass(val) {
-      const inp = document.getElementById('oeStudioTargetCls');
-      if (inp) inp.value = val;
-      document.querySelectorAll('.dam-cls-card, .dam-cls-recent-chip').forEach(el => {
-        el.classList.toggle('active', el.getAttribute('data-cls-val') === val);
-      });
+      if (!Array.isArray(this._studioSelectedClasses)) this._studioSelectedClasses = [];
+      const idx = this._studioSelectedClasses.indexOf(val);
+      if (idx >= 0) {
+        if (this._studioSelectedClasses.length > 1) {
+          this._studioSelectedClasses.splice(idx, 1);
+        }
+      } else {
+        this._studioSelectedClasses.push(val);
+      }
+      this._syncStudioPickerUI();
+    },
+
+    toggleSchoolClassesInStudioPicker(sid) {
+      if (!Array.isArray(this._studioSelectedClasses)) this._studioSelectedClasses = [];
+      const cards = Array.from(document.querySelectorAll(`.dam-cls-card[data-school-id="${sid}"]`));
+      const vals = cards.map(c => c.getAttribute('data-cls-val')).filter(Boolean);
+      if (!vals.length) return;
+      const set = new Set(this._studioSelectedClasses);
+      const allOn = vals.every(v => set.has(v));
+      if (allOn) {
+        this._studioSelectedClasses = this._studioSelectedClasses.filter(v => !vals.includes(v));
+        if (!this._studioSelectedClasses.length) this._studioSelectedClasses = [vals[0]];
+      } else {
+        vals.forEach(v => set.add(v));
+        this._studioSelectedClasses = Array.from(set);
+      }
+      this._syncStudioPickerUI();
     },
 
     filterStudioClassPicker(sid, btn) {
@@ -2500,32 +2570,50 @@
     },
 
     confirmPublishFromStudio() {
-      const val = document.getElementById('oeStudioTargetCls')?.value || '';
-      const [sid, cid] = val.split(':::');
-      if (!sid || !cid) return;
-      try {
-        const prev = JSON.parse(localStorage.getItem('dam_recent_classes_v1312') || '[]').filter(x => x !== val);
-        prev.unshift(val);
-        localStorage.setItem('dam_recent_classes_v1312', JSON.stringify(prev.slice(0, 5)));
-      } catch (_) {}
-      const title = (document.getElementById('oeStudioTitle')?.value || '').trim();
-      const s = typeof findSchool === 'function' ? findSchool(sid) : null;
-      const c = s ? (s.classes || []).find(x => String(x.id) === String(cid)) : null;
-      if (!s || !c) return;
-      const va = ensureClassVirtualAtt(c);
-      const studioQs = (window.ExamApp && typeof ExamApp.getQuestions === 'function') ? (ExamApp.getQuestions() || []) : [];
-      if (studioQs.length) {
-        va.onlineExam.questions = studioQs.map((q, i) => this._normalizeStudioQuestion(q, i));
-        va.onlineExam.examId = 'ex_' + todayIsoStr() + '_' + Math.random().toString(36).slice(2, 6);
+      const selected = (Array.isArray(this._studioSelectedClasses) && this._studioSelectedClasses.length)
+        ? [...this._studioSelectedClasses]
+        : [document.getElementById('oeStudioTargetCls')?.value || ''].filter(Boolean);
+      if (!selected.length) {
+        if (typeof toast === 'function') toast('⚠️ لطفاً حداقل یک کلاس انتخاب کنید.');
+        return;
       }
-      if (title) va.onlineExam.title = title;
+      try {
+        const prev = JSON.parse(localStorage.getItem('dam_recent_classes_v1312') || '[]').filter(x => !selected.includes(x));
+        const merged = [...selected, ...prev].slice(0, 6);
+        localStorage.setItem('dam_recent_classes_v1312', JSON.stringify(merged));
+      } catch (_) {}
+
+      const title = (document.getElementById('oeStudioTitle')?.value || '').trim();
+      const studioQs = (window.ExamApp && typeof ExamApp.getQuestions === 'function') ? (ExamApp.getQuestions() || []) : [];
+      const targets = [];
+      for (const val of selected) {
+        const [sid, cid] = val.split(':::');
+        if (!sid || !cid) continue;
+        const s = typeof findSchool === 'function' ? findSchool(sid) : null;
+        const c = s ? (s.classes || []).find(x => String(x.id) === String(cid)) : null;
+        if (!s || !c) continue;
+        const va = ensureClassVirtualAtt(c);
+        if (studioQs.length) {
+          va.onlineExam.questions = studioQs.map((q, i) => this._normalizeStudioQuestion(q, i));
+          va.onlineExam.examId = 'ex_' + todayIsoStr() + '_' + Math.random().toString(36).slice(2, 6);
+        }
+        if (title) va.onlineExam.title = title;
+        targets.push({ sid, cid, s, c, qCount: va.onlineExam.questions.length });
+      }
+      if (!targets.length) return;
       persistPhoneSafe();
-      this.sid = sid;
-      this.cid = cid;
+      this.sid = targets[0].sid;
+      this.cid = targets[0].cid;
       this.activeTab = 'exam';
       this.startAutoPolling();
       this.renderModal(false);
-      if (typeof toast === 'function') toast(`✅ ${toFa(va.onlineExam.questions.length)} سؤال وارد آزمون آنلاین شد. تنظیمات را بررسی و روی «ذخیره و انتشار» بزنید.`);
+      if (typeof toast === 'function') {
+        if (targets.length > 1) {
+          toast(`✅ ${toFa(targets[0].qCount)} سؤال هم‌زمان به ${toFa(targets.length)} کلاس منتقل شد! تنظیمات را بررسی و روی «ذخیره و انتشار» بزنید.`);
+        } else {
+          toast(`✅ ${toFa(targets[0].qCount)} سؤال وارد آزمون آنلاین شد. تنظیمات را بررسی و روی «ذخیره و انتشار» بزنید.`);
+        }
+      }
     },
 
     importQuestionsFromStudioToCurrentClass() {
@@ -2547,37 +2635,33 @@
     copyOnlineExamFromOtherClass() {
       const { s, c } = this.getContext();
       if (!s || !c) return;
-      const sources = [];
-      (window.db?.schools || []).forEach(sc => {
-        (sc.classes || []).forEach(cl => {
-          if (String(cl.id) === String(c.id)) return;
+      if (!window.DamClassPicker || typeof window.DamClassPicker.open !== 'function') return;
+      window.DamClassPicker.open({
+        title: '📋 کپی آزمون از کلاس دیگر',
+        subtitle: 'کلاس مبدأ را انتخاب کنید تا سؤالات و تنظیمات آزمون آن کپی شود',
+        mode: 'single',
+        confirmLabel: '✅ کپی سؤالات و تنظیمات',
+        emptyMessage: '⚠️ آزمون آنلاینی در کلاس‌های دیگر یافت نشد.',
+        filterFn: (_sc, cl) => {
+          if (String(cl.id) === String(c.id)) return false;
           const oe = cl.virtualAttendance?.onlineExam;
-          if (oe && Array.isArray(oe.questions) && oe.questions.length) {
-            sources.push({ sid: sc.id, cid: cl.id, label: `${oe.title || 'آزمون'} — ${formatFullClassTitleV1090(sc, cl)} (${toFa(oe.questions.length)} سؤال)` });
-          }
-        });
+          return Boolean(oe && Array.isArray(oe.questions) && oe.questions.length);
+        },
+        extraBadgeFn: (_sc, cl) => {
+          const cnt = cl.virtualAttendance?.onlineExam?.questions?.length || 0;
+          return `📝 ${toFa(cnt)} سؤال`;
+        },
+        onCancel: () => this.renderModal(false),
+        onConfirm: (selectedVals) => {
+          const val = selectedVals[0] || '';
+          this.applyCopyOnlineExam(val);
+        }
       });
-      if (!sources.length) {
-        if (typeof toast === 'function') toast('⚠️ آزمون آنلاینی در کلاس‌های دیگر یافت نشد.');
-        return;
-      }
-      const hdr = typeof formHeader === 'function' ? formHeader('📋 کپی آزمون از کلاس دیگر') : '<h3>📋 کپی آزمون</h3>';
-      openModal(hdr + `
-        <div class="v1050-box">
-          <select id="oeCopySrcCls" style="margin-bottom:10px">
-            ${sources.map(o => `<option value="${esc(o.sid)}:::${esc(o.cid)}">${esc(o.label)}</option>`).join('')}
-          </select>
-          <div style="display:flex;gap:8px">
-            <button type="button" class="btn primary" style="flex:1" onclick="V1050VirtualAttendance.applyCopyOnlineExam()">✅ کپی سؤالات و تنظیمات</button>
-            <button type="button" class="btn gray" onclick="V1050VirtualAttendance.renderModal(false)">انصراف</button>
-          </div>
-        </div>
-      `);
     },
 
-    applyCopyOnlineExam() {
+    applyCopyOnlineExam(explicitVal) {
       const { c } = this.getContext();
-      const val = document.getElementById('oeCopySrcCls')?.value || '';
+      const val = explicitVal || document.getElementById('oeCopySrcCls')?.value || '';
       const [srcSid, srcCid] = val.split(':::');
       const srcS = typeof findSchool === 'function' ? findSchool(srcSid) : null;
       const srcC = srcS ? (srcS.classes || []).find(x => String(x.id) === String(srcCid)) : null;
@@ -2598,7 +2682,31 @@
       if (!c) return;
       const va = ensureClassVirtualAtt(c);
       va.onlineExam[key] = val;
+      try {
+        const defs = JSON.parse(localStorage.getItem('dam_online_exam_defaults_v1') || '{}') || {};
+        if (key !== 'title' && key !== 'startAt' && key !== 'noEntryAt') {
+          defs[key] = val;
+          localStorage.setItem('dam_online_exam_defaults_v1', JSON.stringify(defs));
+        }
+      } catch (_) {}
       persistPhoneSafe();
+    },
+
+    setOnlineExamQuestionsPerPage(n) {
+      const { c } = this.getContext();
+      if (!c) return;
+      const num = Math.max(0, Number(n) || 0);
+      const va = ensureClassVirtualAtt(c);
+      va.onlineExam.questionsPerPage = num;
+      va.onlineExam.displayMode = num === 0 ? 'all' : (num === 1 ? 'one_by_one' : 'paged');
+      try {
+        const defs = JSON.parse(localStorage.getItem('dam_online_exam_defaults_v1') || '{}') || {};
+        defs.questionsPerPage = num;
+        defs.displayMode = va.onlineExam.displayMode;
+        localStorage.setItem('dam_online_exam_defaults_v1', JSON.stringify(defs));
+      } catch (_) {}
+      persistPhoneSafe();
+      this.renderModal(true);
     },
 
     openOnlineExamQuestionEditor(qIdx = -1) {
@@ -2733,6 +2841,8 @@
         name: formatLastFirstNameV1090(st),
         father: st.father || ''
       }));
+      let activeThemeId = 'classic-orange';
+      try { activeThemeId = localStorage.getItem('danesh_theme_v5') || 'classic-orange'; } catch (_) {}
       const payload = {
         class_code: va.classCode,
         exam_id: oe.examId || ('ex_' + todayIsoStr()),
@@ -2741,6 +2851,7 @@
         config: {
           schoolName: s.name || '',
           classTitle: formatFullClassTitleV1090(s, c),
+          themeId: activeThemeId,
           introText: oe.introText || '',
           outroText: oe.outroText || 'سپاس از شما؛ پاسخنامه شما با موفقیت ثبت شد.',
           textDir: oe.textDir || 'rtl',
@@ -2754,6 +2865,8 @@
           questionOrder: oe.questionOrder || 'ordered',
           optionOrder: oe.optionOrder || 'ordered',
           displayMode: oe.displayMode || 'all',
+          questionsPerPage: Math.max(0, Number(oe.questionsPerPage ?? 1)),
+          allowBackNav: oe.allowBackNav !== false,
           accessPolicy: oe.accessPolicy || 'class_once',
           requireNationalId: !!oe.requireNationalId,
           requirePledge: !!oe.requirePledge,
@@ -2766,19 +2879,64 @@
         questions: oe.questions || [],
         updated_at: new Date().toISOString()
       };
-      try {
-        const res = await fetch(`${SB_URL}/rest/v1/virtual_online_exams?on_conflict=class_code`, {
+      const trySavePayload = async (bodyObj) => {
+        let res = await fetch(`${SB_URL}/rest/v1/virtual_online_exams?on_conflict=class_code`, {
           method: 'POST',
           headers: { ...getTeacherSbHeaders(true), 'Prefer': 'resolution=merge-duplicates,return=minimal' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(bodyObj)
         });
-        if (!res.ok) {
-          const errTxt = await res.text().catch(() => '');
+        if (res.ok) return { ok: true, res, errTxt: '' };
+        let errTxt = await res.text().catch(() => '');
+        // Fallback when class_code has no UNIQUE/PRIMARY constraint (PostgREST 400 / 42P10)
+        if (res.status === 400) {
+          const chk = await fetch(`${SB_URL}/rest/v1/virtual_online_exams?class_code=eq.${encodeURIComponent(va.classCode)}&select=class_code&limit=1`, {
+            method: 'GET',
+            headers: getTeacherSbHeaders(false)
+          }).catch(() => null);
+          const existingRows = (chk && chk.ok) ? await chk.json().catch(() => []) : [];
+          if (Array.isArray(existingRows) && existingRows.length > 0) {
+            const patchBody = { ...bodyObj };
+            delete patchBody.class_code;
+            res = await fetch(`${SB_URL}/rest/v1/virtual_online_exams?class_code=eq.${encodeURIComponent(va.classCode)}`, {
+              method: 'PATCH',
+              headers: { ...getTeacherSbHeaders(true), 'Prefer': 'return=minimal' },
+              body: JSON.stringify(patchBody)
+            });
+          } else {
+            res = await fetch(`${SB_URL}/rest/v1/virtual_online_exams`, {
+              method: 'POST',
+              headers: { ...getTeacherSbHeaders(true), 'Prefer': 'return=minimal' },
+              body: JSON.stringify(bodyObj)
+            });
+          }
+          if (res.ok) return { ok: true, res, errTxt: '' };
+          errTxt = await res.text().catch(() => errTxt);
+        }
+        return { ok: false, res, errTxt };
+      };
+      try {
+        let attempt = await trySavePayload(payload);
+        // Retry once without optional updated_at if schema lacks updated_at column
+        if (!attempt.ok && attempt.res?.status === 400 && /updated_at/i.test(attempt.errTxt || '')) {
+          const slimPayload = { ...payload };
+          delete slimPayload.updated_at;
+          attempt = await trySavePayload(slimPayload);
+        }
+        if (!attempt.ok) {
+          const errTxt = attempt.errTxt || '';
+          let detailMsg = '';
+          try {
+            const parsed = JSON.parse(errTxt);
+            detailMsg = parsed?.message || parsed?.details || parsed?.hint || '';
+          } catch (_) {
+            detailMsg = errTxt.slice(0, 100);
+          }
           if (!silent && typeof toast === 'function') {
-            if (res.status === 404 || errTxt.includes('virtual_online_exams')) {
+            if (attempt.res?.status === 404 || /relation .*virtual_online_exams.* does not exist/i.test(errTxt)) {
               toast('⚠️ جدول virtual_online_exams هنوز در Supabase ساخته نشده است. ابتدا کد SQL آزمون آنلاین را یک‌بار در Supabase اجرا کنید.');
             } else {
-              toast(`⚠️ خطای انتشار آزمون روی سرور (${res.status})`);
+              const shortDetail = detailMsg ? ` — ${String(detailMsg).slice(0, 90)}` : '';
+              toast(`⚠️ خطای انتشار آزمون روی سرور (${attempt.res?.status || 0})${shortDetail}`, { type: 'error', duration: 9000 });
             }
           }
           return false;
@@ -3013,99 +3171,199 @@
           <div style="max-height:190px;overflow-y:auto">${qListHtml}</div>
         </div>
 
-        <div class="v1050-box">
-          <b style="font-size:12px;color:var(--primary);display:block;margin-bottom:8px">⚙️ تنظیمات حرفه‌ای و زمان‌بندی آزمون</b>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
-            <div style="grid-column:span 2">
-              <label style="font-size:11px;font-weight:800">عنوان آزمون:</label>
-              <input type="text" value="${esc(oe.title || '')}" onchange="V1050VirtualAttendance.updateOnlineExamField('title', this.value)">
-            </div>
-            <div>
-              <label style="font-size:11px;font-weight:800">مدت زمان (دقیقه / ۰=نامحدود):</label>
+        <div class="dam-oe-card">
+          <div class="dam-oe-card-hdr">
+            <span>⏱️ عنوان و زمان‌بندی آزمون</span>
+          </div>
+          <div class="dam-oe-field">
+            <label>عنوان آزمون آنلاین</label>
+            <input type="text" value="${esc(oe.title || '')}" placeholder="مثلاً: آزمون فصل دوم پیام‌های آسمان" onchange="V1050VirtualAttendance.updateOnlineExamField('title', this.value)">
+          </div>
+          <div class="dam-oe-grid-2">
+            <div class="dam-oe-field">
+              <label>مدت زمان (دقیقه · ۰=نامحدود)</label>
               <input type="number" min="0" max="300" value="${esc(oe.durationMin ?? 20)}" onchange="V1050VirtualAttendance.updateOnlineExamField('durationMin', Number(this.value)||0)">
             </div>
-            <div>
-              <label style="font-size:11px;font-weight:800">نوع پایان آزمون:</label>
+            <div class="dam-oe-field">
+              <label>نوع پایان آزمون</label>
               <select onchange="V1050VirtualAttendance.updateOnlineExamField('endMode', this.value)">
-                <option value="floating" ${oe.endMode==='floating'?'selected':''}>شناور (بر اساس زمان ورود)</option>
+                <option value="floating" ${oe.endMode==='floating'?'selected':''}>شناور (از زمان ورود)</option>
                 <option value="fixed" ${oe.endMode==='fixed'?'selected':''}>ثابت (یکسان برای همه)</option>
               </select>
             </div>
+          </div>
+          <div class="dam-oe-grid-2" style="margin-top:6px">
             <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.openWheelPicker('exam','start')">🟢 شروع: ${oe.startAt ? fmtJalaliDT(oe.startAt) : 'انتخاب زمان'}</button>
             <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.openWheelPicker('exam','end')">🔴 عدم پذیرش: ${oe.noEntryAt ? fmtJalaliDT(oe.noEntryAt) : 'انتخاب زمان'}</button>
-            <div>
-              <label style="font-size:11px;font-weight:800">تصحیح سؤالات:</label>
-              <select onchange="V1050VirtualAttendance.updateOnlineExamField('gradingMode', this.value)">
-                <option value="auto" ${oe.gradingMode==='auto'?'selected':''}>تصحیح اتوماتیک تستی‌ها</option>
-                <option value="manual" ${oe.gradingMode==='manual'?'selected':''}>تصحیح کامل توسط خودم</option>
-              </select>
+          </div>
+        </div>
+
+        <div class="dam-oe-card">
+          <div class="dam-oe-card-hdr">
+            <span>📖 نحوه نمایش سؤالات و نمره‌دهی</span>
+          </div>
+          <div class="dam-oe-field">
+            <label>تعداد سؤال در هر صفحه حین آزمون <span class="dam-oe-badge-def">پیش‌فرض: ۱ سؤال</span></label>
+            <div class="dam-oe-qpp-row">
+              ${[
+                { n: 1, lbl: '۱ سؤال' },
+                { n: 2, lbl: '۲ سؤال' },
+                { n: 3, lbl: '۳ سؤال' },
+                { n: 5, lbl: '۵ سؤال' },
+                { n: 0, lbl: 'همه یکجا' }
+              ].map(opt => {
+                const curQpp = Number(oe.questionsPerPage ?? 1);
+                return `<button type="button" class="dam-oe-qpp-pill ${curQpp === opt.n ? 'active' : ''}" onclick="V1050VirtualAttendance.setOnlineExamQuestionsPerPage(${opt.n})">${opt.lbl}</button>`;
+              }).join('')}
             </div>
-            <div>
-              <label style="font-size:11px;font-weight:800">نمره منفی:</label>
-              <select onchange="V1050VirtualAttendance.updateOnlineExamField('negativeMarking', this.value)">
-                <option value="none" ${oe.negativeMarking==='none'?'selected':''}>محاسبه نشود</option>
-                <option value="3to1" ${oe.negativeMarking==='3to1'?'selected':''}>هر ۳ غلط ۱ صحیح حذف</option>
-                <option value="1to1" ${oe.negativeMarking==='1to1'?'selected':''}>هر ۱ غلط ۱ صحیح حذف</option>
-              </select>
-            </div>
-            <div>
-              <label style="font-size:11px;font-weight:800">نمایش نتیجه بعد از ثبت:</label>
-              <select onchange="V1050VirtualAttendance.updateOnlineExamField('resultVisibility', this.value)">
-                <option value="none" ${oe.resultVisibility==='none'?'selected':''}>غیرفعال (فقط پیام پایان)</option>
-                <option value="score" ${oe.resultVisibility==='score'?'selected':''}>فقط نمره</option>
-                <option value="full" ${oe.resultVisibility==='full'?'selected':''}>نمره + کلید پاسخ صحیح</option>
-              </select>
-            </div>
-            <div>
-              <label style="font-size:11px;font-weight:800">نحوه نمایش سؤالات:</label>
-              <select onchange="V1050VirtualAttendance.updateOnlineExamField('displayMode', this.value)">
-                <option value="all" ${oe.displayMode==='all'?'selected':''}>به انتخاب کاربر (همه با هم)</option>
-                <option value="one_by_one" ${oe.displayMode==='one_by_one'?'selected':''}>هر مرحله یک سؤال (بدون بازگشت)</option>
-              </select>
-            </div>
-            <div>
-              <label style="font-size:11px;font-weight:800">ترتیب سؤالات:</label>
+          </div>
+          <div class="dam-oe-grid-2">
+            <div class="dam-oe-field">
+              <label>ترتیب سؤالات</label>
               <select onchange="V1050VirtualAttendance.updateOnlineExamField('questionOrder', this.value)">
                 <option value="ordered" ${oe.questionOrder==='ordered'?'selected':''}>به ترتیب</option>
                 <option value="random" ${oe.questionOrder==='random'?'selected':''}>تصادفی</option>
               </select>
             </div>
-            <div>
-              <label style="font-size:11px;font-weight:800">ترتیب گزینه‌ها:</label>
+            <div class="dam-oe-field">
+              <label>ترتیب گزینه‌ها</label>
               <select onchange="V1050VirtualAttendance.updateOnlineExamField('optionOrder', this.value)">
                 <option value="ordered" ${oe.optionOrder==='ordered'?'selected':''}>به ترتیب</option>
                 <option value="random" ${oe.optionOrder==='random'?'selected':''}>جابه‌جایی تصادفی</option>
               </select>
             </div>
-            <div>
-              <label style="font-size:11px;font-weight:800">محدودیت پذیرش:</label>
-              <select onchange="V1050VirtualAttendance.updateOnlineExamField('accessPolicy', this.value)">
-                <option value="class_once" ${oe.accessPolicy==='class_once'?'selected':''}>فقط دانش‌آموزان کلاس (هر نفر ۱ بار)</option>
-                <option value="open_once" ${oe.accessPolicy==='open_once'?'selected':''}>آزاد (هر گوشی ۱ بار)</option>
+          </div>
+          <div class="dam-oe-field">
+            <label>روش تصحیح سؤالات</label>
+            <select onchange="V1050VirtualAttendance.updateOnlineExamField('gradingMode', this.value)">
+              <option value="auto" ${oe.gradingMode==='auto'?'selected':''}>تصحیح اتوماتیک سؤالات تستی و صحیح/غلط</option>
+              <option value="manual" ${oe.gradingMode==='manual'?'selected':''}>تصحیح کامل توسط معلم</option>
+            </select>
+          </div>
+          <div class="dam-oe-grid-2">
+            <div class="dam-oe-field">
+              <label>نمره منفی</label>
+              <select onchange="V1050VirtualAttendance.updateOnlineExamField('negativeMarking', this.value)">
+                <option value="none" ${oe.negativeMarking==='none'?'selected':''}>محاسبه نشود</option>
+                <option value="3to1" ${oe.negativeMarking==='3to1'?'selected':''}>هر ۳ غلط، ۱ صحیح</option>
+                <option value="1to1" ${oe.negativeMarking==='1to1'?'selected':''}>هر ۱ غلط، ۱ صحیح</option>
               </select>
             </div>
-            <div>
-              <label style="font-size:11px;font-weight:800">جهت متن:</label>
+            <div class="dam-oe-field">
+              <label>جهت متن آزمون</label>
               <select onchange="V1050VirtualAttendance.updateOnlineExamField('textDir', this.value)">
                 <option value="rtl" ${oe.textDir==='rtl'?'selected':''}>راست‌چین (فارسی/عربی)</option>
                 <option value="ltr" ${oe.textDir==='ltr'?'selected':''}>چپ‌چین (انگلیسی)</option>
               </select>
             </div>
           </div>
-
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;margin-bottom:8px">
-            <label style="display:flex;align-items:center;gap:5px"><input type="checkbox" ${oe.trackTabSwitch!==false?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('trackTabSwitch', this.checked)"> 🚪 ثبت خروج از تب</label>
-            <label style="display:flex;align-items:center;gap:5px"><input type="checkbox" ${oe.checkGps50m?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('checkGps50m', this.checked)"> 📍 بررسی فاصله GPS (&lt;۵۰متر)</label>
-            <label style="display:flex;align-items:center;gap:5px"><input type="checkbox" ${oe.entryPhoto?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('entryPhoto', this.checked)"> 🤳 یک عکس احراز هویت ابتدا</label>
-            <label style="display:flex;align-items:center;gap:5px"><input type="checkbox" ${oe.requireNationalId?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('requireNationalId', this.checked)"> 🆔 دریافت کد ملی</label>
-            <label style="display:flex;align-items:center;gap:5px"><input type="checkbox" ${oe.requirePledge?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('requirePledge', this.checked)"> 📜 تعهدنامه عدم تقلب</label>
-            <label style="display:flex;align-items:center;gap:5px"><input type="checkbox" ${oe.endRating?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('endRating', this.checked)"> ⭐ نظرسنجی پایان آزمون</label>
+          <div class="dam-oe-field">
+            <label>نمایش نتیجه پس از ثبت پاسخنامه</label>
+            <select onchange="V1050VirtualAttendance.updateOnlineExamField('resultVisibility', this.value)">
+              <option value="none" ${oe.resultVisibility==='none'?'selected':''}>غیرفعال (فقط نمایش پیام پایان)</option>
+              <option value="score" ${oe.resultVisibility==='score'?'selected':''}>نمایش فقط نمره دانش‌آموز</option>
+              <option value="full" ${oe.resultVisibility==='full'?'selected':''}>نمایش نمره + کلید پاسخ‌های صحیح</option>
+            </select>
           </div>
+          <div class="dam-oe-field">
+            <label>محدودیت پذیرش دانش‌آموزان</label>
+            <select onchange="V1050VirtualAttendance.updateOnlineExamField('accessPolicy', this.value)">
+              <option value="class_once" ${oe.accessPolicy==='class_once'?'selected':''}>فقط دانش‌آموزان لیست این کلاس (هر نفر ۱ بار)</option>
+              <option value="open_once" ${oe.accessPolicy==='open_once'?'selected':''}>آزاد برای همه (هر گوشی ۱ بار)</option>
+            </select>
+          </div>
+        </div>
 
-          <label style="display:block;font-size:11px;font-weight:800;margin-bottom:3px">توضیحات ابتدای آزمون:</label>
-          <textarea rows="2" placeholder="راهنمای قبل از شروع آزمون..." onchange="V1050VirtualAttendance.updateOnlineExamField('introText', this.value)" style="margin-bottom:6px">${esc(oe.introText || '')}</textarea>
-          <label style="display:block;font-size:11px;font-weight:800;margin-bottom:3px">پیام پس از ثبت آزمون:</label>
-          <input type="text" value="${esc(oe.outroText || 'سپاس از شما')}" onchange="V1050VirtualAttendance.updateOnlineExamField('outroText', this.value)">
+        <div class="dam-oe-card">
+          <div class="dam-oe-card-hdr">
+            <span>🛡️ امنیت، احراز هویت و کنترل آزمون</span>
+          </div>
+          <div class="dam-oe-switch-list">
+            <label class="dam-oe-switch-row">
+              <div class="dam-oe-switch-txt">
+                <b>🚪 ثبت خروج از صفحه (تب)</b>
+                <small>تعداد دفعات خروج دانش‌آموز از صفحه آزمون ثبت می‌شود</small>
+              </div>
+              <span class="dam-oe-toggle">
+                <input type="checkbox" ${oe.trackTabSwitch!==false?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('trackTabSwitch', this.checked)">
+                <span class="dam-oe-slider"></span>
+              </span>
+            </label>
+            <label class="dam-oe-switch-row">
+              <div class="dam-oe-switch-txt">
+                <b>↩️ اجازه بازگشت به سؤالات قبلی</b>
+                <small>در حالت صفحه‌بندی، دانش‌آموز بتواند پاسخ قبلی را مرور کند</small>
+              </div>
+              <span class="dam-oe-toggle">
+                <input type="checkbox" ${oe.allowBackNav!==false?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('allowBackNav', this.checked)">
+                <span class="dam-oe-slider"></span>
+              </span>
+            </label>
+            <label class="dam-oe-switch-row">
+              <div class="dam-oe-switch-txt">
+                <b>📍 بررسی فاصله GPS (کمتر از ۵۰ متر)</b>
+                <small>هشدار نزدیک بودن موقعیت جغرافیایی دو دانش‌آموز</small>
+              </div>
+              <span class="dam-oe-toggle">
+                <input type="checkbox" ${oe.checkGps50m?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('checkGps50m', this.checked)">
+                <span class="dam-oe-slider"></span>
+              </span>
+            </label>
+            <label class="dam-oe-switch-row">
+              <div class="dam-oe-switch-txt">
+                <b>🤳 عکس احراز هویت در شروع</b>
+                <small>ثبت یک تصویر سلفی پیش از نمایش سؤالات</small>
+              </div>
+              <span class="dam-oe-toggle">
+                <input type="checkbox" ${oe.entryPhoto?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('entryPhoto', this.checked)">
+                <span class="dam-oe-slider"></span>
+              </span>
+            </label>
+            <label class="dam-oe-switch-row">
+              <div class="dam-oe-switch-txt">
+                <b>🆔 دریافت کد ملی دانش‌آموز</b>
+                <small>درخواست کد ملی هنگام ورود به آزمون</small>
+              </div>
+              <span class="dam-oe-toggle">
+                <input type="checkbox" ${oe.requireNationalId?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('requireNationalId', this.checked)">
+                <span class="dam-oe-slider"></span>
+              </span>
+            </label>
+            <label class="dam-oe-switch-row">
+              <div class="dam-oe-switch-txt">
+                <b>📜 تعهدنامه عدم تقلب</b>
+                <small>تأیید تعهدنامه اخلاقی پیش از شروع آزمون</small>
+              </div>
+              <span class="dam-oe-toggle">
+                <input type="checkbox" ${oe.requirePledge?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('requirePledge', this.checked)">
+                <span class="dam-oe-slider"></span>
+              </span>
+            </label>
+            <label class="dam-oe-switch-row">
+              <div class="dam-oe-switch-txt">
+                <b>⭐ نظرسنجی پایان آزمون</b>
+                <small>امتیازدهی دانش‌آموز به کیفیت آزمون پس از ثبت</small>
+              </div>
+              <span class="dam-oe-toggle">
+                <input type="checkbox" ${oe.endRating?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('endRating', this.checked)">
+                <span class="dam-oe-slider"></span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="dam-oe-card">
+          <div class="dam-oe-card-hdr">
+            <span>💬 راهنما و پیام پایان آزمون</span>
+          </div>
+          <div class="dam-oe-field">
+            <label>توضیحات ابتدای آزمون</label>
+            <textarea rows="2" placeholder="راهنمای قبل از شروع آزمون..." onchange="V1050VirtualAttendance.updateOnlineExamField('introText', this.value)">${esc(oe.introText || '')}</textarea>
+          </div>
+          <div class="dam-oe-field" style="margin-bottom:0">
+            <label>پیام پس از ثبت آزمون</label>
+            <input type="text" value="${esc(oe.outroText || 'سپاس از شما؛ پاسخنامه شما با موفقیت ثبت شد.')}" onchange="V1050VirtualAttendance.updateOnlineExamField('outroText', this.value)">
+          </div>
         </div>
 
         <div class="v1050-box">
@@ -3552,7 +3810,7 @@
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v13.0.16: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v13.0.20: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -3611,7 +3869,7 @@
 
 
 /* === Module: v1100FrozenTermsEngine === */
-/* ==================== v13.0.16: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v13.0.20: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -3960,7 +4218,7 @@
   window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
   window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
 
-  // v13.0.16: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
+  // v13.0.20: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
   if (typeof window.savePersistent === 'function' && !window.__v1230AutoReportSyncHooked) {
     window.__v1230AutoReportSyncHooked = true;
     const _origSavePersV1230 = window.savePersistent;
@@ -3977,7 +4235,7 @@
   }
 
 
-  // ==================== v13.0.16: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  // ==================== v13.0.20: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
   window.buildRealClassGradingGuideV1150 = function(cls) {
     const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)
@@ -4129,4 +4387,337 @@
 
     try { openModal = window.openModal; closeModal = window.closeModal; } catch (_) {}
   }
+})();
+
+
+/* v13.0.20 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
+window.DamClassPicker = (function () {
+  const RECENT_KEY = 'dam_recent_classes_v1312';
+  let _state = null;
+
+  const escStr = (v) => String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const faNum = (n) => String(n ?? 0).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+  const subjClass = (sub) => {
+    const t = String(sub || '');
+    if (/قرآن|دینی|پیام|هدیه|معارف/.test(t)) return 'subj-emerald';
+    if (/ریاضی|فیزیک|شیمی|علوم|هندسه/.test(t)) return 'subj-blue';
+    if (/عربی|انگلیسی|زبان|ادبیات|فارسی/.test(t)) return 'subj-purple';
+    return 'subj-amber';
+  };
+
+  function formatClassLabel(cl) {
+    const gr = String(cl?.grade || '').trim();
+    const nm = String(cl?.name || '').trim();
+    if (gr && nm && !nm.includes(gr)) return `${gr} ${nm}`;
+    return nm || gr || 'کلاس';
+  }
+
+  function syncUI() {
+    if (!_state) return;
+    const set = new Set(_state.selected);
+    document.querySelectorAll('#damUniClsPicker .dam-cls-card, #damUniClsPicker .dam-cls-recent-chip').forEach(el => {
+      el.classList.toggle('active', set.has(el.getAttribute('data-cls-val')));
+    });
+    if (_state.mode === 'multi') {
+      document.querySelectorAll('#damUniClsPicker .dam-cls-selall-btn').forEach(btn => {
+        const sid = btn.getAttribute('data-selall-sid');
+        const cards = Array.from(document.querySelectorAll(`#damUniClsPicker .dam-cls-card[data-school-id="${sid}"]`));
+        const allOn = cards.length > 0 && cards.every(c => set.has(c.getAttribute('data-cls-val')));
+        btn.textContent = allOn ? 'لغو همه' : 'انتخاب همه';
+        btn.classList.toggle('all-selected', allOn);
+      });
+      const cntEl = document.getElementById('damUniSelCountChip');
+      if (cntEl) cntEl.textContent = `انتخاب‌شده: ${faNum(_state.selected.length)} کلاس`;
+    }
+    const okBtn = document.getElementById('damUniConfirmBtn');
+    if (okBtn) {
+      okBtn.disabled = _state.selected.length === 0;
+      if (_state.mode === 'multi') {
+        okBtn.textContent = `${_state.confirmLabel} (${faNum(_state.selected.length)} کلاس)`;
+      } else {
+        okBtn.textContent = _state.confirmLabel;
+      }
+    }
+  }
+
+  function open(opts = {}) {
+    const schools = (window.db?.schools || []).filter(s => Array.isArray(s.classes) && s.classes.length);
+    const filterFn = typeof opts.filterFn === 'function' ? opts.filterFn : null;
+    const extraBadgeFn = typeof opts.extraBadgeFn === 'function' ? opts.extraBadgeFn : null;
+    const mode = opts.mode === 'multi' ? 'multi' : 'single';
+    const filteredSchools = schools.map(s => ({
+      ...s,
+      classes: (s.classes || []).filter(c => !filterFn || filterFn(s, c))
+    })).filter(s => s.classes.length > 0);
+
+    const allOptions = [];
+    filteredSchools.forEach(s => s.classes.forEach(c => allOptions.push({ val: `${s.id}:::${c.id}`, sc: s, cl: c })));
+    if (!allOptions.length) {
+      if (typeof toast === 'function') toast(opts.emptyMessage || '⚠️ کلاسی برای انتخاب یافت نشد.');
+      return false;
+    }
+
+    const validSet = new Set(allOptions.map(o => o.val));
+    let initSel = Array.isArray(opts.selected) ? opts.selected.filter(v => validSet.has(v)) : [];
+    if (!initSel.length) initSel = [allOptions[0].val];
+    if (mode === 'single') initSel = [initSel[0]];
+
+    _state = {
+      mode,
+      selected: initSel,
+      confirmLabel: opts.confirmLabel || '✅ تأیید انتخاب',
+      onConfirm: typeof opts.onConfirm === 'function' ? opts.onConfirm : null,
+      onCancel: typeof opts.onCancel === 'function' ? opts.onCancel : null
+    };
+
+    let recentVals = [];
+    try { recentVals = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch (_) {}
+    const recentItems = recentVals
+      .map(v => allOptions.find(o => o.val === v))
+      .filter(Boolean)
+      .slice(0, 3);
+
+    const recentHtml = recentItems.length
+      ? `<div class="dam-cls-recent-wrap">
+          <div class="dam-cls-section-lbl">⚡ انتخاب سریع (اخیر)</div>
+          <div class="dam-cls-recent-row">
+            ${recentItems.map(it => `<button type="button" class="dam-cls-recent-chip" data-cls-val="${escStr(it.val)}" onclick="window.DamClassPicker._pick('${escStr(it.val)}')">
+              <span>${escStr(formatClassLabel(it.cl))}</span>
+              <small>${escStr(it.cl.subject || it.cl.lesson || it.sc.name)}</small>
+            </button>`).join('')}
+          </div>
+        </div>`
+      : '';
+
+    const tabsHtml = filteredSchools.length > 1
+      ? `<div class="dam-cls-school-tabs">
+          <button type="button" class="dam-cls-tab active" onclick="window.DamClassPicker._filterSchool('all', this)">همه مدارس (${faNum(allOptions.length)})</button>
+          ${filteredSchools.map(s => `<button type="button" class="dam-cls-tab" onclick="window.DamClassPicker._filterSchool('${escStr(s.id)}', this)">🏫 ${escStr(s.name)}</button>`).join('')}
+        </div>`
+      : '';
+
+    const groupedHtml = filteredSchools.map(s => `
+      <div class="dam-cls-school-group" data-school-id="${escStr(s.id)}">
+        <div class="dam-cls-school-hdr">
+          <span>🏫 ${escStr(s.name)}</span>
+          <div class="dam-cls-school-hdr-actions">
+            ${mode === 'multi' ? `<button type="button" class="dam-cls-selall-btn" data-selall-sid="${escStr(s.id)}" onclick="window.DamClassPicker._toggleSchool('${escStr(s.id)}')">انتخاب همه</button>` : ''}
+            <span class="dam-cls-school-cnt">${faNum(s.classes.length)} کلاس</span>
+          </div>
+        </div>
+        <div class="dam-cls-cards-grid">
+          ${s.classes.map(c => {
+            const val = `${s.id}:::${c.id}`;
+            const stCount = Array.isArray(c.students) ? c.students.length : 0;
+            const subj = c.subject || c.lesson || 'درس عمومی';
+            const extra = extraBadgeFn ? extraBadgeFn(s, c) : '';
+            return `<button type="button" class="dam-cls-card" data-cls-val="${escStr(val)}" data-school-id="${escStr(s.id)}" onclick="window.DamClassPicker._pick('${escStr(val)}')">
+              <div class="dam-cls-card-top">
+                <div class="dam-cls-name-wrap">
+                  <b class="dam-cls-name">${escStr(formatClassLabel(c))}</b>
+                  ${c.grade ? `<span class="dam-cls-grade-pill">${escStr(c.grade)}</span>` : ''}
+                </div>
+                <span class="dam-cls-check" aria-hidden="true">✓</span>
+              </div>
+              <div class="dam-cls-card-meta">
+                <span class="dam-cls-subj ${subjClass(subj)}">${escStr(subj)}</span>
+                <span class="dam-cls-st">${extra ? escStr(extra) : `👥 ${faNum(stCount)} نفر`}</span>
+              </div>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+    `).join('');
+
+    const hdr = typeof formHeader === 'function'
+      ? formHeader(opts.title || '🏫 انتخاب کلاس')
+      : `<h3>${escStr(opts.title || '🏫 انتخاب کلاس')}</h3>`;
+
+    openModal(hdr + `
+      <div class="v1050-box dam-cls-picker-modal" id="damUniClsPicker">
+        ${opts.subtitle ? `<div style="font-size:11.5px;color:var(--muted);margin-bottom:8px">${escStr(opts.subtitle)}</div>` : ''}
+        ${mode === 'multi' ? `<div class="dam-cls-top-info"><span>حالت انتخاب چندکلاسه:</span><span class="chip dam-cls-selcount-chip" id="damUniSelCountChip">انتخاب‌شده: ${faNum(initSel.length)} کلاس</span></div>` : ''}
+        ${recentHtml}
+        ${tabsHtml}
+        <div class="dam-cls-groups-scroll">${groupedHtml}</div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button type="button" class="btn primary" id="damUniConfirmBtn" style="flex:1" onclick="window.DamClassPicker._confirm()">${escStr(_state.confirmLabel)}</button>
+          <button type="button" class="btn gray" onclick="window.DamClassPicker._cancel()">انصراف</button>
+        </div>
+      </div>
+    `);
+    syncUI();
+    return true;
+  }
+
+  function _pick(val) {
+    if (!_state) return;
+    if (_state.mode === 'single') {
+      _state.selected = [val];
+    } else {
+      const i = _state.selected.indexOf(val);
+      if (i >= 0) {
+        if (_state.selected.length > 1) _state.selected.splice(i, 1);
+      } else {
+        _state.selected.push(val);
+      }
+    }
+    syncUI();
+  }
+
+  function _toggleSchool(sid) {
+    if (!_state || _state.mode !== 'multi') return;
+    const cards = Array.from(document.querySelectorAll(`#damUniClsPicker .dam-cls-card[data-school-id="${sid}"]`));
+    const vals = cards.map(c => c.getAttribute('data-cls-val')).filter(Boolean);
+    if (!vals.length) return;
+    const set = new Set(_state.selected);
+    const allOn = vals.every(v => set.has(v));
+    if (allOn) {
+      _state.selected = _state.selected.filter(v => !vals.includes(v));
+      if (!_state.selected.length) _state.selected = [vals[0]];
+    } else {
+      vals.forEach(v => set.add(v));
+      _state.selected = Array.from(set);
+    }
+    syncUI();
+  }
+
+  function _filterSchool(sid, btn) {
+    document.querySelectorAll('#damUniClsPicker .dam-cls-tab').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.querySelectorAll('#damUniClsPicker .dam-cls-school-group').forEach(g => {
+      g.style.display = (sid === 'all' || g.getAttribute('data-school-id') === String(sid)) ? '' : 'none';
+    });
+  }
+
+  function _confirm() {
+    if (!_state || !_state.selected.length) return;
+    const chosen = [..._state.selected];
+    const cb = _state.onConfirm;
+    try {
+      const prev = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]').filter(x => !chosen.includes(x));
+      localStorage.setItem(RECENT_KEY, JSON.stringify([...chosen, ...prev].slice(0, 6)));
+    } catch (_) {}
+    _state = null;
+    if (typeof closeModal === 'function') closeModal();
+    if (cb) cb(chosen);
+  }
+
+  function _cancel() {
+    const cb = _state?.onCancel;
+    _state = null;
+    if (typeof closeModal === 'function') closeModal();
+    if (cb) cb();
+  }
+
+  function applyGradingRulesToClasses() {
+    open({
+      title: '⚖️ اعمال ضرایب و قوانین روی کلاس‌ها',
+      subtitle: 'کلاس‌هایی را که می‌خواهید ضرایب و فرمول نمره‌دهی فعلی روی آن‌ها اعمال شود انتخاب کنید',
+      mode: 'multi',
+      confirmLabel: '✅ اعمال ضرایب روی کلاس‌ها',
+      onConfirm: (selectedVals) => {
+        if (typeof saveRules === 'function') saveRules();
+        const ruleSnap = {
+          weightClass: Number(document.getElementById('weightClassScore')?.value) || 40,
+          weightCont: Number(document.getElementById('weightContExam')?.value) || 60,
+          weightTerm: Number(document.getElementById('weightTermExam')?.value) || 100,
+          weightGroup: Number(document.getElementById('weightGroupScore')?.value) || 0,
+          lowScoreAttn: Number(document.getElementById('ruleLowScoreAttn')?.value) || 12,
+          bonusNoNeg: Number(document.getElementById('ruleBonusNoNeg')?.value) || 0,
+          maxNegAllowed: Number(document.getElementById('ruleMaxNegAllowed')?.value) || 0,
+          penaltyPerNeg: Number(document.getElementById('rulePenaltyPerNeg')?.value) || 0,
+          updatedAt: new Date().toISOString()
+        };
+        let applied = 0;
+        for (const v of selectedVals) {
+          const [sid, cid] = v.split(':::');
+          const s = (window.db?.schools || []).find(x => String(x.id) === String(sid));
+          const c = s ? (s.classes || []).find(x => String(x.id) === String(cid)) : null;
+          if (c) {
+            c.customGradingRules = { ...ruleSnap };
+            applied++;
+          }
+        }
+        if (typeof save === 'function') save();
+        if (typeof toast === 'function') toast(`✅ ضرایب و قوانین نمره‌دهی روی ${faNum(applied)} کلاس انتخاب‌شده اعمال و ذخیره شد!`);
+      }
+    });
+  }
+
+  function pickForExport() {
+    open({
+      title: '📊 انتخاب کلاس برای گزارش و خروجی',
+      subtitle: 'کلاس مورد نظر را انتخاب کنید تا در بخش گزارش و کارنامه تنظیم شود',
+      mode: 'single',
+      confirmLabel: '✅ انتخاب این کلاس',
+      onConfirm: (selectedVals) => {
+        const [sid, cid] = (selectedVals[0] || '').split(':::');
+        const scSel = document.getElementById('expSchoolSel');
+        const clSel = document.getElementById('expClassSel');
+        if (scSel && sid) {
+          scSel.value = sid;
+          if (typeof onExportSchoolChange === 'function') onExportSchoolChange();
+        }
+        if (clSel && cid) {
+          clSel.value = cid;
+          if (typeof onExportClassChange === 'function') onExportClassChange();
+        }
+        if (typeof toast === 'function') toast('✅ کلاس مورد نظر در بخش گزارش انتخاب شد.');
+      }
+    });
+  }
+
+  function pickForGradedPapers() {
+    open({
+      title: '📄 انتخاب کلاس در آرشیو برگه‌ها',
+      mode: 'single',
+      confirmLabel: '✅ فیلتر همین کلاس',
+      onConfirm: (selectedVals) => {
+        const [sid, cid] = (selectedVals[0] || '').split(':::');
+        const scSel = document.getElementById('v102GpSchoolFilter');
+        const clSel = document.getElementById('v102GpClassFilter');
+        if (scSel && sid) {
+          scSel.value = sid;
+          if (window.V102GradedPapers?.onFilterChange) window.V102GradedPapers.onFilterChange();
+        }
+        if (clSel && cid) {
+          clSel.value = cid;
+          if (window.V102GradedPapers?.renderList) window.V102GradedPapers.renderList();
+        }
+      }
+    });
+  }
+
+  function pickForStatusFilter() {
+    open({
+      title: '🟢 انتخاب کلاس در تب وضعیت‌ها',
+      subtitle: 'کلاس مورد نظر را انتخاب کنید تا وضعیت دانش‌آموزانش نمایش داده شود',
+      mode: 'single',
+      confirmLabel: '✅ نمایش وضعیت این کلاس',
+      onConfirm: (selectedVals) => {
+        const [sid, cid] = (selectedVals[0] || '').split(':::');
+        if (sid && cid) {
+          window._statusFilterSid = sid;
+          window._statusFilterCid = cid;
+          if (typeof renderStatuses === 'function') renderStatuses();
+        }
+      }
+    });
+  }
+
+  return {
+    open,
+    formatClassLabel,
+    _pick,
+    _toggleSchool,
+    _filterSchool,
+    _confirm,
+    _cancel,
+    applyGradingRulesToClasses,
+    pickForExport,
+    pickForGradedPapers,
+    pickForStatusFilter
+  };
 })();
