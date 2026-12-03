@@ -1,4 +1,4 @@
-/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.20 - فاز ج) */
+/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.21 - فاز ج) */
 
 
 /* --- Block #4 (inline) --- */
@@ -78,7 +78,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '13.0.20';
+const APP_VERSION = '13.0.21';
 window.damSafeBlobUrl = function(blob, ttlMs = 15000) {
   const url = URL.createObjectURL(blob);
   setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, ttlMs);
@@ -2846,7 +2846,7 @@ const ExamApp = {
   },
   syncDurationToHeader(v) { this.state.header.time = this.toFa(parseInt(enDigits(v)) || 20) + ' دقیقه'; this.syncHeaderToInputs(); this.save(); this.renderAll(); },
   suggestQuestionCountsByTime() {
-    // v13.0.20: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
+    // v13.0.21: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
     const m = Math.max(5, Math.min(180, parseInt(enDigits(document.getElementById('aiExamDuration')?.value)) || 20));
     const fields = [
       { id: 'aiCountMcq', minPerQ: 1.0, maxQ: 30, defRatio: 0.35 },
@@ -2913,12 +2913,37 @@ const ExamApp = {
   },
   renderApprovedArchiveList() {
     const box = document.getElementById('approvedArchiveList'); if (!box) return;
-    const list = this.state.approvedExamsArchive || [];
-    box.innerHTML = list.length ? list.map(it => `<div class="box-card"><div style="display:flex;justify-content:space-between;align-items:center"><b style="color:var(--primary-dark)">📌 ${esc(it.title)}</b><span class="chip">${this.toFa(it.totalScore)} نمره (${this.toFa(it.questionCount)} سوال)</span></div><div class="muted" style="margin:4px 0 8px">${esc(it.subject)} | ${esc(it.grade)} | ${esc(it.savedDate)}</div><div style="display:flex;gap:5px;flex-wrap:wrap"><button class="btn green btn-sm" onclick="ExamApp.publishArchivedExamOnline(${it.archiveId})">🌐 ارائه در لینک اختصاصی</button><button class="btn primary btn-sm" onclick="ExamApp.loadExamFromArchive(${it.archiveId},null)">📂 بازخوانی</button><button class="btn soft btn-sm" onclick="ExamApp.loadExamFromArchive(${it.archiveId},'Arial, Tahoma, sans-serif')">🔤 با فونت Arial</button><button class="btn soft btn-sm" onclick="ExamApp.quickExportFromArchive(${it.archiveId},'word','Arial, Tahoma, sans-serif')">📘 Word (Arial)</button><button class="btn gray btn-sm" onclick="ExamApp.quickExportFromArchive(${it.archiveId},'pdf',null)">📕 PDF</button><button class="btn danger btn-sm" onclick="ExamApp.deleteFromArchive(${it.archiveId})">🗑️</button></div></div>`).join('') : empty('🗄️', 'آرشیو خالی است', 'دکمه سبز «✅ تایید و آرشیو» را بزنید.');
+    const allList = this.state.approvedExamsArchive || [];
+    const q = (document.getElementById('archiveSearchInput')?.value || '').trim().toLowerCase();
+    const list = q
+      ? allList.filter(it => `${it.title || ''} ${it.subject || ''} ${it.grade || ''} ${it.savedDate || ''}`.toLowerCase().includes(q))
+      : allList;
+    if (!allList.length) {
+      box.innerHTML = empty('🗄️', 'آرشیو خالی است', 'دکمه سبز «➕ ذخیره آزمون فعلی در آرشیو» را بزنید.');
+      return;
+    }
+    if (!list.length) {
+      box.innerHTML = empty('🔍', 'آزمونی با این جستجو پیدا نشد', 'عبارت جستجو را تغییر دهید یا پاک کنید.');
+      return;
+    }
+    box.innerHTML = list.map(it => `<div class="box-card dam-archive-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><b style="color:var(--primary-dark)">📌 ${esc(it.title)}</b><span class="chip">${this.toFa(it.totalScore)} نمره (${this.toFa(it.questionCount)} سوال)</span></div><div class="muted" style="margin:4px 0 10px">${esc(it.subject)} | ${esc(it.grade)} | ${esc(it.savedDate)}</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn green btn-sm" onclick="ExamApp.publishArchivedExamOnline(${it.archiveId})">📡 انتشار آزمون آنلاین</button><button type="button" class="btn primary btn-sm" onclick="ExamApp.loadExamFromArchive(${it.archiveId},null)">📂 بازخوانی</button><button type="button" class="btn soft btn-sm" onclick="ExamApp.quickExportFromArchive(${it.archiveId},'pdf',null)">📕 PDF</button><button type="button" class="btn danger btn-sm" onclick="ExamApp.deleteFromArchive(${it.archiveId})" title="حذف از آرشیو">🗑️</button></div></div>`).join('');
   },
   publishArchivedExamOnline(id) {
+    const it = (this.state.approvedExamsArchive || []).find(a => a.archiveId === id);
+    if (it && it.headerSnapshot && it.branchesSnapshot) {
+      this.state.header = JSON.parse(JSON.stringify(it.headerSnapshot));
+      this.state.branches = JSON.parse(JSON.stringify(it.branchesSnapshot));
+      if (it.fontFamily) this.state.fontFamily = it.fontFamily;
+      this.applyFontSettingsToDOM();
+      this.syncHeaderToInputs();
+      this.save();
+    }
+    if (window.V1050VirtualAttendance && typeof window.V1050VirtualAttendance.openOnlineExamPublishFromStudio === 'function') {
+      window.V1050VirtualAttendance.openOnlineExamPublishFromStudio();
+      return;
+    }
     window._preselectedArchiveExamId = id;
-    openOnlineClassLinkModal(currentSchoolId, currentClassId, 'exam', 'arch:' + id);
+    if (typeof openOnlineClassLinkModal === 'function') openOnlineClassLinkModal(currentSchoolId, currentClassId, 'exam', 'arch:' + id);
   },
   loadExamFromArchive(id, font = null) {
     const it = (this.state.approvedExamsArchive || []).find(a => a.archiveId === id); if (!it) return;
@@ -2926,7 +2951,7 @@ const ExamApp = {
     if (font) this.state.fontFamily = font; else if (it.fontFamily) this.state.fontFamily = it.fontFamily;
     this.applyFontSettingsToDOM(); this.syncHeaderToInputs(); this.save(); this.openTab('preview', document.getElementById('mobPreviewTabBtn')); this.renderAll();
   },
-  async quickExportFromArchive(id, fmt, font) { this.loadExamFromArchive(id, font); setTimeout(() => fmt === 'word' ? this.exportWordDoc(font) : this.exportDirectPDF(), 150); },
+  async quickExportFromArchive(id, fmt, font) { this.loadExamFromArchive(id, font); setTimeout(() => this.exportDirectPDF(), 150); },
   deleteFromArchive(id) { if (window.smartConfirm('حذف شود؟')) { this.state.approvedExamsArchive = this.state.approvedExamsArchive.filter(a => a.archiveId !== id); this.save(); this.renderApprovedArchiveList(); } },
   getQuestions(b = this.currentBranch) { if (!this.state.branches[b]) this.state.branches[b] = []; return this.state.branches[b]; },
   switchBranch(b, btn) { this.currentBranch = b; document.querySelectorAll('.branch-pill').forEach(x => x.classList.remove('active')); if (btn) btn.classList.add('active'); this.renderAll(); },
@@ -6569,7 +6594,7 @@ openClass = function(sid, cid) {
   _origOpenClassV54(sid, cid);
   const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
   if (box && !box.querySelector('.btn-quick-export-cls')) {
-    // v13.0.20: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
+    // v13.0.21: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
     const btnExp = document.createElement('button');
     btnExp.className = 'btn soft btn-quick-export-cls';
@@ -9463,7 +9488,7 @@ openClass = function(sid, cid) {
     btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
     actionsRow.appendChild(btnGrp);
 
-    // v13.0.20: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+    // v13.0.21: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
   }
 
   // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
@@ -11598,7 +11623,7 @@ if (window.ExamApp) {
         }
       }
       // نمایش نوار وضعیت انتقال خودکار در بالای آزمون‌ساز
-      // v13.0.20: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
+      // v13.0.21: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
       const oldBanner = document.getElementById('autoOnlineExamSyncBanner');
       if (oldBanner) oldBanner.remove();
     } catch (_) {}
@@ -19607,7 +19632,7 @@ openSchool = function(id) {
     btn.className = 'btn soft btn-keepsake-school';
     btn.style.borderColor = '#F59E0B';
     btn.style.fontWeight = '900';
-    // v13.0.20: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
+    // v13.0.21: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
   }
 };
 
@@ -21416,7 +21441,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.20: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
+            // v13.0.21: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
           }
           await this.renderPdfGallery();
           return true;
@@ -21433,7 +21458,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.20: عدم انتخاب خودکار ۳ صفحه
+            // v13.0.21: عدم انتخاب خودکار ۳ صفحه
           }
           await this.renderPdfGallery();
           return true;
@@ -23189,7 +23214,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
         const tEl = document.getElementById('pdfRangeTo');
         if (fEl) fEl.value = 1;
         if (tEl) tEl.value = 1;
-        // v13.0.20: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
+        // v13.0.21: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
         try {
           const bookName = String(f.name || 'کتاب درسی').replace(/\.pdf$/i, '').trim() || 'کتاب درسی';
           if (typeof db !== 'undefined' && db) {
@@ -23227,7 +23252,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             }
           }
         } catch (_) {}
-        // v13.0.20+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
+        // v13.0.21+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
         await this.renderPdfGallery();
         toast(`کتاب «${String(f.name || '').replace(/\.pdf$/i, '')}» (${this.toFa(this.pdfDoc.numPages)} صفحه) در کتابخانه ذخیره شد و آماده انتخاب است 📚`);
       } catch (err) {
@@ -28035,7 +28060,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.20</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.21</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -28177,7 +28202,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 13.0.20 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 13.0.21 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -31515,7 +31540,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '13.0.20';
+  window.DAM_AUDIT_VERSION = '13.0.21';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -31897,7 +31922,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.20';
+  window.DANESH_APP_VERSION = '13.0.21';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -37235,7 +37260,7 @@ ${JSON.stringify(batch, null, 2)}
 
       if (rawScore === null) {
         
-      // v13.0.20: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
+      // v13.0.21: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
       const includeVirtTicks = c?.includeVirtualInGrade !== false;
       const rawTicks = Array.isArray(st?.practicalTicks) ? st.practicalTicks : [];
       const activeTicks = rawTicks.filter(t => includeVirtTicks || t?.source !== 'virtual_homework');
@@ -38725,13 +38750,13 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.20';
-  window.DAM_AUDIT_VERSION = '13.0.20';
+  window.DANESH_APP_VERSION = '13.0.21';
+  window.DAM_AUDIT_VERSION = '13.0.21';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۲۰';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۲۱';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '13.0.20');
+    if (metaVer) metaVer.setAttribute('content', '13.0.21');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -43031,7 +43056,7 @@ ${JSON.stringify(batch, null, 2)}
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '13.0.20';
+      payload.appVersion = '13.0.21';
     }
     return payload;
   };
@@ -43550,14 +43575,14 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '13.0.20';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.20-orange';
+  const V921_VERSION = '13.0.21';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.21-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۲۰';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۲۱';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -46048,8 +46073,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '13.0.20';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.20-orange';
+  const UNIFIED_VERSION = '13.0.21';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.21-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -49823,8 +49848,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '13.0.20';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.20-orange';
+  const V930_VERSION = '13.0.21';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.21-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -49834,7 +49859,7 @@ ${JSON.stringify(batch, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۲۰';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۲۱';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -50939,23 +50964,9 @@ ${JSON.stringify(batch, null, 2)}
         hdrOutro.after(c3);
       }
 
-      const archivePane = document.getElementById('examPane-archive');
-      if (archivePane && !document.getElementById('examQuestionBankCardV930')) {
-        const bankCard = document.createElement('div');
-        bankCard.id = 'examQuestionBankCardV930';
-        bankCard.className = 'box-card';
-        bankCard.style.marginTop = '12px';
-        bankCard.innerHTML = `
-          <div class="box-header">
-            <span>🗄️ بانک سوالات هوشمند شما (<span id="examBankCountBadgeV930">۰ سوال</span>)</span>
-            <button type="button" class="btn primary btn-sm" onclick="ExamApp.pickRandomFromBank(5)">🎲 درج ۵ سوال تصادفی</button>
-          </div>
-          <p class="muted" style="margin:0 0 8px;font-size:11px">سوالاتی که طراحی می‌کنید خودکار در این بانک ذخیره می‌شوند تا در آزمون‌های بعدی با یک کلیک استفاده کنید:</p>
-          <div id="examQuestionBankContainerV930"></div>
-        `;
-        archivePane.appendChild(bankCard);
-        this.renderQuestionBankUI();
-      }
+      /* v13.0.21: باکس قدیمی بانک سؤالات محلی از تب آرشیو حذف و با کارت «بانک سؤالات اشتراکی معلمان — به‌زودی» جایگزین شد */
+      const oldBankCard = document.getElementById('examQuestionBankCardV930');
+      if (oldBankCard) oldBankCard.remove();
     };
 
     setTimeout(() => {
@@ -50970,9 +50981,9 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '13.0.20';
-  const V940_VERSION_FA = '۱۳.۰.۲۰';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.20-orange';
+  const V940_VERSION = '13.0.21';
+  const V940_VERSION_FA = '۱۳.۰.۲۱';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.21-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
@@ -52251,7 +52262,7 @@ ${JSON.stringify(batch, null, 2)}
 })();
 ;
 
-/* ==================== v13.0.20: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
+/* ==================== v13.0.21: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
 window.DamProgress = (function() {
   let _el = null, _timer = null, _pct = 0, _startedAt = 0, _estMs = 15000, _onCancel = null, _active = false;
   let _steps = [], _activeStep = 0;
@@ -52501,7 +52512,7 @@ window.DamBackManager = (function() {
   return { init, handleBackPress };
 })();
 
-/* v13.0.20: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
+/* v13.0.21: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
 (function initAutoSaveGeneralSettingsV1316() {
   const MAP = [
     ['weightClassScore', 'weight_class_score'],
