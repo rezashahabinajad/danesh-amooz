@@ -1,4 +1,4 @@
-/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.6 - فاز ج) */
+/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.7 - فاز ج) */
 
 
 /* --- Block #37 (id="v1034ExamMakerMasterFix") --- */
@@ -237,7 +237,7 @@
 {"detectedGrade":"پایه هشتم","detectedSubject":"پیام‌های آسمان","questions":[{"type":"mcq","text":"...","score":0.5,"options":["...","...","...","..."],"correctIndex":0,"hint":"","explanation":"..."},{"type":"tf","text":"...","score":0.25,"tfCorrect":"صحیح","hint":"","explanation":"..."},{"type":"blank","text":"... ........ ...","score":0.5,"blankWord":"...","hint":"","explanation":"..."},{"type":"desc","text":"...","score":1.5,"lines":2,"hint":"","explanation":"..."}]}`;
     };
 
-    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.6 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
+    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.7 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
     function extractQuestionsPayloadV1305(raw) {
       const isQObj = (it) => Boolean(it && typeof it === 'object' && !Array.isArray(it) && (it.text || it.q || it.question || it['صورت'] || it['متن']));
       const pullArr = (node) => {
@@ -1430,47 +1430,107 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
   /**
    * تراز هوشمند بارم با احترام مطلق به قفل بارم صفحاتی که معلم دستی تعیین کرده است
    */
-  function balanceScoresWithLocksV1040(qs, targetTotal) {
+  function balanceScoresWithLocksV1040(qs, targetTotal, customStep = null) {
+    // v13.0.7: بارم‌بندی هوشمند بر اساس نوع و حجم پاسخ + احترام واقعی به گام رُندسازی نمره
     if (!Array.isArray(qs) || !qs.length) return qs;
-    const target = Math.max(0.25, Math.round((Number(targetTotal) || 10) * 4) / 4);
-    const totalUnits = Math.round(target * 4);
+    let rawStep = Number(customStep);
+    if (!rawStep || rawStep <= 0) {
+      rawStep = (typeof window !== 'undefined' && typeof window.getScoreRoundStep === 'function')
+        ? Number(window.getScoreRoundStep())
+        : Number((typeof document !== 'undefined' ? document.getElementById('aiScoreRoundStep')?.value : 0.25) || 0.25);
+    }
+    let step = [0.25, 0.5, 0.75, 1].includes(rawStep) ? rawStep : 0.25;
+    const rawTarget = Math.max(0.25, Number(targetTotal) || 10);
 
+    // اگر تعداد سؤالات آزاد با گام انتخابی از جمع کل بیشتر می‌شود یا جمع کل بر گام بخش‌پذیر نیست، گام را به 0.5 یا 0.25 سازگار کن
     const lockedQs = qs.filter(q => q && q._lockedScore && Number(q.score) > 0);
     const autoQs = qs.filter(q => q && !(q._lockedScore && Number(q.score) > 0));
+    const lockedSum = lockedQs.reduce((s, q) => s + Math.max(0.25, Number(q.score) || 0.25), 0);
+    const remTarget = Math.max(0.25, round2(rawTarget - lockedSum));
+    if (autoQs.length > 0 && (autoQs.length * step > remTarget + 0.001 || Math.abs((remTarget / step) - Math.round(remTarget / step)) > 0.01)) {
+      if (autoQs.length * 0.5 <= remTarget + 0.001 && Math.abs((remTarget / 0.5) - Math.round(remTarget / 0.5)) <= 0.01) step = 0.5;
+      else step = 0.25;
+    }
 
+    const totalUnits = Math.max(1, Math.round(rawTarget / step));
     let lockedUnits = 0;
     lockedQs.forEach(q => {
-      const u = Math.max(1, Math.round(Number(q.score) * 4));
-      q.score = round2(u * 0.25);
+      const u = Math.max(1, Math.round((Number(q.score) || step) / step));
+      q.score = round2(u * step);
       lockedUnits += u;
     });
 
     if (!autoQs.length) return qs;
 
     const remUnits = Math.max(autoQs.length, totalUnits - lockedUnits);
-    const weights = { tf: 1, mcq: 2, blank: 2, match: 4, desc: 6 };
-    const shares = autoQs.map(q => weights[q.type] || 2);
+
+    // محاسبه وزن هوشمند هر سؤال بر اساس نوع و حجم واقعی پاسخ (نه وزن کورکورانه 6 برای همه تشریحی‌ها!)
+    const getSmartWeight = (q) => {
+      const t = String(q?.type || 'mcq').toLowerCase();
+      if (t === 'tf') return 1.0;
+      if (t === 'mcq') return 1.5;
+      if (t === 'blank') return 1.5;
+      if (t === 'match') {
+        const pairCnt = Array.isArray(q.pairs) && q.pairs.length ? q.pairs.length : 3;
+        return Math.min(4.5, Math.max(2.0, pairCnt * 0.9));
+      }
+      if (t === 'desc') {
+        const lines = Number(q.lines) || 0;
+        const ansLen = String(q.explanation || q.answer || '').trim().length;
+        const txtLen = String(q.text || '').trim().length;
+        // سؤال کوتاه‌جواب (۱ خط یا پاسخ کوتاه)
+        if ((lines > 0 && lines <= 1) || (ansLen > 0 && ansLen <= 45 && lines <= 2)) return 2.0;
+        // سؤال تشریحی متوسط (۲ خط یا پاسخ متوسط)
+        if (lines === 2 || (ansLen > 45 && ansLen <= 120) || txtLen < 95) return 3.0;
+        // سؤال تشریحی بلند یا چندبخشی
+        return 4.2;
+      }
+      return 1.5;
+    };
+
+    // سقف نرم منطقی برای هر نوع سؤال (تا مثلاً یک تست ساده یا تشریحی ۱ خطی به 3.5 نمره نرسد مگر چاره‌ای نباشد)
+    const getSoftCapUnits = (q) => {
+      const t = String(q?.type || 'mcq').toLowerCase();
+      const capScore = t === 'tf' ? 1.0 : t === 'mcq' ? 1.5 : t === 'blank' ? 1.5 : t === 'match' ? 3.0 : 3.0;
+      return Math.max(1, Math.round(capScore / step));
+    };
+
+    const allSameType = autoQs.every(q => (q.type || 'mcq') === (autoQs[0].type || 'mcq')) && (autoQs[0].type !== 'desc');
+    const shares = allSameType ? autoQs.map(() => 1) : autoQs.map(getSmartWeight);
     const sumS = shares.reduce((a, b) => a + b, 0) || autoQs.length;
 
-    let units = autoQs.map((_, i) => Math.max(1, Math.round((shares[i] / sumS) * remUnits)));
+    let units = autoQs.map((q, i) => {
+      const rawU = Math.max(1, Math.round((shares[i] / sumS) * remUnits));
+      return Math.min(rawU, getSoftCapUnits(q));
+    });
+
     let diff = remUnits - units.reduce((a, b) => a + b, 0);
-    let ptr = autoQs.length - 1;
+    // اولویت پخشِ اضافه به سؤالاتی که هنوز زیر سقف نرم هستند
     let guard = 0;
-    while (diff !== 0 && guard < 500) {
+    let ptr = autoQs.length - 1;
+    while (diff > 0 && guard < 600) {
       guard++;
-      if (diff > 0) {
+      const hasBelowCap = units.some((u, idx) => u < getSoftCapUnits(autoQs[idx]));
+      if (!hasBelowCap || units[ptr] < getSoftCapUnits(autoQs[ptr])) {
         units[ptr]++;
         diff--;
-      } else if (diff < 0 && units[ptr] > 1) {
+      }
+      ptr = (ptr - 1 + autoQs.length) % autoQs.length;
+    }
+    guard = 0;
+    ptr = autoQs.length - 1;
+    while (diff < 0 && guard < 600) {
+      guard++;
+      if (units[ptr] > 1) {
         units[ptr]--;
         diff++;
       }
       ptr = (ptr - 1 + autoQs.length) % autoQs.length;
-      if (diff < 0 && units.every(u => u <= 1)) break;
+      if (units.every(u => u <= 1)) break;
     }
 
     autoQs.forEach((q, i) => {
-      q.score = round2(units[i] * 0.25);
+      q.score = round2(units[i] * step);
     });
     return qs;
   }
@@ -1885,22 +1945,53 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
       ? `متن استخراج‌شده از صفحات انتخابی (${pageList ? 'صفحات ' + pageList : 'صفحات پیوست'}):\n---\n${srcText.slice(0, 6200)}\n---`
       : 'محتوای دقیق تصاویر صفحات کتاب درسی پیوست‌شده را مبنا قرار بده.';
 
+    const schemaSamples = [];
+    const reqList = [];
+    const zeroList = [];
+    if (mcq > 0) {
+      reqList.push(`تستی چهارگزینه‌ای (type="mcq"): دقیقاً ${mcq} سؤال`);
+      schemaSamples.push('{"type":"mcq","text":"صورت سوال","score":1,"options":["گزینه ۱","گزینه ۲","گزینه ۳","گزینه ۴"],"correctIndex":0,"sourcePage":12,"explanation":"پاسخ کوتاه"}');
+    } else zeroList.push('mcq');
+    if (tf > 0) {
+      reqList.push(`صحیح/غلط (type="tf"): دقیقاً ${tf} سؤال`);
+      schemaSamples.push('{"type":"tf","text":"جمله","score":0.5,"tfCorrect":"صحیح","sourcePage":14,"explanation":"علت کوتاه"}');
+    } else zeroList.push('tf');
+    if (blank > 0) {
+      reqList.push(`جای خالی (type="blank"): دقیقاً ${blank} سؤال`);
+      schemaSamples.push('{"type":"blank","text":"جمله با ........","score":0.5,"blankWord":"کلمه","sourcePage":16,"explanation":"پاسخ"}');
+    } else zeroList.push('blank');
+    if (match > 0) {
+      reqList.push(`وصل‌کردنی (type="match"): دقیقاً ${match} سؤال`);
+      schemaSamples.push('{"type":"match","text":"وصل کنید:","score":1,"pairs":[{"a":"مورد ۱","b":"جواب ۱"},{"a":"مورد ۲","b":"جواب ۲"}],"sourcePage":16,"explanation":"کلید"}');
+    } else zeroList.push('match');
+    if (desc > 0) {
+      reqList.push(`تشریحی (type="desc"): دقیقاً ${desc} سؤال`);
+      schemaSamples.push('{"type":"desc","text":"صورت سوال تشریحی","score":1.5,"lines":2,"sourcePage":18,"explanation":"پاسخ کلیدی کوتاه"}');
+    } else zeroList.push('desc');
+
+    const totalReq = mcq + tf + blank + match + desc;
+    const stepVal = (typeof window !== 'undefined' && typeof window.getScoreRoundStep === 'function')
+      ? window.getScoreRoundStep()
+      : 0.25;
+
     return `تو طراح رسمی آزمون‌های هماهنگ آموزش و پرورش ایران هستی.
 یک آزمون دقیق و استاندارد برای «شعبه ${br}»${subjectHint ? ` (درس: ${subjectHint})` : ''} با سطح «${levelDesc}» و زمان «${dur} دقیقه» طراحی کن که جمع کل بارم آن دقیقاً ${target} نمره شود.
 
 قوانین قطعی و غیرقابل‌تخطی:
 ۱. تمام سؤالات باید **فقط و فقط** از روی تصاویر و متن همین صفحات پیوست‌شده طراحی شوند. هرگز موضوعی خارج از این صفحات نساز.
-۲. هرگز از جلد کتاب، نام کتاب، پایه تحصیلی کتاب، فهرست مطالب، پیشگفتار یا شیوه‌نامه ارزشیابی سؤال طرح نکن و هیچ دو سؤالی تکراری نباشد.
-۳. سؤالات را به‌صورت پراکنده و متوازن بین تمام صفحات انتخاب‌شده (${pageList || 'پیوست‌شده'}) پخش کن.
-۴. تعداد دقیق سؤالات: تستی(mcq)=${mcq}، صحیح/غلط(tf)=${tf}، جای خالی(blank)=${blank}، وصل‌کردنی(match)=${match}، تشریحی(desc)=${desc}.
-۵. بارم هر سؤال مضرب رند 0.25 باشد و جمع کل دقیقاً برابر ${target} شود.
-۶. در "sourcePage" عدد صفحه منبع و در "explanation" پاسخ کلیدی بسیار کوتاه (حداکثر ۱ خط) بنویس تا خروجی JSON هرگز نیمه‌کاره نماند.
+۲. هرگز در متن سؤال (فیلد "text") شماره صفحه یا عباراتی مانند «در صفحه ۷۵»، «در روایت صفحه ۸۲»، «طبق صفحه» یا «در تصویر کتاب» ننویس؛ دانش‌آموز سر جلسه کتاب ندارد! عدد صفحه را فقط در فیلد "sourcePage" بگذار.
+۳. هرگز از جلد کتاب، نام کتاب، پایه تحصیلی کتاب، فهرست مطالب یا پیشگفتار سؤال طرح نکن و هیچ دو سؤالی تکراری نباشد.
+۴. سؤالات را به‌صورت پراکنده و متوازن بین تمام صفحات انتخاب‌شده (${pageList || 'پیوست‌شده'}) پخش کن.
+۵. تعداد و نوع دقیق سؤالات (مجموعاً دقیقاً ${totalReq} سؤال):
+   - ${reqList.join('\n   - ')}${zeroList.length ? `\n   - انواع ممنوعه (اصلاً تولید نکن): ${zeroList.join('، ')}` : ''}
+۶. بارم هر سؤال مضرب رند ${stepVal} باشد، متناسب با کوتاهی/بلندی پاسخ باشد و جمع کل دقیقاً برابر ${target} شود.
+۷. در "sourcePage" عدد صفحه منبع و در "explanation" پاسخ کلیدی بسیار کوتاه (حداکثر ۱ خط) بنویس تا تمام ${totalReq} سؤال کامل در خروجی JSON جا شوند.
 ${contractText}
 
 ${sourceBlock}
 
-فقط و فقط JSON خالص و معتبر بدون هیچ متن اضافه یا توضیح قبل و بعد برگردان:
-{"detectedGrade":"پایه","detectedSubject":"نام درس","questions":[{"type":"mcq","text":"صورت سوال","score":1,"options":["گزینه ۱","گزینه ۲","گزینه ۳","گزینه ۴"],"correctIndex":0,"sourcePage":12,"explanation":"پاسخ کوتاه"},{"type":"tf","text":"جمله","score":0.5,"tfCorrect":"صحیح","sourcePage":14,"explanation":"علت کوتاه"},{"type":"blank","text":"جمله با ........","score":0.5,"blankWord":"کلمه","sourcePage":16,"explanation":"پاسخ"},{"type":"match","text":"وصل کنید:","score":1,"pairs":[{"a":"مورد ۱","b":"جواب ۱"},{"a":"مورد ۲","b":"جواب ۲"}],"sourcePage":16,"explanation":"کلید"},{"type":"desc","text":"صورت سوال تشریحی","score":1.5,"lines":2,"sourcePage":18,"explanation":"پاسخ کلیدی کوتاه"}]}`;
+فقط و فقط JSON خالص و معتبر بدون هیچ متن اضافه برگردان:
+{"detectedGrade":"پایه","detectedSubject":"نام درس","questions":[${schemaSamples.join(',')}]}`;
   }
 
   window.V1042UnifiedExamCore = {
@@ -2115,11 +2206,17 @@ ${sourceBlock}
           window.DamProgress.update(38, imgCnt ? `ارسال ${toFa(imgCnt)} صفحه فشرده به هوش مصنوعی و طراحی سؤالات...` : 'ارسال متن درس به هوش مصنوعی و طراحی سؤالات...', 1);
         }
 
+        // ذخیره خودکار بازه صفحات اخیر این کتاب برای انتخاب تک‌لمسی در دفعات بعد
+        if (selected.length > 0 && typeof this.saveRecentPdfRange === 'function') {
+          this.saveRecentPdfRange(selected[0], selected[selected.length - 1]);
+        }
+
         const prompt = this.buildExamPrompt(this.currentBranch);
         const raw = await this.callArgonAI(prompt, this.tempAiImages || [], {
           signal: aiCancelCtrl?.signal,
           temperature: 0.35,
           isJson: true,
+          maxOutputTokens: 8192,
           feature: 'exam_builder'
         });
 
@@ -2128,12 +2225,39 @@ ${sourceBlock}
           window.DamProgress.update(78, 'اعتبارسنجی سؤالات، رفع تکرار و تراز بارم...', 2);
         }
 
+        const stripPageRefFromStem = (txt) => {
+          let s = String(txt || '').trim();
+          s = s.replace(/^(?:در\s+(?:روایت|داستان|متن|فعالیت|جدول|تصویر|درس)?\s*صفحه[‌\s]*[\d۰-۹]+[،,:\-\s]*)/u, '');
+          s = s.replace(/^(?:بر\s+اساس|مطابق|طبق)\s+(?:متن|تصویر|روایت)?\s*صفحه[‌\s]*[\d۰-۹]+[،,:\-\s]*/u, '');
+          s = s.replace(/\s*\(?\s*(?:در\s+)?صفحه[‌\s]*[\d۰-۹]+\s*\)?\s*[،,]?/gu, ' ');
+          return s.replace(/\s{2,}/g, ' ').replace(/^[،,:؛\-\s]+/, '').trim() || String(txt || '').trim();
+        };
+
         if (this.parseAndAddQuestions(raw, this.currentBranch, this.state.switches.clearBeforeAi)) {
-          // اعمال قفل بارم روی صفحات تخصیص‌یافته
-          const list = this.getQuestions();
+          // ۱. پاک‌سازی «در صفحه ۷۵...» از متن سؤالات و اعمال قفل بارم
+          let list = this.getQuestions();
+          const reqCounts = {
+            mcq: Math.max(0, Number(document.getElementById('aiCountMcq')?.value) || 0),
+            tf: Math.max(0, Number(document.getElementById('aiCountTf')?.value) || 0),
+            blank: Math.max(0, Number(document.getElementById('aiCountBlank')?.value) || 0),
+            match: Math.max(0, Number(document.getElementById('aiCountMatch')?.value) || 0),
+            desc: Math.max(0, Number(document.getElementById('aiCountDesc')?.value) || 0)
+          };
+          const expectedTotal = reqCounts.mcq + reqCounts.tf + reqCounts.blank + reqCounts.match + reqCounts.desc;
+
+          // اگر معلم پاک کردن سؤالات قبلی را روشن کرده، انواع ناخواسته (تعداد ۰) را حذف کن تا برگه دقیقاً مطابق تنظیمات باشد
+          if (this.state?.switches?.clearBeforeAi && expectedTotal > 0) {
+            const kept = list.filter(q => (reqCounts[q?.type] || 0) > 0);
+            if (kept.length > 0 && kept.length !== list.length) {
+              this.state.branches[this.currentBranch] = kept;
+              list = kept;
+            }
+          }
+
           const rulesMap = window.V1040PageBaromManager ? window.V1040PageBaromManager.rules : {};
           const usedRules = new Set();
           list.forEach(q => {
+            if (q && q.text) q.text = stripPageRefFromStem(q.text);
             const pKey = q.sourcePage ? String(q.sourcePage) : '';
             const rule = pKey ? rulesMap[pKey] : null;
             if (rule && !usedRules.has(pKey)) {
@@ -2145,21 +2269,50 @@ ${sourceBlock}
             }
           });
 
-          // جبران سریع متنی (بدون آپلود مجدد تصاویر سنگین) فقط در صورت کم بودن تعداد سؤالات
-          const expectedTotal =
-            (Number(document.getElementById('aiCountMcq')?.value) || 0) +
-            (Number(document.getElementById('aiCountTf')?.value) || 0) +
-            (Number(document.getElementById('aiCountBlank')?.value) || 0) +
-            (Number(document.getElementById('aiCountMatch')?.value) || 0) +
-            (Number(document.getElementById('aiCountDesc')?.value) || 0);
-          const missing = Math.max(0, Math.min(3, expectedTotal - list.length));
-          if (missing > 0 && list.length > 0 && !userCancelled && this._lastExamSourceText && this._lastExamSourceText.length >= 40 && typeof this.callArgonAI === 'function') {
+          // ۲. جبران هوشمند دقیقاً بر اساس نوعِ کم‌آمده (هرگز تشریحی ناخواسته اضافه نمی‌کند!)
+          const gotCounts = { mcq: 0, tf: 0, blank: 0, match: 0, desc: 0 };
+          list.forEach(q => { if (q && q.type in gotCounts) gotCounts[q.type]++; });
+          const deficits = [];
+          const schemaByType = {
+            mcq: '{"type":"mcq","text":"صورت سوال","score":1,"options":["گزینه ۱","گزینه ۲","گزینه ۳","گزینه ۴"],"correctIndex":0,"sourcePage":12,"explanation":"پاسخ کوتاه"}',
+            tf: '{"type":"tf","text":"جمله","score":0.5,"tfCorrect":"صحیح","sourcePage":14,"explanation":"علت کوتاه"}',
+            blank: '{"type":"blank","text":"جمله با ........","score":0.5,"blankWord":"کلمه","sourcePage":16,"explanation":"پاسخ"}',
+            match: '{"type":"match","text":"وصل کنید:","score":1,"pairs":[{"a":"مورد ۱","b":"جواب ۱"},{"a":"مورد ۲","b":"جواب ۲"}],"sourcePage":16,"explanation":"کلید"}',
+            desc: '{"type":"desc","text":"صورت سوال تشریحی","score":1.5,"lines":2,"sourcePage":18,"explanation":"پاسخ کلیدی کوتاه"}'
+          };
+          const typeNamesFa = { mcq: 'تستی چهارگزینه‌ای (mcq)', tf: 'صحیح/غلط (tf)', blank: 'جای خالی (blank)', match: 'وصل‌کردنی (match)', desc: 'تشریحی (desc)' };
+          let totalMissing = 0;
+          const topSchemas = [];
+          for (const t of ['mcq', 'tf', 'blank', 'match', 'desc']) {
+            const need = Math.max(0, reqCounts[t] - gotCounts[t]);
+            if (need > 0) {
+              const capped = Math.min(need, 12 - totalMissing);
+              if (capped > 0) {
+                deficits.push(`${typeNamesFa[t]}: دقیقاً ${capped} سؤال`);
+                topSchemas.push(schemaByType[t]);
+                totalMissing += capped;
+              }
+            }
+          }
+
+          if (totalMissing > 0 && list.length > 0 && !userCancelled && typeof this.callArgonAI === 'function') {
             try {
-              if (window.DamProgress) window.DamProgress.update(84, `تکمیل ${toFa(missing)} سؤال باقی‌مانده...`, 2);
+              if (window.DamProgress) window.DamProgress.update(84, `تکمیل دقیق ${toFa(totalMissing)} سؤال باقی‌مانده مطابق تنظیمات...`, 2);
               const existingTxt = list.map((x, i) => `${i + 1}. ${x.text}`).join('\n');
-              const topUpPrompt = `دقیقاً ${missing} سؤال استاندارد و جدید فقط از همین متن درس طراحی کن که با هیچ‌کدام از سؤالات زیر تکراری نباشد:\n${existingTxt}\nمتن:\n${this._lastExamSourceText.slice(0, 2600)}\nفقط JSON معتبر برگردان: {"questions":[{"type":"desc","text":"...","score":1,"lines":2,"hint":"","explanation":"..."}]}`;
-              const rawTop = await this.callArgonAI(topUpPrompt, [], { signal: aiCancelCtrl?.signal, temperature: 0.35, isJson: true, feature: 'exam_builder' });
+              const srcChunk = (this._lastExamSourceText && this._lastExamSourceText.length >= 40)
+                ? `متن درس:\n${this._lastExamSourceText.slice(0, 4200)}`
+                : 'از همان تصاویر صفحات انتخابی کتاب استفاده کن.';
+              const topUpPrompt = `دقیقاً سؤالات باقی‌مانده زیر را با همان نوعِ مشخص‌شده طراحی کن تا هیچ تکراری با سؤالات قبلی نداشته باشد و در متن سؤال شماره صفحه ننویس:\n- ${deficits.join('\n- ')}\nسؤالات قبلی (تکرار نشود):\n${existingTxt}\n${srcChunk}\nفقط JSON معتبر برگردان: {"questions":[${topSchemas.join(',')}]}`;
+              const topImgs = (this._lastExamSourceText && this._lastExamSourceText.length >= 40) ? [] : (this.tempAiImages || []).slice(0, 4);
+              const rawTop = await this.callArgonAI(topUpPrompt, topImgs, { signal: aiCancelCtrl?.signal, temperature: 0.35, isJson: true, maxOutputTokens: 8192, feature: 'exam_builder' });
               this.parseAndAddQuestions(rawTop, this.currentBranch, false);
+              // پاک‌سازی مجدد متن و حذف هر نوع غیرمجازِ احتمالی
+              const afterList = this.getQuestions();
+              afterList.forEach(q => { if (q && q.text) q.text = stripPageRefFromStem(q.text); });
+              if (this.state?.switches?.clearBeforeAi && expectedTotal > 0) {
+                const keptFinal = afterList.filter(q => (reqCounts[q?.type] || 0) > 0);
+                if (keptFinal.length > 0) this.state.branches[this.currentBranch] = keptFinal;
+              }
             } catch (_) {}
           }
 
@@ -2207,3 +2360,135 @@ ${sourceBlock}
   }
 })();
 ;
+
+// ============================================================================
+// v13.0.7: میان‌بُرهای نوع سؤال، نوار راهنمای زنده و تاریخچه بازه صفحات هر کتاب
+// ============================================================================
+(function initExamStudioV1307Helpers() {
+  const toFa = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+  const RECENT_RANGES_KEY = 'dam_recent_pdf_ranges_v1';
+
+  function getActiveBookRangeKey() {
+    const id = (typeof db !== 'undefined' && db?.cachedBook?.id) || '';
+    const name = (typeof db !== 'undefined' && db?.cachedBook?.name) || '';
+    return id || name || 'default_pdf_book';
+  }
+
+  function installHelpers() {
+    if (!window.ExamApp || window.ExamApp._v1307HelpersInstalled) return;
+    window.ExamApp._v1307HelpersInstalled = true;
+
+    window.ExamApp.updateLiveExamSummary = function() {
+      const bar = document.getElementById('examLiveSummaryBar');
+      if (!bar) return;
+      const mcq = Math.max(0, Number(document.getElementById('aiCountMcq')?.value) || 0);
+      const tf = Math.max(0, Number(document.getElementById('aiCountTf')?.value) || 0);
+      const blank = Math.max(0, Number(document.getElementById('aiCountBlank')?.value) || 0);
+      const match = Math.max(0, Number(document.getElementById('aiCountMatch')?.value) || 0);
+      const desc = Math.max(0, Number(document.getElementById('aiCountDesc')?.value) || 0);
+      const totalQ = mcq + tf + blank + match + desc;
+      const target = Math.max(0.25, Number(document.getElementById('aiTotalTarget')?.value) || 10);
+      const estMin = Math.max(5, Math.round(mcq * 1.0 + tf * 0.6 + blank * 1.0 + match * 2.0 + desc * 3.0));
+      const avgScore = totalQ > 0 ? (Math.round((target / totalQ) * 100) / 100) : 0;
+      if (totalQ === 0) {
+        bar.textContent = '⚠️ لطفاً تعداد حداقل یک نوع سؤال را وارد کنید.';
+        return;
+      }
+      bar.textContent = `📊 جمع: ${toFa(totalQ)} سؤال | ⏱️ زمان پیشنهادی: ${toFa(estMin)} دقیقه | ⚖️ میانگین هر سؤال: ${toFa(avgScore)} نمره`;
+    };
+
+    window.ExamApp.applyQuestionTypePreset = function(mode) {
+      const m = Math.max(5, Math.min(180, parseInt(String(document.getElementById('aiExamDuration')?.value || '20').replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))) || 20));
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      if (mode === 'mcq_only') {
+        const cnt = Math.max(4, Math.min(30, Math.round(m)));
+        setV('aiCountMcq', cnt); setV('aiCountTf', 0); setV('aiCountBlank', 0); setV('aiCountMatch', 0); setV('aiCountDesc', 0);
+      } else if (mode === 'desc_only') {
+        const cnt = Math.max(2, Math.min(15, Math.round(m / 3)));
+        setV('aiCountMcq', 0); setV('aiCountTf', 0); setV('aiCountBlank', 0); setV('aiCountMatch', 0); setV('aiCountDesc', cnt);
+      } else {
+        const cfg = m <= 15 ? [4, 2, 1, 0, 1] : m <= 25 ? [4, 2, 2, 0, 2] : [6, 4, 2, 1, 3];
+        setV('aiCountMcq', cfg[0]); setV('aiCountTf', cfg[1]); setV('aiCountBlank', cfg[2]); setV('aiCountMatch', cfg[3]); setV('aiCountDesc', cfg[4]);
+      }
+      this.updateLiveExamSummary();
+      if (typeof this.syncPdfInlineFromMain === 'function') this.syncPdfInlineFromMain();
+    };
+
+    window.ExamApp.saveRecentPdfRange = function(fromP, toP) {
+      const f = Math.max(1, Number(fromP) || 1);
+      const t = Math.max(f, Number(toP) || f);
+      try {
+        const all = JSON.parse(localStorage.getItem(RECENT_RANGES_KEY) || '{}') || {};
+        const key = getActiveBookRangeKey();
+        const arr = Array.isArray(all[key]) ? all[key] : [];
+        const label = f === t ? `ص ${toFa(f)}` : `ص ${toFa(f)} تا ${toFa(t)}`;
+        const filtered = arr.filter(x => !(x.from === f && x.to === t));
+        filtered.unshift({ from: f, to: t, label });
+        all[key] = filtered.slice(0, 5);
+        localStorage.setItem(RECENT_RANGES_KEY, JSON.stringify(all));
+      } catch (_) {}
+      this.renderRecentPdfRanges();
+    };
+
+    window.ExamApp.renderRecentPdfRanges = function() {
+      const box = document.getElementById('pdfRecentRangesBar');
+      if (!box) return;
+      let arr = [];
+      try {
+        const all = JSON.parse(localStorage.getItem(RECENT_RANGES_KEY) || '{}') || {};
+        arr = Array.isArray(all[getActiveBookRangeKey()]) ? all[getActiveBookRangeKey()] : [];
+      } catch (_) {}
+      if (!arr.length) {
+        box.style.display = 'none';
+        box.innerHTML = '';
+        return;
+      }
+      box.style.display = 'flex';
+      box.innerHTML = '<span style="font-size:11px;font-weight:700;color:var(--muted)">📌 بازه‌های اخیر:</span>' +
+        arr.map(r => `<button type="button" class="btn soft btn-sm" style="font-size:11px;padding:4px 8px" onclick="ExamApp.applyRecentPdfRange(${Number(r.from)},${Number(r.to)})">${r.label}</button>`).join('');
+    };
+
+    window.ExamApp.applyRecentPdfRange = function(fromP, toP) {
+      if (!this.pdfDoc) return;
+      const f = Math.max(1, Math.min(this.pdfDoc.numPages, Number(fromP) || 1));
+      const t = Math.max(f, Math.min(this.pdfDoc.numPages, Number(toP) || f));
+      const fEl = document.getElementById('pdfRangeFrom');
+      const tEl = document.getElementById('pdfRangeTo');
+      if (fEl) fEl.value = f;
+      if (tEl) tEl.value = t;
+      this.selectedPdfPages.clear();
+      for (let p = f; p <= t; p++) this.selectedPdfPages.add(p);
+      this.renderPdfGallery();
+      if (typeof toast === 'function') toast(`بازه صفحات ${toFa(f)} تا ${toFa(t)} انتخاب شد 📚`);
+    };
+
+    // Hook selectPdfRange to also save range history
+    const origSelectRange = window.ExamApp.selectPdfRange;
+    if (typeof origSelectRange === 'function') {
+      window.ExamApp.selectPdfRange = function() {
+        const res = origSelectRange.apply(this, arguments);
+        const f = parseInt(document.getElementById('pdfRangeFrom')?.value) || 1;
+        const t = parseInt(document.getElementById('pdfRangeTo')?.value) || f;
+        this.saveRecentPdfRange(f, t);
+        return res;
+      };
+    }
+
+    // Bind live summary updates on total target & duration inputs
+    ['aiTotalTarget', 'aiExamDuration'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && !el._v1307Bound) {
+        el._v1307Bound = true;
+        el.addEventListener('input', () => window.ExamApp.updateLiveExamSummary());
+      }
+    });
+    window.ExamApp.updateLiveExamSummary();
+    window.ExamApp.renderRecentPdfRanges();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(installHelpers, 120));
+  } else {
+    setTimeout(installHelpers, 120);
+  }
+})();
