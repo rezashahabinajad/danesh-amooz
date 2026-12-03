@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.21 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.22 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v13.0.21: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v13.0.22: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -321,7 +321,16 @@
         optionOrder: 'ordered',
         displayMode: 'all',
         accessPolicy: 'class_once',
+        lockAfterSubmit: true,
         requireNationalId: false,
+        guestFields: {
+          fullName: 'required',
+          fatherName: 'off',
+          nationalId: 'off',
+          schoolName: 'off',
+          branchName: 'off',
+          phone: 'off'
+        },
         requirePledge: false,
         checkGps50m: false,
         entryPhoto: false,
@@ -345,6 +354,14 @@
     if (!['ordered', 'random'].includes(oe.optionOrder)) oe.optionOrder = 'ordered';
     if (!['all', 'one_by_one'].includes(oe.displayMode)) oe.displayMode = 'all';
     if (!['class_once', 'open_once'].includes(oe.accessPolicy)) oe.accessPolicy = 'class_once';
+    if (typeof oe.lockAfterSubmit !== 'boolean') oe.lockAfterSubmit = true;
+    const defGf = { fullName: 'required', fatherName: 'off', nationalId: oe.requireNationalId ? 'required' : 'off', schoolName: 'off', branchName: 'off', phone: 'off' };
+    if (!oe.guestFields || typeof oe.guestFields !== 'object') oe.guestFields = { ...defGf };
+    else {
+      Object.keys(defGf).forEach(k => {
+        if (!['off', 'optional', 'required'].includes(oe.guestFields[k])) oe.guestFields[k] = defGf[k];
+      });
+    }
     return va;
   }
 
@@ -2273,9 +2290,29 @@
       else if (rawType === 'voice' || rawType.includes('صوت') || rawType.includes('ویس')) type = 'voice';
 
       let answer = it?.answer ?? it?.correct ?? it?.key ?? '';
-      if (type === 'tf') {
-        const a = String(answer || '').trim().toLowerCase();
+      if (type === 'mcq' || type === 'dropdown') {
+        const effOpts = opts.length ? opts : ['گزینه ۱', 'گزینه ۲', 'گزینه ۳', 'گزینه ۴'];
+        if (String(answer ?? '').trim() === '') {
+          const rawIdx = (it?.correctIndex !== undefined && it?.correctIndex !== null && it?.correctIndex !== '')
+            ? Number(it.correctIndex)
+            : ((it?.ans !== undefined && it?.ans !== null && it?.ans !== '' && !isNaN(Number(it.ans))) ? Number(it.ans) : -1);
+          if (Number.isInteger(rawIdx) && rawIdx >= 0 && rawIdx < effOpts.length) {
+            answer = effOpts[rawIdx];
+          }
+        } else if (/^[0-3]$/.test(String(answer).trim())) {
+          const idxNum = Number(String(answer).trim());
+          if (idxNum >= 0 && idxNum < effOpts.length && !effOpts.includes(String(answer).trim())) {
+            answer = effOpts[idxNum];
+          }
+        }
+      } else if (type === 'tf') {
+        const rawTf = it?.tfCorrect ?? answer;
+        const a = String(rawTf || '').trim().toLowerCase();
         answer = (a === 'false' || a === 'غلط' || a === 'نادرست' || a === 'خیر' || a === '0') ? 'false' : (a ? 'true' : '');
+      } else if (type === 'short') {
+        answer = String(it?.blankWord ?? answer ?? '').trim();
+      } else if (!String(answer || '').trim()) {
+        answer = String(it?.modelAnswer ?? it?.explanation ?? it?.rubric ?? '').trim();
       }
       return {
         id: it?.id || ('q_' + (idx + 1) + '_' + Math.random().toString(36).slice(2, 6)),
@@ -2871,7 +2908,9 @@
           questionsPerPage: Math.max(0, Number(oe.questionsPerPage ?? 1)),
           allowBackNav: oe.allowBackNav !== false,
           accessPolicy: oe.accessPolicy || 'class_once',
-          requireNationalId: !!oe.requireNationalId,
+          lockAfterSubmit: oe.lockAfterSubmit !== false,
+          requireNationalId: !!oe.requireNationalId || (oe.guestFields?.nationalId === 'required'),
+          guestFields: oe.guestFields || { fullName: 'required', fatherName: 'off', nationalId: oe.requireNationalId ? 'required' : 'off', schoolName: 'off', branchName: 'off', phone: 'off' },
           requirePledge: !!oe.requirePledge,
           checkGps50m: !!oe.checkGps50m,
           entryPhoto: !!oe.entryPhoto,
@@ -3025,6 +3064,15 @@
           </div>
         `;
       }).join('');
+      const meta = (ans && typeof ans.__studentMeta === 'object' && ans.__studentMeta) ? ans.__studentMeta : {};
+      const metaChips = [
+        meta.fatherName ? `نام پدر: ${esc(meta.fatherName)}` : '',
+        (sub.national_id || meta.nationalId) ? `کد ملی: ${esc(sub.national_id || meta.nationalId)}` : '',
+        meta.schoolName ? `مدرسه: ${esc(meta.schoolName)}` : '',
+        meta.branchName ? `پایه/شعبه: ${esc(meta.branchName)}` : '',
+        meta.phone ? `تماس: ${esc(meta.phone)}` : ''
+      ].filter(Boolean);
+      const hasManualQ = qs.some(q => !['mcq', 'multi', 'tf', 'dropdown'].includes(q.type) || oe.gradingMode === 'manual');
       const entryImg = sub.entry_photo ? safeImgSrc(sub.entry_photo) : '';
       openModal(hdr + `
         <div class="v1050-box">
@@ -3033,14 +3081,137 @@
             <span class="chip">✅ ${toFa(sub.correct_count || 0)} | ❌ ${toFa(sub.wrong_count || 0)} | ⬜ ${toFa(sub.blank_count || 0)}</span>
             <span class="chip">🚪 خروج از تب: ${toFa(sub.tab_switches || 0)}</span>
           </div>
+          ${metaChips.length ? `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;font-size:11px;padding:7px 9px;border-radius:10px;background:var(--soft-bg,rgba(0,0,0,0.03));border:1px solid var(--border)">${metaChips.map(x => `<span class="chip" style="font-size:10.5px">${x}</span>`).join('')}</div>` : ''}
           ${entryImg ? `<div style="margin-bottom:8px;text-align:center"><img src="${entryImg}" style="width:88px;height:88px;object-fit:cover;border-radius:12px;border:2px solid var(--primary)"></div>` : ''}
-          <div style="max-height:52vh;overflow-y:auto">${qRows}</div>
-          <div style="display:flex;gap:8px;margin-top:10px">
+          ${hasManualQ ? `<div style="margin-bottom:8px"><button type="button" id="oeAiGradeBtn" class="btn soft btn-sm" style="width:100%;justify-content:center;font-weight:800" onclick="V1050VirtualAttendance.aiGradeSubmissionEssays(${subIdx})">🤖 پیشنهاد نمره سؤالات تشریحی با هوش مصنوعی</button></div>` : ''}
+          <div id="oeSubQList" style="max-height:48vh;overflow-y:auto">${qRows}</div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
             <button type="button" class="btn primary" style="flex:1" onclick="V1050VirtualAttendance.saveManualGrading(${subIdx})">✅ ذخیره تصحیح دستی و نمره نهایی</button>
             <button type="button" class="btn gray" onclick="V1050VirtualAttendance.renderModal(false)">بازگشت</button>
           </div>
+          <div style="margin-top:8px;text-align:center">
+            <button type="button" class="btn danger btn-sm" style="width:100%" onclick="V1050VirtualAttendance.resetStudentExamAttempt(${subIdx})">🔓 حذف پاسخنامه و اجازه شرکت مجدد به این دانش‌آموز</button>
+          </div>
         </div>
       `);
+    },
+
+    async aiGradeSubmissionEssays(subIdx) {
+      const { c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      const oe = va.onlineExam;
+      const sub = (oe.submissions || [])[subIdx];
+      if (!sub) return;
+      const qs = oe.questions || [];
+      const ans = sub.answers || {};
+      const items = [];
+      qs.forEach(q => {
+        const isManual = !['mcq', 'multi', 'tf', 'dropdown'].includes(q.type) || oe.gradingMode === 'manual';
+        const given = ans[q.id];
+        if (isManual && typeof given === 'string' && given.trim() && !given.startsWith('data:')) {
+          items.push({ id: q.id, question: q.text, maxScore: Number(q.score) || 1, key: q.answer || '', studentAnswer: given.trim() });
+        }
+      });
+      if (!items.length) {
+        if (typeof toast === 'function') toast('⚠️ پاسخ متنی تشریحی برای ارزیابی هوشمند یافت نشد.');
+        return;
+      }
+      const btn = document.getElementById('oeAiGradeBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ در حال بررسی پاسخ‌های تشریحی با هوش مصنوعی...'; }
+      try {
+        const proxyBase = (window.AI_PROXY_URL || 'https://danesh-ai-proxy.rezashahabi19-4f6.workers.dev').replace(/\/+$/, '');
+        const prompt = `تو یک معلم دقیق و منصف هستی. پاسخ‌های تشریحی دانش‌آموز زیر را بر اساس صورت سؤال، کلید معلم (در صورت وجود) و بارم هر سؤال ارزیابی کن.
+فقط و فقط یک JSON معتبر با ساختار زیر برگردان (بدون هیچ متن اضافه یا markdown):
+{"grades":[{"id":"...","score":1.5,"reason":"توضیح کوتاه فارسی حداکثر ۱۵ کلمه"}]}
+قوانین: نمره هر سؤال باید بین 0 تا maxScore و مضرب 0.25 باشد.
+سؤالات و پاسخ‌ها:
+${JSON.stringify(items)}`;
+        const res = await fetch(`${proxyBase}/ai`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, temperature: 0.2 })
+        });
+        const raw = await res.json().catch(() => ({}));
+        const txt = String(raw.text || raw.result || raw.content || '').trim();
+        const jsonMatch = txt.match(/\{[\s\S]*\}/);
+        if (!res.ok || !jsonMatch) throw new Error(raw.error || 'پاسخ معتبری از هوش مصنوعی دریافت نشد');
+        const parsed = JSON.parse(jsonMatch[0]);
+        const grades = Array.isArray(parsed.grades) ? parsed.grades : [];
+        let filled = 0;
+        grades.forEach(g => {
+          const inp = document.querySelector(`.oeManualInp[data-qid="${CSS.escape(String(g.id))}"]`);
+          const qObj = items.find(x => String(x.id) === String(g.id));
+          if (inp && qObj) {
+            const clamped = Math.max(0, Math.min(qObj.maxScore, Math.round((Number(g.score) || 0) * 4) / 4));
+            inp.value = String(clamped);
+            filled++;
+            let noteEl = inp.parentElement.parentElement.querySelector('.oe-ai-reason');
+            if (!noteEl) {
+              noteEl = document.createElement('div');
+              noteEl.className = 'oe-ai-reason';
+              noteEl.style.cssText = 'font-size:10.5px;color:var(--primary-dark,#9a3412);background:var(--soft-bg,rgba(234,88,12,0.08));padding:4px 8px;border-radius:8px;margin-top:5px';
+              inp.parentElement.parentElement.appendChild(noteEl);
+            }
+            noteEl.textContent = `🤖 پیشنهاد هوش مصنوعی (${toFa(clamped)} از ${toFa(qObj.maxScore)}): ${g.reason || ''}`;
+          }
+        });
+        if (typeof toast === 'function') toast(filled ? `🤖 نمره پیشنهادی برای ${toFa(filled)} سؤال درج شد؛ بررسی و ذخیره کنید.` : '⚠️ نمره‌ای استخراج نشد.');
+      } catch (err) {
+        if (typeof toast === 'function') toast(`⚠️ خطا در تصحیح هوشمند: ${err?.message || 'اتصال ناموفق'}`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🤖 پیشنهاد نمره سؤالات تشریحی با هوش مصنوعی'; }
+      }
+    },
+
+    async resetStudentExamAttempt(subIdx) {
+      const { c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      const oe = va.onlineExam;
+      const sub = (oe.submissions || [])[subIdx];
+      if (!sub) return;
+      if (typeof window.smartConfirm === 'function' && !window.smartConfirm(`پاسخنامه «${sub.student_name}» حذف شود تا بتواند دوباره در آزمون شرکت کند؟`)) return;
+      if (sub.id) {
+        try {
+          await fetch(`${SB_URL}/rest/v1/virtual_exam_submissions?id=eq.${encodeURIComponent(sub.id)}`, {
+            method: 'DELETE',
+            headers: getTeacherSbHeaders(false)
+          });
+        } catch (_) {}
+      }
+      oe.submissions.splice(subIdx, 1);
+      persistPhoneSafe();
+      if (typeof toast === 'function') toast(`🔓 پاسخنامه «${sub.student_name}» حذف شد و امکان شرکت مجدد باز است.`);
+      this.renderModal(false);
+    },
+
+    async previewOnlineExam() {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const va = ensureClassVirtualAtt(c);
+      const oe = va.onlineExam;
+      if (!(oe.questions || []).length) {
+        if (typeof toast === 'function') toast('⚠️ ابتدا حداقل یک سؤال به آزمون اضافه کنید.');
+        return;
+      }
+      if (typeof toast === 'function') toast('👁️ در حال آماده‌سازی پیش‌نمایش آزمون...');
+      await this.publishOnlineExamToSupabase(s, c, true);
+      const link = this.buildShareLink(s, c, 'exam') + '&preview=1';
+      window.open(link, '_blank', 'noopener');
+    },
+
+    setGuestFieldMode(fieldKey, mode) {
+      const { c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      const oe = va.onlineExam;
+      if (!oe.guestFields || typeof oe.guestFields !== 'object') oe.guestFields = {};
+      oe.guestFields[fieldKey] = ['off', 'optional', 'required'].includes(mode) ? mode : 'off';
+      if (fieldKey === 'nationalId') oe.requireNationalId = (oe.guestFields.nationalId === 'required');
+      this._saveOnlineExamDefaults(oe);
+      persistPhoneSafe();
+      this.renderModal(false);
     },
 
     async saveManualGrading(subIdx) {
@@ -3123,18 +3294,23 @@
       const totalBarom = Math.round(qs.reduce((a, q) => a + (Number(q.score) || 0), 0) * 100) / 100;
       const gpsAlerts = oe.checkGps50m ? this.findGpsProximityAlerts(subs, 50) : new Map();
 
-      const qListHtml = qs.map((q, i) => `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--border);border-radius:10px;margin-bottom:5px;font-size:11.5px">
+      const missingKeyCount = qs.filter(q => ['mcq', 'multi', 'tf', 'dropdown'].includes(q.type) && !String(q.answer || '').trim() && !(Array.isArray(q.answers) && q.answers.length)).length;
+      const qListHtml = qs.map((q, i) => {
+        const isObjQ = ['mcq', 'multi', 'tf', 'dropdown'].includes(q.type);
+        const hasKey = !!(String(q.answer || '').trim() || (Array.isArray(q.answers) && q.answers.length));
+        return `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border:1px solid ${isObjQ && !hasKey ? '#F59E0B' : 'var(--border)'};border-radius:10px;margin-bottom:5px;font-size:11.5px">
           <div style="flex:1;min-width:0">
             <b>${toFa(i + 1)}.</b> ${esc(q.text.slice(0, 70))}${q.text.length > 70 ? '...' : ''}
             <span class="chip" style="font-size:10px">${toFa(q.score)} نمره</span>
+            ${isObjQ && !hasKey ? `<span class="chip" style="font-size:9.5px;background:#FEF3C7;color:#B45309;border-color:#FCD34D">⚠️ بدون کلید</span>` : ''}
           </div>
           <div style="display:flex;gap:4px">
             <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.openOnlineExamQuestionEditor(${i})">✏️</button>
             <button type="button" class="btn danger btn-sm" onclick="V1050VirtualAttendance.deleteOnlineExamQuestion(${i})">🗑️</button>
           </div>
-        </div>
-      `).join('') || '<div style="text-align:center;padding:12px;font-size:11.5px;color:var(--muted)">هنوز سؤالی اضافه نشده است. از آزمون‌ساز ایمپورت کنید یا سؤال جدید بسازید.</div>';
+        </div>`;
+      }).join('') || '<div style="text-align:center;padding:12px;font-size:11.5px;color:var(--muted)">هنوز سؤالی اضافه نشده است. از آزمون‌ساز ایمپورت کنید یا سؤال جدید بسازید.</div>';
 
       const subRowsHtml = subs.map((sub, idx) => {
         const alertPeers = gpsAlerts.get(sub.id || sub.student_name);
@@ -3156,8 +3332,9 @@
             </button>
           </div>
           <div class="v1050-linkbox">${esc(examLink)}</div>
-          <div style="display:flex;gap:6px;margin-top:8px">
-            <button type="button" class="btn primary btn-sm" style="flex:1" onclick="V1050VirtualAttendance.copyLink('exam')">📋 کپی لینک آزمون آنلاین</button>
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+            <button type="button" class="btn primary btn-sm" style="flex:1;min-width:140px" onclick="V1050VirtualAttendance.copyLink('exam')">📋 کپی لینک آزمون آنلاین</button>
+            <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.previewOnlineExam()">👁️ پیش‌نمایش</button>
             <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.publishOnlineExamToSupabase(V1050VirtualAttendance.getContext().s, V1050VirtualAttendance.getContext().c, false)">☁️ ذخیره و انتشار</button>
           </div>
         </div>
@@ -3171,6 +3348,7 @@
             <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.openOnlineExamQuestionEditor(-1)">➕ سؤال دستی</button>
             <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.copyOnlineExamFromOtherClass()">📋 از کلاس دیگر</button>
           </div>
+          ${missingKeyCount > 0 ? `<div style="background:#FFFBEB;border:1px solid #FCD34D;color:#B45309;border-radius:10px;padding:7px 10px;font-size:11px;font-weight:700;margin-bottom:8px">⚠️ ${toFa(missingKeyCount)} سؤال تستی بدون کلید پاسخ است — برای تصحیح دقیق، «📥 از آزمون‌ساز» را دوباره بزنید یا کلید را ویرایش کنید.</div>` : ''}
           <div style="max-height:190px;overflow-y:auto">${qListHtml}</div>
         </div>
 
@@ -3279,9 +3457,48 @@
 
         <div class="dam-oe-card">
           <div class="dam-oe-card-hdr">
-            <span>🛡️ امنیت، احراز هویت و کنترل آزمون</span>
+            <span>🪪 فیلدهای هویتی دانش‌آموز (خارج از لیست و آزاد)</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:8px">تعیین کنید کدام مشخصات هنگام ورود دانش‌آموز دریافت شود (خاموش / اختیاری / اجباری):</div>
+          <div class="dam-gf-list">
+            ${[
+              { k: 'fullName', lbl: '👤 نام و نام خانوادگی' },
+              { k: 'fatherName', lbl: '👨 نام پدر' },
+              { k: 'nationalId', lbl: '🆔 کد ملی (۱۰ رقمی)' },
+              { k: 'schoolName', lbl: '🏫 نام مدرسه' },
+              { k: 'branchName', lbl: '🏷️ پایه و شعبه / کلاس' },
+              { k: 'phone', lbl: '📱 شماره تماس' }
+            ].map(f => {
+              const curM = (oe.guestFields && oe.guestFields[f.k]) || (f.k === 'fullName' ? 'required' : 'off');
+              return `
+                <div class="dam-gf-row">
+                  <span class="dam-gf-lbl">${f.lbl}</span>
+                  <div class="dam-gf-seg">
+                    <button type="button" class="dam-gf-btn ${curM==='off'?'active':''}" onclick="V1050VirtualAttendance.setGuestFieldMode('${f.k}','off')">خاموش</button>
+                    <button type="button" class="dam-gf-btn ${curM==='optional'?'active':''}" onclick="V1050VirtualAttendance.setGuestFieldMode('${f.k}','optional')">اختیاری</button>
+                    <button type="button" class="dam-gf-btn ${curM==='required'?'active':''}" onclick="V1050VirtualAttendance.setGuestFieldMode('${f.k}','required')">اجباری</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="dam-oe-card">
+          <div class="dam-oe-card-hdr">
+            <span>🛡️ امنیت، قفل آزمون و کنترل تقلب</span>
           </div>
           <div class="dam-oe-switch-list">
+            <label class="dam-oe-switch-row">
+              <div class="dam-oe-switch-txt">
+                <b>🔒 قفل آزمون پس از ثبت نهایی</b>
+                <small>جلوگیری از شرکت مجدد همان دانش‌آموز یا گوشی پس از اتمام آزمون</small>
+              </div>
+              <span class="dam-oe-toggle">
+                <input type="checkbox" ${oe.lockAfterSubmit!==false?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('lockAfterSubmit', this.checked)">
+                <span class="dam-oe-slider"></span>
+              </span>
+            </label>
             <label class="dam-oe-switch-row">
               <div class="dam-oe-switch-txt">
                 <b>🚪 ثبت خروج از صفحه (تب)</b>
@@ -3813,7 +4030,7 @@
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v13.0.21: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v13.0.22: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -3872,7 +4089,7 @@
 
 
 /* === Module: v1100FrozenTermsEngine === */
-/* ==================== v13.0.21: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v13.0.22: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -4221,7 +4438,7 @@
   window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
   window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
 
-  // v13.0.21: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
+  // v13.0.22: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
   if (typeof window.savePersistent === 'function' && !window.__v1230AutoReportSyncHooked) {
     window.__v1230AutoReportSyncHooked = true;
     const _origSavePersV1230 = window.savePersistent;
@@ -4238,7 +4455,7 @@
   }
 
 
-  // ==================== v13.0.21: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  // ==================== v13.0.22: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
   window.buildRealClassGradingGuideV1150 = function(cls) {
     const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)
@@ -4393,7 +4610,7 @@
 })();
 
 
-/* v13.0.21 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
+/* v13.0.22 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
 window.DamClassPicker = (function () {
   const RECENT_KEY = 'dam_recent_classes_v1312';
   let _state = null;

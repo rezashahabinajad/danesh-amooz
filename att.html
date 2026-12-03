@@ -205,7 +205,7 @@
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   
-    /* v13.0.21: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
+    /* v13.0.22: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
     :root, body.theme-classic-orange, body.theme-cyber-orange {
       --t-bg: #FFF7ED;
       --t-card: #FFFFFF;
@@ -382,7 +382,7 @@
     .cd-num { display: block; font-size: 20px; font-weight: 900; color: var(--t-accent); line-height: 1.2; font-variant-numeric: tabular-nums; }
     .cd-lbl { display: block; font-size: 10px; font-weight: 800; color: var(--t-muted); margin-top: 2px; }
   
-    /* v13.0.21: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
+    /* v13.0.22: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
     .hero.rep-mode { background: linear-gradient(135deg, var(--t-primary), var(--t-primary2)); }
     .rep-card { background: var(--t-card); border: 1.5px solid var(--t-border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
     .rep-note-banner { background: var(--t-soft); border: 1.5px dashed var(--t-primary); border-radius: 14px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--t-text); margin-bottom: 12px; line-height: 1.8; }
@@ -406,7 +406,7 @@
       body { background: #fff !important; color: #111 !important; }
     }
   
-    /* v13.0.21: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
+    /* v13.0.22: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
     .rep-sec-title { font-size: 13px; font-weight: 900; color: var(--t-primary); display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
     .rep-att-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 8px; }
     .rep-att-pill { border-radius: 12px; padding: 8px 6px; text-align: center; border: 1px solid var(--t-border); background: var(--t-soft); }
@@ -454,7 +454,7 @@
   .btn { transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, background-color 0.16s ease; }
   .btn:active:not(:disabled) { transform: scale(0.975); }
 
-    /* v13.0.21: طراحی شیک و فکرشده صفحه آزمون محیط دانش‌آموز هماهنگ با تم معلم */
+    /* v13.0.22: طراحی شیک و فکرشده صفحه آزمون محیط دانش‌آموز هماهنگ با تم معلم */
     .dam-st-entry-hdr {
       text-align: center;
       padding: 16px 14px 14px;
@@ -779,7 +779,7 @@
 
       <!-- رسید موفقیت -->
       
-      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v13.0.21) -->
+      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v13.0.22) -->
       <div id="repSection" class="hidden">
         <div id="repPickerBox">
           <div id="repLockPill" class="rep-lock-pill">🔒 <b>قفل اختصاصی گوشی فعال است:</b> پس از انتخاب نام خود، این گوشی به پرونده شما متصل می‌شود و دیگران با گوشی دیگر نمی‌توانند گزارش شما را ببینند.</div>
@@ -804,7 +804,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۲۱</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۲۲</div>
   </div>
 
 <script>
@@ -1143,7 +1143,7 @@
             roster: Array.isArray(r.roster) ? r.roster : []
           };
           onlineMode = true;
-          // v13.0.21: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
+          // v13.0.22: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
@@ -1783,7 +1783,7 @@
   };
 
 
-// ==================== v13.0.21: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
+// ==================== v13.0.22: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
   let repSelectedStudent = null;
 
   function isRepDeviceLockEnabled() {
@@ -2280,16 +2280,21 @@
     const ans = (answersMap && typeof answersMap === 'object') ? answersMap : {};
     const negMode = cfg?.negativeMarking || 'none';
     const autoEnabled = (cfg?.gradingMode || 'auto') === 'auto';
-    let autoScore = 0, maxScore = 0, correctCount = 0, wrongCount = 0, blankCount = 0;
+    let autoScore = 0, maxScore = 0, objectiveMaxScore = 0, correctCount = 0, wrongCount = 0, blankCount = 0, manualCount = 0;
     const norm = s => String(s ?? '').normalize('NFKC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim().toLowerCase();
 
     qsList.forEach(q => {
       const sc = Math.max(0, Number(q.score) || 0);
       maxScore += sc;
       const given = ans[q.id];
-      const isObj = ['mcq', 'multi', 'tf', 'short', 'dropdown'].includes(q.type);
+      const isObj = ['mcq', 'multi', 'tf', 'dropdown'].includes(q.type);
       const isEmpty = given === undefined || given === null || given === '' || (Array.isArray(given) && !given.length);
-      if (!autoEnabled || !isObj) { if (isEmpty) blankCount++; return; }
+      if (!autoEnabled || !isObj) {
+        manualCount++;
+        if (isEmpty) blankCount++;
+        return;
+      }
+      objectiveMaxScore += sc;
       if (isEmpty) { blankCount++; return; }
       let ok = false;
       if (q.type === 'multi') {
@@ -2318,6 +2323,9 @@
     return {
       autoScore: Math.max(0, Math.round(autoScore * 100) / 100),
       maxScore: Math.round(maxScore * 100) / 100,
+      objectiveMaxScore: Math.round(objectiveMaxScore * 100) / 100,
+      hasManualQuestions: manualCount > 0 || !autoEnabled,
+      manualCount,
       correctCount, wrongCount, blankCount
     };
   }
@@ -2355,13 +2363,14 @@
       return;
     }
 
-    if (!examRow || !examRow.is_open) {
+    const isPreviewMode = new URLSearchParams(location.search).get('preview') === '1';
+    if (!examRow || (!examRow.is_open && !isPreviewMode)) {
       root.innerHTML = `<div style="text-align:center;padding:28px"><div style="font-size:36px;margin-bottom:8px">🔒</div><h3 style="margin:0 0 6px">${escHtml(examRow?.title || 'آزمون آنلاین')}</h3><div style="color:#64748B;font-size:13px">این آزمون در حال حاضر بسته است.</div></div>`;
       return;
     }
 
     const cfg = examRow.config || {};
-    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.21)
+    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.22)
     try {
       const rawTheme = String(cfg.themeId || formConfig?.theme_id || 'classic-orange').replace(/[^a-zA-Z0-9_-]/g, '');
       const validThemes = ['classic-orange', 'cyber-orange', 'copper-chronograph', 'amoled-black', 'emerald-luxury', 'royal-galaxy', 'cyber-dark'];
@@ -2378,7 +2387,7 @@
     }
 
     const nowMs = Date.now();
-    if (cfg.startAt) {
+    if (!isPreviewMode && cfg.startAt) {
       const sMs = new Date(cfg.startAt).getTime();
       if (Number.isFinite(sMs) && nowMs < sMs) {
         const diffMin = Math.ceil((sMs - nowMs) / 60000);
@@ -2386,7 +2395,7 @@
         return;
       }
     }
-    if (cfg.noEntryAt) {
+    if (!isPreviewMode && cfg.noEntryAt) {
       const nMs = new Date(cfg.noEntryAt).getTime();
       if (Number.isFinite(nMs) && nowMs > nMs) {
         root.innerHTML = `<div style="text-align:center;padding:26px"><div style="font-size:34px;margin-bottom:8px">⛔</div><h3 style="margin:0 0 6px">${escHtml(examRow.title)}</h3><div style="font-size:13px;color:#DC2626;font-weight:800">مهلت ورود به این آزمون به پایان رسیده است.</div></div>`;
@@ -2400,15 +2409,17 @@
       try { localStorage.setItem('dam_exam_dev_id', deviceId); } catch (_) {}
     }
 
+    const lockEnabled = cfg.lockAfterSubmit !== false;
     const doneKey = `dam_exam_done_${classCode}_${examRow.exam_id}`;
-    if (localStorage.getItem(doneKey)) {
-      root.innerHTML = `<div style="text-align:center;padding:26px"><div style="font-size:34px;margin-bottom:8px">✅</div><h3 style="margin:0 0 6px">${escHtml(examRow.title)}</h3><div style="font-size:13px;color:#15803D;font-weight:800">شما قبلاً در این آزمون شرکت کرده و پاسخنامه خود را ثبت کرده‌اید.</div></div>`;
+    if (!isPreviewMode && lockEnabled && localStorage.getItem(doneKey)) {
+      root.innerHTML = `<div style="text-align:center;padding:26px"><div style="font-size:36px;margin-bottom:8px">🔒</div><h3 style="margin:0 0 6px">${escHtml(examRow.title)}</h3><div style="font-size:13px;color:#15803D;font-weight:800">پاسخنامه شما قبلاً ثبت شده و این آزمون برای شما قفل است.</div></div>`;
       return;
     }
 
     // State
     let selectedStudent = { id: '', name: '' };
     let nationalIdVal = '';
+    let studentMetaVals = {};
     let entryPhotoDataUrl = '';
     let gpsCoords = { lat: null, lng: null };
     let startedAtIso = '';
@@ -2425,21 +2436,43 @@
     const negLabel = cfg.negativeMarking === '3to1' ? 'هر ۳ غلط ۱ صحیح حذف' : cfg.negativeMarking === '1to1' ? 'هر ۱ غلط ۱ صحیح حذف' : 'بدون نمره منفی';
 
     function renderEntryScreen() {
-      const studentPickerHtml = (cfg.accessPolicy !== 'open_once' && students.length > 0)
+      const gf = Object.assign(
+        { fullName: 'required', fatherName: 'off', nationalId: cfg.requireNationalId ? 'required' : 'off', schoolName: 'off', branchName: 'off', phone: 'off' },
+        (cfg.guestFields && typeof cfg.guestFields === 'object') ? cfg.guestFields : {}
+      );
+      const isClassList = (cfg.accessPolicy !== 'open_once' && students.length > 0);
+      const reqMark = m => m === 'required' ? '<span style="color:#DC2626"> *</span>' : '<span style="color:#64748B;font-weight:600;font-size:10.5px"> (اختیاری)</span>';
+      const studentPickerHtml = isClassList
         ? `
-          <label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px">👤 نام خود را انتخاب کنید:</label>
+          <label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px">👤 نام خود را انتخاب کنید:<span style="color:#DC2626"> *</span></label>
           <input type="text" id="oeStuSearch" placeholder="جستجوی نام خانوادگی یا نام..." style="width:100%;padding:10px;border:1.5px solid #CBD5E1;border-radius:10px;margin-bottom:6px;font-family:inherit">
           <select id="oeStuSelect" style="width:100%;padding:10px;border:1.5px solid #CBD5E1;border-radius:10px;margin-bottom:10px;font-family:inherit">
             <option value="">— انتخاب دانش‌آموز —</option>
             ${students.map(st => `<option value="${escHtml(st.id)}:::${escHtml(st.name)}">${escHtml(st.name)}${st.father ? ' (' + escHtml(st.father) + ')' : ''}</option>`).join('')}
           </select>
         `
-        : `
-          <label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px">👤 نام و نام خانوادگی:</label>
+        : (gf.fullName !== 'off' ? `
+          <label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px">👤 نام و نام خانوادگی:${reqMark(gf.fullName)}</label>
           <input type="text" id="oeFreeName" placeholder="نام و نام خانوادگی کامل..." style="width:100%;padding:10px;border:1.5px solid #CBD5E1;border-radius:10px;margin-bottom:10px;font-family:inherit">
-        `;
+        ` : '');
+
+      const extraMetaFieldsHtml = `
+        ${gf.fatherName !== 'off' ? `<label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px">👨 نام پدر:${reqMark(gf.fatherName)}</label><input type="text" id="oeFatherName" placeholder="نام پدر..." style="width:100%;padding:10px;border:1.5px solid #CBD5E1;border-radius:10px;margin-bottom:10px;font-family:inherit">` : ''}
+        ${gf.nationalId !== 'off' ? `<label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px">🆔 کد ملی:${reqMark(gf.nationalId)}</label><input type="tel" id="oeNatId" maxlength="10" placeholder="کد ملی ۱۰ رقمی" style="width:100%;padding:10px;border:1.5px solid #CBD5E1;border-radius:10px;margin-bottom:10px;font-family:inherit">` : ''}
+        ${gf.schoolName !== 'off' ? `<label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px">🏫 نام مدرسه:${reqMark(gf.schoolName)}</label><input type="text" id="oeSchoolName" placeholder="نام مدرسه..." style="width:100%;padding:10px;border:1.5px solid #CBD5E1;border-radius:10px;margin-bottom:10px;font-family:inherit">` : ''}
+        ${gf.branchName !== 'off' ? `<label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px">🏷️ پایه و شعبه / کلاس:${reqMark(gf.branchName)}</label><input type="text" id="oeBranchName" placeholder="مثلاً: هفتم ب" style="width:100%;padding:10px;border:1.5px solid #CBD5E1;border-radius:10px;margin-bottom:10px;font-family:inherit">` : ''}
+        ${gf.phone !== 'off' ? `<label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px">📱 شماره تماس:${reqMark(gf.phone)}</label><input type="tel" id="oePhone" maxlength="15" placeholder="مثلاً: 0912..." style="width:100%;padding:10px;border:1.5px solid #CBD5E1;border-radius:10px;margin-bottom:10px;font-family:inherit">` : ''}
+      `;
+
+      const previewBannerHtml = isPreviewMode ? `
+        <div style="background:#EFF6FF;border:1.5px solid #60A5FA;color:#1D4ED8;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:12px;font-weight:800;text-align:center">
+          👁️ حالت پیش‌نمایش معلم — پاسخنامه ثبت و قفل نمی‌شود
+          <div style="margin-top:8px"><button type="button" id="oeQuickPreviewStart" class="btn primary btn-sm" style="width:100%">⚡ ورود سریع به پیش‌نمایش سؤالات</button></div>
+        </div>
+      ` : '';
 
       root.innerHTML = `
+        ${previewBannerHtml}
         <div class="dam-st-entry-hdr">
           <div style="font-size:12px;color:var(--t-muted,#64748B);font-weight:700">🏫 ${escHtml(cfg.schoolName || '')} · ${escHtml(cfg.classTitle || '')}</div>
           <h2 class="dam-st-entry-title">📝 ${escHtml(examRow.title || 'آزمون آنلاین')}</h2>
@@ -2451,7 +2484,7 @@
         </div>
         ${cfg.introText ? `<div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:10px;font-size:12.5px;margin-bottom:12px;white-space:pre-wrap">${escHtml(cfg.introText)}</div>` : ''}
         ${studentPickerHtml}
-        ${cfg.requireNationalId ? `<label style="display:block;font-size:12px;font-weight:800;margin-bottom:4px">🆔 کد ملی:</label><input type="tel" id="oeNatId" maxlength="10" placeholder="کد ملی ۱۰ رقمی" style="width:100%;padding:10px;border:1.5px solid #CBD5E1;border-radius:10px;margin-bottom:10px;font-family:inherit">` : ''}
+        ${extraMetaFieldsHtml}
         ${cfg.entryPhoto ? `
           <div style="background:#F8FAFC;border:1px dashed #94A3B8;border-radius:10px;padding:10px;margin-bottom:10px;text-align:center">
             <div style="font-size:12px;font-weight:800;margin-bottom:6px">🤳 عکس احراز هویت ابتدای آزمون (الزامی)</div>
@@ -2489,27 +2522,60 @@
         });
       }
 
+      const qPrevBtn = document.getElementById('oeQuickPreviewStart');
+      if (qPrevBtn && isPreviewMode) {
+        qPrevBtn.onclick = () => {
+          selectedStudent = { id: 'preview_teacher', name: 'پیش‌نمایش معلم' };
+          studentMetaVals = {};
+          startedAtIso = new Date().toISOString();
+          endAtMs = computeExamEndTimestamp(cfg, Date.now());
+          activeQuestions = origQuestions.map(q => ({
+            ...q,
+            _renderOptions: (Array.isArray(q.options) && q.options.length)
+              ? (cfg.optionOrder === 'random' ? shuffleArr(q.options) : [...q.options])
+              : []
+          }));
+          if (cfg.questionOrder === 'random') activeQuestions = shuffleArr(activeQuestions);
+          currentStepIdx = 0;
+          renderExamBody();
+        };
+      }
+
       document.getElementById('oeStartBtn').onclick = async () => {
         const errEl = document.getElementById('oeEntryErr');
         errEl.textContent = '';
-        if (cfg.accessPolicy !== 'open_once' && students.length > 0) {
+        if (isClassList) {
           const v = document.getElementById('oeStuSelect')?.value || '';
           if (!v) { errEl.textContent = 'لطفاً نام خود را از لیست انتخاب کنید.'; return; }
           const [sid, sname] = v.split(':::');
           selectedStudent = { id: sid, name: sname };
         } else {
           const nm = (document.getElementById('oeFreeName')?.value || '').trim();
-          if (nm.length < 3) { errEl.textContent = 'لطفاً نام و نام خانوادگی کامل را وارد کنید.'; return; }
-          selectedStudent = { id: '', name: nm };
+          if (gf.fullName === 'required' && nm.length < 3) { errEl.textContent = 'لطفاً نام و نام خانوادگی کامل را وارد کنید.'; return; }
+          selectedStudent = { id: '', name: nm || 'شرکت‌کننده' };
         }
-        if (cfg.requireNationalId) {
-          nationalIdVal = toEn(document.getElementById('oeNatId')?.value || '').replace(/\D/g, '');
-          if (nationalIdVal.length < 8) { errEl.textContent = 'لطفاً کد ملی معتبر وارد کنید.'; return; }
-        }
-        if (cfg.entryPhoto && !entryPhotoDataUrl) {
+        const fName = (document.getElementById('oeFatherName')?.value || '').trim();
+        if (gf.fatherName === 'required' && fName.length < 2) { errEl.textContent = 'لطفاً نام پدر را وارد کنید.'; return; }
+        nationalIdVal = toEn(document.getElementById('oeNatId')?.value || '').replace(/\D/g, '');
+        if (gf.nationalId === 'required' && nationalIdVal.length < 8) { errEl.textContent = 'لطفاً کد ملی معتبر (۱۰ رقمی) وارد کنید.'; return; }
+        if (gf.nationalId === 'optional' && nationalIdVal.length > 0 && nationalIdVal.length < 8) { errEl.textContent = 'کد ملی واردشده نامعتبر است.'; return; }
+        const sName = (document.getElementById('oeSchoolName')?.value || '').trim();
+        if (gf.schoolName === 'required' && sName.length < 2) { errEl.textContent = 'لطفاً نام مدرسه را وارد کنید.'; return; }
+        const bName = (document.getElementById('oeBranchName')?.value || '').trim();
+        if (gf.branchName === 'required' && bName.length < 1) { errEl.textContent = 'لطفاً پایه و شعبه/کلاس را وارد کنید.'; return; }
+        const phVal = toEn(document.getElementById('oePhone')?.value || '').replace(/[^\d+]/g, '');
+        if (gf.phone === 'required' && phVal.length < 8) { errEl.textContent = 'لطفاً شماره تماس معتبر وارد کنید.'; return; }
+        studentMetaVals = {};
+        if (fName) studentMetaVals.fatherName = fName;
+        if (nationalIdVal) studentMetaVals.nationalId = nationalIdVal;
+        if (sName) studentMetaVals.schoolName = sName;
+        if (bName) studentMetaVals.branchName = bName;
+        if (phVal) studentMetaVals.phone = phVal;
+
+        if (!isPreviewMode && cfg.entryPhoto && !entryPhotoDataUrl) {
           errEl.textContent = 'لطفاً ابتدا عکس احراز هویت بگیرید.'; return;
         }
-        if (cfg.requirePledge && !document.getElementById('oePledgeChk')?.checked) {
+        if (!isPreviewMode && cfg.requirePledge && !document.getElementById('oePledgeChk')?.checked) {
           errEl.textContent = 'لطفاً تیک تعهدنامه عدم تقلب را بزنید.'; return;
         }
 
@@ -2517,21 +2583,25 @@
         btn.disabled = true;
         btn.textContent = '⏳ در حال بررسی مجوز ورود...';
 
-        // چک عدم شرکت تکراری در سرور
-        try {
-          const dupUrl = `${SB_URL}/rest/v1/virtual_exam_submissions?class_code=eq.${encodeURIComponent(classCode)}&exam_id=eq.${encodeURIComponent(examRow.exam_id)}&or=(device_id.eq.${encodeURIComponent(deviceId)},student_name.eq.${encodeURIComponent(selectedStudent.name)})&select=id`;
-          const dupRes = await safeFetch(dupUrl, { headers: sbHeaders });
-          if (dupRes.ok) {
-            const dupRows = await dupRes.json();
-            if (Array.isArray(dupRows) && dupRows.length > 0) {
-              try { localStorage.setItem(doneKey, '1'); } catch (_) {}
-              errEl.textContent = 'شما قبلاً در این آزمون شرکت کرده‌اید و امکان شرکت مجدد نیست.';
-              btn.disabled = false;
-              btn.textContent = '🚀 شروع آزمون';
-              return;
+        // چک عدم شرکت تکراری در سرور (وقتی قفل آزمون فعال است و در حالت پیش‌نمایش نیستیم)
+        if (!isPreviewMode && lockEnabled) {
+          try {
+            const orParts = [`device_id.eq.${encodeURIComponent(deviceId)}`, `student_name.eq.${encodeURIComponent(selectedStudent.name)}`];
+            if (nationalIdVal) orParts.push(`national_id.eq.${encodeURIComponent(nationalIdVal)}`);
+            const dupUrl = `${SB_URL}/rest/v1/virtual_exam_submissions?class_code=eq.${encodeURIComponent(classCode)}&exam_id=eq.${encodeURIComponent(examRow.exam_id)}&or=(${orParts.join(',')})&select=id`;
+            const dupRes = await safeFetch(dupUrl, { headers: sbHeaders });
+            if (dupRes.ok) {
+              const dupRows = await dupRes.json();
+              if (Array.isArray(dupRows) && dupRows.length > 0) {
+                try { localStorage.setItem(doneKey, '1'); } catch (_) {}
+                errEl.textContent = '🔒 شما قبلاً در این آزمون شرکت کرده‌اید و آزمون برای شما قفل است.';
+                btn.disabled = false;
+                btn.textContent = '🚀 شروع آزمون';
+                return;
+              }
             }
-          }
-        } catch (_) {}
+          } catch (_) {}
+        }
 
         // دریافت GPS در صورت فعال بودن
         if (cfg.checkGps50m && navigator.geolocation) {
@@ -2832,6 +2902,7 @@
       if (btn) { btn.disabled = true; btn.textContent = '⏳ در حال ثبت پاسخنامه...'; }
 
       const graded = gradeOnlineExamStudent(origQuestions, answersMap, cfg);
+      const savedAnswers = Object.keys(studentMetaVals).length ? { ...answersMap, __studentMeta: studentMetaVals } : answersMap;
       const subPayload = {
         class_code: classCode,
         exam_id: examRow.exam_id,
@@ -2839,7 +2910,7 @@
         student_name: selectedStudent.name,
         national_id: nationalIdVal || '',
         device_id: deviceId,
-        answers: answersMap,
+        answers: savedAnswers,
         manual_scores: {},
         auto_score: graded.autoScore,
         manual_score: 0,
@@ -2854,32 +2925,50 @@
         entry_photo: entryPhotoDataUrl || null,
         started_at: startedAtIso,
         submitted_at: new Date().toISOString(),
-        status: 'submitted'
+        status: graded.hasManualQuestions ? 'pending_manual' : 'submitted'
       };
 
       let insertedId = null;
-      try {
-        const res = await safeFetch(`${SB_URL}/rest/v1/virtual_exam_submissions`, {
-          method: 'POST',
-          headers: { ...sbHeaders, 'Prefer': 'return=representation' },
-          body: JSON.stringify(subPayload)
-        });
-        if (res.ok) {
-          const rows = await res.json();
-          insertedId = Array.isArray(rows) && rows[0] ? rows[0].id : null;
-        }
-      } catch (_) {}
+      if (!isPreviewMode) {
+        try {
+          const res = await safeFetch(`${SB_URL}/rest/v1/virtual_exam_submissions`, {
+            method: 'POST',
+            headers: { ...sbHeaders, 'Prefer': 'return=representation' },
+            body: JSON.stringify(subPayload)
+          });
+          if (res.ok) {
+            const rows = await res.json();
+            insertedId = Array.isArray(rows) && rows[0] ? rows[0].id : null;
+          }
+        } catch (_) {}
 
-      try { localStorage.setItem(doneKey, '1'); } catch (_) {}
+        if (lockEnabled) {
+          try { localStorage.setItem(doneKey, '1'); } catch (_) {}
+        }
+      }
 
       let resultHtml = '';
-      if (cfg.resultVisibility === 'score' || cfg.resultVisibility === 'full') {
+      if (isPreviewMode) {
+        resultHtml += `<div style="background:#EFF6FF;border:1px solid #93C5FD;color:#1D4ED8;border-radius:10px;padding:8px 10px;margin:10px 0;font-size:12px;font-weight:800">👁️ حالت پیش‌نمایش معلم — این پاسخنامه در سرور ذخیره نشد</div>`;
+      }
+      if (graded.hasManualQuestions) {
+        resultHtml += `
+          <div style="background:#FFFBEB;border:1.5px solid #FCD34D;border-radius:12px;padding:13px;margin:12px 0">
+            <div style="font-size:14px;font-weight:900;color:#B45309">⏳ در انتظار بررسی سؤالات تشریحی</div>
+            <div style="font-size:12px;color:#475569;margin-top:5px;line-height:1.7">این آزمون شامل <b>${toFa(graded.manualCount)} سؤال تشریحی/دستی</b> است؛ نمره نهایی پس از بررسی توسط معلم اعلام خواهد شد.</div>
+            ${(graded.objectiveMaxScore > 0 && (cfg.resultVisibility === 'score' || cfg.resultVisibility === 'full')) ? `<div style="font-size:11.5px;color:#15803D;font-weight:800;margin-top:6px;padding-top:6px;border-top:1px dashed #FDE68A">بخش تستی ثبت شد: ${toFa(graded.autoScore)} از ${toFa(graded.objectiveMaxScore)} (✅ ${toFa(graded.correctCount)} | ❌ ${toFa(graded.wrongCount)})</div>` : ''}
+          </div>
+        `;
+      } else if (cfg.resultVisibility === 'score' || cfg.resultVisibility === 'full') {
         resultHtml += `
           <div style="background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:12px;padding:12px;margin:12px 0">
             <div style="font-size:15px;font-weight:900;color:#15803D">نمره خودکار: ${toFa(graded.autoScore)} از ${toFa(graded.maxScore)}</div>
-            <div style="font-size:12px;color:#334155;margin-top:4px">✅ صحیح: ${toFa(graded.correctCount)} | ❌ غلط: ${toFa(graded.wrongCount)} | ⬜ نزده/تشریحی: ${toFa(graded.blankCount)}</div>
+            <div style="font-size:12px;color:#334155;margin-top:4px">✅ صحیح: ${toFa(graded.correctCount)} | ❌ غلط: ${toFa(graded.wrongCount)} | ⬜ نزده: ${toFa(graded.blankCount)}</div>
           </div>
         `;
+      }
+      if (isPreviewMode) {
+        resultHtml += `<div style="margin-top:10px"><button type="button" class="btn primary" style="width:100%" onclick="location.reload()">🔄 تست مجدد پیش‌نمایش</button></div>`;
       }
       if (cfg.resultVisibility === 'full') {
         resultHtml += `<div style="text-align:right;margin-top:10px">` + origQuestions.map((q, i) => `
