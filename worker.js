@@ -236,7 +236,7 @@ export default {
       return jsonResp({
         ok: true,
         service: 'danesh-ai-proxy',
-        version: '13.0.4',
+        version: '13.0.5',
         status: (gKeys.length || qKeys.length || oKeys.length || hasCfAi) ? 'ready' : 'unconfigured'
       }, 200);
     }
@@ -334,12 +334,18 @@ export default {
           for (const imgObj of imgs) {
             parts.push({ inlineData: { mimeType: imgObj.mimeType || 'image/jpeg', data: imgObj.base64 } });
           }
-          const callG = (m, tMs) => fetchWithTimeout(
+          const wantJson = Boolean(b.isJson);
+          const callG = (m, tMs, forceJson = wantJson) => fetchWithTimeout(
             `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
             {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'x-goog-api-key': item.key },
-              body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: temp, maxOutputTokens: 8192 } })
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts }],
+                generationConfig: forceJson
+                  ? { temperature: temp, maxOutputTokens: 8192, responseMimeType: 'application/json' }
+                  : { temperature: temp, maxOutputTokens: 8192 }
+              })
             },
             Math.min(tMs, timeLeft() - 2000)
           );
@@ -408,7 +414,7 @@ export default {
                 headers: {
                   'Content-Type': 'application/json',
                   'Authorization': `Bearer ${item.key}`,
-                  'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.4'
+                  'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.5'
                 },
                 body: JSON.stringify({ model: m, messages: [{ role: 'user', content: solverPrompt }], temperature: temp })
               },
@@ -420,7 +426,7 @@ export default {
 
             if ((r.status === 404 || r.status === 400) && timeLeft() > 6000) {
               const lr = await fetchWithTimeout('https://api.groq.com/openai/v1/models', {
-                headers: { 'Authorization': `Bearer ${item.key}`, 'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.4' }
+                headers: { 'Authorization': `Bearer ${item.key}`, 'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.5' }
               }, 4000);
               const ld = await lr.json().catch(() => ({}));
               const ids = (ld?.data || []).map(x => x.id).filter(id => id && !/whisper|tts|guard|embed/i.test(id));

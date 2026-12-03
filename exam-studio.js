@@ -1,4 +1,4 @@
-/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.4 - فاز ج) */
+/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.5 - فاز ج) */
 
 
 /* --- Block #37 (id="v1034ExamMakerMasterFix") --- */
@@ -237,57 +237,116 @@
 {"detectedGrade":"پایه هشتم","detectedSubject":"پیام‌های آسمان","questions":[{"type":"mcq","text":"...","score":0.5,"options":["...","...","...","..."],"correctIndex":0,"hint":"","explanation":"..."},{"type":"tf","text":"...","score":0.25,"tfCorrect":"صحیح","hint":"","explanation":"..."},{"type":"blank","text":"... ........ ...","score":0.5,"blankWord":"...","hint":"","explanation":"..."},{"type":"desc","text":"...","score":1.5,"lines":2,"hint":"","explanation":"..."}]}`;
     };
 
-    // ۲. ارتقای parseAndAddQuestions با تشخیص دقیق نوع سؤال و بدون افتادن ص/غ و جاخالی در تشریحی
-    window.ExamApp.parseAndAddQuestions = function(raw, branch = this.currentBranch, replace = true) {
-      try {
-        let obj = null;
-        if (typeof window.extractValidJsonFromAiText === 'function') {
-          obj = window.extractValidJsonFromAiText(raw, 'any');
+    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.5 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
+    function extractQuestionsPayloadV1305(raw) {
+      const isQObj = (it) => Boolean(it && typeof it === 'object' && !Array.isArray(it) && (it.text || it.q || it.question || it['صورت'] || it['متن']));
+      const pullArr = (node) => {
+        if (!node || typeof node !== 'object') return [];
+        if (Array.isArray(node)) return node.filter(isQObj);
+        for (const k of ['questions', 'items', 'list', 'سوالات', 'سؤالات']) {
+          if (Array.isArray(node[k]) && node[k].some(isQObj)) return node[k].filter(isQObj);
         }
-        if (!obj && typeof raw === 'string') {
-          const cleaned = raw.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
-          const om = cleaned.match(/\{[\s\S]*\}/);
-          const am = cleaned.match(/\[[\s\S]*\]/);
-          if (om) { try { obj = JSON.parse(om[0]); } catch (_) {} }
-          if (!obj && am) { try { obj = { questions: JSON.parse(am[0]) }; } catch (_) {} }
-          // بازیابی هوشمند JSON نیمه‌کاره (وقتی خروجی مدل در انتها بریده شده است)
-          if (!obj) {
-            const recovered = [];
-            const qKeyIdx = cleaned.indexOf('"questions"');
-            const scanStr = qKeyIdx >= 0 ? cleaned.slice(qKeyIdx) : cleaned;
-            const arrStart = scanStr.indexOf('[');
-            if (arrStart >= 0) {
-              let depth = 0, inStr = false, escCh = false, objStart = -1;
-              for (let idx = arrStart + 1; idx < scanStr.length; idx++) {
-                const ch = scanStr[idx];
-                if (escCh) { escCh = false; continue; }
-                if (ch === '\\') { escCh = true; continue; }
-                if (ch === '"') { inStr = !inStr; continue; }
-                if (inStr) continue;
-                if (ch === '{') { if (depth === 0) objStart = idx; depth++; }
-                else if (ch === '}') {
-                  depth--;
-                  if (depth === 0 && objStart >= 0) {
-                    try {
-                      const item = JSON.parse(scanStr.slice(objStart, idx + 1));
-                      if (item && (item.text || item.q || item.question)) recovered.push(item);
-                    } catch (_) {}
-                    objStart = -1;
-                  }
-                }
-              }
-            }
-            if (recovered.length) obj = { questions: recovered };
+        for (const k of ['exam', 'data', 'result']) {
+          if (node[k] && typeof node[k] === 'object') {
+            const sub = pullArr(node[k]);
+            if (sub.length) return sub;
           }
         }
-        if (!obj) throw new Error('فرمت JSON معتبر نبود.');
+        for (const v of Object.values(node)) {
+          if (Array.isArray(v) && v.some(isQObj)) return v.filter(isQObj);
+        }
+        if (isQObj(node)) return [node];
+        return [];
+      };
 
-        if (obj.detectedGrade) this.state.header.grade = cleanText(obj.detectedGrade);
-        if (obj.detectedSubject) this.state.header.subject = cleanText(obj.detectedSubject);
+      const meta = { detectedGrade: '', detectedSubject: '' };
+      if (raw && typeof raw === 'object') {
+        meta.detectedGrade = raw.detectedGrade || '';
+        meta.detectedSubject = raw.detectedSubject || '';
+        return { ...meta, questions: pullArr(raw) };
+      }
+
+      const cleaned = String(raw || '')
+        .replace(/<think>[\s\S]*?<\/think>/gi, '')
+        .replace(/```json\s*/gi, '')
+        .replace(/```\s*/g, '')
+        .replace(/,\s*([\]}])/g, '$1')
+        .trim();
+
+      const gm = cleaned.match(/"detectedGrade"\s*:\s*"([^"]+)"/);
+      const sm = cleaned.match(/"detectedSubject"\s*:\s*"([^"]+)"/);
+      if (gm) meta.detectedGrade = gm[1];
+      if (sm) meta.detectedSubject = sm[1];
+
+      try {
+        const direct = JSON.parse(cleaned);
+        const arr = pullArr(direct);
+        if (arr.length) return { ...meta, questions: arr };
+      } catch (_) {}
+
+      const candidates = [];
+      const om = cleaned.match(/\{[\s\S]*\}/);
+      const am = cleaned.match(/\[[\s\S]*\]/);
+      if (om) candidates.push(om[0]);
+      if (am) candidates.push(am[0]);
+      for (const cand of candidates) {
+        try {
+          const parsed = JSON.parse(cand.replace(/,\s*([\]}])/g, '$1'));
+          const arr = pullArr(parsed);
+          if (arr.length) return { ...meta, questions: arr };
+        } catch (_) {}
+      }
+
+      const recovered = [];
+      const qKeyIdx = cleaned.indexOf('"questions"');
+      const scanStr = qKeyIdx >= 0 ? cleaned.slice(qKeyIdx) : cleaned;
+      let depth = 0, inStr = false, escCh = false, objStart = -1;
+      for (let idx = 0; idx < scanStr.length; idx++) {
+        const ch = scanStr[idx];
+        if (escCh) { escCh = false; continue; }
+        if (ch === '\\') { escCh = true; continue; }
+        if (ch === '"') { inStr = !inStr; continue; }
+        if (inStr) continue;
+        if (ch === '{') {
+          if (depth === 0) objStart = idx;
+          depth++;
+        } else if (ch === '}') {
+          depth--;
+          if (depth === 0 && objStart >= 0) {
+            const slice = scanStr.slice(objStart, idx + 1).replace(/,\s*([\]}])/g, '$1');
+            try {
+              const item = JSON.parse(slice);
+              const subArr = pullArr(item);
+              if (subArr.length) recovered.push(...subArr);
+            } catch (_) {}
+            objStart = -1;
+          } else if (depth < 0) {
+            depth = 0;
+            objStart = -1;
+          }
+        }
+      }
+      if (recovered.length) return { ...meta, questions: recovered };
+
+      if (typeof window.extractValidJsonFromAiText === 'function') {
+        const gen = window.extractValidJsonFromAiText(cleaned, 'any');
+        const arr = pullArr(gen);
+        if (arr.length) return { ...meta, questions: arr };
+      }
+
+      return { ...meta, questions: [] };
+    }
+    window._extractQuestionsPayloadV1305 = extractQuestionsPayloadV1305;
+
+    window.ExamApp.parseAndAddQuestions = function(raw, branch = this.currentBranch, replace = true) {
+      try {
+        const payload = extractQuestionsPayloadV1305(raw);
+        if (payload.detectedGrade) this.state.header.grade = cleanText(payload.detectedGrade);
+        if (payload.detectedSubject) this.state.header.subject = cleanText(payload.detectedSubject);
         if (typeof this.syncHeaderToInputs === 'function') this.syncHeaderToInputs();
 
-        const arr = Array.isArray(obj.questions) ? obj.questions : (Array.isArray(obj) ? obj : []);
-        if (!arr.length) throw new Error('سؤالی در پاسخ یافت نشد.');
+        const arr = payload.questions || [];
+        if (!arr.length) throw new Error('سؤالی در پاسخ هوش مصنوعی یافت نشد؛ لطفاً دوباره امتحان کنید.');
 
         if (replace) this.state.branches[branch] = [];
         const targetList = this.getQuestions(branch);
@@ -1835,13 +1894,13 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
 ۳. سؤالات را به‌صورت پراکنده و متوازن بین تمام صفحات انتخاب‌شده (${pageList || 'پیوست‌شده'}) پخش کن.
 ۴. تعداد دقیق سؤالات: تستی(mcq)=${mcq}، صحیح/غلط(tf)=${tf}، جای خالی(blank)=${blank}، وصل‌کردنی(match)=${match}، تشریحی(desc)=${desc}.
 ۵. بارم هر سؤال مضرب رند 0.25 باشد و جمع کل دقیقاً برابر ${target} شود.
-۶. فیلد "hint" حتماً خالی ("") باشد. در "sourcePage" شماره صفحه منبع سؤال (عدد) و در "explanation" پاسخ دقیق به همراه ریزبارم تصحیح را بنویس.
+۶. در "sourcePage" عدد صفحه منبع و در "explanation" پاسخ کلیدی بسیار کوتاه (حداکثر ۱ خط) بنویس تا خروجی JSON هرگز نیمه‌کاره نماند.
 ${contractText}
 
 ${sourceBlock}
 
-فقط یک آبجکت JSON معتبر بدون متن اضافه برگردان:
-{"detectedGrade":"پایه تشخیص‌داده‌شده","detectedSubject":"نام درس تشخیص‌داده‌شده","questions":[{"type":"mcq","text":"...","score":0.5,"options":["...","...","...","..."],"correctIndex":0,"sourcePage":12,"hint":"","explanation":"..."},{"type":"tf","text":"...","score":0.25,"tfCorrect":"صحیح","sourcePage":14,"hint":"","explanation":"..."},{"type":"blank","text":"... ........ ...","score":0.5,"blankWord":"...","sourcePage":16,"hint":"","explanation":"..."},{"type":"desc","text":"...","score":1.5,"lines":2,"sourcePage":18,"hint":"","explanation":"نکته اول (۰.۷۵) + نکته دوم (۰.۷۵)"}]}`;
+فقط و فقط JSON خالص و معتبر بدون هیچ متن اضافه یا توضیح قبل و بعد برگردان:
+{"detectedGrade":"پایه","detectedSubject":"نام درس","questions":[{"type":"mcq","text":"صورت سوال","score":1,"options":["گزینه ۱","گزینه ۲","گزینه ۳","گزینه ۴"],"correctIndex":0,"sourcePage":12,"explanation":"پاسخ کوتاه"},{"type":"tf","text":"جمله","score":0.5,"tfCorrect":"صحیح","sourcePage":14,"explanation":"علت کوتاه"},{"type":"blank","text":"جمله با ........","score":0.5,"blankWord":"کلمه","sourcePage":16,"explanation":"پاسخ"},{"type":"match","text":"وصل کنید:","score":1,"pairs":[{"a":"مورد ۱","b":"جواب ۱"},{"a":"مورد ۲","b":"جواب ۲"}],"sourcePage":16,"explanation":"کلید"},{"type":"desc","text":"صورت سوال تشریحی","score":1.5,"lines":2,"sourcePage":18,"explanation":"پاسخ کلیدی کوتاه"}]}`;
   }
 
   window.V1042UnifiedExamCore = {
@@ -1971,10 +2030,16 @@ ${sourceBlock}
             }
           };
 
-          // ۱. انتخاب صفحات آموزشی (در بازه بزرگ: تصادفی لایه‌ای؛ در بازه کوچک: همه صفحات آموزشی)
-          let eduPages = window.V1039AdaptiveExam
-            ? await window.V1039AdaptiveExam.selectAdaptiveEducationalPages(selected, readPageText, totalBookPages)
-            : [];
+          // ۱. احترام کامل به انتخاب دقیق معلم (تا ۸ صفحه دقیقاً همان صفحات انتخابی معلم؛ فقط برای بازه‌های خیلی بزرگ نمونه‌برداری لایه‌ای)
+          let eduPages = [];
+          if (selected.length <= 8) {
+            for (const p of selected) {
+              const txt = await readPageText(p);
+              eduPages.push({ page: p, text: txt });
+            }
+          } else if (window.V1039AdaptiveExam) {
+            eduPages = await window.V1039AdaptiveExam.selectAdaptiveEducationalPages(selected, readPageText, totalBookPages);
+          }
 
           // ۲. تضمین حضور قطعی صفحاتی که معلم برای آن‌ها بارم یا نوع دستی تعیین کرده است
           const rulesMap = window.V1040PageBaromManager ? window.V1040PageBaromManager.rules : {};
@@ -2054,6 +2119,7 @@ ${sourceBlock}
         const raw = await this.callArgonAI(prompt, this.tempAiImages || [], {
           signal: aiCancelCtrl?.signal,
           temperature: 0.35,
+          isJson: true,
           feature: 'exam_builder'
         });
 
@@ -2092,7 +2158,7 @@ ${sourceBlock}
               if (window.DamProgress) window.DamProgress.update(84, `تکمیل ${toFa(missing)} سؤال باقی‌مانده...`, 2);
               const existingTxt = list.map((x, i) => `${i + 1}. ${x.text}`).join('\n');
               const topUpPrompt = `دقیقاً ${missing} سؤال استاندارد و جدید فقط از همین متن درس طراحی کن که با هیچ‌کدام از سؤالات زیر تکراری نباشد:\n${existingTxt}\nمتن:\n${this._lastExamSourceText.slice(0, 2600)}\nفقط JSON معتبر برگردان: {"questions":[{"type":"desc","text":"...","score":1,"lines":2,"hint":"","explanation":"..."}]}`;
-              const rawTop = await this.callArgonAI(topUpPrompt, [], { signal: aiCancelCtrl?.signal, temperature: 0.35, feature: 'exam_builder' });
+              const rawTop = await this.callArgonAI(topUpPrompt, [], { signal: aiCancelCtrl?.signal, temperature: 0.35, isJson: true, feature: 'exam_builder' });
               this.parseAndAddQuestions(rawTop, this.currentBranch, false);
             } catch (_) {}
           }
