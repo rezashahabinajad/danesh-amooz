@@ -236,7 +236,7 @@ export default {
       return jsonResp({
         ok: true,
         service: 'danesh-ai-proxy',
-        version: '13.0.7',
+        version: '13.0.9',
         status: (gKeys.length || qKeys.length || oKeys.length || hasCfAi) ? 'ready' : 'unconfigured'
       }, 200);
     }
@@ -335,20 +335,27 @@ export default {
             parts.push({ inlineData: { mimeType: imgObj.mimeType || 'image/jpeg', data: imgObj.base64 } });
           }
           const wantJson = Boolean(b.isJson);
-          const callG = (m, tMs, forceJson = wantJson) => fetchWithTimeout(
-            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': item.key },
-              body: JSON.stringify({
-                contents: [{ role: 'user', parts }],
-                generationConfig: forceJson
-                  ? { temperature: temp, maxOutputTokens: 8192, responseMimeType: 'application/json' }
-                  : { temperature: temp, maxOutputTokens: 8192 }
-              })
-            },
-            Math.min(tMs, timeLeft() - 2000)
-          );
+          const reqMaxTokens = Math.min(16384, Math.max(4096, Number(b.maxOutputTokens) || 16384));
+          const callG = (m, tMs, forceJson = wantJson, disableThinking = true) => {
+            const gCfg = { temperature: temp, maxOutputTokens: reqMaxTokens };
+            if (forceJson) gCfg.responseMimeType = 'application/json';
+            // v13.0.9: غیرفعال‌سازی تفکر پنهان در مدل‌های gemini-2.5 برای سرعت ۳ تا ۵ برابر بیشتر و جلوگیری از کم آمدن سؤالات
+            if (disableThinking && /^gemini-2\.5/i.test(String(m || ''))) {
+              gCfg.thinkingConfig = { thinkingBudget: 0 };
+            }
+            return fetchWithTimeout(
+              `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': item.key },
+                body: JSON.stringify({
+                  contents: [{ role: 'user', parts }],
+                  generationConfig: gCfg
+                })
+              },
+              Math.min(tMs, timeLeft() - 2000)
+            );
+          };
 
           let r = await callG(cachedG, 55000);
           let d = await r.json().catch(() => ({}));
@@ -414,7 +421,7 @@ export default {
                 headers: {
                   'Content-Type': 'application/json',
                   'Authorization': `Bearer ${item.key}`,
-                  'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.7'
+                  'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.9'
                 },
                 body: JSON.stringify({ model: m, messages: [{ role: 'user', content: solverPrompt }], temperature: temp })
               },
@@ -426,7 +433,7 @@ export default {
 
             if ((r.status === 404 || r.status === 400) && timeLeft() > 6000) {
               const lr = await fetchWithTimeout('https://api.groq.com/openai/v1/models', {
-                headers: { 'Authorization': `Bearer ${item.key}`, 'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.7' }
+                headers: { 'Authorization': `Bearer ${item.key}`, 'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.9' }
               }, 4000);
               const ld = await lr.json().catch(() => ({}));
               const ids = (ld?.data || []).map(x => x.id).filter(id => id && !/whisper|tts|guard|embed/i.test(id));

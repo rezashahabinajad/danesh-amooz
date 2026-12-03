@@ -11965,7 +11965,7 @@ body.theme-copper-chronograph .sheethead .close {
   content-visibility: auto;
 }
 
-/* ==================== Phase 1 (v13.0.7): Safe Mobile Smooth UX & Stable Wheel ==================== */
+/* ==================== Phase 1 (v13.0.9): Safe Mobile Smooth UX & Stable Wheel ==================== */
 button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -12018,7 +12018,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   }
 }
 
-/* ==================== v13.0.7: Sleek Accurate Percentage Progress Overlay ==================== */
+/* ==================== v13.0.9: Sleek Accurate Percentage Progress Overlay ==================== */
 #damProgOverlay {
   display: none;
   position: fixed;
@@ -12156,7 +12156,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   background: rgba(239, 68, 68, 0.28);
 }
 
-/* ==================== v13.0.7: DamProgress Live Step-by-Step Checklist ==================== */
+/* ==================== v13.0.9: DamProgress Live Step-by-Step Checklist ==================== */
 .dam-prog-steps {
   display: flex;
   flex-direction: column;
@@ -12194,4 +12194,106 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
 .dam-prog-step-tx {
   flex: 1;
   min-width: 0;
+}
+
+
+/* ==================== v13.0.9: نوار وضعیت منظم و شیک بالای صفحه (نسخه، آپدیت و سینک) ==================== */
+.topbar-status-strip {
+  max-width: 1120px;
+  margin: 7px auto 0;
+  padding: 5px 8px;
+  border-radius: 12px;
+  background: rgba(255, 247, 237, 0.85);
+  border: 1px solid rgba(234, 88, 12, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.topbar-status-strip::-webkit-scrollbar { display: none; }
+.topbar-status-right,
+.topbar-status-left {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.tb-chip,
+#topbarSyncSlot .top-ver-pill,
+#topbarSyncSlot button,
+#topbarSyncSlot span {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  height: 24px !important;
+  padding: 0 9px !important;
+  border-radius: 999px !important;
+  font-size: 10.5px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  transition: transform 0.14s ease, background-color 0.14s ease !important;
+}
+.tb-chip-ver {
+  background: #FFFFFF !important;
+  color: #C2410C !important;
+  border: 1px solid rgba(234, 88, 12, 0.25) !important;
+}
+.tb-chip-upd {
+  cursor: pointer !important;
+  background: linear-gradient(135deg, #FFF7ED, #FFEDD5) !important;
+  color: #EA580C !important;
+  border: 1px solid rgba(234, 88, 12, 0.34) !important;
+  font-family: inherit !important;
+}
+.tb-chip-upd:active { transform: scale(0.95) !important; }
+#topbarSyncSlot .top-ver-pill,
+#topbarSyncSlot button {
+  background: #F0FDF4 !important;
+  color: #15803D !important;
+  border: 1px solid rgba(22, 163, 74, 0.28) !important;
+  cursor: pointer !important;
+  font-family: inherit !important;
+}
+body.theme-copper-chronograph .topbar-status-strip,
+body[data-theme-mode="amoled-black"] .topbar-status-strip,
+body.theme-cyber-dark .topbar-status-strip {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(251, 146, 60, 0.24) !important;
+}
+body.theme-copper-chronograph .tb-chip-ver,
+body[data-theme-mode="amoled-black"] .tb-chip-ver,
+body.theme-cyber-dark .tb-chip-ver {
+  background: rgba(234, 88, 12, 0.16) !important;
+  color: #FDBA74 !important;
+  border-color: rgba(251, 146, 60, 0.34) !important;
+}
+body.theme-copper-chronograph .tb-chip-upd,
+body[data-theme-mode="amoled-black"] .tb-chip-upd,
+body.theme-cyber-dark .tb-chip-upd {
+  background: rgba(234, 88, 12, 0.22) !important;
+  color: #FED7AA !important;
+  border-color: rgba(251, 146, 60, 0.42) !important;
+}
+body.theme-copper-chronograph #topbarSyncSlot .top-ver-pill,
+body[data-theme-mode="amoled-black"] #topbarSyncSlot .top-ver-pill,
+body.theme-cyber-dark #topbarSyncSlot .top-ver-pill {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #6EE7B7 !important;
+  border-color: rgba(52, 211, 153, 0.32) !important;
+}
+@media (max-width: 480px) {
+  .topbar-status-strip { padding: 4px 6px; margin-top: 6px; gap: 4px; }
+  .tb-chip, #topbarSyncSlot .top-ver-pill, #topbarSyncSlot button {
+    height: 22px !important;
+    padding: 0 7px !important;
+    font-size: 9.8px !important;
+  }
 }

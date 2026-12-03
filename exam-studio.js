@@ -1,4 +1,4 @@
-/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.7 - فاز ج) */
+/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.9 - فاز ج) */
 
 
 /* --- Block #37 (id="v1034ExamMakerMasterFix") --- */
@@ -237,7 +237,7 @@
 {"detectedGrade":"پایه هشتم","detectedSubject":"پیام‌های آسمان","questions":[{"type":"mcq","text":"...","score":0.5,"options":["...","...","...","..."],"correctIndex":0,"hint":"","explanation":"..."},{"type":"tf","text":"...","score":0.25,"tfCorrect":"صحیح","hint":"","explanation":"..."},{"type":"blank","text":"... ........ ...","score":0.5,"blankWord":"...","hint":"","explanation":"..."},{"type":"desc","text":"...","score":1.5,"lines":2,"hint":"","explanation":"..."}]}`;
     };
 
-    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.7 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
+    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.9 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
     function extractQuestionsPayloadV1305(raw) {
       const isQObj = (it) => Boolean(it && typeof it === 'object' && !Array.isArray(it) && (it.text || it.q || it.question || it['صورت'] || it['متن']));
       const pullArr = (node) => {
@@ -1431,7 +1431,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
    * تراز هوشمند بارم با احترام مطلق به قفل بارم صفحاتی که معلم دستی تعیین کرده است
    */
   function balanceScoresWithLocksV1040(qs, targetTotal, customStep = null) {
-    // v13.0.7: بارم‌بندی هوشمند بر اساس نوع و حجم پاسخ + احترام واقعی به گام رُندسازی نمره
+    // v13.0.9: بارم‌بندی هوشمند بر اساس نوع و حجم پاسخ + احترام واقعی به گام رُندسازی نمره
     if (!Array.isArray(qs) || !qs.length) return qs;
     let rawStep = Number(customStep);
     if (!rawStep || rawStep <= 0) {
@@ -2216,7 +2216,7 @@ ${sourceBlock}
           signal: aiCancelCtrl?.signal,
           temperature: 0.35,
           isJson: true,
-          maxOutputTokens: 8192,
+          maxOutputTokens: 16384,
           feature: 'exam_builder'
         });
 
@@ -2304,7 +2304,7 @@ ${sourceBlock}
                 : 'از همان تصاویر صفحات انتخابی کتاب استفاده کن.';
               const topUpPrompt = `دقیقاً سؤالات باقی‌مانده زیر را با همان نوعِ مشخص‌شده طراحی کن تا هیچ تکراری با سؤالات قبلی نداشته باشد و در متن سؤال شماره صفحه ننویس:\n- ${deficits.join('\n- ')}\nسؤالات قبلی (تکرار نشود):\n${existingTxt}\n${srcChunk}\nفقط JSON معتبر برگردان: {"questions":[${topSchemas.join(',')}]}`;
               const topImgs = (this._lastExamSourceText && this._lastExamSourceText.length >= 40) ? [] : (this.tempAiImages || []).slice(0, 4);
-              const rawTop = await this.callArgonAI(topUpPrompt, topImgs, { signal: aiCancelCtrl?.signal, temperature: 0.35, isJson: true, maxOutputTokens: 8192, feature: 'exam_builder' });
+              const rawTop = await this.callArgonAI(topUpPrompt, topImgs, { signal: aiCancelCtrl?.signal, temperature: 0.35, isJson: true, maxOutputTokens: 16384, feature: 'exam_builder' });
               this.parseAndAddQuestions(rawTop, this.currentBranch, false);
               // پاک‌سازی مجدد متن و حذف هر نوع غیرمجازِ احتمالی
               const afterList = this.getQuestions();
@@ -2362,7 +2362,7 @@ ${sourceBlock}
 ;
 
 // ============================================================================
-// v13.0.7: میان‌بُرهای نوع سؤال، نوار راهنمای زنده و تاریخچه بازه صفحات هر کتاب
+// v13.0.9: میان‌بُرهای نوع سؤال، نوار راهنمای زنده و تاریخچه بازه صفحات هر کتاب
 // ============================================================================
 (function initExamStudioV1307Helpers() {
   const toFa = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
