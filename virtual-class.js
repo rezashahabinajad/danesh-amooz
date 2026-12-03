@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.30 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.32 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v13.0.30: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v13.0.32: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -878,7 +878,7 @@
           }
         }
 
-        // v13.0.30: تفکیک دقیق امتحانات مجازی (آنلاین) از حضوری و افزودن جزئیات کامل آزمون‌های آنلاین به کارنامه
+        // v13.0.32: تفکیک دقیق امتحانات مجازی (آنلاین) از حضوری و افزودن جزئیات کامل آزمون‌های آنلاین به کارنامه
         const normTxtCmp = (x) => String(x ?? '').normalize('NFKC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim().toLowerCase();
         const stFullNorm = normTxtCmp(formatLastFirstNameV1090(st));
         const stAltNorm = normTxtCmp(`${st.name || ''} ${st.lastName || ''}`);
@@ -3733,6 +3733,10 @@ ${JSON.stringify(items)}`;
     async resetStudentExamAttempt(subIdx, btnEl) {
       const { c } = this.getContext();
       if (!c) return;
+      if (typeof isFrozenTerm === 'function' && isFrozenTerm()) {
+        if (typeof toast === 'function') toast('❄️ این ترم فریز شده و قابل ویرایش نیست.');
+        return;
+      }
       const va = ensureClassVirtualAtt(c);
       const oe = va.onlineExam;
       const sub = (oe.submissions || [])[subIdx];
@@ -3751,6 +3755,7 @@ ${JSON.stringify(items)}`;
         }, 6000);
         return;
       }
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ در حال حذف...'; }
       if (!Array.isArray(oe.deletedSubmissionIds)) oe.deletedSubmissionIds = [];
       if (sub.id) {
         if (!oe.deletedSubmissionIds.includes(String(sub.id))) oe.deletedSubmissionIds.push(String(sub.id));
@@ -4661,7 +4666,7 @@ ${JSON.stringify(items)}`;
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v13.0.30: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v13.0.32: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -4720,7 +4725,7 @@ ${JSON.stringify(items)}`;
 
 
 /* === Module: v1100FrozenTermsEngine === */
-/* ==================== v13.0.30: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v13.0.32: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -5069,7 +5074,7 @@ ${JSON.stringify(items)}`;
   window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
   window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
 
-  // v13.0.30: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
+  // v13.0.32: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
   if (typeof window.savePersistent === 'function' && !window.__v1230AutoReportSyncHooked) {
     window.__v1230AutoReportSyncHooked = true;
     const _origSavePersV1230 = window.savePersistent;
@@ -5086,7 +5091,7 @@ ${JSON.stringify(items)}`;
   }
 
 
-  // ==================== v13.0.30: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  // ==================== v13.0.32: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
   window.buildRealClassGradingGuideV1150 = function(cls) {
     const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)
@@ -5241,7 +5246,7 @@ ${JSON.stringify(items)}`;
 })();
 
 
-/* v13.0.30 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
+/* v13.0.32 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
 window.DamClassPicker = (function () {
   const RECENT_KEY = 'dam_recent_classes_v1312';
   let _state = null;
