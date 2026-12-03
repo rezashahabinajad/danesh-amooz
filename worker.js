@@ -10,7 +10,9 @@
 //        (@cf/meta/llama-3.3-70b-instruct-fp8-fast, 100% VPN-free) solves strictly from the provided
 //        full lesson text of this textbook and outputs clean structured JSON.
 
-const GEMINI_QUALITY_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite'];
+const GEMINI_QUALITY_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+let discoveredGeminiModels = [];
+let discoveredGeminiAt = 0;
 let cachedG = 'gemini-2.5-flash';
 let cachedQT = 'llama-3.3-70b-versatile';
 let cfVisionAgreed = false;
@@ -100,14 +102,150 @@ function stripThinkTags(raw) {
 function collectEnvKeys(env, prefix) {
   if (!env || typeof env !== 'object') return [];
   const entries = [];
+  const seenVals = new Set();
   for (const k of Object.keys(env)) {
-    if (k === prefix || k.startsWith(prefix + '_')) {
+    const matchExact = (k === prefix || k.startsWith(prefix + '_') || (prefix === 'GEMINI_API_KEY' && /^GEMINI(_API)?_?KEY/i.test(k)));
+    if (matchExact) {
       const val = String(env[k] || '').trim();
-      if (val.length > 8) entries.push({ name: k, key: val });
+      if (val.length > 8 && !seenVals.has(val)) {
+        seenVals.add(val);
+        entries.push({ name: k, key: val });
+      }
     }
   }
   entries.sort((a, b) => a.name.localeCompare(b.name));
   return entries;
+}
+
+async function discoverGeminiFlashModels(apiKey, timeoutMs = 6000) {
+  const nowTs = Date.now();
+  if (discoveredGeminiModels.length && (nowTs - discoveredGeminiAt) < 600000) {
+    return discoveredGeminiModels;
+  }
+  try {
+    const r = await fetchWithTimeout(
+      'https://generativelanguage.googleapis.com/v1beta/models',
+      { method: 'GET', headers: { 'x-goog-api-key': apiKey } },
+      timeoutMs
+    );
+    if (!r.ok) return [];
+    const d = await r.json().catch(() => ({}));
+    const list = Array.isArray(d?.models) ? d.models : [];
+    const found = list
+      .filter(m => Array.isArray(m?.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+      .map(m => String(m?.name || '').replace(/^models\//, ''))
+      .filter(name => /^gemini-(2\.5|2\.0|3|flash)/i.test(name) && !/embedding|tts|image|audio|vision-only|aqa/i.test(name));
+    if (found.length) {
+      discoveredGeminiModels = found.slice(0, 6);
+      discoveredGeminiAt = nowTs;
+    }
+    return discoveredGeminiModels;
+  } catch (_) {
+    return [];
+  }
+}
+
+async function diagnoseGeminiKeys(gKeys) {
+  if (!gKeys.length) {
+    return {
+      ok: true,
+      mode: 'diagnose_keys',
+      version: '13.0.15',
+      totalKeys: 0,
+      workingCount: 0,
+      keys: [],
+      summaryFa: 'هیچ کلید جمنای در تنظیمات سرور کلادفلر ثبت نشده است.'
+    };
+  }
+  const results = await Promise.all(gKeys.map(async (item, idx) => {
+    const t0 = Date.now();
+    const probeModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+    let lastStatus = 0;
+    let lastModel = probeModels[0];
+    let lastMsg = '';
+    for (const mdl of probeModels) {
+      lastModel = mdl;
+      try {
+        const r = await fetchWithTimeout(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': item.key },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: 'سلام' }] }],
+              generationConfig: { maxOutputTokens: 8, temperature: 0 }
+            })
+          },
+          9000
+        );
+        lastStatus = r.status;
+        const d = await r.json().catch(() => ({}));
+        lastMsg = String(d?.error?.message || d?.error?.status || '').slice(0, 140);
+        if (r.ok) {
+          return {
+            index: idx + 1,
+            envName: item.name,
+            ok: true,
+            status: 200,
+            model: mdl,
+            latencyMs: Date.now() - t0,
+            reasonFa: 'سالم و آماده پاسخ‌گویی'
+          };
+        }
+        if (r.status === 404) continue;
+        break;
+      } catch (e) {
+        lastStatus = 0;
+        lastMsg = e?.name === 'AbortError' ? 'timeout' : String(e?.message || 'network');
+        break;
+      }
+    }
+    let reasonFa = `خطای سرور گوگل (${lastStatus || 'شبکه'})`;
+    if (lastStatus === 429) {
+      reasonFa = /per\s*day|PerDay|daily/i.test(lastMsg)
+        ? 'سهمیه روزانه پر شده (429)'
+        : 'سهمیه دقیقه‌ای موقتاً پر شده (429)';
+    } else if (lastStatus === 401 || lastStatus === 403) {
+      reasonFa = 'کلید نامعتبر، غیرفعال یا محدودشده (403)';
+    } else if (lastStatus === 400) {
+      reasonFa = 'کلید نامعتبر یا درخواست رد شد (400)';
+    } else if (lastStatus === 404) {
+      reasonFa = 'مدل جمنای در دسترس نبود (404)';
+    } else if (lastMsg === 'timeout') {
+      reasonFa = 'پاسخ‌گویی گوگل بیش از حد طول کشید (تایم‌اوت)';
+    }
+    return {
+      index: idx + 1,
+      envName: item.name,
+      ok: false,
+      status: lastStatus,
+      model: lastModel,
+      latencyMs: Date.now() - t0,
+      reasonFa,
+      detail: lastMsg
+    };
+  }));
+
+  const workingCount = results.filter(x => x.ok).length;
+  const all429 = results.length > 0 && results.every(x => x.status === 429);
+  const allAuth = results.length > 0 && results.every(x => x.status === 401 || x.status === 403 || x.status === 400);
+  let summaryFa = workingCount > 0
+    ? `${workingCount} کلید از ${results.length} کلید جمنای کاملاً سالم و آماده طراحی آزمون است.`
+    : (all429
+      ? 'هر ۴ کلید هم‌زمان خطای سهمیه (429) دادند. اگر همه کلیدها در یک پروژه Google Cloud ساخته شده باشند سهمیه‌شان مشترک است؛ کلیدها را در پروژه‌های جداگانه بسازید یا چند دقیقه صبر کنید.'
+      : (allAuth
+        ? 'کلیدهای ثبت‌شده در کلادفلر توسط گوگل رد شدند (403/400)؛ لطفاً مقدار کلیدها را در کلادفلر بررسی کنید.'
+        : 'هیچ‌یک از کلیدهای جمنای در این لحظه پاسخ سالم ندادند؛ جزئیات هر کلید را در لیست زیر ببینید.'));
+
+  return {
+    ok: true,
+    mode: 'diagnose_keys',
+    version: '13.0.15',
+    totalKeys: results.length,
+    workingCount,
+    keys: results,
+    summaryFa
+  };
 }
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
@@ -234,7 +372,7 @@ export default {
       return jsonResp({
         ok: true,
         service: 'danesh-ai-proxy',
-        version: '13.0.14',
+        version: '13.0.15',
         status: (gKeys.length || qKeys.length || hasCfAi) ? 'ready' : 'unconfigured',
         geminiKeys: gKeys.length,
         qualityPolicy: 'gemini_high_quality_only'
@@ -267,6 +405,12 @@ export default {
       const b = await request.json().catch(() => null);
       if (!b || typeof b !== 'object') {
         return jsonResp({ ok: false, error: 'Invalid JSON body', faError: 'بدنه درخواست نامعتبر است.' }, 400);
+      }
+
+      // 00. Live Per-Key Gemini Health Diagnosis Mode (v13.0.15)
+      if (b.mode === 'diagnose_keys') {
+        const diag = await diagnoseGeminiKeys(gKeys);
+        return jsonResp(diag, 200);
       }
 
       // 0. Fast Parallel Batch OCR Mode for Full-Lesson Scanning (up to 3 pages in parallel)
@@ -320,13 +464,13 @@ export default {
       const temp = Number.isFinite(rawTemp) ? Math.max(0, Math.min(2, rawTemp)) : 0.2;
       const errs = [];
 
-      // 1. High-Quality Gemini-Only Pipeline (v13.0.14):
+      // 1. High-Quality Gemini-Only Pipeline (v13.0.15):
       //    Tries high-quality Gemini models in strict quality order across ALL configured keys:
       //    gemini-2.5-flash -> gemini-2.0-flash -> gemini-2.5-flash-lite
       //    NEVER falls back to weak Cloudflare Llama or Groq models that hurt exam quality.
       const wantJson = Boolean(b.isJson);
       const reqMaxTokens = Math.min(16384, Math.max(1024, Number(b.maxOutputTokens) || 16384));
-      const perKeyTimeoutMs = (!imgs.length && reqMaxTokens <= 3000) ? 14000 : 24000;
+      const perKeyTimeoutMs = (!imgs.length && reqMaxTokens <= 3000) ? 13000 : 20000;
       const parts = [];
       if (prompt) parts.push({ text: prompt });
       for (const imgObj of imgs) {
@@ -334,8 +478,12 @@ export default {
       }
 
       const gStart = gKeys.length ? (geminiRrCursor++ % gKeys.length) : 0;
-      for (const mdl of GEMINI_QUALITY_MODELS) {
+      const candidateModels = [...GEMINI_QUALITY_MODELS];
+      let triedDiscovery = false;
+      for (let mIdx = 0; mIdx < candidateModels.length; mIdx++) {
+        const mdl = candidateModels[mIdx];
         if (timeLeft() <= 6000) break;
+        let saw404Or400 = false;
         for (let i = 0; i < gKeys.length && timeLeft() > 6000; i++) {
           const item = gKeys[(gStart + i) % gKeys.length];
           const coolKey = `${item.name}:${mdl}`;
@@ -354,6 +502,7 @@ export default {
               if (disableThinking && /^gemini-2\.5/i.test(String(m || ''))) {
                 gCfg.thinkingConfig = { thinkingBudget: 0 };
               }
+              const budgetMs = Math.min(tMs, Math.max(7000, Math.floor(timeLeft() * 0.6)));
               return fetchWithTimeout(
                 `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
                 {
@@ -364,18 +513,24 @@ export default {
                     generationConfig: gCfg
                   })
                 },
-                Math.min(tMs, Math.max(4000, timeLeft() - 1500))
+                Math.min(budgetMs, Math.max(4000, timeLeft() - 1500))
               );
             };
 
             let r = await callG(mdl, perKeyTimeoutMs, wantJson, true);
             let d = await r.json().catch(() => ({}));
 
-            // If 400 occurred on gemini-2.5* (e.g., thinkingConfig schema rejection), retry once without thinkingConfig
+            // If 400 occurred on gemini-2.5*, retry once without thinkingConfig
             if (r.status === 400 && /^gemini-2\.5/i.test(mdl) && timeLeft() > 8000) {
-              r = await callG(mdl, Math.min(20000, perKeyTimeoutMs), wantJson, false);
+              r = await callG(mdl, Math.min(18000, perKeyTimeoutMs), wantJson, false);
               d = await r.json().catch(() => ({}));
             }
+            // If still 400 and responseMimeType was forced, retry once without responseMimeType
+            if (r.status === 400 && wantJson && timeLeft() > 8000) {
+              r = await callG(mdl, Math.min(18000, perKeyTimeoutMs), false, false);
+              d = await r.json().catch(() => ({}));
+            }
+            if (r.status === 404 || r.status === 400) saw404Or400 = true;
 
             if (r.status === 429) {
               const errMsg = String(d?.error?.message || d?.error?.status || '');
@@ -403,9 +558,16 @@ export default {
             errs.push(`${coolKey}:${e?.name === 'AbortError' ? 'timeout' : 'net'}`);
           }
         }
+        if (saw404Or400 && !triedDiscovery && mIdx === candidateModels.length - 1 && gKeys.length && timeLeft() > 10000) {
+          triedDiscovery = true;
+          const liveModels = await discoverGeminiFlashModels(gKeys[gStart].key, Math.min(6000, timeLeft() - 4000));
+          for (const lm of liveModels) {
+            if (!candidateModels.includes(lm)) candidateModels.push(lm);
+          }
+        }
       }
 
-      // 2. Quality-Protection Guardrail (v13.0.14):
+      // 2. Quality-Protection Guardrail (v13.0.15):
       //    Never fall back to weak Cloudflare Llama or Groq models; return a clean, respectful Persian notice instead.
       const has429 = errs.some(e => /:429|:cooldown/.test(e));
       const hasAuth = errs.some(e => /:401|:403|:auth_cooldown/.test(e));

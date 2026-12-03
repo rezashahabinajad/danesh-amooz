@@ -1,4 +1,4 @@
-/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.14 - فاز ج) */
+/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.15 - فاز ج) */
 
 
 /* --- Block #37 (id="v1034ExamMakerMasterFix") --- */
@@ -237,7 +237,7 @@
 {"detectedGrade":"پایه هشتم","detectedSubject":"پیام‌های آسمان","questions":[{"type":"mcq","text":"...","score":0.5,"options":["...","...","...","..."],"correctIndex":0,"hint":"","explanation":"..."},{"type":"tf","text":"...","score":0.25,"tfCorrect":"صحیح","hint":"","explanation":"..."},{"type":"blank","text":"... ........ ...","score":0.5,"blankWord":"...","hint":"","explanation":"..."},{"type":"desc","text":"...","score":1.5,"lines":2,"hint":"","explanation":"..."}]}`;
     };
 
-    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.14 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
+    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.15 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
     function extractQuestionsPayloadV1305(raw) {
       const isQObj = (it) => Boolean(it && typeof it === 'object' && !Array.isArray(it) && (it.text || it.q || it.question || it['صورت'] || it['متن']));
       const pullArr = (node) => {
@@ -1457,7 +1457,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
    * تراز هوشمند بارم با احترام مطلق به قفل بارم صفحاتی که معلم دستی تعیین کرده است
    */
   function balanceScoresWithLocksV1040(qs, targetTotal, customStep = null) {
-    // v13.0.14: بارم‌بندی هوشمند بر اساس نوع و حجم پاسخ + احترام واقعی به گام رُندسازی نمره
+    // v13.0.15: بارم‌بندی هوشمند بر اساس نوع و حجم پاسخ + احترام واقعی به گام رُندسازی نمره
     if (!Array.isArray(qs) || !qs.length) return qs;
     let rawStep = Number(customStep);
     if (!rawStep || rawStep <= 0) {
@@ -2389,9 +2389,20 @@ ${sourceBlock}
         }
       } catch (e) {
         if (window.DamProgress) window.DamProgress.fail();
-        const em = String(e?.message || e || '');
+        const em = String(e?.faError || e?.message || e || '');
         if (!userCancelled && em !== 'USER_CANCELLED' && e?.name !== 'AbortError') {
-          if (typeof toast === 'function') toast('⚠️ ' + em);
+          const isQualityOrQuota = e?.code === 'HIGH_QUALITY_AI_UNAVAILABLE'
+            || e?.status === 429
+            || e?.status === 503
+            || /کیفیت|سهمیه|جمنای|429/.test(em);
+          if (isQualityOrQuota && typeof window.showDamQualityAlertModal === 'function') {
+            window.showDamQualityAlertModal(e, () => {
+              const b = document.getElementById('btnAiGenExam');
+              if (b && !b.disabled) b.click();
+            });
+          } else if (typeof toast === 'function') {
+            toast('⚠️ ' + em, { type: 'error', duration: 7500 });
+          }
         }
       } finally {
         if (!finishedOk && window.DamProgress && window.DamProgress.isActive()) {
@@ -2414,7 +2425,7 @@ ${sourceBlock}
 ;
 
 // ============================================================================
-// v13.0.14: میان‌بُرهای نوع سؤال، نوار راهنمای زنده و تاریخچه بازه صفحات هر کتاب
+// v13.0.15: میان‌بُرهای نوع سؤال، نوار راهنمای زنده و تاریخچه بازه صفحات هر کتاب
 // ============================================================================
 (function initExamStudioV1307Helpers() {
   const toFa = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
@@ -2546,7 +2557,7 @@ ${sourceBlock}
 })();
 
 
-/* ==================== v13.0.14: نگهبان کیفیت سؤالات (پاک‌سازی غیرفارسی، حذف تکراری، بُر زدن متعادل گزینه‌ها) ==================== */
+/* ==================== v13.0.15: نگهبان کیفیت سؤالات (پاک‌سازی غیرفارسی، حذف تکراری، بُر زدن متعادل گزینه‌ها) ==================== */
 (function initDamExamQualityV1312() {
   const CJK_RE = /[\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]+/g;
   const STOP_WORDS = new Set(['از', 'در', 'به', 'با', 'که', 'این', 'آن', 'است', 'را', 'می', 'برای', 'چه', 'کدام', 'چگونه', 'چرا', 'چیست', 'شود', 'دارد', 'بود', 'های', 'بر', 'اساس', 'متن', 'درس', 'زیر', 'یک', 'دو', 'او', 'وی', 'خود']);
@@ -2664,3 +2675,74 @@ ${sourceBlock}
     processExamQuestions
   };
 })();
+
+/* v13.0.15: کارت هشدار شیک «حفظ کیفیت آزمون» با گزارش شفاف وضعیت کلیدهای جمنای */
+window.showDamQualityAlertModal = function (errObj, onRetry) {
+  try {
+    const existing = document.getElementById('damQualityAlertModal');
+    if (existing) existing.remove();
+    const esc = (s) => String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const msg = String(errObj?.faError || errObj?.message || 'مدل‌های باکیفیت جمنای در این لحظه پاسخ ندادند. برای حفظ اعتبار برگه امتحانی، از مدل‌های ضعیف استفاده نشد.');
+    const details = Array.isArray(errObj?.detailErrors) ? errObj.detailErrors.filter(Boolean) : [];
+    const has429 = errObj?.status === 429 || details.some(x => /:429|:cooldown/.test(String(x)));
+    const tipText = has429
+      ? '💡 نکته: سهمیه رایگان گوگل دقیقه‌ای است و معمولاً ۶۰ ثانیه بعد دوباره باز می‌شود. همچنین می‌توانید با دکمه «سلامت کلیدها» وضعیت تک‌تک ۴ کلید جمنای را همین الان ببینید.'
+      : '💡 نکته: برای دیدن علت دقیق پاسخ ندادن هر کدام از کلیدهای جمنای، روی «بررسی سلامت کلیدها» بزنید یا کمی بعد دوباره تلاش کنید.';
+
+    const wrap = document.createElement('div');
+    wrap.id = 'damQualityAlertModal';
+    wrap.className = 'dam-alert-backdrop';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.innerHTML = `
+      <div class="dam-alert-card">
+        <div class="dam-alert-head">
+          <div class="dam-alert-shield">🛡️</div>
+          <div>
+            <h3 class="dam-alert-title">توقف برای حفظ کیفیت آزمون</h3>
+            <p class="dam-alert-sub">سیاست سخت‌گیرانه جمنای باکیفیت · بدون مدل ضعیف</p>
+          </div>
+        </div>
+        <div class="dam-alert-body">${esc(msg)}</div>
+        <p class="dam-alert-tip">${esc(tipText)}</p>
+        ${details.length ? `
+          <details class="dam-alert-details">
+            <summary>🔍 جزئیات فنی وضعیت کلیدها (${details.length} مورد)</summary>
+            <div class="dam-alert-errchips">
+              ${details.map(d => `<span class="dam-alert-errchip">${esc(d)}</span>`).join('')}
+            </div>
+          </details>
+        ` : ''}
+        <div class="dam-alert-actions">
+          <button type="button" class="btn primary" id="damQualRetryBtn">🔄 تلاش مجدد</button>
+          <button type="button" class="btn soft" id="damQualDiagBtn">🔍 سلامت کلیدها</button>
+          <button type="button" class="btn gray" id="damQualCloseBtn">متوجه شدم</button>
+        </div>
+      </div>
+    `;
+    const close = () => wrap.remove();
+    wrap.addEventListener('click', (ev) => { if (ev.target === wrap) close(); });
+    document.body.appendChild(wrap);
+    const retryBtn = document.getElementById('damQualRetryBtn');
+    const diagBtn = document.getElementById('damQualDiagBtn');
+    const closeBtn = document.getElementById('damQualCloseBtn');
+    if (closeBtn) closeBtn.onclick = close;
+    if (retryBtn) {
+      retryBtn.onclick = () => {
+        close();
+        if (typeof onRetry === 'function') setTimeout(onRetry, 120);
+      };
+    }
+    if (diagBtn) {
+      diagBtn.onclick = () => {
+        close();
+        if (window.UnifiedAiEngine && typeof window.UnifiedAiEngine.checkProxyHealth === 'function') {
+          window.UnifiedAiEngine.checkProxyHealth(true);
+        }
+      };
+    }
+  } catch (_) {
+    if (typeof toast === 'function') toast('⚠️ ' + String(errObj?.faError || errObj?.message || 'خطای کیفیت هوش مصنوعی'), { type: 'warn', duration: 8000 });
+  }
+};
