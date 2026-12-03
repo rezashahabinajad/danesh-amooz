@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v12.9.2 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.0 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v12.9.2: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v13.0.0: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -298,6 +298,50 @@
     if (!Number(va.hw.practicalTickTarget)) va.hw.practicalTickTarget = 5;
     if (!['photo', 'voice', 'both'].includes(va.hw.allowMode)) va.hw.allowMode = 'photo';
     if (!Number(va.hw.voiceMaxMin) || va.hw.voiceMaxMin < 1 || va.hw.voiceMaxMin > 10) va.hw.voiceMaxMin = 10;
+    if (!va.onlineExam || typeof va.onlineExam !== 'object') {
+      va.onlineExam = {
+        examId: 'ex_' + todayIsoStr() + '_' + Math.random().toString(36).slice(2, 6),
+        isOpen: false,
+        title: 'آزمون آنلاین کلاس',
+        introText: '',
+        introImage: '',
+        outroText: 'سپاس از شما؛ پاسخنامه شما با موفقیت ثبت شد.',
+        textDir: 'rtl',
+        durationMin: 20,
+        startAt: '',
+        noEntryAt: '',
+        endMode: 'floating',
+        gradingMode: 'auto',
+        negativeMarking: 'none',
+        resultVisibility: 'score',
+        questionOrder: 'ordered',
+        optionOrder: 'ordered',
+        displayMode: 'all',
+        accessPolicy: 'class_once',
+        requireNationalId: false,
+        requirePledge: false,
+        checkGps50m: false,
+        entryPhoto: false,
+        trackTabSwitch: true,
+        endRating: false,
+        questions: [],
+        submissions: [],
+        publishedAt: ''
+      };
+    }
+    const oe = va.onlineExam;
+    if (!oe.examId) oe.examId = 'ex_' + todayIsoStr();
+    if (!Array.isArray(oe.questions)) oe.questions = [];
+    if (!Array.isArray(oe.submissions)) oe.submissions = [];
+    if (!['rtl', 'ltr'].includes(oe.textDir)) oe.textDir = 'rtl';
+    if (!['floating', 'fixed'].includes(oe.endMode)) oe.endMode = 'floating';
+    if (!['auto', 'manual'].includes(oe.gradingMode)) oe.gradingMode = 'auto';
+    if (!['none', '3to1', '1to1'].includes(oe.negativeMarking)) oe.negativeMarking = 'none';
+    if (!['none', 'score', 'full'].includes(oe.resultVisibility)) oe.resultVisibility = 'score';
+    if (!['ordered', 'random'].includes(oe.questionOrder)) oe.questionOrder = 'ordered';
+    if (!['ordered', 'random'].includes(oe.optionOrder)) oe.optionOrder = 'ordered';
+    if (!['all', 'one_by_one'].includes(oe.displayMode)) oe.displayMode = 'all';
+    if (!['class_once', 'open_once'].includes(oe.accessPolicy)) oe.accessPolicy = 'class_once';
     return va;
   }
 
@@ -540,8 +584,13 @@
     },
 
     _isPolling: false,
+    _wheelOpen: false,
+    _wheelScrollTimers: {},
+    _dateFetchSeq: 0,
     _isUserTypingInModal() {
+      if (this._wheelOpen) return true;
       const sheet = document.getElementById('sheet');
+      if (sheet && sheet.querySelector('.v1110-wheel-modal')) return true;
       const active = document.activeElement;
       if (!sheet || !active || !sheet.contains(active)) return false;
       const tag = String(active.tagName || '').toUpperCase();
@@ -551,7 +600,7 @@
     startAutoPolling() {
       this.stopAutoPolling();
       this._pollTimer = setInterval(async () => {
-        if (this._isPolling) return;
+        if (this._isPolling || this._wheelOpen) return;
         const modalEl = document.getElementById('modal');
         if (!modalEl || !modalEl.classList.contains('show')) {
           this.stopAutoPolling();
@@ -577,6 +626,10 @@
             const prevLen = this.getLiveRegs(c).length;
             await this.fetchRegistrationsFromSupabase(c, true);
             if (this.getLiveRegs(c).length !== prevLen) safeRender();
+          } else if (this.activeTab === 'exam' && va.onlineExam?.isOpen) {
+            const prevLen = (va.onlineExam.submissions || []).length;
+            await this.fetchOnlineExamSubmissionsFromSupabase(c, true);
+            if ((va.onlineExam.submissions || []).length !== prevLen) safeRender();
           }
         } finally {
           this._isPolling = false;
@@ -586,6 +639,8 @@
 
     stopAutoPolling() {
       if (this._pollTimer) { clearInterval(this._pollTimer); this._pollTimer = null; }
+      this._clearWheelTimers();
+      this._wheelOpen = false;
     },
 
     getContext() {
@@ -1260,13 +1315,14 @@
     },
 
     switchTab(tab) {
-      this.activeTab = (tab === 'homework' || tab === 'register' || tab === 'report') ? tab : 'attendance';
+      this.activeTab = (tab === 'homework' || tab === 'register' || tab === 'report' || tab === 'exam') ? tab : 'attendance';
       const { c } = this.getContext();
       this.renderModal(false);
       if (c) {
         if (this.activeTab === 'homework') this.fetchHomeworkSubmissionsFromSupabase(c, true).then(() => this.renderModal(true));
         else if (this.activeTab === 'register') this.fetchRegistrationsFromSupabase(c, true).then(() => this.renderModal(true));
         else if (this.activeTab === 'report') { if (c.virtualAttendance?.repIsOpen) this.publishConfigToSupabase(this.getContext().s, c, true); this.fetchDeviceLocksFromSupabase(c, true).then(() => this.renderModal(true)); }
+        else if (this.activeTab === 'exam') this.fetchOnlineExamSubmissionsFromSupabase(c, true).then(() => this.renderModal(true));
         else this.fetchLiveLogsFromSupabase(c, this.selectedDate, true).then(() => this.renderModal(true));
       }
     },
@@ -1785,7 +1841,9 @@
           ? '🎓 لینک ثابت ثبت‌نام آنلاین'
           : modeShort === 'rep'
             ? '📊 لینک ثابت گزارش تصویری و کارنامه دانش‌آموز'
-            : '✋ لینک ثابت حضور و غیاب آنلاین';
+            : modeShort === 'exam'
+              ? `📝 لینک ثابت آزمون آنلاین (${va.onlineExam?.title || 'آزمون کلاس'})`
+              : '✋ لینک ثابت حضور و غیاب آنلاین';
       const msg = `${prefix}\n🏫 ${fullTitle} (${s.name}):\n${link}`;
       navigator.clipboard?.writeText(msg);
       if (typeof toast === 'function') toast(`📋 ${prefix} کپی شد!`);
@@ -1802,9 +1860,12 @@
     },
 
     async changeDate(newIso) {
-      this.selectedDate = newIso;
+      if (!newIso || !/^\d{4}-\d{2}-\d{2}$/.test(String(newIso))) return;
+      this.selectedDate = String(newIso);
+      const seq = ++this._dateFetchSeq;
       const { c } = this.getContext();
-      if (c) await this.fetchLiveLogsFromSupabase(c, newIso, true);
+      if (c) await this.fetchLiveLogsFromSupabase(c, this.selectedDate, true);
+      if (seq !== this._dateFetchSeq || this._wheelOpen) return;
       this.renderModal(true);
     },
 
@@ -1912,23 +1973,80 @@
       }
     },
 
+    _getMonthMaxDays(y, m) {
+      if (typeof getJalaliMonthDays === 'function') return getJalaliMonthDays(Number(y), Number(m));
+      const mn = Number(m);
+      if (mn <= 6) return 31;
+      if (mn <= 11) return 30;
+      return 29;
+    },
+
+    _clearWheelTimers() {
+      if (this._wheelScrollTimers) {
+        Object.values(this._wheelScrollTimers).forEach(t => { try { clearTimeout(t); } catch (_) {} });
+      }
+      this._wheelScrollTimers = {};
+    },
+
+    _updateWheelPreview() {
+      const prevEl = document.getElementById('whlLivePreview');
+      if (!prevEl || !this._wheelCtx) return;
+      const { y, m, d, h, min } = this._wheelCtx;
+      const mObj = FA_MONTHS_V1091.find(([v]) => v === m);
+      const mName = mObj ? mObj[1] : m;
+      prevEl.textContent = `📅 ${toFa(Number(d))} ${mName} ${toFa(y)} — ساعت ${toFa(h)}:${toFa(min)}`;
+    },
+
+    _syncWheelDayColumn() {
+      if (!this._wheelCtx) return;
+      const maxD = this._getMonthMaxDays(this._wheelCtx.y, this._wheelCtx.m);
+      if (Number(this._wheelCtx.d) > maxD) {
+        this._wheelCtx.d = String(maxD).padStart(2, '0');
+      }
+      const el = document.getElementById('whl_d');
+      if (!el) return;
+      const existing = el.querySelectorAll('.v1110-wheel-item').length;
+      if (existing !== maxD) {
+        const days = Array.from({ length: maxD }, (_, i) => ({ v: String(i + 1).padStart(2, '0'), l: toFa(i + 1) }));
+        el.innerHTML = `<div class="v1110-wheel-pad"></div>${days.map(it => `<div class="v1110-wheel-item ${it.v === this._wheelCtx.d ? 'active' : ''}" data-val="${it.v}">${it.l}</div>`).join('')}<div class="v1110-wheel-pad"></div>`;
+        this._wireSingleWheelCol('d');
+      }
+      this._positionSingleWheelCol('d');
+    },
+
     openWheelPicker(section, which) {
       const { s, c } = this.getContext();
       if (!s || !c) return;
+      this._clearWheelTimers();
+      this._wheelOpen = true;
       const va = ensureClassVirtualAtt(c);
       const curIso = section === 'hw'
         ? (which === 'end' ? va.hwSchedule?.endAt : va.hwSchedule?.startAt)
-        : (which === 'end' ? va.attSchedule?.endAt : va.attSchedule?.startAt);
+        : section === 'exam'
+          ? (which === 'end' ? va.onlineExam?.noEntryAt : va.onlineExam?.startAt)
+          : (which === 'end' ? va.attSchedule?.endAt : va.attSchedule?.startAt);
       const baseIso = curIso || new Date().toISOString();
       const parts = isoToJalaliPartsV1091(baseIso);
       const [hStr, mStr] = (parts.time || '08:00').split(':');
-      const days = Array.from({ length: 31 }, (_, i) => ({ v: String(i + 1).padStart(2, '0'), l: toFa(i + 1) }));
+      const initY = parts.y || '1405';
+      const initM = parts.m || '09';
+      const maxD = this._getMonthMaxDays(initY, initM);
+      const clampedD = String(Math.min(maxD, Math.max(1, Number(parts.d) || 1))).padStart(2, '0');
+      const days = Array.from({ length: maxD }, (_, i) => ({ v: String(i + 1).padStart(2, '0'), l: toFa(i + 1) }));
       const months = FA_MONTHS_V1091.map(([v, l]) => ({ v, l }));
       const years = Array.from({ length: 17 }, (_, i) => ({ v: String(1404 + i), l: toFa(1404 + i) }));
       const hours = Array.from({ length: 24 }, (_, i) => ({ v: String(i).padStart(2, '0'), l: toFa(String(i).padStart(2, '0')) }));
       const mins = Array.from({ length: 60 }, (_, i) => ({ v: String(i).padStart(2, '0'), l: toFa(String(i).padStart(2, '0')) }));
 
-      this._wheelCtx = { section, which, d: parts.d || '01', m: parts.m || '09', y: parts.y || '1405', h: hStr || '08', min: String(Number(mStr) || 0).padStart(2, '0') };
+      this._wheelCtx = {
+        section,
+        which,
+        d: clampedD,
+        m: initM,
+        y: initY,
+        h: String(Math.min(23, Math.max(0, Number(hStr) || 0))).padStart(2, '0'),
+        min: String(Math.min(59, Math.max(0, Number(mStr) || 0))).padStart(2, '0')
+      };
 
       const buildCol = (colId, items, selVal) => `
         <div class="v1110-wheel-col" id="whl_${colId}" data-col="${colId}">
@@ -1938,14 +2056,17 @@
         </div>
       `;
 
-      const titleTxt = `⏰ انتخاب ${which === 'end' ? 'زمان پایان' : 'زمان شروع'} (${section === 'hw' ? 'تکلیف' : 'حضور و غیاب'})`;
+      const titleTxt = section === 'exam' ? `⏰ انتخاب ${which === 'end' ? 'زمان عدم پذیرش' : 'زمان شروع'} (آزمون آنلاین)` : `⏰ انتخاب ${which === 'end' ? 'زمان پایان' : 'زمان شروع'} (${section === 'hw' ? 'تکلیف' : 'حضور و غیاب'})`;
       const hdr = typeof formHeader === 'function' ? formHeader(titleTxt) : `<h3>${titleTxt}</h3>`;
 
       openModal(hdr + `
         <div class="v1110-wheel-modal">
-          <div style="display:flex;gap:6px;margin-bottom:8px">
-            <button type="button" class="btn soft btn-sm" style="flex:1" onclick="V1050VirtualAttendance.jumpWheelQuickDay(0)">📅 امروز</button>
-            <button type="button" class="btn soft btn-sm" style="flex:1" onclick="V1050VirtualAttendance.jumpWheelQuickDay(1)">📅 فردا</button>
+          <div id="whlLivePreview" class="v1110-wheel-preview"></div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px">
+            <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.jumpWheelQuickNow(0)">⚡ الان</button>
+            <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.jumpWheelQuickNow(60)">+۱ ساعت</button>
+            <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.jumpWheelQuickDay(0)">📅 امروز</button>
+            <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.jumpWheelQuickDay(1)">📅 فردا</button>
           </div>
           <div class="v1110-wheel-hdrs">
             <span>روز</span><span>ماه</span><span>سال</span><span>ساعت</span><span>دقیقه</span>
@@ -1958,82 +2079,118 @@
             ${buildCol('h', hours, this._wheelCtx.h)}
             ${buildCol('min', mins, this._wheelCtx.min)}
           </div>
-          <div style="display:flex;gap:6px;margin-top:12px">
+          <div style="display:flex;gap:8px;margin-top:12px">
             <button type="button" class="btn primary" style="flex:1" onclick="V1050VirtualAttendance.confirmWheelPicker()">✅ تأیید و ذخیره زمان</button>
-            <button type="button" class="btn gray" onclick="V1050VirtualAttendance.renderModal(false)">انصراف</button>
+            <button type="button" class="btn gray" onclick="V1050VirtualAttendance.cancelWheelPicker()">انصراف</button>
           </div>
         </div>
       `);
 
+      this._updateWheelPreview();
       requestAnimationFrame(() => {
         this._wireWheelCols();
-        // همگام‌سازی مجدد پس از اتمام انیمیشن باز شدن مودال برای جلوگیری از پرش به ردیف اول در موبایل
-        setTimeout(() => this._positionWheelCols(), 140);
+        setTimeout(() => { if (this._wheelOpen) this._positionWheelCols(); }, 160);
       });
     },
 
-    _wheelProgrammaticLock: false,
+    cancelWheelPicker() {
+      this._clearWheelTimers();
+      this._wheelOpen = false;
+      this._wheelCtx = null;
+      this.renderModal(false);
+    },
+
+    _wheelLockUntil: 0,
+    _positionSingleWheelCol(colKey) {
+      if (!this._wheelCtx) return;
+      const el = document.getElementById('whl_' + colKey);
+      if (!el) return;
+      const items = Array.from(el.querySelectorAll('.v1110-wheel-item'));
+      if (!items.length) return;
+      const itemH = items[0].offsetHeight || 36;
+      const selIdx = Math.max(0, items.findIndex(x => x.dataset.val === this._wheelCtx[colKey]));
+      this._wheelLockUntil = Date.now() + 260;
+      el.scrollTop = selIdx * itemH;
+      items.forEach((it, i) => it.classList.toggle('active', i === selIdx));
+    },
+
     _positionWheelCols() {
       if (!this._wheelCtx) return;
-      this._wheelProgrammaticLock = true;
-      const cols = ['d', 'm', 'y', 'h', 'min'];
-      cols.forEach(colKey => {
-        const el = document.getElementById('whl_' + colKey);
-        if (!el) return;
-        const items = Array.from(el.querySelectorAll('.v1110-wheel-item'));
-        if (!items.length) return;
-        const itemH = items[0].offsetHeight || 36;
-        const selIdx = Math.max(0, items.findIndex(x => x.dataset.val === this._wheelCtx[colKey]));
-        el.style.scrollSnapType = 'none';
-        el.scrollTop = selIdx * itemH;
-        items.forEach((it, i) => it.classList.toggle('active', i === selIdx));
-        requestAnimationFrame(() => { el.style.scrollSnapType = 'y mandatory'; });
+      this._wheelLockUntil = Date.now() + 280;
+      ['d', 'm', 'y', 'h', 'min'].forEach(colKey => this._positionSingleWheelCol(colKey));
+      this._updateWheelPreview();
+    },
+
+    _wireSingleWheelCol(colKey) {
+      const el = document.getElementById('whl_' + colKey);
+      if (!el) return;
+      const items = Array.from(el.querySelectorAll('.v1110-wheel-item'));
+      el.onscroll = () => {
+        if (Date.now() < this._wheelLockUntil || !this._wheelCtx) return;
+        clearTimeout(this._wheelScrollTimers[colKey]);
+        this._wheelScrollTimers[colKey] = setTimeout(() => {
+          if (Date.now() < this._wheelLockUntil || !this._wheelCtx) return;
+          const liveItems = Array.from(el.querySelectorAll('.v1110-wheel-item'));
+          if (!liveItems.length) return;
+          const itemH = liveItems[0].offsetHeight || 36;
+          const idx = Math.max(0, Math.min(liveItems.length - 1, Math.round(el.scrollTop / itemH)));
+          liveItems.forEach((it, i) => it.classList.toggle('active', i === idx));
+          const newVal = liveItems[idx].dataset.val;
+          if (this._wheelCtx[colKey] !== newVal) {
+            this._wheelCtx[colKey] = newVal;
+            if (colKey === 'm' || colKey === 'y') this._syncWheelDayColumn();
+            this._updateWheelPreview();
+          }
+          // هم‌تراز کردن نرم با مرکز نوار انتخاب بدون پرش
+          const targetTop = idx * itemH;
+          if (Math.abs(el.scrollTop - targetTop) > 2) {
+            this._wheelLockUntil = Date.now() + 180;
+            try { el.scrollTo({ top: targetTop, behavior: 'smooth' }); } catch (_) { el.scrollTop = targetTop; }
+          }
+        }, 110);
+      };
+      items.forEach((it, idx) => {
+        it.onclick = () => {
+          if (!this._wheelCtx) return;
+          const itemH = items[0]?.offsetHeight || 36;
+          this._wheelLockUntil = Date.now() + 260;
+          this._wheelCtx[colKey] = it.dataset.val;
+          items.forEach((x, i) => x.classList.toggle('active', i === idx));
+          try { el.scrollTo({ top: idx * itemH, behavior: 'smooth' }); } catch (_) { el.scrollTop = idx * itemH; }
+          if (colKey === 'm' || colKey === 'y') this._syncWheelDayColumn();
+          this._updateWheelPreview();
+        };
       });
-      setTimeout(() => { this._wheelProgrammaticLock = false; }, 120);
     },
 
     _wireWheelCols() {
-      const cols = ['d', 'm', 'y', 'h', 'min'];
       this._positionWheelCols();
-      cols.forEach(colKey => {
-        const el = document.getElementById('whl_' + colKey);
-        if (!el) return;
-        const items = Array.from(el.querySelectorAll('.v1110-wheel-item'));
-        let tmr = null;
-        el.onscroll = () => {
-          if (this._wheelProgrammaticLock) return;
-          clearTimeout(tmr);
-          tmr = setTimeout(() => {
-            if (this._wheelProgrammaticLock || !this._wheelCtx) return;
-            const itemH = items[0]?.offsetHeight || 36;
-            const idx = Math.max(0, Math.min(items.length - 1, Math.round(el.scrollTop / itemH)));
-            items.forEach((it, i) => it.classList.toggle('active', i === idx));
-            this._wheelCtx[colKey] = items[idx].dataset.val;
-          }, 120);
-        };
-        items.forEach((it, idx) => {
-          it.onclick = () => {
-            const itemH = items[0]?.offsetHeight || 36;
-            this._wheelProgrammaticLock = true;
-            this._wheelCtx[colKey] = it.dataset.val;
-            items.forEach((x, i) => x.classList.toggle('active', i === idx));
-            el.style.scrollSnapType = 'none';
-            el.scrollTop = idx * itemH;
-            requestAnimationFrame(() => { el.style.scrollSnapType = 'y mandatory'; });
-            setTimeout(() => { this._wheelProgrammaticLock = false; }, 120);
-          };
-        });
-      });
+      ['d', 'm', 'y', 'h', 'min'].forEach(colKey => this._wireSingleWheelCol(colKey));
+    },
+
+    jumpWheelQuickNow(offsetMins) {
+      if (!this._wheelCtx) return;
+      const d = new Date(Date.now() + (Number(offsetMins) || 0) * 60000);
+      const p = isoToJalaliPartsV1091(d.toISOString());
+      const [hStr, mStr] = (p.time || '08:00').split(':');
+      this._wheelCtx.y = p.y || this._wheelCtx.y;
+      this._wheelCtx.m = p.m || this._wheelCtx.m;
+      this._wheelCtx.d = p.d || this._wheelCtx.d;
+      this._wheelCtx.h = hStr || this._wheelCtx.h;
+      this._wheelCtx.min = mStr || this._wheelCtx.min;
+      this._syncWheelDayColumn();
+      this._positionWheelCols();
     },
 
     jumpWheelQuickDay(offsetDays) {
+      if (!this._wheelCtx) return;
       const d = new Date();
       d.setDate(d.getDate() + Number(offsetDays || 0));
       const p = isoToJalaliPartsV1091(d.toISOString());
-      if (!this._wheelCtx) return;
-      this._wheelCtx.d = p.d;
-      this._wheelCtx.m = p.m;
-      this._wheelCtx.y = p.y;
+      this._wheelCtx.y = p.y || this._wheelCtx.y;
+      this._wheelCtx.m = p.m || this._wheelCtx.m;
+      this._wheelCtx.d = p.d || this._wheelCtx.d;
+      this._syncWheelDayColumn();
       this._positionWheelCols();
     },
 
@@ -2042,24 +2199,809 @@
       if (!s || !c || !this._wheelCtx) return;
       const va = ensureClassVirtualAtt(c);
       const { section, which, y, m, d, h, min } = this._wheelCtx;
-      const iso = jalaliPartsToIsoV1091(y, m, d, `${h}:${min}`);
+      const maxD = this._getMonthMaxDays(y, m);
+      const safeD = String(Math.min(maxD, Math.max(1, Number(d) || 1))).padStart(2, '0');
+      const iso = jalaliPartsToIsoV1091(y, m, safeD, `${h}:${min}`);
       if (!iso) { if (typeof toast === 'function') toast('⚠️ تاریخ انتخاب‌شده معتبر نیست.'); return; }
       if (section === 'hw') {
         if (!va.hwSchedule) va.hwSchedule = { startAt: '', endAt: '' };
         if (which === 'end') va.hwSchedule.endAt = iso; else va.hwSchedule.startAt = iso;
         va.hwIsOpen = true;
+      } else if (section === 'exam') {
+        if (which === 'end') va.onlineExam.noEntryAt = iso; else va.onlineExam.startAt = iso;
       } else {
         if (!va.attSchedule) va.attSchedule = { startAt: '', endAt: '' };
         if (which === 'end') va.attSchedule.endAt = iso; else va.attSchedule.startAt = iso;
         va.attIsOpen = true;
       }
+      this._clearWheelTimers();
+      this._wheelOpen = false;
+      this._wheelCtx = null;
       persistPhoneSafe();
       this.renderModal(false);
-      if (typeof toast === 'function') toast(`⏰ زمان ${which === 'end' ? 'پایان' : 'شروع'} ذخیره و روی سرور فعال شد!`);
-      await this.publishConfigToSupabase(s, c, true);
+      if (section === 'exam') {
+        if (typeof toast === 'function') toast(`⏰ ${which === 'end' ? 'زمان عدم پذیرش' : 'زمان شروع'} آزمون ذخیره شد!`);
+        await this.publishOnlineExamToSupabase(s, c, true);
+      } else {
+        if (typeof toast === 'function') toast(`⏰ زمان ${which === 'end' ? 'پایان' : 'شروع'} ذخیره و روی سرور فعال شد!`);
+        await this.publishConfigToSupabase(s, c, true);
+      }
+    },
+
+
+    // ==================== PHASE 2: ONLINE EXAM ENGINE (TEACHER PANEL) ====================
+    _normalizeStudioQuestion(it, idx) {
+      const rawType = String(it?.type || it?.kind || it?.qType || '').toLowerCase();
+      const opts = Array.isArray(it?.options) ? it.options.map(o => String(o || '').trim()).filter(Boolean) : [];
+      let type = 'essay';
+      if (rawType === 'mcq' || rawType === 'test' || rawType.includes('چندگزین') || opts.length >= 2) type = 'mcq';
+      else if (rawType === 'multi' || rawType.includes('چندانتخاب')) type = 'multi';
+      else if (rawType === 'tf' || rawType === 'bool' || rawType.includes('صحیح') || rawType.includes('درست')) type = 'tf';
+      else if (rawType === 'short' || rawType === 'blank' || rawType === 'fill' || rawType.includes('جای') || rawType.includes('کوتاه')) type = 'short';
+      else if (rawType === 'dropdown' || rawType.includes('کشویی')) type = 'dropdown';
+      else if (rawType === 'whiteboard' || rawType.includes('تخته')) type = 'whiteboard';
+      else if (rawType === 'photo' || rawType.includes('عکس')) type = 'photo';
+      else if (rawType === 'voice' || rawType.includes('صوت') || rawType.includes('ویس')) type = 'voice';
+
+      let answer = it?.answer ?? it?.correct ?? it?.key ?? '';
+      if (type === 'tf') {
+        const a = String(answer || '').trim().toLowerCase();
+        answer = (a === 'false' || a === 'غلط' || a === 'نادرست' || a === 'خیر' || a === '0') ? 'false' : (a ? 'true' : '');
+      }
+      return {
+        id: it?.id || ('q_' + (idx + 1) + '_' + Math.random().toString(36).slice(2, 6)),
+        type,
+        text: String(it?.text || it?.q || it?.question || '').trim(),
+        score: Math.max(0.25, Number(it?.score ?? it?.barom ?? 1) || 1),
+        options: (type === 'mcq' || type === 'multi' || type === 'dropdown') ? (opts.length ? opts : ['گزینه ۱', 'گزینه ۲', 'گزینه ۳', 'گزینه ۴']) : [],
+        answer: String(answer ?? '').trim(),
+        answers: Array.isArray(it?.answers) ? it.answers.map(x => String(x).trim()).filter(Boolean) : [],
+        responseMode: it?.responseMode || (type === 'whiteboard' ? 'whiteboard' : type === 'photo' ? 'photo' : type === 'voice' ? 'voice' : 'text')
+      };
+    },
+
+    calcGpsDistanceMeters(lat1, lng1, lat2, lng2) {
+      if (![lat1, lng1, lat2, lng2].every(v => typeof v === 'number' && Number.isFinite(v))) return Infinity;
+      const R = 6371000;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    },
+
+    findGpsProximityAlerts(submissions, thresholdM = 50) {
+      const alerts = new Map();
+      const withGps = (submissions || []).filter(x => typeof x.gps_lat === 'number' && typeof x.gps_lng === 'number' && Number.isFinite(x.gps_lat) && Number.isFinite(x.gps_lng));
+      for (let i = 0; i < withGps.length; i++) {
+        for (let j = i + 1; j < withGps.length; j++) {
+          const d = this.calcGpsDistanceMeters(withGps[i].gps_lat, withGps[i].gps_lng, withGps[j].gps_lat, withGps[j].gps_lng);
+          if (d <= thresholdM) {
+            const distTxt = `${Math.round(d)} متر`;
+            const aId = withGps[i].id || withGps[i].student_name;
+            const bId = withGps[j].id || withGps[j].student_name;
+            if (!alerts.has(aId)) alerts.set(aId, []);
+            if (!alerts.has(bId)) alerts.set(bId, []);
+            alerts.get(aId).push(`${withGps[j].student_name} (${distTxt})`);
+            alerts.get(bId).push(`${withGps[i].student_name} (${distTxt})`);
+          }
+        }
+      }
+      return alerts;
+    },
+
+    calculateAutoExamGrade(questions, answersMap, cfg) {
+      const qs = Array.isArray(questions) ? questions : [];
+      const ans = (answersMap && typeof answersMap === 'object') ? answersMap : {};
+      const negMode = cfg?.negativeMarking || 'none';
+      const autoEnabled = (cfg?.gradingMode || 'auto') === 'auto';
+      let autoScore = 0, maxScore = 0, correctCount = 0, wrongCount = 0, blankCount = 0, manualPending = 0;
+      const norm = s => String(s ?? '').normalize('NFKC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim().toLowerCase();
+
+      qs.forEach(q => {
+        const sc = Math.max(0, Number(q.score) || 0);
+        maxScore += sc;
+        const given = ans[q.id];
+        const isObjective = ['mcq', 'multi', 'tf', 'short', 'dropdown'].includes(q.type);
+        if (!autoEnabled || !isObjective) {
+          if (given === undefined || given === null || given === '' || (Array.isArray(given) && !given.length)) blankCount++;
+          else manualPending++;
+          return;
+        }
+        const emptyGiven = given === undefined || given === null || given === '' || (Array.isArray(given) && !given.length);
+        if (emptyGiven) { blankCount++; return; }
+
+        let isCorrect = false;
+        if (q.type === 'multi') {
+          const expSet = new Set((q.answers && q.answers.length ? q.answers : String(q.answer || '').split(',')).map(norm).filter(Boolean));
+          const gotArr = Array.isArray(given) ? given : String(given).split(',');
+          const gotSet = new Set(gotArr.map(norm).filter(Boolean));
+          isCorrect = expSet.size > 0 && expSet.size === gotSet.size && [...expSet].every(x => gotSet.has(x));
+        } else if (q.type === 'tf') {
+          const normBool = v => {
+            const x = norm(v);
+            if (['true', 'درست', 'صحیح', 'بله', '1'].includes(x)) return 'true';
+            if (['false', 'نادرست', 'غلط', 'خیر', '0'].includes(x)) return 'false';
+            return x;
+          };
+          isCorrect = !!q.answer && normBool(given) === normBool(q.answer);
+        } else {
+          isCorrect = !!q.answer && norm(given) === norm(q.answer);
+        }
+
+        if (isCorrect) {
+          correctCount++;
+          autoScore += sc;
+        } else {
+          wrongCount++;
+          if (negMode === '3to1') autoScore -= sc / 3;
+          else if (negMode === '1to1') autoScore -= sc;
+        }
+      });
+
+      const finalAuto = Math.max(0, Math.round(autoScore * 100) / 100);
+      return {
+        autoScore: finalAuto,
+        maxScore: Math.round(maxScore * 100) / 100,
+        correctCount,
+        wrongCount,
+        blankCount,
+        manualPending
+      };
+    },
+
+    openOnlineExamPublishFromStudio() {
+      const studioQs = (window.ExamApp && typeof ExamApp.getQuestions === 'function') ? (ExamApp.getQuestions() || []) : [];
+      const schools = (window.db && Array.isArray(window.db.schools)) ? window.db.schools : [];
+      const options = [];
+      schools.forEach(s => {
+        (s.classes || []).forEach(c => {
+          options.push({ sid: s.id, cid: c.id, label: `${formatFullClassTitleV1090(s, c)} — ${s.name}` });
+        });
+      });
+      if (!options.length) {
+        if (typeof toast === 'function') toast('⚠️ ابتدا حداقل یک مدرسه و کلاس بسازید.');
+        return;
+      }
+      const hdr = typeof formHeader === 'function' ? formHeader('📡 انتشار آزمون از آزمون‌ساز') : '<h3>📡 انتشار آزمون آنلاین</h3>';
+      openModal(hdr + `
+        <div class="v1050-box">
+          <div style="font-size:12px;font-weight:800;margin-bottom:8px">
+            تعداد سؤالات آماده در آزمون‌ساز: <span class="chip">${toFa(studioQs.length)} سؤال</span>
+          </div>
+          <label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:4px">کلاس مقصد را انتخاب کنید:</label>
+          <select id="oeStudioTargetCls" style="margin-bottom:10px">
+            ${options.map(o => `<option value="${esc(o.sid)}:::${esc(o.cid)}">${esc(o.label)}</option>`).join('')}
+          </select>
+          <label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:4px">عنوان آزمون آنلاین:</label>
+          <input type="text" id="oeStudioTitle" value="${esc(document.getElementById('exTitle')?.value || 'آزمون آنلاین')}" style="margin-bottom:10px">
+          <div style="display:flex;gap:8px">
+            <button type="button" class="btn primary" style="flex:1" onclick="V1050VirtualAttendance.confirmPublishFromStudio()">✅ انتقال به کلاس و تنظیمات آزمون</button>
+            <button type="button" class="btn gray" onclick="closeModal()">انصراف</button>
+          </div>
+        </div>
+      `);
+    },
+
+    confirmPublishFromStudio() {
+      const val = document.getElementById('oeStudioTargetCls')?.value || '';
+      const [sid, cid] = val.split(':::');
+      if (!sid || !cid) return;
+      const title = (document.getElementById('oeStudioTitle')?.value || '').trim();
+      const s = typeof findSchool === 'function' ? findSchool(sid) : null;
+      const c = s ? (s.classes || []).find(x => String(x.id) === String(cid)) : null;
+      if (!s || !c) return;
+      const va = ensureClassVirtualAtt(c);
+      const studioQs = (window.ExamApp && typeof ExamApp.getQuestions === 'function') ? (ExamApp.getQuestions() || []) : [];
+      if (studioQs.length) {
+        va.onlineExam.questions = studioQs.map((q, i) => this._normalizeStudioQuestion(q, i));
+        va.onlineExam.examId = 'ex_' + todayIsoStr() + '_' + Math.random().toString(36).slice(2, 6);
+      }
+      if (title) va.onlineExam.title = title;
+      persistPhoneSafe();
+      this.sid = sid;
+      this.cid = cid;
+      this.activeTab = 'exam';
+      this.startAutoPolling();
+      this.renderModal(false);
+      if (typeof toast === 'function') toast(`✅ ${toFa(va.onlineExam.questions.length)} سؤال وارد آزمون آنلاین شد. تنظیمات را بررسی و روی «ذخیره و انتشار» بزنید.`);
+    },
+
+    importQuestionsFromStudioToCurrentClass() {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const studioQs = (window.ExamApp && typeof ExamApp.getQuestions === 'function') ? (ExamApp.getQuestions() || []) : [];
+      if (!studioQs.length) {
+        if (typeof toast === 'function') toast('⚠️ در بخش آزمون‌ساز هنوز سؤالی طراحی نشده است.');
+        return;
+      }
+      const va = ensureClassVirtualAtt(c);
+      va.onlineExam.questions = studioQs.map((q, i) => this._normalizeStudioQuestion(q, i));
+      va.onlineExam.examId = 'ex_' + todayIsoStr() + '_' + Math.random().toString(36).slice(2, 6);
+      persistPhoneSafe();
+      this.renderModal(true);
+      if (typeof toast === 'function') toast(`✅ ${toFa(va.onlineExam.questions.length)} سؤال از آزمون‌ساز ایمپورت شد.`);
+    },
+
+    copyOnlineExamFromOtherClass() {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const sources = [];
+      (window.db?.schools || []).forEach(sc => {
+        (sc.classes || []).forEach(cl => {
+          if (String(cl.id) === String(c.id)) return;
+          const oe = cl.virtualAttendance?.onlineExam;
+          if (oe && Array.isArray(oe.questions) && oe.questions.length) {
+            sources.push({ sid: sc.id, cid: cl.id, label: `${oe.title || 'آزمون'} — ${formatFullClassTitleV1090(sc, cl)} (${toFa(oe.questions.length)} سؤال)` });
+          }
+        });
+      });
+      if (!sources.length) {
+        if (typeof toast === 'function') toast('⚠️ آزمون آنلاینی در کلاس‌های دیگر یافت نشد.');
+        return;
+      }
+      const hdr = typeof formHeader === 'function' ? formHeader('📋 کپی آزمون از کلاس دیگر') : '<h3>📋 کپی آزمون</h3>';
+      openModal(hdr + `
+        <div class="v1050-box">
+          <select id="oeCopySrcCls" style="margin-bottom:10px">
+            ${sources.map(o => `<option value="${esc(o.sid)}:::${esc(o.cid)}">${esc(o.label)}</option>`).join('')}
+          </select>
+          <div style="display:flex;gap:8px">
+            <button type="button" class="btn primary" style="flex:1" onclick="V1050VirtualAttendance.applyCopyOnlineExam()">✅ کپی سؤالات و تنظیمات</button>
+            <button type="button" class="btn gray" onclick="V1050VirtualAttendance.renderModal(false)">انصراف</button>
+          </div>
+        </div>
+      `);
+    },
+
+    applyCopyOnlineExam() {
+      const { c } = this.getContext();
+      const val = document.getElementById('oeCopySrcCls')?.value || '';
+      const [srcSid, srcCid] = val.split(':::');
+      const srcS = typeof findSchool === 'function' ? findSchool(srcSid) : null;
+      const srcC = srcS ? (srcS.classes || []).find(x => String(x.id) === String(srcCid)) : null;
+      if (!c || !srcC?.virtualAttendance?.onlineExam) return;
+      const va = ensureClassVirtualAtt(c);
+      const clone = JSON.parse(JSON.stringify(srcC.virtualAttendance.onlineExam));
+      clone.examId = 'ex_' + todayIsoStr() + '_' + Math.random().toString(36).slice(2, 6);
+      clone.isOpen = false;
+      clone.submissions = [];
+      va.onlineExam = clone;
+      persistPhoneSafe();
+      this.renderModal(false);
+      if (typeof toast === 'function') toast('✅ آزمون و تنظیمات با موفقیت کپی شد.');
+    },
+
+    updateOnlineExamField(key, val) {
+      const { c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      va.onlineExam[key] = val;
+      persistPhoneSafe();
+    },
+
+    openOnlineExamQuestionEditor(qIdx = -1) {
+      const { c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      const existing = (qIdx >= 0 && va.onlineExam.questions[qIdx]) ? va.onlineExam.questions[qIdx] : {
+        id: 'q_' + Date.now().toString(36),
+        type: 'mcq',
+        text: '',
+        score: 1,
+        options: ['', '', '', ''],
+        answer: '',
+        answers: [],
+        responseMode: 'text'
+      };
+      const opts = (existing.options || []).concat(['', '', '', '']).slice(0, 4);
+      const hdr = typeof formHeader === 'function' ? formHeader(qIdx >= 0 ? '✏️ ویرایش سؤال آزمون' : '➕ افزودن سؤال جدید') : '<h3>سؤال آزمون</h3>';
+      openModal(hdr + `
+        <div class="v1050-box">
+          <label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:4px">نوع سؤال:</label>
+          <select id="oeQType" onchange="V1050VirtualAttendance._toggleQEditorFields()" style="margin-bottom:8px">
+            <option value="mcq" ${existing.type==='mcq'?'selected':''}>🔘 چندگزینه‌ای (تک‌جوابی — تصحیح خودکار)</option>
+            <option value="multi" ${existing.type==='multi'?'selected':''}>☑️ چندانتخابی هم‌زمان (تصحیح خودکار)</option>
+            <option value="tf" ${existing.type==='tf'?'selected':''}>✔️ صحیح / غلط (تصحیح خودکار)</option>
+            <option value="short" ${existing.type==='short'?'selected':''}>✏️ پاسخ کوتاه / عددی (جای‌خالی)</option>
+            <option value="dropdown" ${existing.type==='dropdown'?'selected':''}>📋 لیست کشویی (تصحیح خودکار)</option>
+            <option value="essay" ${existing.type==='essay'?'selected':''}>📝 تشریحی (متن چندخطی)</option>
+            <option value="whiteboard" ${existing.type==='whiteboard'?'selected':''}>🎨 تخته مجازی (حل با انگشت روی صفحه)</option>
+            <option value="photo" ${existing.type==='photo'?'selected':''}>📸 عکس از برگه پاسخ</option>
+            <option value="voice" ${existing.type==='voice'?'selected':''}>🎙️ پاسخ صوتی زنده (ویس)</option>
+          </select>
+          <label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:4px">متن سؤال:</label>
+          <textarea id="oeQText" rows="3" placeholder="صورت سؤال را بنویسید..." style="margin-bottom:8px">${esc(existing.text || '')}</textarea>
+          <label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:4px">بارم (نمره سؤال):</label>
+          <input type="number" id="oeQScore" step="0.25" min="0.25" value="${esc(existing.score ?? 1)}" style="margin-bottom:8px">
+
+          <div id="oeQOptsWrap" style="margin-bottom:8px">
+            <label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:4px">گزینه‌ها:</label>
+            ${opts.map((o, i) => `<input type="text" id="oeQOpt${i}" value="${esc(o)}" placeholder="گزینه ${toFa(i+1)}" style="margin-bottom:5px">`).join('')}
+          </div>
+
+          <div id="oeQKeyWrap" style="margin-bottom:10px">
+            <label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:4px">کلید پاسخ صحیح (برای چندانتخابی با کاما جدا کنید؛ برای صحیح/غلط: درست یا غلط):</label>
+            <input type="text" id="oeQAnswer" value="${esc(existing.type==='multi' && existing.answers?.length ? existing.answers.join(', ') : (existing.answer || ''))}" placeholder="متن دقیق گزینه صحیح یا پاسخ...">
+          </div>
+
+          <div style="display:flex;gap:8px">
+            <button type="button" class="btn primary" style="flex:1" onclick="V1050VirtualAttendance.saveOnlineExamQuestion(${qIdx})">✅ ذخیره سؤال</button>
+            <button type="button" class="btn gray" onclick="V1050VirtualAttendance.renderModal(false)">انصراف</button>
+          </div>
+        </div>
+      `);
+      this._toggleQEditorFields();
+    },
+
+    _toggleQEditorFields() {
+      const t = document.getElementById('oeQType')?.value || 'mcq';
+      const ow = document.getElementById('oeQOptsWrap');
+      const kw = document.getElementById('oeQKeyWrap');
+      if (ow) ow.style.display = ['mcq', 'multi', 'dropdown'].includes(t) ? 'block' : 'none';
+      if (kw) kw.style.display = ['mcq', 'multi', 'tf', 'short', 'dropdown'].includes(t) ? 'block' : 'none';
+    },
+
+    saveOnlineExamQuestion(qIdx) {
+      const { c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      const type = document.getElementById('oeQType')?.value || 'mcq';
+      const text = (document.getElementById('oeQText')?.value || '').trim();
+      const score = Math.max(0.25, Number(document.getElementById('oeQScore')?.value) || 1);
+      if (!text) { if (typeof toast === 'function') toast('⚠️ متن سؤال نمی‌تواند خالی باشد.'); return; }
+      const options = ['mcq', 'multi', 'dropdown'].includes(type)
+        ? [0, 1, 2, 3].map(i => (document.getElementById('oeQOpt' + i)?.value || '').trim()).filter(Boolean)
+        : [];
+      if (['mcq', 'multi', 'dropdown'].includes(type) && options.length < 2) {
+        if (typeof toast === 'function') toast('⚠️ حداقل ۲ گزینه وارد کنید.');
+        return;
+      }
+      const rawAns = (document.getElementById('oeQAnswer')?.value || '').trim();
+      const qObj = {
+        id: (qIdx >= 0 && va.onlineExam.questions[qIdx]?.id) ? va.onlineExam.questions[qIdx].id : ('q_' + Date.now().toString(36)),
+        type,
+        text,
+        score,
+        options,
+        answer: type === 'multi' ? '' : rawAns,
+        answers: type === 'multi' ? rawAns.split(/[,،]+/).map(x => x.trim()).filter(Boolean) : [],
+        responseMode: type === 'whiteboard' ? 'whiteboard' : type === 'photo' ? 'photo' : type === 'voice' ? 'voice' : 'text'
+      };
+      if (qIdx >= 0 && va.onlineExam.questions[qIdx]) va.onlineExam.questions[qIdx] = qObj;
+      else va.onlineExam.questions.push(qObj);
+      persistPhoneSafe();
+      this.renderModal(false);
+      if (typeof toast === 'function') toast('✅ سؤال در آزمون آنلاین ذخیره شد.');
+    },
+
+    deleteOnlineExamQuestion(qIdx) {
+      const { c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      if (qIdx >= 0 && qIdx < va.onlineExam.questions.length) {
+        va.onlineExam.questions.splice(qIdx, 1);
+        persistPhoneSafe();
+        this.renderModal(true);
+      }
+    },
+
+    async toggleOnlineExamOpen() {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const va = ensureClassVirtualAtt(c);
+      if (!va.onlineExam.isOpen && !(va.onlineExam.questions || []).length) {
+        if (typeof toast === 'function') toast('⚠️ ابتدا حداقل یک سؤال اضافه یا از آزمون‌ساز ایمپورت کنید.');
+        return;
+      }
+      va.onlineExam.isOpen = !va.onlineExam.isOpen;
+      persistPhoneSafe();
+      this.renderModal(true);
+      const ok = await this.publishOnlineExamToSupabase(s, c, false);
+      if (ok && typeof toast === 'function') {
+        toast(va.onlineExam.isOpen ? '🟢 آزمون آنلاین باز و روی سرور منتشر شد!' : '🔴 آزمون آنلاین بسته شد.');
+      }
+    },
+
+    async publishOnlineExamToSupabase(s, c, silent = false) {
+      if (!s || !c) return false;
+      const va = ensureClassVirtualAtt(c);
+      const oe = va.onlineExam;
+      const studentsArr = sortStudentsFaLastFirst(c.students || []).map(st => ({
+        id: String(st.id),
+        name: formatLastFirstNameV1090(st),
+        father: st.father || ''
+      }));
+      const payload = {
+        class_code: va.classCode,
+        exam_id: oe.examId || ('ex_' + todayIsoStr()),
+        title: oe.title || 'آزمون آنلاین',
+        is_open: !!oe.isOpen,
+        config: {
+          schoolName: s.name || '',
+          classTitle: formatFullClassTitleV1090(s, c),
+          introText: oe.introText || '',
+          outroText: oe.outroText || 'سپاس از شما؛ پاسخنامه شما با موفقیت ثبت شد.',
+          textDir: oe.textDir || 'rtl',
+          durationMin: Math.max(0, Number(oe.durationMin) || 0),
+          startAt: oe.startAt || '',
+          noEntryAt: oe.noEntryAt || '',
+          endMode: oe.endMode || 'floating',
+          gradingMode: oe.gradingMode || 'auto',
+          negativeMarking: oe.negativeMarking || 'none',
+          resultVisibility: oe.resultVisibility || 'score',
+          questionOrder: oe.questionOrder || 'ordered',
+          optionOrder: oe.optionOrder || 'ordered',
+          displayMode: oe.displayMode || 'all',
+          accessPolicy: oe.accessPolicy || 'class_once',
+          requireNationalId: !!oe.requireNationalId,
+          requirePledge: !!oe.requirePledge,
+          checkGps50m: !!oe.checkGps50m,
+          entryPhoto: !!oe.entryPhoto,
+          trackTabSwitch: oe.trackTabSwitch !== false,
+          endRating: !!oe.endRating,
+          students: studentsArr
+        },
+        questions: oe.questions || [],
+        updated_at: new Date().toISOString()
+      };
+      try {
+        const res = await fetch(`${SB_URL}/rest/v1/virtual_online_exams?on_conflict=class_code`, {
+          method: 'POST',
+          headers: { ...getTeacherSbHeaders(true), 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const errTxt = await res.text().catch(() => '');
+          if (!silent && typeof toast === 'function') {
+            if (res.status === 404 || errTxt.includes('virtual_online_exams')) {
+              toast('⚠️ جدول virtual_online_exams هنوز در Supabase ساخته نشده است. ابتدا کد SQL آزمون آنلاین را یک‌بار در Supabase اجرا کنید.');
+            } else {
+              toast(`⚠️ خطای انتشار آزمون روی سرور (${res.status})`);
+            }
+          }
+          return false;
+        }
+        oe.publishedAt = new Date().toISOString();
+        persistPhoneSafe();
+        if (!silent && typeof toast === 'function') toast('✅ آزمون آنلاین و تنظیمات روی سرور ذخیره شد!');
+        return true;
+      } catch (e) {
+        if (!silent && typeof toast === 'function') toast('⚠️ خطای ارتباط با سرور در انتشار آزمون آنلاین.');
+        return false;
+      }
+    },
+
+    async fetchOnlineExamSubmissionsFromSupabase(c, silent = false) {
+      if (!c) return [];
+      const va = ensureClassVirtualAtt(c);
+      const oe = va.onlineExam;
+      try {
+        const url = `${SB_URL}/rest/v1/virtual_exam_submissions?class_code=eq.${encodeURIComponent(va.classCode)}&exam_id=eq.${encodeURIComponent(oe.examId)}&order=submitted_at.desc&limit=200`;
+        const res = await fetch(url, { headers: getTeacherSbHeaders(false) });
+        if (!res.ok) {
+          if (!silent && typeof toast === 'function') toast('⚠️ دریافت پاسخنامه‌ها ناموفق بود (مطمئن شوید جداول SQL ساخته شده‌اند).');
+          return oe.submissions || [];
+        }
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          oe.submissions = rows;
+          persistPhoneSafe();
+        }
+        if (!silent && typeof toast === 'function') toast(`🔄 ${toFa((oe.submissions || []).length)} پاسخنامه دریافت شد.`);
+        return oe.submissions || [];
+      } catch (_) {
+        return oe.submissions || [];
+      }
+    },
+
+    openOnlineExamSubmissionModal(subIdx) {
+      const { c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      const oe = va.onlineExam;
+      const sub = (oe.submissions || [])[subIdx];
+      if (!sub) return;
+      const qs = oe.questions || [];
+      const ans = sub.answers || {};
+      const mScores = sub.manual_scores || {};
+      const hdr = typeof formHeader === 'function' ? formHeader(`📝 پاسخنامه: ${sub.student_name}`) : `<h3>${esc(sub.student_name)}</h3>`;
+      const qRows = qs.map((q, i) => {
+        const given = ans[q.id];
+        let ansHtml = '<span style="color:var(--muted)">بی‌پاسخ</span>';
+        if (typeof given === 'string' && given.startsWith('data:image/')) {
+          const safeSrc = safeImgSrc(given);
+          ansHtml = safeSrc ? `<img src="${safeSrc}" style="max-width:100%;max-height:220px;border-radius:10px;border:1px solid var(--border)">` : 'تصویر نامعتبر';
+        } else if (typeof given === 'string' && given.startsWith('data:audio/')) {
+          const safeAu = safeAudioSrc(given);
+          ansHtml = safeAu ? `<audio controls preload="metadata" src="${safeAu}" style="width:100%;height:38px"></audio>` : 'صوت نامعتبر';
+        } else if (Array.isArray(given)) {
+          ansHtml = `<b>${esc(given.join(' ، '))}</b>`;
+        } else if (given !== undefined && given !== null && String(given).trim() !== '') {
+          ansHtml = `<div style="white-space:pre-wrap;font-weight:700">${esc(String(given))}</div>`;
+        }
+        const isManual = !['mcq', 'multi', 'tf', 'short', 'dropdown'].includes(q.type) || oe.gradingMode === 'manual';
+        const curManual = mScores[q.id] !== undefined ? mScores[q.id] : '';
+        return `
+          <div style="border:1px solid var(--border);border-radius:10px;padding:8px;margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between;gap:6px;font-size:11.5px;font-weight:900;margin-bottom:4px">
+              <span>${toFa(i + 1)}. ${esc(q.text)}</span>
+              <span class="chip">${toFa(q.score)} نمره</span>
+            </div>
+            <div style="font-size:12px;margin-bottom:4px">${ansHtml}</div>
+            ${q.answer ? `<div style="font-size:10.5px;color:#15803D">کلید: ${esc(q.answer)}</div>` : ''}
+            ${isManual ? `<div style="display:flex;align-items:center;gap:6px;margin-top:6px"><label style="font-size:11px;font-weight:800">نمره دستی (از ${toFa(q.score)}):</label><input type="number" class="oeManualInp" data-qid="${esc(q.id)}" step="0.25" min="0" max="${esc(q.score)}" value="${esc(curManual)}" style="width:90px"></div>` : ''}
+          </div>
+        `;
+      }).join('');
+      const entryImg = sub.entry_photo ? safeImgSrc(sub.entry_photo) : '';
+      openModal(hdr + `
+        <div class="v1050-box">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;font-size:11.5px">
+            <span class="chip">نمره کل: <b>${toFa(sub.final_score ?? sub.auto_score ?? 0)}</b> از ${toFa(sub.max_score || 20)}</span>
+            <span class="chip">✅ ${toFa(sub.correct_count || 0)} | ❌ ${toFa(sub.wrong_count || 0)} | ⬜ ${toFa(sub.blank_count || 0)}</span>
+            <span class="chip">🚪 خروج از تب: ${toFa(sub.tab_switches || 0)}</span>
+          </div>
+          ${entryImg ? `<div style="margin-bottom:8px;text-align:center"><img src="${entryImg}" style="width:88px;height:88px;object-fit:cover;border-radius:12px;border:2px solid var(--primary)"></div>` : ''}
+          <div style="max-height:52vh;overflow-y:auto">${qRows}</div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button type="button" class="btn primary" style="flex:1" onclick="V1050VirtualAttendance.saveManualGrading(${subIdx})">✅ ذخیره تصحیح دستی و نمره نهایی</button>
+            <button type="button" class="btn gray" onclick="V1050VirtualAttendance.renderModal(false)">بازگشت</button>
+          </div>
+        </div>
+      `);
+    },
+
+    async saveManualGrading(subIdx) {
+      const { c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      const sub = (va.onlineExam.submissions || [])[subIdx];
+      if (!sub) return;
+      const manualScores = { ...(sub.manual_scores || {}) };
+      let manualSum = 0;
+      document.querySelectorAll('.oeManualInp').forEach(inp => {
+        const qid = inp.dataset.qid;
+        const val = inp.value === '' ? null : Math.max(0, Number(inp.value) || 0);
+        if (val !== null) { manualScores[qid] = val; manualSum += val; }
+      });
+      const autoBase = Number(sub.auto_score || 0);
+      const maxSc = Number(sub.max_score || 20);
+      const finalSc = Math.min(maxSc, Math.round((autoBase + manualSum) * 100) / 100);
+      sub.manual_scores = manualScores;
+      sub.manual_score = Math.round(manualSum * 100) / 100;
+      sub.final_score = finalSc;
+      sub.status = 'graded';
+      persistPhoneSafe();
+      if (sub.id) {
+        try {
+          await fetch(`${SB_URL}/rest/v1/virtual_exam_submissions?id=eq.${encodeURIComponent(sub.id)}`, {
+            method: 'PATCH',
+            headers: getTeacherSbHeaders(true),
+            body: JSON.stringify({ manual_scores: manualScores, manual_score: sub.manual_score, final_score: finalSc, status: 'graded' })
+          });
+        } catch (_) {}
+      }
+      this.renderModal(false);
+      if (typeof toast === 'function') toast(`✅ نمره نهایی ${sub.student_name} (${toFa(finalSc)}) ذخیره شد.`);
+    },
+
+    applyOnlineExamScoresToClassGrades(targetType = 'continuous') {
+      const { c } = this.getContext();
+      if (!c) return;
+      if (typeof isFrozenTerm === 'function' && isFrozenTerm()) {
+        if (typeof toast === 'function') toast('❄️ این ترم فریز شده و قابل ویرایش نیست.');
+        return;
+      }
+      const va = ensureClassVirtualAtt(c);
+      const oe = va.onlineExam;
+      const subs = oe.submissions || [];
+      if (!subs.length) { if (typeof toast === 'function') toast('⚠️ هنوز پاسخنامه‌ای ثبت نشده است.'); return; }
+      const title = oe.title || 'آزمون آنلاین';
+      const today = todayIsoStr();
+      let applied = 0;
+      subs.forEach(sub => {
+        const st = (c.students || []).find(x => studentMatchesName(x, sub.student_name, sub.student_id));
+        if (!st) return;
+        const sc = Number(sub.final_score ?? sub.auto_score);
+        if (!Number.isFinite(sc)) return;
+        if (!Array.isArray(st.grades)) st.grades = [];
+        const existingIdx = st.grades.findIndex(g => g && g.onlineExamId === oe.examId);
+        const rec = {
+          id: existingIdx >= 0 ? st.grades[existingIdx].id : ('g_oe_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5)),
+          title,
+          score: sc,
+          type: targetType === 'continuous' ? 'continuous' : 'class',
+          date: today,
+          onlineExamId: oe.examId
+        };
+        if (existingIdx >= 0) st.grades[existingIdx] = rec;
+        else st.grades.push(rec);
+        applied++;
+      });
+      persistPhoneSafe();
+      if (typeof save === 'function') save();
+      if (typeof toast === 'function') toast(`✅ نمره ${toFa(applied)} دانش‌آموز با عنوان «${title}» در دفتر کلاس ثبت شد!`);
+    },
+
+    renderOnlineExamTabBody(s, c, va) {
+      const oe = va.onlineExam;
+      const examLink = this.buildShareLink(s, c, 'exam');
+      const qs = oe.questions || [];
+      const subs = oe.submissions || [];
+      const totalBarom = Math.round(qs.reduce((a, q) => a + (Number(q.score) || 0), 0) * 100) / 100;
+      const gpsAlerts = oe.checkGps50m ? this.findGpsProximityAlerts(subs, 50) : new Map();
+
+      const qListHtml = qs.map((q, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--border);border-radius:10px;margin-bottom:5px;font-size:11.5px">
+          <div style="flex:1;min-width:0">
+            <b>${toFa(i + 1)}.</b> ${esc(q.text.slice(0, 70))}${q.text.length > 70 ? '...' : ''}
+            <span class="chip" style="font-size:10px">${toFa(q.score)} نمره</span>
+          </div>
+          <div style="display:flex;gap:4px">
+            <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.openOnlineExamQuestionEditor(${i})">✏️</button>
+            <button type="button" class="btn danger btn-sm" onclick="V1050VirtualAttendance.deleteOnlineExamQuestion(${i})">🗑️</button>
+          </div>
+        </div>
+      `).join('') || '<div style="text-align:center;padding:12px;font-size:11.5px;color:var(--muted)">هنوز سؤالی اضافه نشده است. از آزمون‌ساز ایمپورت کنید یا سؤال جدید بسازید.</div>';
+
+      const subRowsHtml = subs.map((sub, idx) => {
+        const alertPeers = gpsAlerts.get(sub.id || sub.student_name);
+        return `
+          <tr>
+            <td style="font-weight:800">${esc(sub.student_name)}${alertPeers ? `<div style="font-size:9.5px;color:#DC2626">📍 نزدیک به: ${esc(alertPeers.join('، '))}</div>` : ''}${(sub.tab_switches || 0) > 0 ? `<div style="font-size:9.5px;color:#D97706">🚪 ${toFa(sub.tab_switches)} بار خروج</div>` : ''}</td>
+            <td style="text-align:center;font-weight:900;color:var(--primary)">${toFa(sub.final_score ?? sub.auto_score ?? 0)}</td>
+            <td style="text-align:center"><button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.openOnlineExamSubmissionModal(${idx})">بررسی</button></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="3" style="text-align:center;padding:14px;color:var(--muted)">هنوز پاسخنامه‌ای ارسال نشده است.</td></tr>';
+
+      return `
+        <div class="v1050-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+            <b style="font-size:12.5px;color:var(--primary)">📝 لینک ثابت آزمون آنلاین</b>
+            <button type="button" class="btn btn-sm ${oe.isOpen ? 'green' : 'danger'}" onclick="V1050VirtualAttendance.toggleOnlineExamOpen()">
+              ${oe.isOpen ? '🟢 باز است (لمس برای بستن)' : '🔴 بسته است (لمس برای باز کردن)'}
+            </button>
+          </div>
+          <div class="v1050-linkbox">${esc(examLink)}</div>
+          <div style="display:flex;gap:6px;margin-top:8px">
+            <button type="button" class="btn primary btn-sm" style="flex:1" onclick="V1050VirtualAttendance.copyLink('exam')">📋 کپی لینک آزمون آنلاین</button>
+            <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.publishOnlineExamToSupabase(V1050VirtualAttendance.getContext().s, V1050VirtualAttendance.getContext().c, false)">☁️ ذخیره و انتشار</button>
+          </div>
+        </div>
+
+        <div class="v1050-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+            <b style="font-size:12px;color:var(--primary)">📚 سؤالات آزمون (${toFa(qs.length)} سؤال · جمع بارم: ${toFa(totalBarom)})</b>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:8px">
+            <button type="button" class="btn primary btn-sm" onclick="V1050VirtualAttendance.importQuestionsFromStudioToCurrentClass()">📥 از آزمون‌ساز</button>
+            <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.openOnlineExamQuestionEditor(-1)">➕ سؤال دستی</button>
+            <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.copyOnlineExamFromOtherClass()">📋 از کلاس دیگر</button>
+          </div>
+          <div style="max-height:190px;overflow-y:auto">${qListHtml}</div>
+        </div>
+
+        <div class="v1050-box">
+          <b style="font-size:12px;color:var(--primary);display:block;margin-bottom:8px">⚙️ تنظیمات حرفه‌ای و زمان‌بندی آزمون</b>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">
+            <div style="grid-column:span 2">
+              <label style="font-size:11px;font-weight:800">عنوان آزمون:</label>
+              <input type="text" value="${esc(oe.title || '')}" onchange="V1050VirtualAttendance.updateOnlineExamField('title', this.value)">
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:800">مدت زمان (دقیقه / ۰=نامحدود):</label>
+              <input type="number" min="0" max="300" value="${esc(oe.durationMin ?? 20)}" onchange="V1050VirtualAttendance.updateOnlineExamField('durationMin', Number(this.value)||0)">
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:800">نوع پایان آزمون:</label>
+              <select onchange="V1050VirtualAttendance.updateOnlineExamField('endMode', this.value)">
+                <option value="floating" ${oe.endMode==='floating'?'selected':''}>شناور (بر اساس زمان ورود)</option>
+                <option value="fixed" ${oe.endMode==='fixed'?'selected':''}>ثابت (یکسان برای همه)</option>
+              </select>
+            </div>
+            <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.openWheelPicker('exam','start')">🟢 شروع: ${oe.startAt ? fmtJalaliDT(oe.startAt) : 'انتخاب زمان'}</button>
+            <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.openWheelPicker('exam','end')">🔴 عدم پذیرش: ${oe.noEntryAt ? fmtJalaliDT(oe.noEntryAt) : 'انتخاب زمان'}</button>
+            <div>
+              <label style="font-size:11px;font-weight:800">تصحیح سؤالات:</label>
+              <select onchange="V1050VirtualAttendance.updateOnlineExamField('gradingMode', this.value)">
+                <option value="auto" ${oe.gradingMode==='auto'?'selected':''}>تصحیح اتوماتیک تستی‌ها</option>
+                <option value="manual" ${oe.gradingMode==='manual'?'selected':''}>تصحیح کامل توسط خودم</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:800">نمره منفی:</label>
+              <select onchange="V1050VirtualAttendance.updateOnlineExamField('negativeMarking', this.value)">
+                <option value="none" ${oe.negativeMarking==='none'?'selected':''}>محاسبه نشود</option>
+                <option value="3to1" ${oe.negativeMarking==='3to1'?'selected':''}>هر ۳ غلط ۱ صحیح حذف</option>
+                <option value="1to1" ${oe.negativeMarking==='1to1'?'selected':''}>هر ۱ غلط ۱ صحیح حذف</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:800">نمایش نتیجه بعد از ثبت:</label>
+              <select onchange="V1050VirtualAttendance.updateOnlineExamField('resultVisibility', this.value)">
+                <option value="none" ${oe.resultVisibility==='none'?'selected':''}>غیرفعال (فقط پیام پایان)</option>
+                <option value="score" ${oe.resultVisibility==='score'?'selected':''}>فقط نمره</option>
+                <option value="full" ${oe.resultVisibility==='full'?'selected':''}>نمره + کلید پاسخ صحیح</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:800">نحوه نمایش سؤالات:</label>
+              <select onchange="V1050VirtualAttendance.updateOnlineExamField('displayMode', this.value)">
+                <option value="all" ${oe.displayMode==='all'?'selected':''}>به انتخاب کاربر (همه با هم)</option>
+                <option value="one_by_one" ${oe.displayMode==='one_by_one'?'selected':''}>هر مرحله یک سؤال (بدون بازگشت)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:800">ترتیب سؤالات:</label>
+              <select onchange="V1050VirtualAttendance.updateOnlineExamField('questionOrder', this.value)">
+                <option value="ordered" ${oe.questionOrder==='ordered'?'selected':''}>به ترتیب</option>
+                <option value="random" ${oe.questionOrder==='random'?'selected':''}>تصادفی</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:800">ترتیب گزینه‌ها:</label>
+              <select onchange="V1050VirtualAttendance.updateOnlineExamField('optionOrder', this.value)">
+                <option value="ordered" ${oe.optionOrder==='ordered'?'selected':''}>به ترتیب</option>
+                <option value="random" ${oe.optionOrder==='random'?'selected':''}>جابه‌جایی تصادفی</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:800">محدودیت پذیرش:</label>
+              <select onchange="V1050VirtualAttendance.updateOnlineExamField('accessPolicy', this.value)">
+                <option value="class_once" ${oe.accessPolicy==='class_once'?'selected':''}>فقط دانش‌آموزان کلاس (هر نفر ۱ بار)</option>
+                <option value="open_once" ${oe.accessPolicy==='open_once'?'selected':''}>آزاد (هر گوشی ۱ بار)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:800">جهت متن:</label>
+              <select onchange="V1050VirtualAttendance.updateOnlineExamField('textDir', this.value)">
+                <option value="rtl" ${oe.textDir==='rtl'?'selected':''}>راست‌چین (فارسی/عربی)</option>
+                <option value="ltr" ${oe.textDir==='ltr'?'selected':''}>چپ‌چین (انگلیسی)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;margin-bottom:8px">
+            <label style="display:flex;align-items:center;gap:5px"><input type="checkbox" ${oe.trackTabSwitch!==false?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('trackTabSwitch', this.checked)"> 🚪 ثبت خروج از تب</label>
+            <label style="display:flex;align-items:center;gap:5px"><input type="checkbox" ${oe.checkGps50m?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('checkGps50m', this.checked)"> 📍 بررسی فاصله GPS (&lt;۵۰متر)</label>
+            <label style="display:flex;align-items:center;gap:5px"><input type="checkbox" ${oe.entryPhoto?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('entryPhoto', this.checked)"> 🤳 یک عکس احراز هویت ابتدا</label>
+            <label style="display:flex;align-items:center;gap:5px"><input type="checkbox" ${oe.requireNationalId?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('requireNationalId', this.checked)"> 🆔 دریافت کد ملی</label>
+            <label style="display:flex;align-items:center;gap:5px"><input type="checkbox" ${oe.requirePledge?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('requirePledge', this.checked)"> 📜 تعهدنامه عدم تقلب</label>
+            <label style="display:flex;align-items:center;gap:5px"><input type="checkbox" ${oe.endRating?'checked':''} onchange="V1050VirtualAttendance.updateOnlineExamField('endRating', this.checked)"> ⭐ نظرسنجی پایان آزمون</label>
+          </div>
+
+          <label style="display:block;font-size:11px;font-weight:800;margin-bottom:3px">توضیحات ابتدای آزمون:</label>
+          <textarea rows="2" placeholder="راهنمای قبل از شروع آزمون..." onchange="V1050VirtualAttendance.updateOnlineExamField('introText', this.value)" style="margin-bottom:6px">${esc(oe.introText || '')}</textarea>
+          <label style="display:block;font-size:11px;font-weight:800;margin-bottom:3px">پیام پس از ثبت آزمون:</label>
+          <input type="text" value="${esc(oe.outroText || 'سپاس از شما')}" onchange="V1050VirtualAttendance.updateOnlineExamField('outroText', this.value)">
+        </div>
+
+        <div class="v1050-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+            <b style="font-size:12px;color:var(--primary)">📊 پاسخنامه‌های دریافتی (${toFa(subs.length)} نفر)</b>
+            <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.fetchOnlineExamSubmissionsFromSupabase(V1050VirtualAttendance.getContext().c, false).then(()=>V1050VirtualAttendance.renderModal(true))">🔄 بروزرسانی</button>
+          </div>
+          <div style="max-height:220px;overflow-y:auto">
+            <table class="v1050-tbl">
+              <thead><tr><th>دانش‌آموز</th><th style="text-align:center">نمره</th><th style="text-align:center">برگه</th></tr></thead>
+              <tbody>${subRowsHtml}</tbody>
+            </table>
+          </div>
+          ${subs.length > 0 ? `
+            <div style="display:flex;gap:6px;margin-top:8px">
+              <button type="button" class="btn primary btn-sm" style="flex:1" onclick="V1050VirtualAttendance.applyOnlineExamScoresToClassGrades('continuous')">✅ ثبت در کتبی مستمر</button>
+              <button type="button" class="btn soft btn-sm" style="flex:1" onclick="V1050VirtualAttendance.applyOnlineExamScoresToClassGrades('class')">✅ ثبت در نمره کلاسی</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
     },
 
     renderModal(preserveScroll = true) {
+      this._clearWheelTimers();
+      this._wheelOpen = false;
       const { s, c } = this.getContext();
       if (!s || !c) return;
       const sheetEl = document.getElementById('sheet');
@@ -2073,11 +3015,12 @@
 
       const tabsHtml = `
         <div style="font-size:11px;color:var(--muted);margin:-4px 0 8px;text-align:center">🏫 ${esc(s.name)} · هر بخش لینک ثابت و کلید باز/بسته مستقل خودش را دارد</div>
-        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px">
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px">
           <button type="button" class="btn btn-sm ${this.activeTab === 'attendance' ? 'primary' : 'soft'}" onclick="V1050VirtualAttendance.switchTab('attendance')">✋ حضور ${va.attIsOpen ? '🟢' : '🔴'}</button>
           <button type="button" class="btn btn-sm ${this.activeTab === 'homework' ? 'primary' : 'soft'}" onclick="V1050VirtualAttendance.switchTab('homework')">📸 تکلیف ${va.hwIsOpen ? '🟢' : '🔴'}</button>
+          <button type="button" class="btn btn-sm ${this.activeTab === 'exam' ? 'primary' : 'soft'}" onclick="V1050VirtualAttendance.switchTab('exam')">📝 آزمون ${va.onlineExam?.isOpen ? '🟢' : '🔴'}</button>
           <button type="button" class="btn btn-sm ${this.activeTab === 'register' ? 'primary' : 'soft'}" onclick="V1050VirtualAttendance.switchTab('register')">🎓 ثبت‌نام ${va.regIsOpen ? '🟢' : '🔴'}</button>
-          <button type="button" class="btn btn-sm ${this.activeTab === 'report' ? 'primary' : 'soft'}" onclick="V1050VirtualAttendance.switchTab('report')">📊 گزارش ${va.repIsOpen ? '🟢' : '🔴'}</button>
+          <button type="button" class="btn btn-sm ${this.activeTab === 'report' ? 'primary' : 'soft'}" style="grid-column:span 2" onclick="V1050VirtualAttendance.switchTab('report')">📊 گزارش و کارنامه ${va.repIsOpen ? '🟢' : '🔴'}</button>
         </div>
       `;
 
@@ -2456,6 +3399,10 @@
         `;
       }
 
+      else if (this.activeTab === 'exam') {
+        tabBodyHtml = this.renderOnlineExamTabBody(s, c, va);
+      }
+
       openModal(hdr + tabsHtml + tabBodyHtml, { resetStack: true });
       if (preserveScroll && sheetEl) {
         requestAnimationFrame(() => { sheetEl.scrollTop = prevScrollTop; });
@@ -2475,7 +3422,7 @@
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v12.9.2: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v13.0.0: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -2534,7 +3481,7 @@
 
 
 /* === Module: v1100FrozenTermsEngine === */
-/* ==================== v12.9.2: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v13.0.0: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -2883,7 +3830,7 @@
   window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
   window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
 
-  // v12.9.2: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
+  // v13.0.0: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
   if (typeof window.savePersistent === 'function' && !window.__v1230AutoReportSyncHooked) {
     window.__v1230AutoReportSyncHooked = true;
     const _origSavePersV1230 = window.savePersistent;
@@ -2900,7 +3847,7 @@
   }
 
 
-  // ==================== v12.9.2: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  // ==================== v13.0.0: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
   window.buildRealClassGradingGuideV1150 = function(cls) {
     const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)

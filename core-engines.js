@@ -1,4 +1,4 @@
-/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v12.9.2 - فاز ج) */
+/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.0 - فاز ج) */
 
 
 /* --- Block #4 (inline) --- */
@@ -78,7 +78,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '12.9.2';
+const APP_VERSION = '13.0.0';
 window.damSafeBlobUrl = function(blob, ttlMs = 15000) {
   const url = URL.createObjectURL(blob);
   setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, ttlMs);
@@ -395,13 +395,46 @@ function addDaysISO(dateStr, days) {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
 }
 function getDayOfWeekJalali(iso) { return iso ? (new Date(iso + 'T12:00:00Z').getUTCDay() + 1) % 7 : -1; }
+const _jalaliFmtIntl = (() => {
+  try { return new Intl.DateTimeFormat('en-US-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' }); }
+  catch (_) { return null; }
+})();
+const _jalaliIsoCache = new Map();
 function jalaliPartsFromISO(dateStr) {
+  if (!dateStr || typeof dateStr !== 'string') return null;
+  const key = dateStr.slice(0, 10);
+  if (_jalaliIsoCache.has(key)) return _jalaliIsoCache.get(key);
   try {
-    const [y, m, d] = dateStr.split('-').map(Number);
+    const [y, m, d] = key.split('-').map(Number);
+    if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return null;
     const dt = new Date(Date.UTC(y, m - 1, d, 12));
-    const p = new Intl.DateTimeFormat('en-US-u-ca-persian', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' }).formatToParts(dt);
-    return { y: +p.find(x => x.type === 'year').value, m: +p.find(x => x.type === 'month').value, d: +p.find(x => x.type === 'day').value };
+    if (Number.isNaN(dt.getTime()) || !_jalaliFmtIntl) return null;
+    const p = _jalaliFmtIntl.formatToParts(dt);
+    const res = {
+      y: +p.find(x => x.type === 'year').value,
+      m: +p.find(x => x.type === 'month').value,
+      d: +p.find(x => x.type === 'day').value
+    };
+    if (_jalaliIsoCache.size > 1200) _jalaliIsoCache.clear();
+    _jalaliIsoCache.set(key, res);
+    return res;
   } catch (e) { return null; }
+}
+function getJalaliMonthDays(jy, jm) {
+  const y = Number(jy), m = Number(jm);
+  if (!Number.isFinite(y) || !Number.isFinite(m) || m < 1 || m > 12) return 30;
+  if (m <= 6) return 31;
+  if (m <= 11) return 30;
+  // بررسی دقیق کبیسه بودن اسفند مطابق تقویم مرورگر (O(1))
+  const probe = new Date(Date.UTC(y + 622, 2, 19, 12));
+  for (let off = -2; off <= 3; off++) {
+    const dt = new Date(probe);
+    dt.setUTCDate(probe.getUTCDate() + off);
+    const iso = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+    const p = jalaliPartsFromISO(iso);
+    if (p && p.y === y && p.m === 12 && p.d === 30) return 30;
+  }
+  return 29;
 }
 function formatJalaliDate(s) { const p = jalaliPartsFromISO(s); return p ? `${fa(p.y)}/${fa(String(p.m).padStart(2, '0'))}/${fa(String(p.d).padStart(2, '0'))}` : '—'; }
 function formatAttendanceDate(s) { const p = jalaliPartsFromISO(s); return p ? `${fa(String(p.m).padStart(2, '0'))}/${fa(String(p.d).padStart(2, '0'))}` : '—'; }
@@ -409,13 +442,21 @@ function jalaliToISO(input) {
   const m = normalizeJalaliInput(input).match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);
   if (!m) return null;
   const jy = +m[1], jm = +m[2], jd = +m[3];
-  if (jy < 1300 || jy > 1500 || jm < 1 || jm > 12 || jd < 1 || jd > 31) return null;
-  const start = new Date(Date.UTC(jy + 621, 2, 1, 12));
-  for (let i = 0; i <= 400; i++) {
-    const dt = new Date(start); dt.setUTCDate(start.getUTCDate() + i);
-    const iso = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
-    const p = jalaliPartsFromISO(iso);
-    if (p && p.y === jy && p.m === jm && p.d === jd) return iso;
+  if (jy < 1300 || jy > 1500 || jm < 1 || jm > 12 || jd < 1) return null;
+  const maxD = getJalaliMonthDays(jy, jm);
+  if (jd > maxD) return null;
+  // تخمین O(1) بر اساس روز سال جلالی از نوروز (۲۱ مارس = روز ۰) و تنظیم دقیق در بازه ±3 روز
+  const dayOfYear = (jm <= 6 ? (jm - 1) * 31 : 186 + (jm - 7) * 30) + (jd - 1);
+  const approx = new Date(Date.UTC(jy + 621, 2, 21 + dayOfYear, 12));
+  for (let off = 0; off <= 3; off++) {
+    const deltas = off === 0 ? [0] : [off, -off];
+    for (const delta of deltas) {
+      const dt = new Date(approx);
+      dt.setUTCDate(approx.getUTCDate() + delta);
+      const iso = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+      const p = jalaliPartsFromISO(iso);
+      if (p && p.y === jy && p.m === jm && p.d === jd) return iso;
+    }
   }
   return null;
 }
@@ -6365,7 +6406,7 @@ openClass = function(sid, cid) {
   _origOpenClassV54(sid, cid);
   const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
   if (box && !box.querySelector('.btn-quick-export-cls')) {
-    // v12.9.2: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
+    // v13.0.0: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
     const btnExp = document.createElement('button');
     btnExp.className = 'btn soft btn-quick-export-cls';
@@ -9255,7 +9296,7 @@ openClass = function(sid, cid) {
     btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
     actionsRow.appendChild(btnGrp);
 
-    // v12.9.2: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+    // v13.0.0: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
   }
 
   // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
@@ -19413,7 +19454,7 @@ openSchool = function(id) {
     btn.className = 'btn soft btn-keepsake-school';
     btn.style.borderColor = '#F59E0B';
     btn.style.fontWeight = '900';
-    // v12.9.2: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
+    // v13.0.0: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
   }
 };
 
@@ -27807,7 +27848,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v12.9.2</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.0</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -27949,7 +27990,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 12.9.2 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 13.0.0 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -31287,7 +31328,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '12.9.2';
+  window.DAM_AUDIT_VERSION = '13.0.0';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -31669,7 +31710,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '12.9.2';
+  window.DANESH_APP_VERSION = '13.0.0';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -36943,7 +36984,7 @@ ${JSON.stringify(batch, null, 2)}
 
       if (rawScore === null) {
         
-      // v12.9.2: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
+      // v13.0.0: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
       const includeVirtTicks = c?.includeVirtualInGrade !== false;
       const rawTicks = Array.isArray(st?.practicalTicks) ? st.practicalTicks : [];
       const activeTicks = rawTicks.filter(t => includeVirtTicks || t?.source !== 'virtual_homework');
@@ -38433,13 +38474,13 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '12.9.2';
-  window.DAM_AUDIT_VERSION = '12.9.2';
+  window.DANESH_APP_VERSION = '13.0.0';
+  window.DAM_AUDIT_VERSION = '13.0.0';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۲.۹.۲';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۰';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '12.9.2');
+    if (metaVer) metaVer.setAttribute('content', '13.0.0');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -42739,7 +42780,7 @@ ${JSON.stringify(batch, null, 2)}
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '12.9.2';
+      payload.appVersion = '13.0.0';
     }
     return payload;
   };
@@ -43258,14 +43299,14 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '12.9.2';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v12.9.2-orange';
+  const V921_VERSION = '13.0.0';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.0-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۲.۹.۲';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۰';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -45749,8 +45790,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '12.9.2';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v12.9.2-orange';
+  const UNIFIED_VERSION = '13.0.0';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.0-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -49524,8 +49565,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '12.9.2';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v12.9.2-orange';
+  const V930_VERSION = '13.0.0';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.0-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -49535,7 +49576,7 @@ ${JSON.stringify(batch, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۲.۹.۲';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۰';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -50671,9 +50712,9 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '12.9.2';
-  const V940_VERSION_FA = '۱۲.۹.۲';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v12.9.2-orange';
+  const V940_VERSION = '13.0.0';
+  const V940_VERSION_FA = '۱۳.۰.۰';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.0-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
