@@ -193,7 +193,7 @@ async function runCfTextSolver(env, promptText) {
   ];
   for (const mdl of [CF_TEXT_MODEL, CF_TEXT_LITE]) {
     try {
-      const out = await env.AI.run(mdl, { messages, max_tokens: 1700 });
+      const out = await env.AI.run(mdl, { messages, max_tokens: 4096 });
       const txt = extractCfAiText(out);
       if (txt) return { text: txt, model: `cf/${mdl.split('/').pop()}` };
     } catch (err) {
@@ -236,7 +236,7 @@ export default {
       return jsonResp({
         ok: true,
         service: 'danesh-ai-proxy',
-        version: '13.0.1',
+        version: '13.0.2',
         status: (gKeys.length || qKeys.length || oKeys.length || hasCfAi) ? 'ready' : 'unconfigured'
       }, 200);
     }
@@ -260,7 +260,7 @@ export default {
       });
     }
 
-    const deadline = now + 45000;
+    const deadline = now + 85000;
     const timeLeft = () => Math.max(0, deadline - Date.now());
 
     try {
@@ -329,12 +329,12 @@ export default {
             {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', 'x-goog-api-key': item.key },
-              body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: temp } })
+              body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { temperature: temp, maxOutputTokens: 8192 } })
             },
             Math.min(tMs, timeLeft() - 2000)
           );
 
-          let r = await callG(cachedG, 9000);
+          let r = await callG(cachedG, 55000);
           let d = await r.json().catch(() => ({}));
 
           if ((r.status === 404 || r.status === 400) && timeLeft() > 9000) {
@@ -348,7 +348,7 @@ export default {
               .reverse()[0];
             if (cand && cand !== cachedG) {
               cachedG = cand;
-              r = await callG(cachedG, 8000);
+              r = await callG(cachedG, 25000);
               d = await r.json().catch(() => ({}));
             }
           }
@@ -398,7 +398,7 @@ export default {
                 headers: {
                   'Content-Type': 'application/json',
                   'Authorization': `Bearer ${item.key}`,
-                  'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.1'
+                  'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.2'
                 },
                 body: JSON.stringify({ model: m, messages: [{ role: 'user', content: solverPrompt }], temperature: temp })
               },
@@ -410,7 +410,7 @@ export default {
 
             if ((r.status === 404 || r.status === 400) && timeLeft() > 6000) {
               const lr = await fetchWithTimeout('https://api.groq.com/openai/v1/models', {
-                headers: { 'Authorization': `Bearer ${item.key}`, 'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.1' }
+                headers: { 'Authorization': `Bearer ${item.key}`, 'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.2' }
               }, 4000);
               const ld = await lr.json().catch(() => ({}));
               const ids = (ld?.data || []).map(x => x.id).filter(id => id && !/whisper|tts|guard|embed/i.test(id));

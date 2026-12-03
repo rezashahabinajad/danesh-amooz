@@ -1,4 +1,4 @@
-/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.1 - فاز ج) */
+/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.2 - فاز ج) */
 
 
 /* --- Block #37 (id="v1034ExamMakerMasterFix") --- */
@@ -250,6 +250,35 @@
           const am = cleaned.match(/\[[\s\S]*\]/);
           if (om) { try { obj = JSON.parse(om[0]); } catch (_) {} }
           if (!obj && am) { try { obj = { questions: JSON.parse(am[0]) }; } catch (_) {} }
+          // بازیابی هوشمند JSON نیمه‌کاره (وقتی خروجی مدل در انتها بریده شده است)
+          if (!obj) {
+            const recovered = [];
+            const qKeyIdx = cleaned.indexOf('"questions"');
+            const scanStr = qKeyIdx >= 0 ? cleaned.slice(qKeyIdx) : cleaned;
+            const arrStart = scanStr.indexOf('[');
+            if (arrStart >= 0) {
+              let depth = 0, inStr = false, escCh = false, objStart = -1;
+              for (let idx = arrStart + 1; idx < scanStr.length; idx++) {
+                const ch = scanStr[idx];
+                if (escCh) { escCh = false; continue; }
+                if (ch === '\\') { escCh = true; continue; }
+                if (ch === '"') { inStr = !inStr; continue; }
+                if (inStr) continue;
+                if (ch === '{') { if (depth === 0) objStart = idx; depth++; }
+                else if (ch === '}') {
+                  depth--;
+                  if (depth === 0 && objStart >= 0) {
+                    try {
+                      const item = JSON.parse(scanStr.slice(objStart, idx + 1));
+                      if (item && (item.text || item.q || item.question)) recovered.push(item);
+                    } catch (_) {}
+                    objStart = -1;
+                  }
+                }
+              }
+            }
+            if (recovered.length) obj = { questions: recovered };
+          }
         }
         if (!obj) throw new Error('فرمت JSON معتبر نبود.');
 
@@ -410,18 +439,18 @@
     if (v.includes('آسان')) {
       return {
         name: 'آسان',
-        guide: 'سؤالات سطح «آسان»: مستقیم، شفاف و مبتنی بر یادآوری و فهم پایه از مهم‌ترین مفاهیم متن درس (بدون پیچیدگی یا دام تستی).'
+        guide: 'سؤالات سطح «آسان»: شفاف، منظم و هم‌سطح امتحانات هماهنگ مدرسه‌ای برای مرور و سنجش فهم پایه از مفاهیم اصلی متن درس (بدون دام تستی پیچیده).'
       };
     }
     if (v.includes('سخت')) {
       return {
         name: 'سخت',
-        guide: 'سؤالات سطح «سخت»: مفهومی، تحلیلی، ترکیبی و استدلالی در سطح آزمون‌های برتر و تیزهوشان؛ گزینه‌های انحرافی کاملاً علمی و نزدیک به واقعیت.'
+        guide: 'سؤالات سطح «سخت (تیزهوشان و المپیادی پیشرفته)»: بسیار عمیق، چندمرحله‌ای، ترکیبی از چند مفهوم درس و کاملاً استدلالی؛ گزینه‌های انحرافی فوق‌العاده دقیق، علمی و چالشی.'
       };
     }
     return {
       name: 'استاندارد',
-      guide: 'سؤالات سطح «استاندارد (هماهنگ امتحانی)»: دقیقاً هم‌سطح، هم‌سبک و هم‌تراز با سؤالات رسمی «امتحانات هماهنگ استانی و کشوری آموزش و پرورش» همان درس و پایه (ترکیب متوازن دانش، درک مفهوم و کاربرد).'
+      guide: 'سؤالات سطح «استاندارد (مفهومی و تحلیلی حرفه‌ای)»: مفهومی، تحلیلی، ترکیبی و استدلالی در سطح آزمون‌های برتر و تیزهوشان؛ گزینه‌های انحرافی کاملاً علمی و نزدیک به واقعیت.'
     };
   }
 
@@ -648,7 +677,9 @@
         }
 
         const prompt = this.buildExamPrompt(this.currentBranch, spreadNote);
+        if (window.DamProgress) window.DamProgress.update(34, 'ارسال به سرور هوش مصنوعی و طراحی سؤالات (تا ۹۰ ثانیه)...');
         const raw = await this.callArgonAI(prompt, this.tempAiImages || []);
+        if (window.DamProgress) window.DamProgress.update(82, 'پارس و تراز کردن سؤالات و بارم‌بندی...');
         if (this.parseAndAddQuestions(raw, this.currentBranch, this.state.switches.clearBeforeAi)) {
           this.balanceScoresTo();
           const targetPagesFit = Number(document.getElementById('aiTargetPages')?.value ?? 1);
@@ -662,8 +693,10 @@
           if (typeof toast === 'function') toast('✅ آزمون استاندارد و پراکنده از همه صفحات انتخابی طراحی شد ✨');
         }
       } catch (e) {
+        if (window.DamProgress) window.DamProgress.fail();
         if (typeof toast === 'function') toast('⚠️ ' + (e?.message || e));
       } finally {
+        if (window.DamProgress) setTimeout(() => window.DamProgress.hide(), 450);
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = oldHtml;
@@ -1883,6 +1916,9 @@ ${sourceBlock}
         btn.innerHTML = '⏳ در حال تصویربرداری دقیق از صفحات درس و طراحی آزمون...';
       }
 
+      if (window.DamProgress) {
+        window.DamProgress.start({ title: '✨ طراحی هوشمند آزمون', stage: 'آماده‌سازی و خوانش صفحات انتخاب‌شده درس...', estimatedSec: 38, initialPct: 12 });
+      }
       try {
         // همیشه منبع قبلی را پاک کن تا هیچ متن کهنه‌ای از کتاب/صفحه دیگر وارد نشود
         this._lastExamSourceText = '';
@@ -2011,6 +2047,7 @@ ${sourceBlock}
             this.autoSyncToOnlineExam(false);
           }
           this.openTab('preview', document.getElementById('mobPreviewTabBtn'));
+          if (window.DamProgress) window.DamProgress.done('آزمون با موفقیت طراحی شد ✨');
           if (typeof toast === 'function') toast('✅ آزمون دقیق و استاندارد فقط از صفحات انتخاب‌شده طراحی شد ✨');
         }
       } catch (e) {

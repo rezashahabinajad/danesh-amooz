@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.1 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.2 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v13.0.1: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v13.0.2: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -1872,17 +1872,31 @@
     async refreshLive() {
       const { s, c } = this.getContext();
       if (!s || !c) return;
-      await this.publishConfigToSupabase(s, c, true);
-      await this.fetchLiveLogsFromSupabase(c, this.selectedDate, false);
-      this.renderModal(true);
+      if (window.DamProgress) window.DamProgress.start({ title: '✋ دریافت حضور و غیاب', stage: 'دریافت لیست حاضران از سرور...', estimatedSec: 4, initialPct: 25 });
+      try {
+        await this.publishConfigToSupabase(s, c, true);
+        if (window.DamProgress) window.DamProgress.update(68, 'بارگذاری رکوردهای تاریخ انتخاب‌شده...');
+        await this.fetchLiveLogsFromSupabase(c, this.selectedDate, false);
+        if (window.DamProgress) window.DamProgress.done('لیست حضور بروزرسانی شد ✅');
+        this.renderModal(true);
+      } catch (e) {
+        if (window.DamProgress) window.DamProgress.fail();
+      }
     },
 
     async refreshHomework() {
       const { s, c } = this.getContext();
       if (!s || !c) return;
-      await this.publishConfigToSupabase(s, c, true);
-      await this.fetchHomeworkSubmissionsFromSupabase(c, false);
-      this.renderModal(true);
+      if (window.DamProgress) window.DamProgress.start({ title: '📸 دریافت تکالیف دانش‌آموزان', stage: 'همگام‌سازی تنظیمات کلاس...', estimatedSec: 6, initialPct: 18 });
+      try {
+        await this.publishConfigToSupabase(s, c, true);
+        if (window.DamProgress) window.DamProgress.update(55, 'دریافت عکس‌ها و ویس‌های ارسالی از سرور...');
+        await this.fetchHomeworkSubmissionsFromSupabase(c, false);
+        if (window.DamProgress) window.DamProgress.done('تکالیف بروزرسانی شد ✅');
+        this.renderModal(true);
+      } catch (e) {
+        if (window.DamProgress) window.DamProgress.fail();
+      }
     },
 
     async refreshRegistrations() {
@@ -2676,6 +2690,7 @@
       if (!c) return [];
       const va = ensureClassVirtualAtt(c);
       const oe = va.onlineExam;
+      if (!silent && window.DamProgress) window.DamProgress.start({ title: '📝 دریافت پاسخنامه‌های آزمون', stage: 'دریافت پاسخنامه‌ها و محاسبه نتایج...', estimatedSec: 5, initialPct: 25 });
       try {
         const url = `${SB_URL}/rest/v1/virtual_exam_submissions?class_code=eq.${encodeURIComponent(va.classCode)}&exam_id=eq.${encodeURIComponent(oe.examId)}&order=submitted_at.desc&limit=200`;
         const res = await fetch(url, { headers: getTeacherSbHeaders(false) });
@@ -2688,9 +2703,11 @@
           oe.submissions = rows;
           persistPhoneSafe();
         }
+        if (!silent && window.DamProgress) window.DamProgress.done(`${toFa((oe.submissions || []).length)} پاسخنامه دریافت شد ✅`);
         if (!silent && typeof toast === 'function') toast(`🔄 ${toFa((oe.submissions || []).length)} پاسخنامه دریافت شد.`);
         return oe.submissions || [];
       } catch (_) {
+        if (!silent && window.DamProgress) window.DamProgress.fail();
         return oe.submissions || [];
       }
     },
@@ -3422,7 +3439,7 @@
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v13.0.1: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v13.0.2: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -3481,7 +3498,7 @@
 
 
 /* === Module: v1100FrozenTermsEngine === */
-/* ==================== v13.0.1: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v13.0.2: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -3830,7 +3847,7 @@
   window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
   window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
 
-  // v13.0.1: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
+  // v13.0.2: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
   if (typeof window.savePersistent === 'function' && !window.__v1230AutoReportSyncHooked) {
     window.__v1230AutoReportSyncHooked = true;
     const _origSavePersV1230 = window.savePersistent;
@@ -3847,7 +3864,7 @@
   }
 
 
-  // ==================== v13.0.1: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  // ==================== v13.0.2: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
   window.buildRealClassGradingGuideV1150 = function(cls) {
     const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)

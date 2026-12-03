@@ -1,4 +1,4 @@
-/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.1 - فاز ج) */
+/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.2 - فاز ج) */
 
 
 /* --- Block #4 (inline) --- */
@@ -78,7 +78,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '13.0.1';
+const APP_VERSION = '13.0.2';
 window.damSafeBlobUrl = function(blob, ttlMs = 15000) {
   const url = URL.createObjectURL(blob);
   setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, ttlMs);
@@ -6407,7 +6407,7 @@ openClass = function(sid, cid) {
   _origOpenClassV54(sid, cid);
   const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
   if (box && !box.querySelector('.btn-quick-export-cls')) {
-    // v13.0.1: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
+    // v13.0.2: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
     const btnExp = document.createElement('button');
     btnExp.className = 'btn soft btn-quick-export-cls';
@@ -9297,7 +9297,7 @@ openClass = function(sid, cid) {
     btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
     actionsRow.appendChild(btnGrp);
 
-    // v13.0.1: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+    // v13.0.2: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
   }
 
   // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
@@ -19455,7 +19455,7 @@ openSchool = function(id) {
     btn.className = 'btn soft btn-keepsake-school';
     btn.style.borderColor = '#F59E0B';
     btn.style.fontWeight = '900';
-    // v13.0.1: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
+    // v13.0.2: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
   }
 };
 
@@ -27849,7 +27849,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.1</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.2</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -27991,7 +27991,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 13.0.1 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 13.0.2 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -31329,7 +31329,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '13.0.1';
+  window.DAM_AUDIT_VERSION = '13.0.2';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -31711,7 +31711,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.1';
+  window.DANESH_APP_VERSION = '13.0.2';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -36985,7 +36985,7 @@ ${JSON.stringify(batch, null, 2)}
 
       if (rawScore === null) {
         
-      // v13.0.1: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
+      // v13.0.2: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
       const includeVirtTicks = c?.includeVirtualInGrade !== false;
       const rawTicks = Array.isArray(st?.practicalTicks) ? st.practicalTicks : [];
       const activeTicks = rawTicks.filter(t => includeVirtTicks || t?.source !== 'virtual_homework');
@@ -38475,13 +38475,13 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.1';
-  window.DAM_AUDIT_VERSION = '13.0.1';
+  window.DANESH_APP_VERSION = '13.0.2';
+  window.DAM_AUDIT_VERSION = '13.0.2';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۱';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۲';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '13.0.1');
+    if (metaVer) metaVer.setAttribute('content', '13.0.2');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -42781,7 +42781,7 @@ ${JSON.stringify(batch, null, 2)}
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '13.0.1';
+      payload.appVersion = '13.0.2';
     }
     return payload;
   };
@@ -43300,14 +43300,14 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '13.0.1';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.1-orange';
+  const V921_VERSION = '13.0.2';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.2-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۱';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۲';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -44618,7 +44618,7 @@ ${JSON.stringify(batch, null, 2)}
 
     // ۷. ایجاد AbortController برای مدیریت Timeout و لغو آنی مجوز تصویر در حین ارسال
     const abortController = new AbortController();
-    const timeoutMs = Math.max(100, Number(opts.timeoutMs) || 30000);
+    const timeoutMs = Math.max(100, Number(opts.timeoutMs) || 90000);
     let timedOut = false;
     const timeoutId = setTimeout(() => {
       timedOut = true;
@@ -45255,7 +45255,7 @@ ${JSON.stringify(batch, null, 2)}
             requireRealOnlineAi: true,
             temperature: 0.1,
             model: opts.model || window.CentralAiEngine.getModel(),
-            timeoutMs: opts.timeoutMs || 30000
+            timeoutMs: opts.timeoutMs || 90000
           }
         );
 
@@ -45537,7 +45537,7 @@ ${JSON.stringify(batch, null, 2)}
           feature: 'book_ai_' + taskType,
           requireRealOnlineAi: opts.requireRealOnlineAi !== false || imagesToSend.length > 0,
           model: opts.model || window.CentralAiEngine.getModel(),
-          timeoutMs: opts.timeoutMs || 30000
+          timeoutMs: opts.timeoutMs || 90000
         });
 
         const meta = window.CentralAiEngine.lastResponseMeta || {};
@@ -45791,8 +45791,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '13.0.1';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.1-orange';
+  const UNIFIED_VERSION = '13.0.2';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.2-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -49566,8 +49566,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '13.0.1';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.1-orange';
+  const V930_VERSION = '13.0.2';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.2-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -49577,7 +49577,7 @@ ${JSON.stringify(batch, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۱';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۲';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -50713,9 +50713,9 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '13.0.1';
-  const V940_VERSION_FA = '۱۳.۰.۱';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.1-orange';
+  const V940_VERSION = '13.0.2';
+  const V940_VERSION_FA = '۱۳.۰.۲';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.2-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
@@ -51993,3 +51993,109 @@ ${JSON.stringify(batch, null, 2)}
 
 })();
 ;
+
+/* ==================== Phase 3 (v13.0.2): Lightweight Sleek Percentage Progress Overlay ==================== */
+window.DamProgress = (function() {
+  let _el = null, _timer = null, _pct = 0, _startedAt = 0, _estMs = 12000, _onCancel = null, _active = false;
+  const toFaNum = s => String(s ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  const CIRC = 2 * Math.PI * 26; // r=26 -> ~163.36
+
+  function ensureEl() {
+    if (_el && document.body.contains(_el)) return _el;
+    _el = document.createElement('div');
+    _el.id = 'damProgOverlay';
+    _el.innerHTML = `
+      <div class="dam-prog-card" role="status" aria-live="polite">
+        <div class="dam-prog-top">
+          <div class="dam-prog-ring">
+            <svg viewBox="0 0 60 60" width="60" height="60">
+              <circle class="dam-prog-track" cx="30" cy="30" r="26"></circle>
+              <circle id="damProgArc" class="dam-prog-arc" cx="30" cy="30" r="26" stroke-dasharray="${CIRC.toFixed(2)}" stroke-dashoffset="${CIRC.toFixed(2)}"></circle>
+            </svg>
+            <span id="damProgPct" class="dam-prog-pct">۰٪</span>
+          </div>
+          <div class="dam-prog-info">
+            <div id="damProgTitle" class="dam-prog-title">در حال پردازش...</div>
+            <div id="damProgStage" class="dam-prog-stage">لطفاً چند لحظه صبر کنید</div>
+            <div id="damProgElapsed" class="dam-prog-elapsed">۰ ثانیه</div>
+          </div>
+        </div>
+        <div class="dam-prog-bar-wrap"><div id="damProgBar" class="dam-prog-bar" style="width:0%"></div></div>
+        <div id="damProgCancelWrap" style="display:none;margin-top:10px;text-align:center">
+          <button type="button" id="damProgCancelBtn" class="btn gray btn-sm" style="min-width:110px">لغو عملیات</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(_el);
+    _el.querySelector('#damProgCancelBtn').onclick = () => {
+      const cb = _onCancel;
+      hide();
+      if (typeof cb === 'function') { try { cb(); } catch (_) {} }
+    };
+    return _el;
+  }
+
+  function paint(pct, stage) {
+    const el = ensureEl();
+    _pct = Math.max(0, Math.min(100, Math.round(pct)));
+    const arc = el.querySelector('#damProgArc');
+    const pctEl = el.querySelector('#damProgPct');
+    const bar = el.querySelector('#damProgBar');
+    const stg = el.querySelector('#damProgStage');
+    const elap = el.querySelector('#damProgElapsed');
+    if (arc) arc.style.strokeDashoffset = (CIRC * (1 - _pct / 100)).toFixed(2);
+    if (pctEl) pctEl.textContent = toFaNum(_pct) + '٪';
+    if (bar) bar.style.width = _pct + '%';
+    if (stage && stg) stg.textContent = stage;
+    if (elap && _startedAt) {
+      const sec = Math.max(0, Math.floor((Date.now() - _startedAt) / 1000));
+      elap.textContent = `${toFaNum(sec)} ثانیه`;
+    }
+  }
+
+  function start(opts = {}) {
+    clearInterval(_timer);
+    const el = ensureEl();
+    _active = true;
+    _startedAt = Date.now();
+    _estMs = Math.max(2500, (Number(opts.estimatedSec) || 12) * 1000);
+    _onCancel = typeof opts.onCancel === 'function' ? opts.onCancel : null;
+    const tEl = el.querySelector('#damProgTitle');
+    if (tEl) tEl.textContent = opts.title || 'در حال انجام عملیات...';
+    const cWrap = el.querySelector('#damProgCancelWrap');
+    if (cWrap) cWrap.style.display = _onCancel ? 'block' : 'none';
+    el.classList.add('show');
+    paint(opts.initialPct || 8, opts.stage || 'در حال آماده‌سازی...');
+
+    _timer = setInterval(() => {
+      if (!_active) return;
+      const elapsed = Date.now() - _startedAt;
+      // منحنی لگاریتمی نرم: هرگز یخ نمی‌زند و تا ۹۴٪ نزدیک می‌شود
+      const targetAuto = Math.min(94, Math.round(94 * (1 - Math.exp(-elapsed / (_estMs * 0.55)))));
+      const next = Math.max(_pct, targetAuto);
+      paint(next);
+    }, 350);
+  }
+
+  function update(pct, stage) {
+    if (!_active) return;
+    paint(Math.max(_pct, pct), stage);
+  }
+
+  function done(stage = 'تکمیل شد ✅') {
+    clearInterval(_timer);
+    if (!_active) return;
+    paint(100, stage);
+    _active = false;
+    setTimeout(() => { if (!_active) hide(); }, 360);
+  }
+
+  function hide() {
+    clearInterval(_timer);
+    _active = false;
+    _onCancel = null;
+    if (_el) _el.classList.remove('show');
+  }
+
+  return { start, update, done, fail: hide, hide };
+})();
