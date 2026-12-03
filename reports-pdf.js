@@ -1,11 +1,11 @@
-/* دانش‌آموز من — موتور گزارش‌های PDF، آموزش، هوش مصنوعی و همگام‌سازی ابری (v13.0.37 - فاز ج) */
+/* دانش‌آموز من — موتور گزارش‌های PDF، آموزش، هوش مصنوعی و همگام‌سازی ابری (v13.0.36 - فاز ج) */
 
 
 /* --- Block #23 (id="v950MasterUpgradeSuite") --- */
 (function() {
   'use strict';
 
-  const V950_VER = '13.0.37';
+  const V950_VER = '13.0.36';
   window.DANESH_APP_VERSION = V950_VER;
   window.DAM_AUDIT_VERSION = V950_VER;
 
@@ -201,7 +201,6 @@
     }
   };
 
-  window._damStorageChangeHooks = window._damStorageChangeHooks || [];
   const _origSetItem = Storage.prototype.setItem;
   const _origGetItem = Storage.prototype.getItem;
   const _origRemoveItem = Storage.prototype.removeItem;
@@ -209,26 +208,18 @@
   Storage.prototype.setItem = function(k, v) {
     if (this === window.localStorage) {
       const strVal = String(v);
-      let prev = null;
-      if (window._damStorageChangeHooks.length) {
-        try { prev = Storage.prototype.getItem.call(this, k); } catch (_) {}
-      }
-      let res;
       if (window.V950HeavyStorageIDB.isHeavyKey(k) || strVal.length > 65536) {
         window.V950HeavyStorageIDB.setItem(k, strVal);
         try { _origRemoveItem.call(this, k); } catch (_) {}
-      } else {
-        try {
-          res = _origSetItem.call(this, k, strVal);
-        } catch (err) {
-          // Fallback transparently to IndexedDB on QuotaExceededError
-          window.V950HeavyStorageIDB.setItem(k, strVal);
-        }
+        return;
       }
-      if (window._damStorageChangeHooks.length && strVal !== String(prev)) {
-        window._damStorageChangeHooks.forEach(fn => { try { fn('set', k, strVal, prev); } catch (_) {} });
+      try {
+        return _origSetItem.call(this, k, strVal);
+      } catch (err) {
+        // Fallback transparently to IndexedDB on QuotaExceededError
+        window.V950HeavyStorageIDB.setItem(k, strVal);
+        return;
       }
-      return res;
     }
     return _origSetItem.call(this, k, v);
   };
@@ -245,11 +236,7 @@
     if (this === window.localStorage) {
       window.V950HeavyStorageIDB.removeItem(k);
     }
-    const res = _origRemoveItem.call(this, k);
-    if (this === window.localStorage && window._damStorageChangeHooks.length) {
-      window._damStorageChangeHooks.forEach(fn => { try { fn('remove', k, null, null); } catch (_) {} });
-    }
-    return res;
+    return _origRemoveItem.call(this, k);
   };
 
   window.V950HeavyStorageIDB.initAndMigrate();
@@ -1174,7 +1161,7 @@
           </svg>
         </div>
         <h2 style="margin:0 0 4px;font-size:20px;font-weight:900;color:#9A3412">ورود به دانش‌آموز من</h2>
-        <p style="margin:0 0 16px;font-size:12.5px;color:#64748B">دفتر هوشمند معلم · نسخه ۱۳.۰.۳۷</p>
+        <p style="margin:0 0 16px;font-size:12.5px;color:#64748B">دفتر هوشمند معلم · نسخه ۱۳.۰.۳۶</p>
         <div style="display:grid;gap:9px">
           <button type="button" class="v950-login-oauth-btn primary-google" onclick="if(typeof signInWithGoogleQuick==='function')signInWithGoogleQuick();document.getElementById('cyberIntroOverlay').classList.add('intro-hidden');">
             <span>🔵</span><span>ورود با حساب گوگل (Google)</span>
@@ -1207,7 +1194,7 @@
     renderModernOrangeLogin();
     // Ensure topVersion always displays ۹.۸.۱
     const tv = document.getElementById('topVersion');
-    if (tv) tv.textContent = 'نسخه ۱۳.۰.۳۷';
+    if (tv) tv.textContent = 'نسخه ۱۳.۰.۳۶';
     if (typeof window.renderInternalVaultUI === 'function') {
       window.renderInternalVaultUI().catch(() => {});
     }
@@ -1225,8 +1212,8 @@
 (function() {
   'use strict';
 
-  const V960_VERSION = '13.0.37';
-  const V960_VERSION_FA = '۱۳.۰.۳۷';
+  const V960_VERSION = '13.0.36';
+  const V960_VERSION_FA = '۱۳.۰.۳۶';
   window.DANESH_APP_VERSION = V960_VERSION;
   window.DAM_AUDIT_VERSION = V960_VERSION;
 
@@ -2134,7 +2121,7 @@
         document.body.appendChild(a);
         a.click();
         setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
-        if (typeof toast === 'function') toast('✅ فایل PDF رسمی (نسخه ۱۳.۰.۳۷) با موفقیت ساخته و دانلود شد!');
+        if (typeof toast === 'function') toast('✅ فایل PDF رسمی (نسخه ۱۳.۰.۳۶) با موفقیت ساخته و دانلود شد!');
         return { ok: true, format: 'pdf', size: blob.size, blob };
       }
       return { ok: false, format: 'pdf' };
@@ -2822,7 +2809,7 @@
     const card = document.getElementById('v950ReportStudioMainCard');
     if (card) {
       const p = card.querySelector('p');
-      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی و رنگی با قالب ۱۲ ستونه متقارن، واترمارک شیک و خروجی اختصاصی PDF (نسخه ۱۳.۰.۳۷)';
+      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی و رنگی با قالب ۱۲ ستونه متقارن، واترمارک شیک و خروجی اختصاصی PDF (نسخه ۱۳.۰.۳۶)';
     }
   }
 
@@ -2883,8 +2870,8 @@
 (function() {
   'use strict';
 
-  const V970_VERSION = '13.0.37';
-  const V970_VERSION_FA = '۱۳.۰.۳۷';
+  const V970_VERSION = '13.0.36';
+  const V970_VERSION_FA = '۱۳.۰.۳۶';
   window.DANESH_APP_VERSION = V970_VERSION;
   window.DAM_AUDIT_VERSION = V970_VERSION;
 
@@ -3884,7 +3871,50 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
     };
 
     // Card-only renderer for Tab 1 (💡 پاسخ و نکات) — strictly ZERO tables
-    
+    TA.renderSavedPageActivities = function(pageNo) {
+      const box = document.getElementById('activitiesSolutionBox');
+      if (!box) return;
+      const pNo = Number(pageNo || this.currentPage || 1);
+      const pageRef = window.V970TextNormalizer.cleanPageRef(pNo);
+      const list = db?.cachedBook?.solvedActivities?.[String(pNo)] || [];
+      const tips = db?.cachedBook?.v970GoldenTips?.[String(pNo)] || [];
+
+      if (!list.length && !tips.length) {
+        box.innerHTML = `<div class="v970-edu-card" style="text-align:center;border-right-color:#94A3B8">
+          <div style="font-size:13px;font-weight:800;color:#475569">برای دریافت پاسخ دقیق فعالیت‌ها و نکات کلیدی ${pageRef}، روی دکمه <b>«✨ حل تمرین‌ها و فعالیت‌های این صفحه»</b> بزنید.</div>
+        </div>`;
+        return;
+      }
+
+      const cardsHtml = list.map((item, idx) => {
+        const cleanTitle = window.V970TextNormalizer.stripRawPdfFilename(item.title || `فعالیت ${safeFa(idx + 1)} — ${pageRef}`);
+        const cleanSol = window.V970TextNormalizer.cleanAnswerText(item.solution || '');
+        const cleanPrompt = item.promptText ? window.V970TextNormalizer.normalizeText(item.promptText) : '';
+        return `
+          <div class="v970-edu-card">
+            <div class="v970-edu-card-header">
+              <span class="v970-edu-card-title">💡 ${safeEsc(cleanTitle)}</span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                ${item.subjectLabel ? `<span class="v970-edu-badge subj">📘 ${safeEsc(item.subjectLabel)}</span>` : ''}
+                <span class="v970-edu-badge rag">${safeEsc(item.evidence || pageRef)}</span>
+              </div>
+            </div>
+            ${cleanPrompt ? `<div class="v970-edu-body" dir="auto" style="font-weight:800;color:#1E293B;margin-bottom:6px">❓ ${safeEsc(cleanPrompt)}</div>` : ''}
+            <div class="v970-edu-answer-box" dir="auto">✅ ${safeEsc(cleanSol)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const tipsHtml = tips.length ? `
+        <div style="margin-top:4px;display:flex;flex-direction:column;gap:7px">
+          <div style="font-size:12.5px;font-weight:900;color:#9A3412">⭐ نکات کلیدی ${pageRef}</div>
+          ${tips.map((t, i) => `<div class="v970-edu-tip-card" dir="auto">✨ نکته ${safeFa(i + 1)}: ${safeEsc(window.V970TextNormalizer.cleanAnswerText(t))}</div>`).join('')}
+        </div>
+      ` : '';
+
+      box.innerHTML = cardsHtml + tipsHtml;
+    };
+
     // Card-only renderer for Tab 2 (🎯 سؤالات خط‌به‌خط) — strictly ZERO tables, ZERO clichés
     TA.renderExtractedBank = function() {
       const box = document.getElementById('extractedQuestionsBox');
@@ -4002,7 +4032,44 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
     };
 
     // Upgrade Impromptu Q&A to use IndexedDB RAG + Grade 1-12 KB + Hybrid Online
-    
+    TA.askImpromptu = async function() {
+      const inp = document.getElementById('impromptuInp');
+      const box = document.getElementById('impromptuResultBox');
+      const qRaw = (inp?.value || '').trim();
+      if (!qRaw) {
+        if (typeof toast === 'function') toast('لطفاً سؤال خود را بنویسید.');
+        return;
+      }
+      const pNo = Number(this.currentPage || 1);
+      const pageRef = window.V970TextNormalizer.cleanPageRef(pNo);
+      const pageTxt = window.V970TextNormalizer.normalizeText(document.getElementById('cachedPageText')?.value || '');
+      if (box) { box.style.display = 'block'; box.textContent = `⏳ در حال جستجو در متن درس (${pageRef}) و پاسخ‌دهی...`; }
+
+      const bookKey = window.V970BookRagIndex.getBookKey();
+      const subj = window.V970CurriculumKB.detectSubject(`${qRaw}\n${pageTxt}`, bookKey);
+      const ragHits = await window.V970BookRagIndex.searchPriorLessonContext(bookKey, pNo, qRaw, 2);
+
+      let answer = '';
+      const aiRaw = await window.V970EduEngine.callHybridAiIfAvailable(
+        `درس: ${subj.label} (${pageRef})\nمتن صفحه:\n${pageTxt.slice(0, 1800)}\nبافت صفحات قبل:\n${ragHits.map(r => r.sentence).join('\n')}\nسؤال دبیر: ${qRaw}\nپاسخ دقیق، کوتاه و مستند به فارسی روان بدون جدول بده.`
+      );
+      if (aiRaw) {
+        answer = window.V970TextNormalizer.cleanAnswerText(aiRaw);
+      } else {
+        const kbRule = window.V970CurriculumKB.findMatchingRule(subj, qRaw);
+        const parts = [];
+        if (ragHits.length) parts.push(`مستند به متن درس (${window.V970TextNormalizer.cleanPageRef(ragHits[0].pageNo)}): ${ragHits[0].sentence}`);
+        if (kbRule) parts.push(`قاعده درسی (${subj.label}): ${kbRule}`);
+        if (!parts.length) parts.push(`بر پایه درس ${subj.label} (${pageRef}): ${subj.rules[0]}`);
+        answer = parts.join('\n');
+      }
+
+      if (box) {
+        box.style.display = 'block';
+        box.innerHTML = `<div style="font-weight:900;color:#9A3412;margin-bottom:5px">💡 پاسخ (${safeEsc(subj.label)} · ${pageRef}):</div><div dir="auto" style="white-space:pre-line">${safeEsc(answer)}</div>`;
+      }
+    };
+
     // Hook PDF loading so every opened book starts non-blocking IndexedDB RAG indexing
     if (typeof TA.scanAndCacheBookPDF === 'function') {
       const _origScanPdf = TA.scanAndCacheBookPDF.bind(TA);
@@ -4294,7 +4361,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
     const card = document.getElementById('v950ReportStudioMainCard');
     if (card) {
       const p = card.querySelector('p');
-      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی، گرافیکی و رنگی با نمودار توزیع وضعیت کلاس، آواتار دانش‌آموزان و خروجی اختصاصی PDF (نسخه ۱۳.۰.۳۷)';
+      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی، گرافیکی و رنگی با نمودار توزیع وضعیت کلاس، آواتار دانش‌آموزان و خروجی اختصاصی PDF (نسخه ۱۳.۰.۳۶)';
     }
   }
 
@@ -4311,8 +4378,8 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
 (function() {
   'use strict';
 
-  const V971_VERSION = '13.0.37';
-  const V971_VERSION_FA = '۱۳.۰.۳۷';
+  const V971_VERSION = '13.0.36';
+  const V971_VERSION_FA = '۱۳.۰.۳۶';
   window.DANESH_APP_VERSION = V971_VERSION;
 
   const safeEsc = (s) => typeof esc === 'function' ? esc(s) : String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -5315,7 +5382,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
           ctx.textAlign = 'left';
           ctx.fillStyle = '#9A3412';
           ctx.font = 'bold 7.5px Vazirmatn, Tahoma, sans-serif';
-          ctx.fillText(`نسخه ${safeFa(window.APP_VERSION || '13.0.37')} · صفحه ${safeFa(idx + 1)} از ${safeFa(totalPages)}`, marginX + 7, sigBarY + 12.0);
+          ctx.fillText(`نسخه ${safeFa(window.APP_VERSION || '13.0.36')} · صفحه ${safeFa(idx + 1)} از ${safeFa(totalPages)}`, marginX + 7, sigBarY + 12.0);
           ctx.fillStyle = '#64748B';
           ctx.font = '6.6px Vazirmatn, Tahoma, sans-serif';
           ctx.fillText(`${activeTerm} · ${todayFa}`, marginX + 7, sigBarY + 22.4);
@@ -5906,9 +5973,95 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     };
 
     // 4. Unlimited full-length card rendering (no slicing, no truncation, zero tables)
-    
-    // Ensure askImpromptu also displays unlimited full-length answers with Vision AI + RAG
+    TA.renderSavedPageActivities = function(pageNo) {
+      const box = document.getElementById('activitiesSolutionBox');
+      if (!box) return;
+      const pNo = Number(pageNo || this.currentPage || 1);
+      const pageRef = window.V970TextNormalizer.cleanPageRef(pNo);
+      const list = db?.cachedBook?.solvedActivities?.[String(pNo)] || [];
+      const tips = db?.cachedBook?.v970GoldenTips?.[String(pNo)] || [];
+
+      if (!list.length && !tips.length) {
+        box.innerHTML = `<div class="v970-edu-card" style="text-align:center;border-right-color:#94A3B8">
+          <div style="font-size:13px;font-weight:800;color:#475569">برای حل کامل و بدون محدودیت فعالیت‌ها، تمرین‌ها و پرسش‌های ${pageRef}، روی <b>«✨ حل کامل فعالیت‌ها و تمرین‌های این صفحه»</b> بزنید.</div>
+        </div>`;
+        return;
       }
+
+      const cardsHtml = list.map((item, idx) => {
+        const cleanTitle = window.V970TextNormalizer.stripRawPdfFilename(item.title || `حل تمرین ${safeFa(idx + 1)} — ${pageRef}`);
+        const fullSol = window.V970TextNormalizer.stripRawPdfFilename(String(item.solution || '').trim());
+        const fullPrompt = item.promptText ? window.V970TextNormalizer.normalizeText(item.promptText) : '';
+        return `
+          <div class="v970-edu-card">
+            <div class="v970-edu-card-header">
+              <span class="v970-edu-card-title">💡 ${safeEsc(cleanTitle)}</span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                ${item.subjectLabel ? `<span class="v970-edu-badge subj">📘 ${safeEsc(item.subjectLabel)}</span>` : ''}
+                ${item.modelUsed ? `<span class="v970-edu-badge">🤖 ${safeEsc(item.modelUsed)}</span>` : ''}
+                <span class="v970-edu-badge rag">${safeEsc(item.evidence || pageRef)}</span>
+              </div>
+            </div>
+            ${fullPrompt ? `<div class="v970-edu-body" dir="auto" style="font-weight:800;color:#1E293B;margin-bottom:8px">❓ ${safeEsc(fullPrompt)}</div>` : ''}
+            <div class="v970-edu-answer-box" dir="auto">✅ ${safeEsc(fullSol)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const tipsHtml = tips.length ? `
+        <div style="margin-top:6px;display:flex;flex-direction:column;gap:7px">
+          <div style="font-size:12.5px;font-weight:900;color:#9A3412">⭐ نکات تکمیلی ${pageRef}</div>
+          ${tips.map((t, i) => `<div class="v970-edu-tip-card" dir="auto">✨ نکته ${safeFa(i + 1)}: ${safeEsc(window.V970TextNormalizer.stripRawPdfFilename(String(t || '').trim()))}</div>`).join('')}
+        </div>
+      ` : '';
+
+      box.innerHTML = cardsHtml + tipsHtml;
+    };
+
+    // Ensure askImpromptu also displays unlimited full-length answers with Vision AI + RAG
+    TA.askImpromptu = async function() {
+      const inp = document.getElementById('impromptuInp');
+      const box = document.getElementById('impromptuResultBox');
+      const qRaw = (inp?.value || '').trim();
+      if (!qRaw) {
+        if (typeof toast === 'function') toast('لطفاً تمرین یا سؤال خود را بنویسید.');
+        return;
+      }
+      const pNo = Number(this.currentPage || 1);
+      const pageRef = window.V970TextNormalizer.cleanPageRef(pNo);
+      const pageTxt = window.V970TextNormalizer.normalizeText(document.getElementById('cachedPageText')?.value || '');
+      let pageImg = null;
+      if (typeof this.captureCurrentPageImageForAI === 'function') {
+        try { pageImg = await this.captureCurrentPageImageForAI(); } catch (_) {}
+      }
+      if (box) { box.style.display = 'block'; box.textContent = `⏳ در حال بررسی تصویر و متن درس (${pageRef}) و نگارش پاسخ کامل...`; }
+
+      const bookKey = window.V970BookRagIndex.getBookKey();
+      const subj = window.V970CurriculumKB.detectSubject(`${qRaw}\n${pageTxt}`, bookKey);
+      const ragHits = await window.V970BookRagIndex.searchPriorLessonContext(bookKey, pNo, qRaw, 3);
+
+      let answer = '';
+      const aiRaw = await window.V970EduEngine.callHybridAiIfAvailable(
+        `درس: ${subj.label} (${pageRef})\nمتن صفحه:\n${pageTxt}\nبافت صفحات قبل:\n${ragHits.map(r => r.sentence).join('\n')}\nپرسش یا تمرین دبیر: ${qRaw}\nپاسخ کاملاً دقیق، مرحله‌به‌مرحله و بدون هیچ‌گونه محدودیت طول به فارسی روان و بدون جدول بنویس.`,
+        pageImg
+      );
+      if (aiRaw) {
+        answer = window.V970TextNormalizer.stripRawPdfFilename(aiRaw.trim());
+      } else {
+        const kbRule = window.V970CurriculumKB.findMatchingRule(subj, qRaw);
+        const parts = [];
+        if (ragHits.length) ragHits.forEach(h => parts.push(`مستند به متن درس (${window.V970TextNormalizer.cleanPageRef(h.pageNo)}): ${h.sentence}`));
+        if (kbRule) parts.push(`قاعده درسی (${subj.label}): ${kbRule}`);
+        if (!parts.length) parts.push(`بر پایه درس ${subj.label} (${pageRef}): ${subj.rules.join('\n')}`);
+        answer = parts.join('\n\n');
+      }
+
+      if (box) {
+        box.style.display = 'block';
+        box.innerHTML = `<div style="font-weight:900;color:#9A3412;margin-bottom:6px">💡 پاسخ کامل (${safeEsc(subj.label)} · ${pageRef}):</div><div dir="auto" style="white-space:pre-wrap;line-height:1.95">${safeEsc(answer)}</div>`;
+      }
+    };
+  }
 
   /* ==========================================================================
      Boot V9.8.1 Suite (runs right after v9.7.0 boot)
@@ -5942,8 +6095,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V980_VERSION = '13.0.37';
-  const V980_VERSION_FA = '۱۳.۰.۳۷';
+  const V980_VERSION = '13.0.36';
+  const V980_VERSION_FA = '۱۳.۰.۳۶';
   const UNIFIED_SOLVE_BTN_LABEL = '✨ حل تمرین‌ها و فعالیت‌های این صفحه';
   const CACHE_MODEL_KEY_V980 = 'v980_cached_gemini_model';
   const CACHE_KEY_SIG_V980 = 'v980_cached_gemini_key_sig';
@@ -7212,8 +7365,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V982_VERSION = '13.0.37';
-  const V982_VERSION_FA = '۱۳.۰.۳۷';
+  const V982_VERSION = '13.0.36';
+  const V982_VERSION_FA = '۱۳.۰.۳۶';
   const MULTI_KEY_STORAGE = 'dam_ai_multi_keys_v950';
   const MODEL_CACHE_STORAGE = 'v982_ai_model_cache_map';
   const ENDPOINT_CACHE_STORAGE = 'v982_ai_endpoint_cache_map';
@@ -7916,7 +8069,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     },
 
     async callDefaultProxy(promptText, imagesArray = [], opts = {}) {
-      // v13.0.37: unified 90s timeout, up to 6 compressed images, isJson passthrough, real AbortSignal cancel
+      // v13.0.36: unified 90s timeout, up to 6 compressed images, isJson passthrough, real AbortSignal cancel
       const externalSignal = opts.signal || null;
       if (externalSignal && externalSignal.aborted) {
         const abortErr = new Error('عملیات توسط کاربر لغو شد.');
@@ -8000,7 +8153,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v13.0.37'
+              'X-Client-App': 'DaneshAmoozMan-v13.0.36'
             },
             body: payloadStr,
             signal: ctrl ? ctrl.signal : undefined
@@ -8108,7 +8261,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v13.0.37'
+              'X-Client-App': 'DaneshAmoozMan-v13.0.36'
             },
             body: bodyStr,
             signal: ctrl ? ctrl.signal : undefined
@@ -8307,7 +8460,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             <div class="dam-alert-shield" style="background:${okCount > 0 ? 'linear-gradient(135deg,#D1FAE5,#A7F3D0);color:#047857' : 'linear-gradient(135deg,#FFE4E6,#FECDD3);color:#BE123C'}">${okCount > 0 ? '✅' : '🔍'}</div>
             <div>
               <h3 class="dam-alert-title">گزارش واقعی سلامت کلیدهای جمنای</h3>
-              <p class="dam-alert-sub">سرور واسط v${esc(diag.version || '13.0.37')} · ${safeFa(okCount)} کلید سالم از ${safeFa(total)} کلید</p>
+              <p class="dam-alert-sub">سرور واسط v${esc(diag.version || '13.0.36')} · ${safeFa(okCount)} کلید سالم از ${safeFa(total)} کلید</p>
             </div>
           </div>
           <div class="dam-alert-body" style="background:${okCount > 0 ? 'rgba(16,185,129,0.09);border-color:rgba(16,185,129,0.28)' : 'rgba(244,63,94,0.08);border-color:rgba(244,63,94,0.25)'}">${esc(diag.summaryFa || '')}</div>
@@ -8333,7 +8486,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
       try {
         const r = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Client-App': 'DaneshAmoozMan-v13.0.37' },
+          headers: { 'Content-Type': 'application/json', 'X-Client-App': 'DaneshAmoozMan-v13.0.36' },
           body: JSON.stringify({ mode: 'diagnose_keys' })
         });
         const d = await r.json().catch(() => null);
@@ -8341,7 +8494,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           const okN = Number(d.workingCount || 0);
           const totN = Number(d.totalKeys || 0);
           const infoTxt = okN > 0
-            ? `✅ ${safeFa(okN)} از ${safeFa(totN)} کلید جمنای سالم و آماده است (v${d.version || '13.0.37'})`
+            ? `✅ ${safeFa(okN)} از ${safeFa(totN)} کلید جمنای سالم و آماده است (v${d.version || '13.0.36'})`
             : `⚠️ هیچ‌یک از ${safeFa(totN)} کلید جمنای الان پاسخ سالم نداد (روی گزارش کلیک کنید)`;
           this.proxyState = {
             ...this.proxyState,
@@ -8364,7 +8517,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           return { ok: false };
         }
         const gN = Number(dg.geminiKeys || 0);
-        const infoTxt = `✅ سرور واسط آنلاین (v${dg.version || '13.0.37'}) · کلیدهای جمنای: ${safeFa(gN)}`;
+        const infoTxt = `✅ سرور واسط آنلاین (v${dg.version || '13.0.36'}) · کلیدهای جمنای: ${safeFa(gN)}`;
         notifyToast(infoTxt, { type: 'success' });
         return { ok: true, data: dg };
       } catch (_) {
@@ -9074,8 +9227,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V987_VERSION = '13.0.37';
-  const V987_VERSION_FA = '۱۳.۰.۳۷';
+  const V987_VERSION = '13.0.36';
+  const V987_VERSION_FA = '۱۳.۰.۳۶';
   const SB_URL = 'https://wazycdrhwlnoylfmsenx.supabase.co';
   const SB_KEY = 'sb_publishable_SjneXL0bzHA-mXFfdQwklw_0x9fwo0N';
   const SESSION_STORAGE_KEY = 'dam_sb_session_v983';
@@ -10700,7 +10853,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 
       this._isRestoring = true;
       try {
-        // v13.0.37: ادغام غیرمخرب آرشیو آزمون‌های تاییدشده معلم (حفظ کامل آرشیوهای محلی + ابری بدون پاک شدن هیچ موردی)
+        // v13.0.36: ادغام غیرمخرب آرشیو آزمون‌های تاییدشده معلم (حفظ کامل آرشیوهای محلی + ابری بدون پاک شدن هیچ موردی)
         if (cloudArchive.length > 0) {
           try {
             const localArch = (window.ExamApp && window.ExamApp.state && Array.isArray(window.ExamApp.state.approvedExamsArchive))
@@ -10735,7 +10888,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           const prevBookLibrary = (typeof db !== 'undefined' && db && Array.isArray(db.bookLibrary)) ? db.bookLibrary : [];
           const clean = typeof sanitizeDb === 'function' ? sanitizeDb(cloudDb) : cloudDb;
 
-          // v13.0.37: حفظ کامل فهرست کتاب‌ها و متن صفحات محلی هنگام همگام‌سازی ابری یا بروزرسانی
+          // v13.0.36: حفظ کامل فهرست کتاب‌ها و متن صفحات محلی هنگام همگام‌سازی ابری یا بروزرسانی
           const hasRealBookData = (b) => Boolean(
             b && typeof b === 'object' && (
               (b.name && String(b.name).trim().length > 0) ||
@@ -10949,12 +11102,34 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
         });
       }
 
-      if (!window._v987SettingsHooked) {
-        window._damStorageChangeHooks = window._damStorageChangeHooks || [];
-        window._damStorageChangeHooks.push((op, key) => {
-          if (isSyncedSettingKey(key)) SupabaseCloudSync.scheduleAutoSync();
-        });
-        window._v987SettingsHooked = true;
+      if (typeof Storage !== 'undefined' && !Storage.prototype._v987SettingsHooked) {
+        const _origSetItem = Storage.prototype.setItem;
+        const _origRemoveItem = Storage.prototype.removeItem;
+        Storage.prototype.setItem = function(key, value) {
+          let prev = null;
+          try {
+            if (this === window.localStorage && isSyncedSettingKey(key)) {
+              prev = Storage.prototype.getItem.call(this, key);
+            }
+          } catch (_) {}
+          const res = _origSetItem.apply(this, arguments);
+          try {
+            if (this === window.localStorage && isSyncedSettingKey(key) && String(value) !== String(prev)) {
+              SupabaseCloudSync.scheduleAutoSync();
+            }
+          } catch (_) {}
+          return res;
+        };
+        Storage.prototype.removeItem = function(key) {
+          const res = _origRemoveItem.apply(this, arguments);
+          try {
+            if (this === window.localStorage && isSyncedSettingKey(key)) {
+              SupabaseCloudSync.scheduleAutoSync();
+            }
+          } catch (_) {}
+          return res;
+        };
+        Storage.prototype._v987SettingsHooked = true;
       }
 
       window.previewStudentPhoto = async function(e) {
@@ -11528,7 +11703,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           }
         });
         setTimeout(() => {
-          // v13.0.37: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
+          // v13.0.36: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
         }, 2500);
 
         if (!cbResult?.handled && this.isLoggedIn() && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
@@ -11643,8 +11818,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V10_VERSION = '13.0.37';
-  const V10_VERSION_FA = '۱۳.۰.۳۷';
+  const V10_VERSION = '13.0.36';
+  const V10_VERSION_FA = '۱۳.۰.۳۶';
   const TEACH_RETURN_KEY = 'dam_v10_teach_return_state';
   const TODAY_LAST_CLASS_KEY = 'dam_v10_today_last_class';
   const BACKUP_TARGET_BYTES = 15 * 1024 * 1024; // 15 MB target guidance
@@ -12751,7 +12926,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
   }
 
   function injectFullSampleExamBankUI() {
-    /* v13.0.37: باکس تکراری بانک نمونه سؤالات کامل از تب آرشیو حذف شد تا صفحه آرشیو خلوت و یکپارچه بماند */
+    /* v13.0.36: باکس تکراری بانک نمونه سؤالات کامل از تب آرشیو حذف شد تا صفحه آرشیو خلوت و یکپارچه بماند */
     const existing = document.getElementById('v101FullSampleBankCard');
     if (existing) existing.remove();
   }
@@ -14324,7 +14499,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       });
     }
 
-    // v13.0.37: دکمه برگه‌های تصحیح‌شده و پاسخ به اعتراض به داخل خود مودال مصحح منتقل شد
+    // v13.0.36: دکمه برگه‌های تصحیح‌شده و پاسخ به اعتراض به داخل خود مودال مصحح منتقل شد
     const oldGradedBtn = document.getElementById('v102ExamToGradedBtn');
     if (oldGradedBtn) oldGradedBtn.remove();
 
@@ -15088,7 +15263,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       const settingsBtn = document.getElementById('btnSettingsCheckUpdate');
       const localVer = (typeof APP_VERSION !== 'undefined' && APP_VERSION)
         ? String(APP_VERSION)
-        : (document.querySelector('meta[name="version"]')?.content || '13.0.37');
+        : (document.querySelector('meta[name="version"]')?.content || '13.0.36');
 
       if (btn) { btn.disabled = true; btn.textContent = '⏳ بررسی...'; }
       if (settingsBtn) { settingsBtn.disabled = true; settingsBtn.textContent = '⏳ در حال بررسی سرور...'; }
