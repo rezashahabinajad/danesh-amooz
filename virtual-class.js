@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.24 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.25 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v13.0.24: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v13.0.25: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -2918,28 +2918,53 @@
       this._bulkDraftKeys = {};
       qs.forEach((q, idx) => { this._bulkDraftKeys[idx] = String(q.answer || '').trim(); });
       const letters = ['الف', 'ب', 'ج', 'د'];
+      const keyedCnt = qs.filter(q => String(q.answer || '').trim() !== '').length;
+
       const rowsHtml = qs.map((q, idx) => {
         const curAns = String(q.answer || '').trim();
         let ctrlHtml = '';
+        let statusTxt = curAns ? '✅ کلید مشخص است' : '⚠️ بدون کلید';
+        let statusCls = curAns ? 'ok' : 'warn';
+
         if (q.type === 'mcq' || q.type === 'dropdown') {
           const opts = Array.isArray(q.options) ? q.options : [];
-          ctrlHtml = `<div class="dam-key-pills" data-bk-idx="${idx}">` + opts.map((o, oi) => {
-            const isSel = curAns && curAns === String(o).trim();
-            return `<button type="button" class="dam-key-pill ${isSel ? 'active' : ''}" data-opt-idx="${oi}" onclick="V1050VirtualAttendance._pickBulkKey(${idx}, ${oi})"><b>${letters[oi] || toFa(oi + 1)})</b> ${esc(String(o).slice(0, 34))}${String(o).length > 34 ? '…' : ''}</button>`;
+          ctrlHtml = `<div class="dam-bk-opts" data-bk-idx="${idx}">` + opts.map((o, oi) => {
+            const oTxt = String(o || '').trim();
+            const isSel = !!(curAns && curAns === oTxt);
+            const ltr = letters[oi] || toFa(oi + 1);
+            if (isSel) statusTxt = `✅ گزینه ${ltr}`;
+            return `
+              <button type="button" class="dam-bk-opt ${isSel ? 'active' : ''}" data-opt-idx="${oi}" onclick="V1050VirtualAttendance._pickBulkKey(${idx}, ${oi})">
+                <span class="dam-bk-ltr">${ltr}</span>
+                <span class="dam-bk-otxt">${esc(oTxt)}</span>
+                <span class="dam-bk-chk">${isSel ? '✓' : ''}</span>
+              </button>`;
           }).join('') + `</div>`;
         } else if (q.type === 'tf') {
           const isT = curAns.toLowerCase() === 'true' || curAns === 'درست' || curAns === 'صحیح';
           const isF = curAns.toLowerCase() === 'false' || curAns === 'غلط' || curAns === 'نادرست';
-          ctrlHtml = `<div class="dam-key-pills" data-bk-idx="${idx}">
-            <button type="button" class="dam-key-pill ${isT ? 'active' : ''}" data-tf-val="true" onclick="V1050VirtualAttendance._pickBulkTf(${idx}, 'true')">✅ درست</button>
-            <button type="button" class="dam-key-pill ${isF ? 'active' : ''}" data-tf-val="false" onclick="V1050VirtualAttendance._pickBulkTf(${idx}, 'false')">❌ نادرست</button>
+          if (isT) statusTxt = '✅ درست';
+          else if (isF) statusTxt = '✅ نادرست';
+          ctrlHtml = `<div class="dam-bk-opts dam-bk-opts-tf" data-bk-idx="${idx}">
+            <button type="button" class="dam-bk-opt ${isT ? 'active' : ''}" data-tf-val="true" onclick="V1050VirtualAttendance._pickBulkTf(${idx}, 'true')">
+              <span class="dam-bk-ltr">✓</span><span class="dam-bk-otxt">درست (صحیح)</span><span class="dam-bk-chk">${isT ? '✓' : ''}</span>
+            </button>
+            <button type="button" class="dam-bk-opt ${isF ? 'active' : ''}" data-tf-val="false" onclick="V1050VirtualAttendance._pickBulkTf(${idx}, 'false')">
+              <span class="dam-bk-ltr">✕</span><span class="dam-bk-otxt">نادرست (غلط)</span><span class="dam-bk-chk">${isF ? '✓' : ''}</span>
+            </button>
           </div>`;
         } else {
-          ctrlHtml = `<input type="text" value="${esc(curAns)}" placeholder="کلید / پاسخ نمونه (اختیاری)..." oninput="V1050VirtualAttendance._setBulkTextKey(${idx}, this.value)" style="font-size:11.5px;margin-top:4px">`;
+          ctrlHtml = `<input type="text" class="dam-bk-input" value="${esc(curAns)}" placeholder="کلید رسمی / پاسخ نمونه تشریحی..." oninput="V1050VirtualAttendance._setBulkTextKey(${idx}, this.value)">`;
         }
         return `
-          <div class="dam-key-row" id="damBkRow_${idx}">
-            <div class="dam-key-qtxt"><b>${toFa(idx + 1)}.</b> ${esc(q.text.slice(0, 95))}${q.text.length > 95 ? '…' : ''}</div>
+          <div class="dam-bk-card ${statusCls}" id="damBkRow_${idx}">
+            <div class="dam-bk-qhead">
+              <div class="dam-bk-qmeta">
+                <span class="dam-bk-qnum">${toFa(idx + 1)}</span>
+                <span class="dam-bk-qtxt">${esc(q.text)}</span>
+              </div>
+              <span class="dam-bk-badge ${statusCls}" id="damBkBadge_${idx}">${statusTxt}</span>
+            </div>
             ${ctrlHtml}
           </div>
         `;
@@ -2947,13 +2972,16 @@
 
       const hdr = typeof formHeader === 'function' ? formHeader('🔑 کلید سریع همه سؤالات آزمون') : '<h3>کلید سریع</h3>';
       openModal(hdr + `
-        <div class="v1050-box">
-          <div style="margin-bottom:10px">
-            <button type="button" id="damAiAutoKeyBtn" class="btn primary btn-sm" style="width:100%;justify-content:center;padding:9px;font-weight:800" onclick="V1050VirtualAttendance.aiAutoFillBulkAnswerKeys()">🤖 تشخیص خودکار کلید همه سؤالات با هوش مصنوعی</button>
-            <div style="font-size:11px;color:var(--muted);margin-top:5px;text-align:center">یا مستقیماً گزینه صحیح هر سؤال را لمس کنید و در پایان ذخیره بزنید:</div>
+        <div class="dam-bk-shell">
+          <div class="dam-bk-top">
+            <button type="button" id="damAiAutoKeyBtn" class="btn primary btn-sm" style="width:100%;justify-content:center;padding:10px;font-weight:900;border-radius:12px" onclick="V1050VirtualAttendance.aiAutoFillBulkAnswerKeys()">🤖 تشخیص خودکار کلید همه سؤالات با هوش مصنوعی</button>
+            <div class="dam-bk-summary">
+              <span>روی گزینه صحیح هر سؤال لمس کنید تا سبز شود</span>
+              <b id="damBkCounter">کلیددار: ${toFa(keyedCnt)} از ${toFa(qs.length)}</b>
+            </div>
           </div>
-          <div style="max-height:54vh;overflow-y:auto">${rowsHtml}</div>
-          <div style="display:flex;gap:8px;margin-top:10px">
+          <div class="dam-bk-scroll">${rowsHtml}</div>
+          <div class="dam-bk-footer">
             <button type="button" class="btn green" style="flex:1" onclick="V1050VirtualAttendance.saveBulkAnswerKeys()">✅ ذخیره همه کلیدها و انتشار</button>
             <button type="button" class="btn gray" onclick="V1050VirtualAttendance.renderModal(false)">بازگشت</button>
           </div>
@@ -2961,35 +2989,75 @@
       `);
     },
 
+    _updateBulkKeyCounter() {
+      const { c } = this.getContext();
+      if (!c) return;
+      const qs = ensureClassVirtualAtt(c).onlineExam.questions || [];
+      const draft = this._bulkDraftKeys || {};
+      const cnt = qs.filter((q, idx) => String(draft[idx] ?? q.answer ?? '').trim() !== '').length;
+      const el = document.getElementById('damBkCounter');
+      if (el) el.textContent = `کلیددار: ${toFa(cnt)} از ${toFa(qs.length)}`;
+    },
+
     _pickBulkKey(qIdx, optIdx) {
       const { c } = this.getContext();
       if (!c) return;
       const q = (ensureClassVirtualAtt(c).onlineExam.questions || [])[qIdx];
-      if (!q || !Array.isArray(q.options) || !q.options[optIdx]) return;
+      if (!q || !Array.isArray(q.options) || q.options[optIdx] === undefined) return;
       if (!this._bulkDraftKeys) this._bulkDraftKeys = {};
       this._bulkDraftKeys[qIdx] = String(q.options[optIdx]).trim();
-      const wrap = document.querySelector(`.dam-key-pills[data-bk-idx="${qIdx}"]`);
+      const letters = ['الف', 'ب', 'ج', 'د'];
+      const wrap = document.querySelector(`.dam-bk-opts[data-bk-idx="${qIdx}"]`);
       if (wrap) {
-        wrap.querySelectorAll('.dam-key-pill').forEach(btn => {
-          btn.classList.toggle('active', Number(btn.dataset.optIdx) === optIdx);
+        wrap.querySelectorAll('.dam-bk-opt').forEach(btn => {
+          const isAct = Number(btn.dataset.optIdx) === optIdx;
+          btn.classList.toggle('active', isAct);
+          const chk = btn.querySelector('.dam-bk-chk');
+          if (chk) chk.textContent = isAct ? '✓' : '';
         });
       }
+      const badge = document.getElementById(`damBkBadge_${qIdx}`);
+      if (badge) {
+        badge.textContent = `✅ گزینه ${letters[optIdx] || toFa(optIdx + 1)}`;
+        badge.className = 'dam-bk-badge ok';
+      }
+      const card = document.getElementById(`damBkRow_${qIdx}`);
+      if (card) { card.classList.remove('warn'); card.classList.add('ok'); }
+      this._updateBulkKeyCounter();
     },
 
     _pickBulkTf(qIdx, val) {
       if (!this._bulkDraftKeys) this._bulkDraftKeys = {};
       this._bulkDraftKeys[qIdx] = val;
-      const wrap = document.querySelector(`.dam-key-pills[data-bk-idx="${qIdx}"]`);
+      const wrap = document.querySelector(`.dam-bk-opts[data-bk-idx="${qIdx}"]`);
       if (wrap) {
-        wrap.querySelectorAll('.dam-key-pill').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.tfVal === val);
+        wrap.querySelectorAll('.dam-bk-opt').forEach(btn => {
+          const isAct = btn.dataset.tfVal === val;
+          btn.classList.toggle('active', isAct);
+          const chk = btn.querySelector('.dam-bk-chk');
+          if (chk) chk.textContent = isAct ? '✓' : '';
         });
       }
+      const badge = document.getElementById(`damBkBadge_${qIdx}`);
+      if (badge) {
+        badge.textContent = val === 'true' ? '✅ درست' : '✅ نادرست';
+        badge.className = 'dam-bk-badge ok';
+      }
+      const card = document.getElementById(`damBkRow_${qIdx}`);
+      if (card) { card.classList.remove('warn'); card.classList.add('ok'); }
+      this._updateBulkKeyCounter();
     },
 
     _setBulkTextKey(qIdx, val) {
       if (!this._bulkDraftKeys) this._bulkDraftKeys = {};
-      this._bulkDraftKeys[qIdx] = String(val || '').trim();
+      const clean = String(val || '').trim();
+      this._bulkDraftKeys[qIdx] = clean;
+      const badge = document.getElementById(`damBkBadge_${qIdx}`);
+      if (badge) {
+        badge.textContent = clean ? '✅ کلید ثبت شد' : '⚠️ بدون کلید';
+        badge.className = `dam-bk-badge ${clean ? 'ok' : 'warn'}`;
+      }
+      this._updateBulkKeyCounter();
     },
 
     async aiAutoFillBulkAnswerKeys() {
@@ -3243,10 +3311,20 @@ ${JSON.stringify(payloadQs)}`;
         const url = `${SB_URL}/rest/v1/virtual_exam_submissions?class_code=eq.${encodeURIComponent(va.classCode)}&exam_id=eq.${encodeURIComponent(oe.examId)}&order=submitted_at.desc&limit=200`;
         const res = await fetch(url, { headers: getTeacherSbHeaders(false) });
         if (!res.ok) {
-          if (!silent && typeof toast === 'function') toast('⚠️ دریافت پاسخنامه‌ها ناموفق بود (مطمئن شوید جداول SQL ساخته شده‌اند).');
+          const errT = await res.text().catch(() => '');
+          if (!silent && typeof toast === 'function') toast(`⚠️ دریافت پاسخنامه‌ها ناموفق بود (${res.status}) ${errT.slice(0, 70)}`);
           return oe.submissions || [];
         }
-        const rows = await res.json();
+        let rows = await res.json();
+        if (Array.isArray(rows) && rows.length === 0) {
+          // Fallback: if exam_id changed/rolled over, fetch latest submissions for this class_code
+          const fbUrl = `${SB_URL}/rest/v1/virtual_exam_submissions?class_code=eq.${encodeURIComponent(va.classCode)}&order=submitted_at.desc&limit=200`;
+          const fbRes = await fetch(fbUrl, { headers: getTeacherSbHeaders(false) }).catch(() => null);
+          if (fbRes && fbRes.ok) {
+            const fbRows = await fbRes.json().catch(() => []);
+            if (Array.isArray(fbRows) && fbRows.length > 0) rows = fbRows;
+          }
+        }
         if (Array.isArray(rows)) {
           oe.submissions = rows;
           persistPhoneSafe();
@@ -4355,7 +4433,7 @@ ${JSON.stringify(items)}`;
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v13.0.24: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v13.0.25: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -4414,7 +4492,7 @@ ${JSON.stringify(items)}`;
 
 
 /* === Module: v1100FrozenTermsEngine === */
-/* ==================== v13.0.24: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v13.0.25: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -4763,7 +4841,7 @@ ${JSON.stringify(items)}`;
   window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
   window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
 
-  // v13.0.24: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
+  // v13.0.25: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
   if (typeof window.savePersistent === 'function' && !window.__v1230AutoReportSyncHooked) {
     window.__v1230AutoReportSyncHooked = true;
     const _origSavePersV1230 = window.savePersistent;
@@ -4780,7 +4858,7 @@ ${JSON.stringify(items)}`;
   }
 
 
-  // ==================== v13.0.24: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  // ==================== v13.0.25: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
   window.buildRealClassGradingGuideV1150 = function(cls) {
     const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)
@@ -4935,7 +5013,7 @@ ${JSON.stringify(items)}`;
 })();
 
 
-/* v13.0.24 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
+/* v13.0.25 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
 window.DamClassPicker = (function () {
   const RECENT_KEY = 'dam_recent_classes_v1312';
   let _state = null;
