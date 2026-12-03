@@ -11965,7 +11965,7 @@ body.theme-copper-chronograph .sheethead .close {
   content-visibility: auto;
 }
 
-/* ==================== Phase 1 (v13.0.13): Safe Mobile Smooth UX & Stable Wheel ==================== */
+/* ==================== Phase 1 (v13.0.14): Safe Mobile Smooth UX & Stable Wheel ==================== */
 button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -12018,7 +12018,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   }
 }
 
-/* ==================== v13.0.13: Sleek Accurate Percentage Progress Overlay ==================== */
+/* ==================== v13.0.14: Sleek Accurate Percentage Progress Overlay ==================== */
 #damProgOverlay {
   display: none;
   position: fixed;
@@ -12156,7 +12156,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   background: rgba(239, 68, 68, 0.28);
 }
 
-/* ==================== v13.0.13: DamProgress Live Step-by-Step Checklist ==================== */
+/* ==================== v13.0.14: DamProgress Live Step-by-Step Checklist ==================== */
 .dam-prog-steps {
   display: flex;
   flex-direction: column;
@@ -12197,7 +12197,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
 }
 
 
-/* ==================== v13.0.13: نوار وضعیت منظم و شیک بالای صفحه (نسخه، آپدیت و سینک) ==================== */
+/* ==================== v13.0.14: نوار وضعیت منظم و شیک بالای صفحه (نسخه، آپدیت و سینک) ==================== */
 .topbar-status-strip {
   max-width: 1120px;
   margin: 7px auto 0;
@@ -12299,7 +12299,7 @@ body.theme-cyber-dark #topbarSyncSlot .top-ver-pill {
 }
 
 
-/* v13.0.13: هدر شیک، خوانا و مینیمال آزمون‌ساز و مصحح هوشمند (سازگار با هر ۳ تم) */
+/* v13.0.14: هدر شیک، خوانا و مینیمال آزمون‌ساز و مصحح هوشمند (سازگار با هر ۳ تم) */
 .exam-top-actions.exam-studio-hero-v1311 {
   background: var(--card) !important;
   color: var(--text) !important;
@@ -12403,7 +12403,7 @@ body.theme-cyber-orange .exam-studio-hero-v1311 #topStatsText.exam-hero-stats {
 }
 
 
-/* v13.0.13: پنجره انتخاب کلاس شیک و دسته‌بندی‌شده بر اساس مدرسه */
+/* v13.0.14: پنجره انتخاب کلاس شیک و دسته‌بندی‌شده بر اساس مدرسه */
 .dam-cls-top-info {
   display: flex;
   align-items: center;

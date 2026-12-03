@@ -1,4 +1,4 @@
-/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.13 - فاز ج) */
+/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.14 - فاز ج) */
 
 
 /* --- Block #37 (id="v1034ExamMakerMasterFix") --- */
@@ -237,7 +237,7 @@
 {"detectedGrade":"پایه هشتم","detectedSubject":"پیام‌های آسمان","questions":[{"type":"mcq","text":"...","score":0.5,"options":["...","...","...","..."],"correctIndex":0,"hint":"","explanation":"..."},{"type":"tf","text":"...","score":0.25,"tfCorrect":"صحیح","hint":"","explanation":"..."},{"type":"blank","text":"... ........ ...","score":0.5,"blankWord":"...","hint":"","explanation":"..."},{"type":"desc","text":"...","score":1.5,"lines":2,"hint":"","explanation":"..."}]}`;
     };
 
-    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.13 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
+    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.14 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
     function extractQuestionsPayloadV1305(raw) {
       const isQObj = (it) => Boolean(it && typeof it === 'object' && !Array.isArray(it) && (it.text || it.q || it.question || it['صورت'] || it['متن']));
       const pullArr = (node) => {
@@ -754,9 +754,28 @@
         }
       } catch (e) {
         if (window.DamProgress) window.DamProgress.fail();
-        const em = String(e?.message || e || '');
+        const em = String(e?.faError || e?.message || e || '');
         if (!userCancelled && em !== 'USER_CANCELLED' && e?.name !== 'AbortError') {
-          if (typeof toast === 'function') toast('⚠️ ' + em);
+          if (typeof openModal === 'function') {
+            const det = Array.isArray(e?.detailErrors) && e.detailErrors.length
+              ? `<div style="margin-top:8px;padding:6px 9px;border-radius:9px;background:var(--panel);border:1px dashed var(--border);font-size:10.5px;color:var(--muted);direction:ltr;text-align:left;word-break:break-all">${e.detailErrors.slice(0, 4).map(x => String(x).replace(/[<>&]/g, '')).join(' • ')}</div>`
+              : '';
+            const safeMsg = em.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            openModal(`
+              <div style="text-align:center;padding:8px 4px">
+                <div style="width:52px;height:52px;margin:0 auto 10px;border-radius:16px;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 8px 20px rgba(234,88,12,0.28)">🛡️</div>
+                <h3 style="margin:0 0 8px;font-size:15px;font-weight:900;color:var(--text)">حفظ کیفیت و اعتبار برگه امتحانی</h3>
+                <p style="margin:0 0 10px;font-size:12.5px;line-height:1.85;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 12px;text-align:right">${safeMsg}</p>
+                ${det}
+                <div style="display:flex;gap:8px;margin-top:14px">
+                  <button type="button" class="btn primary" style="flex:1" onclick="closeModal();ExamApp.generateQuestionsByAI()">🔄 تلاش مجدد با جمنای</button>
+                  <button type="button" class="btn gray" onclick="closeModal()">بستن</button>
+                </div>
+              </div>
+            `);
+          } else if (typeof toast === 'function') {
+            toast('🛡️ ' + em);
+          }
         }
       } finally {
         if (window.DamProgress) setTimeout(() => window.DamProgress.hide(), 450);
@@ -1438,7 +1457,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
    * تراز هوشمند بارم با احترام مطلق به قفل بارم صفحاتی که معلم دستی تعیین کرده است
    */
   function balanceScoresWithLocksV1040(qs, targetTotal, customStep = null) {
-    // v13.0.13: بارم‌بندی هوشمند بر اساس نوع و حجم پاسخ + احترام واقعی به گام رُندسازی نمره
+    // v13.0.14: بارم‌بندی هوشمند بر اساس نوع و حجم پاسخ + احترام واقعی به گام رُندسازی نمره
     if (!Array.isArray(qs) || !qs.length) return qs;
     let rawStep = Number(customStep);
     if (!rawStep || rawStep <= 0) {
@@ -2088,9 +2107,9 @@ ${sourceBlock}
           initialPct: 6,
           steps: [
             'خواندن و فشرده‌سازی صفحات انتخاب‌شده',
-            'ارسال به هوش مصنوعی و طراحی سؤالات',
-            'اعتبارسنجی سؤالات و تراز بارم',
-            'چیدمان نهایی برگه A4'
+            'ارسال صفحات به سرور جمنای',
+            'منتظر دریافت پاسخ و طراحی سؤالات',
+            'اعتبارسنجی سؤالات و چیدمان برگه A4'
           ],
           activeStep: 0,
           onCancel: () => { userCancelled = true; try { aiCancelCtrl?.abort(new Error('USER_CANCELLED')); } catch (_) {} }
@@ -2218,7 +2237,7 @@ ${sourceBlock}
 
         if (window.DamProgress) {
           const imgCnt = (this.tempAiImages || []).length;
-          window.DamProgress.update(38, imgCnt ? `ارسال ${toFa(imgCnt)} صفحه فشرده به هوش مصنوعی و طراحی سؤالات...` : 'ارسال متن درس به هوش مصنوعی و طراحی سؤالات...', 1);
+          window.DamProgress.update(36, imgCnt ? `در حال ارسال ${toFa(imgCnt)} صفحه به سرور جمنای...` : 'در حال ارسال متن درس به سرور جمنای...', 1);
         }
 
         // ذخیره خودکار بازه صفحات اخیر این کتاب برای انتخاب تک‌لمسی در دفعات بعد
@@ -2227,13 +2246,23 @@ ${sourceBlock}
         }
 
         const prompt = this.buildExamPrompt(this.currentBranch);
-        const raw = await this.callArgonAI(prompt, this.tempAiImages || [], {
-          signal: aiCancelCtrl?.signal,
-          temperature: 0.35,
-          isJson: true,
-          maxOutputTokens: 16384,
-          feature: 'exam_builder'
-        });
+        const waitRecvTimer = setTimeout(() => {
+          if (!userCancelled && !aiCancelCtrl?.signal?.aborted && window.DamProgress && window.DamProgress.isActive()) {
+            window.DamProgress.update(48, 'ارسال انجام شد — منتظر دریافت پاسخ از جمنای...', 2);
+          }
+        }, 600);
+        let raw = null;
+        try {
+          raw = await this.callArgonAI(prompt, this.tempAiImages || [], {
+            signal: aiCancelCtrl?.signal,
+            temperature: 0.35,
+            isJson: true,
+            maxOutputTokens: 16384,
+            feature: 'exam_builder'
+          });
+        } finally {
+          clearTimeout(waitRecvTimer);
+        }
 
         if (userCancelled || aiCancelCtrl?.signal?.aborted) throw new Error('USER_CANCELLED');
         if (window.DamProgress) {
@@ -2385,7 +2414,7 @@ ${sourceBlock}
 ;
 
 // ============================================================================
-// v13.0.13: میان‌بُرهای نوع سؤال، نوار راهنمای زنده و تاریخچه بازه صفحات هر کتاب
+// v13.0.14: میان‌بُرهای نوع سؤال، نوار راهنمای زنده و تاریخچه بازه صفحات هر کتاب
 // ============================================================================
 (function initExamStudioV1307Helpers() {
   const toFa = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
@@ -2517,14 +2546,14 @@ ${sourceBlock}
 })();
 
 
-/* ==================== v13.0.13: نگهبان کیفیت سؤالات (پاک‌سازی غیرفارسی، حذف تکراری، بُر زدن متعادل گزینه‌ها) ==================== */
+/* ==================== v13.0.14: نگهبان کیفیت سؤالات (پاک‌سازی غیرفارسی، حذف تکراری، بُر زدن متعادل گزینه‌ها) ==================== */
 (function initDamExamQualityV1312() {
   const CJK_RE = /[\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]+/g;
   const STOP_WORDS = new Set(['از', 'در', 'به', 'با', 'که', 'این', 'آن', 'است', 'را', 'می', 'برای', 'چه', 'کدام', 'چگونه', 'چرا', 'چیست', 'شود', 'دارد', 'بود', 'های', 'بر', 'اساس', 'متن', 'درس', 'زیر', 'یک', 'دو', 'او', 'وی', 'خود']);
 
   function sanitizePersianText(str) {
     if (typeof str !== 'string') return str;
-    let s = str.replace(CJK_RE, ' ');
+    let s = str.replace(CJK_RE, ' ').replace(/đúng/gi, 'درست').replace(/[\u0100-\u024F\u1E00-\u1EFF]+/g, ' ');
     s = s.replace(/چیزیرا/g, 'چیزی را').replace(/کسیرا/g, 'کسی را').replace(/آنرا/g, 'آن را').replace(/اینرا/g, 'این را');
     s = s.replace(/\s{2,}/g, ' ').trim();
     return s;

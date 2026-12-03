@@ -10,6 +10,7 @@
 //        (@cf/meta/llama-3.3-70b-instruct-fp8-fast, 100% VPN-free) solves strictly from the provided
 //        full lesson text of this textbook and outputs clean structured JSON.
 
+const GEMINI_QUALITY_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite'];
 let cachedG = 'gemini-2.5-flash';
 let cachedQT = 'llama-3.3-70b-versatile';
 let cfVisionAgreed = false;
@@ -233,9 +234,10 @@ export default {
       return jsonResp({
         ok: true,
         service: 'danesh-ai-proxy',
-        version: '13.0.13',
+        version: '13.0.14',
         status: (gKeys.length || qKeys.length || hasCfAi) ? 'ready' : 'unconfigured',
-        geminiKeys: gKeys.length
+        geminiKeys: gKeys.length,
+        qualityPolicy: 'gemini_high_quality_only'
       }, 200);
     }
     if (request.method !== 'POST') {
@@ -318,189 +320,113 @@ export default {
       const temp = Number.isFinite(rawTemp) ? Math.max(0, Math.min(2, rawTemp)) : 0.2;
       const errs = [];
 
-      // 1. Primary: Gemini Pool
+      // 1. High-Quality Gemini-Only Pipeline (v13.0.14):
+      //    Tries high-quality Gemini models in strict quality order across ALL configured keys:
+      //    gemini-2.5-flash -> gemini-2.0-flash -> gemini-2.5-flash-lite
+      //    NEVER falls back to weak Cloudflare Llama or Groq models that hurt exam quality.
+      const wantJson = Boolean(b.isJson);
+      const reqMaxTokens = Math.min(16384, Math.max(1024, Number(b.maxOutputTokens) || 16384));
+      const perKeyTimeoutMs = (!imgs.length && reqMaxTokens <= 3000) ? 14000 : 24000;
+      const parts = [];
+      if (prompt) parts.push({ text: prompt });
+      for (const imgObj of imgs) {
+        parts.push({ inlineData: { mimeType: imgObj.mimeType || 'image/jpeg', data: imgObj.base64 } });
+      }
+
       const gStart = gKeys.length ? (geminiRrCursor++ % gKeys.length) : 0;
-      for (let i = 0; i < gKeys.length && timeLeft() > 10000; i++) {
-        const item = gKeys[(gStart + i) % gKeys.length];
-        if (keyCooldowns[item.name] && keyCooldowns[item.name] > Date.now()) {
-          errs.push(`${item.name}:cooldown`);
-          continue;
-        }
-        try {
-          const parts = [];
-          if (prompt) parts.push({ text: prompt });
-          for (const imgObj of imgs) {
-            parts.push({ inlineData: { mimeType: imgObj.mimeType || 'image/jpeg', data: imgObj.base64 } });
+      for (const mdl of GEMINI_QUALITY_MODELS) {
+        if (timeLeft() <= 6000) break;
+        for (let i = 0; i < gKeys.length && timeLeft() > 6000; i++) {
+          const item = gKeys[(gStart + i) % gKeys.length];
+          const coolKey = `${item.name}:${mdl}`;
+          if (keyCooldowns[coolKey] && keyCooldowns[coolKey] > Date.now()) {
+            errs.push(`${coolKey}:cooldown`);
+            continue;
           }
-          const wantJson = Boolean(b.isJson);
-          const reqMaxTokens = Math.min(16384, Math.max(1024, Number(b.maxOutputTokens) || 16384));
-          const callG = (m, tMs, forceJson = wantJson, disableThinking = true) => {
-            const gCfg = { temperature: temp, maxOutputTokens: reqMaxTokens };
-            if (forceJson) gCfg.responseMimeType = 'application/json';
-            // v13.0.13: غیرفعال‌سازی تفکر پنهان در مدل‌های gemini-2.5 برای سرعت ۳ تا ۵ برابر بیشتر و جلوگیری از کم آمدن سؤالات
-            if (disableThinking && /^gemini-2\.5/i.test(String(m || ''))) {
-              gCfg.thinkingConfig = { thinkingBudget: 0 };
-            }
-            return fetchWithTimeout(
-              `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
-              {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': item.key },
-                body: JSON.stringify({
-                  contents: [{ role: 'user', parts }],
-                  generationConfig: gCfg
-                })
-              },
-              Math.min(tMs, timeLeft() - 2000)
-            );
-          };
-
-          const perKeyTimeoutMs = (!imgs.length && reqMaxTokens <= 3000) ? 16000 : 28000;
-          let r = await callG(cachedG, perKeyTimeoutMs);
-          let d = await r.json().catch(() => ({}));
-
-          if ((r.status === 404 || r.status === 400) && timeLeft() > 9000) {
-            const lr = await fetchWithTimeout('https://generativelanguage.googleapis.com/v1beta/models', {
-              headers: { 'x-goog-api-key': item.key }
-            }, 4500);
-            const ld = await lr.json().catch(() => ({}));
-            const cand = (ld?.models || [])
-              .filter(x => (x.supportedGenerationMethods || []).includes('generateContent') && /gemini.*flash/i.test(x.name || '') && !/tts|audio|image|embed/i.test(x.name || ''))
-              .map(x => x.name.replace(/^models\//, ''))
-              .reverse()[0];
-            if (cand && cand !== cachedG) {
-              cachedG = cand;
-              r = await callG(cachedG, 25000);
-              d = await r.json().catch(() => ({}));
-            }
-          }
-
-          if (r.status === 429) {
-            const errMsg = String(d?.error?.message || d?.error?.status || '');
-            const isDailyQuota = /per\s*day|PerDay|GenerateRequestsPerDay|daily/i.test(errMsg);
-            const retryHdr = Number(r.headers.get('Retry-After'));
-            const coolMs = isDailyQuota
-              ? 6 * 3600 * 1000
-              : (Number.isFinite(retryHdr) && retryHdr > 0 ? Math.min(180, Math.max(15, retryHdr)) * 1000 : 65000);
-            keyCooldowns[item.name] = Date.now() + coolMs;
-          } else if (r.status === 503) {
-            keyCooldowns[item.name] = Date.now() + 45000;
-          } else if (r.status === 401) {
-            keyCooldowns[item.name] = Date.now() + 1800000;
-          }
-
-          const txt = stripThinkTags((d?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join(''));
-          if (r.ok && txt) {
-            return jsonResp({ text: txt, model: cachedG, provider: 'gemini' }, 200);
-          }
-          errs.push(`${item.name}:${r.status}`);
-        } catch (e) {
-          errs.push(`${item.name}:${e?.name === 'AbortError' ? 'timeout' : 'net'}`);
-        }
-      }
-
-      // 2. Direct Cloudflare Workers AI Fallback (100% VPN-Free, direct Cloudflare AI without middlemen)
-      let ocrExtracted = '';
-      if (imgs.length && hasCfAi && timeLeft() > 10000) {
-        try {
-          const ocrTargets = imgs.slice(0, 3);
-          const ocrChunks = await Promise.all(ocrTargets.map(async (im, idx) => {
-            try {
-              const t = await extractPageTextViaCfVision(env, im, 'lesson_text');
-              return t ? `--- صفحه ${idx + 1} ---\n${t}` : '';
-            } catch (_) { return ''; }
-          }));
-          ocrExtracted = ocrChunks.filter(Boolean).join('\n\n');
-        } catch (cfErr) {
-          errs.push(`CF_OCR:${String(cfErr?.message || 'err').slice(0, 40)}`);
-        }
-      }
-
-      const solverPrompt = ocrExtracted
-        ? `${prompt}\n\n=== متن و سؤالات دقیق استخراج‌شده از تصویر همین صفحه ===\n${ocrExtracted}\n\nپاسخ را دقیقاً بر اساس همین متن و در قالب خواسته‌شده برگردان.`
-        : prompt;
-
-      if (hasCfAi && timeLeft() > 4000) {
-        try {
-          const cfRes = await runCfTextSolver(env, solverPrompt);
-          if (cfRes.text) {
-            const mdlName = ocrExtracted ? `cf-ocr+${cfRes.model}` : cfRes.model;
-            return jsonResp({ text: cfRes.text, model: mdlName, provider: 'cloudflare_ai', extractedMainText: ocrExtracted || '' }, 200);
-          }
-        } catch (cfTxtErr) {
-          errs.push(`CF_70B:${String(cfTxtErr?.message || 'err').slice(0, 40)}`);
-        }
-      }
-
-      // 3. Groq Emergency Text-Only Fallback (STRICTLY when imgs.length === 0 and Gemini + Cloudflare AI are exhausted)
-      if (!imgs.length && qKeys.length && groqRegionBlockedUntil <= Date.now() && timeLeft() > 6000) {
-        const qStart = Math.floor(Math.random() * qKeys.length);
-        for (let i = 0; i < qKeys.length && timeLeft() > 5000; i++) {
-          const item = qKeys[(qStart + i) % qKeys.length];
           if (keyCooldowns[item.name] && keyCooldowns[item.name] > Date.now()) {
-            errs.push(`${item.name}:cooldown`);
+            errs.push(`${item.name}:auth_cooldown`);
             continue;
           }
           try {
-            const callQ = (m, tMs) => fetchWithTimeout(
-              'https://api.groq.com/openai/v1/chat/completions',
-              {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Authorization': `Bearer ${item.key}`,
-                  'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.13'
+            const callG = (m, tMs, forceJson = wantJson, disableThinking = true) => {
+              const gCfg = { temperature: temp, maxOutputTokens: reqMaxTokens };
+              if (forceJson) gCfg.responseMimeType = 'application/json';
+              if (disableThinking && /^gemini-2\.5/i.test(String(m || ''))) {
+                gCfg.thinkingConfig = { thinkingBudget: 0 };
+              }
+              return fetchWithTimeout(
+                `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
+                {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', 'x-goog-api-key': item.key },
+                  body: JSON.stringify({
+                    contents: [{ role: 'user', parts }],
+                    generationConfig: gCfg
+                  })
                 },
-                body: JSON.stringify({ model: m, messages: [{ role: 'user', content: prompt }], temperature: temp })
-              },
-              Math.min(tMs, timeLeft() - 1000)
-            );
+                Math.min(tMs, Math.max(4000, timeLeft() - 1500))
+              );
+            };
 
-            let r = await callQ(cachedQT, 11000);
+            let r = await callG(mdl, perKeyTimeoutMs, wantJson, true);
             let d = await r.json().catch(() => ({}));
 
-            if ((r.status === 404 || r.status === 400) && timeLeft() > 6000) {
-              const lr = await fetchWithTimeout('https://api.groq.com/openai/v1/models', {
-                headers: { 'Authorization': `Bearer ${item.key}`, 'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.13' }
-              }, 4000);
-              const ld = await lr.json().catch(() => ({}));
-              const ids = (ld?.data || []).map(x => x.id).filter(id => id && !/whisper|tts|guard|embed/i.test(id));
-              const txtM = ids.find(id => /qwen|llama-3\.3|deepseek|llama-3\.1|gpt-oss/i.test(id)) || ids[0];
-              if (txtM) {
-                cachedQT = txtM;
-                r = await callQ(cachedQT, 9000);
-                d = await r.json().catch(() => ({}));
-              }
+            // If 400 occurred on gemini-2.5* (e.g., thinkingConfig schema rejection), retry once without thinkingConfig
+            if (r.status === 400 && /^gemini-2\.5/i.test(mdl) && timeLeft() > 8000) {
+              r = await callG(mdl, Math.min(20000, perKeyTimeoutMs), wantJson, false);
+              d = await r.json().catch(() => ({}));
             }
 
-            if (r.status === 403) {
-              groqRegionBlockedUntil = Date.now() + 120000;
-              errs.push(`${item.name}:403`);
-              break;
+            if (r.status === 429) {
+              const errMsg = String(d?.error?.message || d?.error?.status || '');
+              const isDailyQuota = /per\s*day|PerDay|GenerateRequestsPerDay|daily/i.test(errMsg);
+              const retryHdr = Number(r.headers.get('Retry-After'));
+              const coolMs = isDailyQuota
+                ? 6 * 3600 * 1000
+                : (Number.isFinite(retryHdr) && retryHdr > 0 ? Math.min(180, Math.max(15, retryHdr)) * 1000 : 65000);
+              keyCooldowns[coolKey] = Date.now() + coolMs;
+            } else if (r.status === 503) {
+              keyCooldowns[coolKey] = Date.now() + 40000;
+            } else if (r.status === 401 || r.status === 403) {
+              keyCooldowns[item.name] = Date.now() + 1800000;
+            } else if (r.status === 404) {
+              keyCooldowns[coolKey] = Date.now() + 3600000;
             }
-            if (r.status === 429) keyCooldowns[item.name] = Date.now() + 300000;
-            if (r.status === 401) keyCooldowns[item.name] = Date.now() + 1800000;
 
-            const txt = stripThinkTags(d?.choices?.[0]?.message?.content || '');
+            const txt = stripThinkTags((d?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join(''));
             if (r.ok && txt) {
-              return jsonResp({ text: txt, model: `groq/${cachedQT}`, provider: 'groq', extractedMainText: '' }, 200);
+              cachedG = mdl;
+              return jsonResp({ text: txt, model: mdl, provider: 'gemini' }, 200);
             }
-            errs.push(`${item.name}:${r.status}`);
+            errs.push(`${coolKey}:${r.status}`);
           } catch (e) {
-            errs.push(`${item.name}:${e?.name === 'AbortError' ? 'timeout' : 'net'}`);
+            errs.push(`${coolKey}:${e?.name === 'AbortError' ? 'timeout' : 'net'}`);
           }
         }
       }
 
+      // 2. Quality-Protection Guardrail (v13.0.14):
+      //    Never fall back to weak Cloudflare Llama or Groq models; return a clean, respectful Persian notice instead.
+      const has429 = errs.some(e => /:429|:cooldown/.test(e));
+      const hasAuth = errs.some(e => /:401|:403|:auth_cooldown/.test(e));
+      const faQualityMsg = has429
+        ? 'سهمیه رایگان مدل‌های باکیفیت جمنای موقتاً پر شده است. برای حفظ کیفیت و اعتبار برگه امتحانی، از مدل‌های ضعیف استفاده نشد؛ لطفاً حدود ۱ دقیقه دیگر دوباره تلاش کنید.'
+        : (hasAuth
+          ? 'کلیدهای جمنای ثبت‌شده در سرور نیاز به بررسی دارند. برای حفظ کیفیت آزمون، از مدل ضعیف استفاده نشد.'
+          : 'مدل‌های باکیفیت جمنای موقتاً پاسخ ندادند. برای جلوگیری از تولید سؤالات ضعیف، عملیات متوقف شد؛ لطفاً کمی بعد دوباره تلاش کنید.');
+
       return jsonResp({
-        error: errs.join(' | ') || 'No AI provider available',
-        faError: buildPersianSummary(errs),
-        details: errs
-      }, 503);
+        ok: false,
+        code: 'HIGH_QUALITY_AI_UNAVAILABLE',
+        error: 'High-quality Gemini models temporarily unavailable',
+        faError: faQualityMsg,
+        detailErrors: errs.slice(0, 12)
+      }, has429 ? 429 : 503);
     } catch (e) {
       return jsonResp({
-        error: String(e?.message || e),
-        faError: 'خطای داخلی سرور واسط؛ لطفاً چند لحظه بعد دوباره تلاش کنید.'
+        ok: false,
+        error: String(e?.message || e || 'Internal Server Error'),
+        faError: 'خطای داخلی موقت در سرور هوش مصنوعی رخ داد؛ لطفاً دوباره تلاش کنید.'
       }, 500);
     }
   }
