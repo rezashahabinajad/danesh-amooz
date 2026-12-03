@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.22 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.24 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v13.0.22: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v13.0.24: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -347,7 +347,7 @@
     if (!Array.isArray(oe.submissions)) oe.submissions = [];
     if (!['rtl', 'ltr'].includes(oe.textDir)) oe.textDir = 'rtl';
     if (!['floating', 'fixed'].includes(oe.endMode)) oe.endMode = 'floating';
-    if (!['auto', 'manual'].includes(oe.gradingMode)) oe.gradingMode = 'auto';
+    if (!['auto', 'ai_assisted', 'manual'].includes(oe.gradingMode)) oe.gradingMode = 'auto';
     if (!['none', '3to1', '1to1'].includes(oe.negativeMarking)) oe.negativeMarking = 'none';
     if (!['none', 'score', 'full'].includes(oe.resultVisibility)) oe.resultVisibility = 'score';
     if (!['ordered', 'random'].includes(oe.questionOrder)) oe.questionOrder = 'ordered';
@@ -2360,7 +2360,7 @@
       const qs = Array.isArray(questions) ? questions : [];
       const ans = (answersMap && typeof answersMap === 'object') ? answersMap : {};
       const negMode = cfg?.negativeMarking || 'none';
-      const autoEnabled = (cfg?.gradingMode || 'auto') === 'auto';
+      const autoEnabled = (cfg?.gradingMode || 'auto') !== 'manual';
       let autoScore = 0, maxScore = 0, correctCount = 0, wrongCount = 0, blankCount = 0, manualPending = 0;
       const norm = s => String(s ?? '').normalize('NFKC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim().toLowerCase();
 
@@ -2785,13 +2785,32 @@
           <input type="number" id="oeQScore" step="0.25" min="0.25" value="${esc(existing.score ?? 1)}" style="margin-bottom:8px">
 
           <div id="oeQOptsWrap" style="margin-bottom:8px">
-            <label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:4px">گزینه‌ها:</label>
-            ${opts.map((o, i) => `<input type="text" id="oeQOpt${i}" value="${esc(o)}" placeholder="گزینه ${toFa(i+1)}" style="margin-bottom:5px">`).join('')}
+            <label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:6px">گزینه‌ها (دایره کنار گزینه صحیح را لمس کنید):</label>
+            ${opts.map((o, i) => {
+              const normTxt = s => String(s || '').trim();
+              const isChecked = normTxt(existing.answer) && normTxt(o) && normTxt(existing.answer) === normTxt(o);
+              return `
+                <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+                  <label title="انتخاب به عنوان گزینه صحیح" style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--soft-bg,rgba(0,0,0,0.04));border:1.5px solid var(--border);cursor:pointer;flex-shrink:0">
+                    <input type="radio" name="oeQCorrectRadio" value="${i}" ${isChecked ? 'checked' : ''} onchange="V1050VirtualAttendance._syncRadioKey(${i})" style="width:16px;height:16px;margin:0;accent-color:#16A34A">
+                  </label>
+                  <input type="text" id="oeQOpt${i}" value="${esc(o)}" placeholder="گزینه ${toFa(i+1)}" oninput="V1050VirtualAttendance._syncRadioKeyIfChecked(${i})" style="margin:0;flex:1">
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div id="oeQTfWrap" style="display:none;margin-bottom:10px">
+            <label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:6px">پاسخ صحیح (درست یا غلط):</label>
+            <div style="display:flex;gap:8px">
+              <button type="button" id="oeTfBtnTrue" class="btn btn-sm ${String(existing.answer).toLowerCase()==='true'||existing.answer==='درست'||existing.answer==='صحیح'?'green':'soft'}" style="flex:1" onclick="V1050VirtualAttendance._pickTfKey('true')">✅ درست (صحیح)</button>
+              <button type="button" id="oeTfBtnFalse" class="btn btn-sm ${String(existing.answer).toLowerCase()==='false'||existing.answer==='غلط'||existing.answer==='نادرست'?'danger':'soft'}" style="flex:1" onclick="V1050VirtualAttendance._pickTfKey('false')">❌ نادرست (غلط)</button>
+            </div>
           </div>
 
           <div id="oeQKeyWrap" style="margin-bottom:10px">
-            <label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:4px">کلید پاسخ صحیح (برای چندانتخابی با کاما جدا کنید؛ برای صحیح/غلط: درست یا غلط):</label>
-            <input type="text" id="oeQAnswer" value="${esc(existing.type==='multi' && existing.answers?.length ? existing.answers.join(', ') : (existing.answer || ''))}" placeholder="متن دقیق گزینه صحیح یا پاسخ...">
+            <label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:4px">کلید پاسخ صحیح / پاسخ نمونه:</label>
+            <input type="text" id="oeQAnswer" value="${esc(existing.type==='multi' && existing.answers?.length ? existing.answers.join(', ') : (existing.answer || ''))}" placeholder="متن گزینه صحیح یا پاسخ نمونه تشریحی...">
           </div>
 
           <div style="display:flex;gap:8px">
@@ -2803,12 +2822,34 @@
       this._toggleQEditorFields();
     },
 
+    _syncRadioKey(idx) {
+      const optVal = (document.getElementById('oeQOpt' + idx)?.value || '').trim();
+      const ansInp = document.getElementById('oeQAnswer');
+      if (ansInp && optVal) ansInp.value = optVal;
+    },
+
+    _syncRadioKeyIfChecked(idx) {
+      const r = document.querySelector(`input[name="oeQCorrectRadio"][value="${idx}"]`);
+      if (r && r.checked) this._syncRadioKey(idx);
+    },
+
+    _pickTfKey(val) {
+      const ansInp = document.getElementById('oeQAnswer');
+      if (ansInp) ansInp.value = val;
+      const bt = document.getElementById('oeTfBtnTrue');
+      const bf = document.getElementById('oeTfBtnFalse');
+      if (bt) bt.className = `btn btn-sm ${val === 'true' ? 'green' : 'soft'}`;
+      if (bf) bf.className = `btn btn-sm ${val === 'false' ? 'danger' : 'soft'}`;
+    },
+
     _toggleQEditorFields() {
       const t = document.getElementById('oeQType')?.value || 'mcq';
       const ow = document.getElementById('oeQOptsWrap');
+      const tfw = document.getElementById('oeQTfWrap');
       const kw = document.getElementById('oeQKeyWrap');
       if (ow) ow.style.display = ['mcq', 'multi', 'dropdown'].includes(t) ? 'block' : 'none';
-      if (kw) kw.style.display = ['mcq', 'multi', 'tf', 'short', 'dropdown'].includes(t) ? 'block' : 'none';
+      if (tfw) tfw.style.display = t === 'tf' ? 'block' : 'none';
+      if (kw) kw.style.display = t === 'tf' ? 'none' : 'block';
     },
 
     saveOnlineExamQuestion(qIdx) {
@@ -2826,7 +2867,17 @@
         if (typeof toast === 'function') toast('⚠️ حداقل ۲ گزینه وارد کنید.');
         return;
       }
-      const rawAns = (document.getElementById('oeQAnswer')?.value || '').trim();
+      let rawAns = (document.getElementById('oeQAnswer')?.value || '').trim();
+      if (type === 'mcq' || type === 'dropdown') {
+        const checkedRadio = document.querySelector('input[name="oeQCorrectRadio"]:checked');
+        if (checkedRadio) {
+          const optTxt = (document.getElementById('oeQOpt' + checkedRadio.value)?.value || '').trim();
+          if (optTxt) rawAns = optTxt;
+        }
+      } else if (type === 'tf') {
+        const a = rawAns.toLowerCase();
+        rawAns = (a === 'false' || a === 'غلط' || a === 'نادرست' || a === 'خیر' || a === '0') ? 'false' : (a ? 'true' : '');
+      }
       const qObj = {
         id: (qIdx >= 0 && va.onlineExam.questions[qIdx]?.id) ? va.onlineExam.questions[qIdx].id : ('q_' + Date.now().toString(36)),
         type,
@@ -2855,6 +2906,174 @@
       }
     },
 
+    openBulkAnswerKeyModal() {
+      const { c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      const qs = va.onlineExam.questions || [];
+      if (!qs.length) {
+        if (typeof toast === 'function') toast('⚠️ ابتدا سؤالات آزمون را اضافه کنید.');
+        return;
+      }
+      this._bulkDraftKeys = {};
+      qs.forEach((q, idx) => { this._bulkDraftKeys[idx] = String(q.answer || '').trim(); });
+      const letters = ['الف', 'ب', 'ج', 'د'];
+      const rowsHtml = qs.map((q, idx) => {
+        const curAns = String(q.answer || '').trim();
+        let ctrlHtml = '';
+        if (q.type === 'mcq' || q.type === 'dropdown') {
+          const opts = Array.isArray(q.options) ? q.options : [];
+          ctrlHtml = `<div class="dam-key-pills" data-bk-idx="${idx}">` + opts.map((o, oi) => {
+            const isSel = curAns && curAns === String(o).trim();
+            return `<button type="button" class="dam-key-pill ${isSel ? 'active' : ''}" data-opt-idx="${oi}" onclick="V1050VirtualAttendance._pickBulkKey(${idx}, ${oi})"><b>${letters[oi] || toFa(oi + 1)})</b> ${esc(String(o).slice(0, 34))}${String(o).length > 34 ? '…' : ''}</button>`;
+          }).join('') + `</div>`;
+        } else if (q.type === 'tf') {
+          const isT = curAns.toLowerCase() === 'true' || curAns === 'درست' || curAns === 'صحیح';
+          const isF = curAns.toLowerCase() === 'false' || curAns === 'غلط' || curAns === 'نادرست';
+          ctrlHtml = `<div class="dam-key-pills" data-bk-idx="${idx}">
+            <button type="button" class="dam-key-pill ${isT ? 'active' : ''}" data-tf-val="true" onclick="V1050VirtualAttendance._pickBulkTf(${idx}, 'true')">✅ درست</button>
+            <button type="button" class="dam-key-pill ${isF ? 'active' : ''}" data-tf-val="false" onclick="V1050VirtualAttendance._pickBulkTf(${idx}, 'false')">❌ نادرست</button>
+          </div>`;
+        } else {
+          ctrlHtml = `<input type="text" value="${esc(curAns)}" placeholder="کلید / پاسخ نمونه (اختیاری)..." oninput="V1050VirtualAttendance._setBulkTextKey(${idx}, this.value)" style="font-size:11.5px;margin-top:4px">`;
+        }
+        return `
+          <div class="dam-key-row" id="damBkRow_${idx}">
+            <div class="dam-key-qtxt"><b>${toFa(idx + 1)}.</b> ${esc(q.text.slice(0, 95))}${q.text.length > 95 ? '…' : ''}</div>
+            ${ctrlHtml}
+          </div>
+        `;
+      }).join('');
+
+      const hdr = typeof formHeader === 'function' ? formHeader('🔑 کلید سریع همه سؤالات آزمون') : '<h3>کلید سریع</h3>';
+      openModal(hdr + `
+        <div class="v1050-box">
+          <div style="margin-bottom:10px">
+            <button type="button" id="damAiAutoKeyBtn" class="btn primary btn-sm" style="width:100%;justify-content:center;padding:9px;font-weight:800" onclick="V1050VirtualAttendance.aiAutoFillBulkAnswerKeys()">🤖 تشخیص خودکار کلید همه سؤالات با هوش مصنوعی</button>
+            <div style="font-size:11px;color:var(--muted);margin-top:5px;text-align:center">یا مستقیماً گزینه صحیح هر سؤال را لمس کنید و در پایان ذخیره بزنید:</div>
+          </div>
+          <div style="max-height:54vh;overflow-y:auto">${rowsHtml}</div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button type="button" class="btn green" style="flex:1" onclick="V1050VirtualAttendance.saveBulkAnswerKeys()">✅ ذخیره همه کلیدها و انتشار</button>
+            <button type="button" class="btn gray" onclick="V1050VirtualAttendance.renderModal(false)">بازگشت</button>
+          </div>
+        </div>
+      `);
+    },
+
+    _pickBulkKey(qIdx, optIdx) {
+      const { c } = this.getContext();
+      if (!c) return;
+      const q = (ensureClassVirtualAtt(c).onlineExam.questions || [])[qIdx];
+      if (!q || !Array.isArray(q.options) || !q.options[optIdx]) return;
+      if (!this._bulkDraftKeys) this._bulkDraftKeys = {};
+      this._bulkDraftKeys[qIdx] = String(q.options[optIdx]).trim();
+      const wrap = document.querySelector(`.dam-key-pills[data-bk-idx="${qIdx}"]`);
+      if (wrap) {
+        wrap.querySelectorAll('.dam-key-pill').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.optIdx) === optIdx);
+        });
+      }
+    },
+
+    _pickBulkTf(qIdx, val) {
+      if (!this._bulkDraftKeys) this._bulkDraftKeys = {};
+      this._bulkDraftKeys[qIdx] = val;
+      const wrap = document.querySelector(`.dam-key-pills[data-bk-idx="${qIdx}"]`);
+      if (wrap) {
+        wrap.querySelectorAll('.dam-key-pill').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tfVal === val);
+        });
+      }
+    },
+
+    _setBulkTextKey(qIdx, val) {
+      if (!this._bulkDraftKeys) this._bulkDraftKeys = {};
+      this._bulkDraftKeys[qIdx] = String(val || '').trim();
+    },
+
+    async aiAutoFillBulkAnswerKeys() {
+      const { c } = this.getContext();
+      if (!c) return;
+      const qs = ensureClassVirtualAtt(c).onlineExam.questions || [];
+      const payloadQs = [];
+      qs.forEach((q, idx) => {
+        if (q.type === 'mcq' || q.type === 'dropdown') {
+          payloadQs.push({ idx, type: 'mcq', text: q.text, options: q.options || [] });
+        } else if (q.type === 'tf') {
+          payloadQs.push({ idx, type: 'tf', text: q.text });
+        }
+      });
+      if (!payloadQs.length) {
+        if (typeof toast === 'function') toast('⚠️ سؤال تستی یا صحیح/غلطی برای تشخیص کلید وجود ندارد.');
+        return;
+      }
+      const btn = document.getElementById('damAiAutoKeyBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ در حال تحلیل سؤالات و استخراج کلید صحیح...'; }
+      try {
+        const proxyBase = (window.AI_PROXY_URL || 'https://danesh-ai-proxy.rezashahabi19-4f6.workers.dev').replace(/\/+$/, '');
+        const prompt = `تو یک دبیر متخصص و دقیق هستی. برای هر سؤال زیر، گزینه صحیح را مشخص کن.
+فقط و فقط یک JSON معتبر با ساختار زیر برگردان (بدون هیچ توضیح اضافی):
+{"keys":[{"idx":0,"optIndex":2},{"idx":1,"tf":"true"}]}
+قوانین:
+- برای نوع mcq، فیلد optIndex عدد صحیح از 0 تا طول options منهای 1 است.
+- برای نوع tf، فیلد tf فقط "true" (صحیح/درست) یا "false" (غلط/نادرست) است.
+سؤالات:
+${JSON.stringify(payloadQs)}`;
+        const res = await fetch(`${proxyBase}/ai`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, temperature: 0.1 })
+        });
+        const raw = await res.json().catch(() => ({}));
+        const txt = String(raw.text || raw.result || raw.content || '').trim();
+        const m = txt.match(/\{[\s\S]*\}/);
+        if (!res.ok || !m) throw new Error(raw.error || 'پاسخ معتبری از هوش مصنوعی دریافت نشد');
+        const parsed = JSON.parse(m[0]);
+        const keys = Array.isArray(parsed.keys) ? parsed.keys : [];
+        let applied = 0;
+        keys.forEach(k => {
+          const qi = Number(k.idx);
+          const q = qs[qi];
+          if (!q) return;
+          if ((q.type === 'mcq' || q.type === 'dropdown') && Number.isInteger(Number(k.optIndex))) {
+            const oi = Number(k.optIndex);
+            if (oi >= 0 && oi < (q.options || []).length) {
+              this._pickBulkKey(qi, oi);
+              applied++;
+            }
+          } else if (q.type === 'tf' && (k.tf === 'true' || k.tf === 'false' || typeof k.tf === 'boolean')) {
+            this._pickBulkTf(qi, String(k.tf) === 'false' ? 'false' : 'true');
+            applied++;
+          }
+        });
+        if (typeof toast === 'function') toast(applied ? `🤖 کلید ${toFa(applied)} سؤال خودکار انتخاب شد؛ مرور کنید و «ذخیره همه کلیدها» را بزنید.` : '⚠️ کلیدی استخراج نشد.');
+      } catch (err) {
+        if (typeof toast === 'function') toast(`⚠️ خطا در تشخیص هوشمند کلید: ${err?.message || 'اتصال ناموفق'}`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🤖 تشخیص خودکار کلید همه سؤالات با هوش مصنوعی'; }
+      }
+    },
+
+    async saveBulkAnswerKeys() {
+      const { s, c } = this.getContext();
+      if (!s || !c) return;
+      const va = ensureClassVirtualAtt(c);
+      const qs = va.onlineExam.questions || [];
+      const draft = this._bulkDraftKeys || {};
+      let updated = 0;
+      qs.forEach((q, idx) => {
+        if (draft[idx] !== undefined) {
+          q.answer = String(draft[idx] || '').trim();
+          updated++;
+        }
+      });
+      persistPhoneSafe();
+      if (typeof toast === 'function') toast(`✅ کلید ${toFa(updated)} سؤال ذخیره شد! در حال انتشار روی سرور...`);
+      await this.publishOnlineExamToSupabase(s, c, true);
+      this.renderModal(false);
+    },
+
     async toggleOnlineExamOpen() {
       const { s, c } = this.getContext();
       if (!s || !c) return;
@@ -2862,6 +3081,14 @@
       if (!va.onlineExam.isOpen && !(va.onlineExam.questions || []).length) {
         if (typeof toast === 'function') toast('⚠️ ابتدا حداقل یک سؤال اضافه یا از آزمون‌ساز ایمپورت کنید.');
         return;
+      }
+      if (!va.onlineExam.isOpen && va.onlineExam.gradingMode !== 'manual') {
+        const missingKeys = (va.onlineExam.questions || []).filter(q => ['mcq', 'multi', 'tf', 'dropdown'].includes(q.type) && !String(q.answer || '').trim() && !(Array.isArray(q.answers) && q.answers.length));
+        if (missingKeys.length > 0) {
+          if (typeof toast === 'function') toast(`⚠️ ${toFa(missingKeys.length)} سؤال تستی بدون کلید است؛ ابتدا کلید سؤالات را مشخص کنید.`);
+          this.openBulkAnswerKeyModal();
+          return;
+        }
       }
       va.onlineExam.isOpen = !va.onlineExam.isOpen;
       persistPhoneSafe();
@@ -2876,6 +3103,14 @@
       if (!s || !c) return false;
       const va = ensureClassVirtualAtt(c);
       const oe = va.onlineExam;
+      if (!silent && oe.gradingMode !== 'manual') {
+        const missingKeys = (oe.questions || []).filter(q => ['mcq', 'multi', 'tf', 'dropdown'].includes(q.type) && !String(q.answer || '').trim() && !(Array.isArray(q.answers) && q.answers.length));
+        if (missingKeys.length > 0) {
+          if (typeof toast === 'function') toast(`⚠️ ${toFa(missingKeys.length)} سؤال تستی بدون کلید است؛ ابتدا در پنجره کلید سریع، کلیدها را ثبت کنید.`);
+          this.openBulkAnswerKeyModal();
+          return false;
+        }
+      }
       const studentsArr = sortStudentsFaLastFirst(c.students || []).map(st => ({
         id: String(st.id),
         name: formatLastFirstNameV1090(st),
@@ -3059,8 +3294,8 @@
               <span class="chip">${toFa(q.score)} نمره</span>
             </div>
             <div style="font-size:12px;margin-bottom:4px">${ansHtml}</div>
-            ${q.answer ? `<div style="font-size:10.5px;color:#15803D">کلید: ${esc(q.answer)}</div>` : ''}
-            ${isManual ? `<div style="display:flex;align-items:center;gap:6px;margin-top:6px"><label style="font-size:11px;font-weight:800">نمره دستی (از ${toFa(q.score)}):</label><input type="number" class="oeManualInp" data-qid="${esc(q.id)}" step="0.25" min="0" max="${esc(q.score)}" value="${esc(curManual)}" style="width:90px"></div>` : ''}
+            ${q.answer ? `<div style="font-size:11px;color:#15803D;background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:4px 8px;margin-top:4px">🔑 <b>کلید رسمی:</b> ${esc(q.answer)}</div>` : ''}
+            ${isManual ? `<div style="display:flex;align-items:center;gap:6px;margin-top:6px"><label style="font-size:11px;font-weight:800">نمره (قابل ویرایش از ${toFa(q.score)}):</label><input type="number" class="oeManualInp" data-qid="${esc(q.id)}" step="0.25" min="0" max="${esc(q.score)}" value="${esc(curManual)}" style="width:90px"></div>` : ''}
           </div>
         `;
       }).join('');
@@ -3121,10 +3356,12 @@
       if (btn) { btn.disabled = true; btn.textContent = '⏳ در حال بررسی پاسخ‌های تشریحی با هوش مصنوعی...'; }
       try {
         const proxyBase = (window.AI_PROXY_URL || 'https://danesh-ai-proxy.rezashahabi19-4f6.workers.dev').replace(/\/+$/, '');
-        const prompt = `تو یک معلم دقیق و منصف هستی. پاسخ‌های تشریحی دانش‌آموز زیر را بر اساس صورت سؤال، کلید معلم (در صورت وجود) و بارم هر سؤال ارزیابی کن.
+        const prompt = `تو یک مصحح دقیق و منصف هستی. پاسخ‌های تشریحی دانش‌آموز را **دقیقاً بر اساس کلید رسمی معلم (فیلد key)** و بارم هر سؤال نمره‌دهی کن.
 فقط و فقط یک JSON معتبر با ساختار زیر برگردان (بدون هیچ متن اضافه یا markdown):
-{"grades":[{"id":"...","score":1.5,"reason":"توضیح کوتاه فارسی حداکثر ۱۵ کلمه"}]}
-قوانین: نمره هر سؤال باید بین 0 تا maxScore و مضرب 0.25 باشد.
+{"grades":[{"id":"...","score":1.5,"reason":"توضیح کوتاه فارسی حداکثر ۱۵ کلمه که بگوید کدام نکته کلید درست یا ناقص بود"}]}
+قوانین اکید:
+- اگر کلید رسمی (key) وجود دارد، معیار اصلی فقط تطابق معنایی پاسخ دانش‌آموز با همان کلید رسمی است (نه سلیقه شخصی).
+- نمره هر سؤال باید بین 0 تا maxScore و مضرب 0.25 باشد.
 سؤالات و پاسخ‌ها:
 ${JSON.stringify(items)}`;
         const res = await fetch(`${proxyBase}/ai`, {
@@ -3161,6 +3398,89 @@ ${JSON.stringify(items)}`;
         if (typeof toast === 'function') toast(`⚠️ خطا در تصحیح هوشمند: ${err?.message || 'اتصال ناموفق'}`);
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = '🤖 پیشنهاد نمره سؤالات تشریحی با هوش مصنوعی'; }
+      }
+    },
+
+    async aiGradeAllPendingSubmissions() {
+      const { c } = this.getContext();
+      if (!c) return;
+      const va = ensureClassVirtualAtt(c);
+      const oe = va.onlineExam;
+      const qs = oe.questions || [];
+      const subs = oe.submissions || [];
+      const manualQs = qs.filter(q => !['mcq', 'multi', 'tf', 'dropdown'].includes(q.type) || oe.gradingMode === 'manual');
+      if (!manualQs.length) {
+        if (typeof toast === 'function') toast('ℹ️ این آزمون فقط سؤال تستی دارد و به‌صورت خودکار تصحیح شده است.');
+        return;
+      }
+      const targets = subs.filter(sub => sub.status !== 'graded');
+      if (!targets.length) {
+        if (typeof toast === 'function') toast('✅ همه پاسخنامه‌ها قبلاً تصحیح و نهایی شده‌اند.');
+        return;
+      }
+      const btn = document.getElementById('oeBatchAiGradeBtn');
+      if (btn) { btn.disabled = true; btn.textContent = `⏳ در حال تصحیح هوشمند ${toFa(targets.length)} برگه...`; }
+      const proxyBase = (window.AI_PROXY_URL || 'https://danesh-ai-proxy.rezashahabi19-4f6.workers.dev').replace(/\/+$/, '');
+      let gradedCount = 0;
+      try {
+        for (const sub of targets) {
+          const ans = sub.answers || {};
+          const items = [];
+          manualQs.forEach(q => {
+            const given = ans[q.id];
+            if (typeof given === 'string' && given.trim() && !given.startsWith('data:')) {
+              items.push({ id: q.id, question: q.text, maxScore: Number(q.score) || 1, key: q.answer || '', studentAnswer: given.trim() });
+            }
+          });
+          if (!items.length) continue;
+          const prompt = `تو یک مصحح دقیق هستی. پاسخ‌های تشریحی زیر را دقیقاً بر اساس کلید رسمی (key) و بارم (maxScore) نمره‌دهی کن.
+فقط JSON معتبر برگردان: {"grades":[{"id":"...","score":1.5}]}
+نمره بین 0 تا maxScore و مضرب 0.25 باشد.
+${JSON.stringify(items)}`;
+          const res = await fetch(`${proxyBase}/ai`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt, temperature: 0.15 })
+          });
+          const raw = await res.json().catch(() => ({}));
+          const txt = String(raw.text || raw.result || raw.content || '').trim();
+          const m = txt.match(/\{[\s\S]*\}/);
+          if (!res.ok || !m) continue;
+          const parsed = JSON.parse(m[0]);
+          const grades = Array.isArray(parsed.grades) ? parsed.grades : [];
+          const manualScores = { ...(sub.manual_scores || {}) };
+          let manualSum = 0;
+          grades.forEach(g => {
+            const qObj = items.find(x => String(x.id) === String(g.id));
+            if (qObj) {
+              const sc = Math.max(0, Math.min(qObj.maxScore, Math.round((Number(g.score) || 0) * 4) / 4));
+              manualScores[qObj.id] = sc;
+              manualSum += sc;
+            }
+          });
+          const autoBase = Number(sub.auto_score || 0);
+          const maxSc = Number(sub.max_score || 20);
+          const finalSc = Math.min(maxSc, Math.round((autoBase + manualSum) * 100) / 100);
+          sub.manual_scores = manualScores;
+          sub.manual_score = Math.round(manualSum * 100) / 100;
+          sub.final_score = finalSc;
+          sub.status = 'graded';
+          if (sub.id) {
+            await fetch(`${SB_URL}/rest/v1/virtual_exam_submissions?id=eq.${encodeURIComponent(sub.id)}`, {
+              method: 'PATCH',
+              headers: getTeacherSbHeaders(true),
+              body: JSON.stringify({ manual_scores: manualScores, manual_score: sub.manual_score, final_score: finalSc, status: 'graded' })
+            }).catch(() => {});
+          }
+          gradedCount++;
+        }
+        persistPhoneSafe();
+        if (typeof toast === 'function') toast(gradedCount ? `🤖 ${toFa(gradedCount)} برگه با هوش مصنوعی تصحیح شد — برای ویرایش آنلاین هر نمره، «بررسی» را بزنید.` : '⚠️ برگه‌ای برای تصحیح هوشمند یافت نشد.');
+        this.renderModal(true);
+      } catch (err) {
+        if (typeof toast === 'function') toast(`⚠️ خطا در تصحیح گروهی: ${err?.message || 'اتصال ناموفق'}`);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '🤖 تصحیح هوشمند همه برگه‌های در انتظار'; }
       }
     },
 
@@ -3343,8 +3663,9 @@ ${JSON.stringify(items)}`;
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
             <b style="font-size:12px;color:var(--primary)">📚 سؤالات آزمون (${toFa(qs.length)} سؤال · جمع بارم: ${toFa(totalBarom)})</b>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:8px">
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px">
             <button type="button" class="btn primary btn-sm" onclick="V1050VirtualAttendance.importQuestionsFromStudioToCurrentClass()">📥 از آزمون‌ساز</button>
+            <button type="button" class="btn green btn-sm" onclick="V1050VirtualAttendance.openBulkAnswerKeyModal()">🔑 کلید سریع همه سؤالات</button>
             <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.openOnlineExamQuestionEditor(-1)">➕ سؤال دستی</button>
             <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.copyOnlineExamFromOtherClass()">📋 از کلاس دیگر</button>
           </div>
@@ -3417,9 +3738,10 @@ ${JSON.stringify(items)}`;
           <div class="dam-oe-field">
             <label>روش تصحیح سؤالات</label>
             <select onchange="V1050VirtualAttendance.updateOnlineExamField('gradingMode', this.value)">
-              <option value="auto" ${oe.gradingMode==='auto'?'selected':''}>تصحیح اتوماتیک سؤالات تستی و صحیح/غلط</option>
-              <option value="manual" ${oe.gradingMode==='manual'?'selected':''}>تصحیح کامل توسط معلم</option>
-            </select>
+                <option value="auto" ${oe.gradingMode==='auto'?'selected':''}>⚡ تصحیح کاملاً خودکار (بر اساس کلید رسمی)</option>
+                <option value="ai_assisted" ${oe.gradingMode==='ai_assisted'?'selected':''}>🤖 تصحیح هوشمند AI + ویرایش آنلاین معلم</option>
+                <option value="manual" ${oe.gradingMode==='manual'?'selected':''}>✍️ تصحیح کاملاً دستی توسط معلم</option>
+              </select>
           </div>
           <div class="dam-oe-grid-2">
             <div class="dam-oe-field">
@@ -3589,7 +3911,10 @@ ${JSON.stringify(items)}`;
         <div class="v1050-box">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
             <b style="font-size:12px;color:var(--primary)">📊 پاسخنامه‌های دریافتی (${toFa(subs.length)} نفر)</b>
-            <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.fetchOnlineExamSubmissionsFromSupabase(V1050VirtualAttendance.getContext().c, false).then(()=>V1050VirtualAttendance.renderModal(true))">🔄 بروزرسانی</button>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              ${subs.some(x => x.status !== 'graded') && qs.some(q => !['mcq', 'multi', 'tf', 'dropdown'].includes(q.type)) ? `<button type="button" id="oeBatchAiGradeBtn" class="btn green btn-sm" onclick="V1050VirtualAttendance.aiGradeAllPendingSubmissions()">🤖 تصحیح هوشمند همه برگه‌های در انتظار</button>` : ''}
+              <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.fetchOnlineExamSubmissionsFromSupabase(V1050VirtualAttendance.getContext().c, false).then(()=>V1050VirtualAttendance.renderModal(true))">🔄 بروزرسانی</button>
+            </div>
           </div>
           <div style="max-height:220px;overflow-y:auto">
             <table class="v1050-tbl">
@@ -4030,7 +4355,7 @@ ${JSON.stringify(items)}`;
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v13.0.22: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v13.0.24: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -4089,7 +4414,7 @@ ${JSON.stringify(items)}`;
 
 
 /* === Module: v1100FrozenTermsEngine === */
-/* ==================== v13.0.22: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v13.0.24: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -4438,7 +4763,7 @@ ${JSON.stringify(items)}`;
   window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
   window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
 
-  // v13.0.22: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
+  // v13.0.24: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
   if (typeof window.savePersistent === 'function' && !window.__v1230AutoReportSyncHooked) {
     window.__v1230AutoReportSyncHooked = true;
     const _origSavePersV1230 = window.savePersistent;
@@ -4455,7 +4780,7 @@ ${JSON.stringify(items)}`;
   }
 
 
-  // ==================== v13.0.22: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  // ==================== v13.0.24: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
   window.buildRealClassGradingGuideV1150 = function(cls) {
     const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)
@@ -4610,7 +4935,7 @@ ${JSON.stringify(items)}`;
 })();
 
 
-/* v13.0.22 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
+/* v13.0.24 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
 window.DamClassPicker = (function () {
   const RECENT_KEY = 'dam_recent_classes_v1312';
   let _state = null;
