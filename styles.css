@@ -11965,7 +11965,7 @@ body.theme-copper-chronograph .sheethead .close {
   content-visibility: auto;
 }
 
-/* ==================== Phase 1 (v13.0.2): Safe Mobile Smooth UX & Stable Wheel ==================== */
+/* ==================== Phase 1 (v13.0.3): Safe Mobile Smooth UX & Stable Wheel ==================== */
 button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -12018,14 +12018,15 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   }
 }
 
-
-/* ==================== Phase 3 (v13.0.2): Sleek Percentage Progress Overlay ==================== */
+/* ==================== v13.0.3: Sleek Accurate Percentage Progress Overlay ==================== */
 #damProgOverlay {
   display: none;
   position: fixed;
   inset: 0;
   z-index: 99995;
-  background: rgba(15, 23, 42, 0.48);
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   align-items: center;
   justify-content: center;
   padding: 18px;
@@ -12035,13 +12036,13 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
 }
 .dam-prog-card {
   width: 100%;
-  max-width: 340px;
-  background: linear-gradient(145deg, #0F172A 0%, #1E293B 100%);
+  max-width: 350px;
+  background: linear-gradient(155deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.96) 100%);
   color: #F8FAFC;
-  border: 1px solid rgba(251, 146, 60, 0.35);
-  border-radius: 20px;
-  padding: 16px 18px;
-  box-shadow: 0 18px 42px rgba(2, 6, 23, 0.45);
+  border: 1px solid rgba(251, 146, 60, 0.42);
+  border-radius: 22px;
+  padding: 18px 18px 14px;
+  box-shadow: 0 22px 48px rgba(2, 6, 23, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
 }
 .dam-prog-top {
   display: flex;
@@ -12050,12 +12051,13 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
 }
 .dam-prog-ring {
   position: relative;
-  width: 60px;
-  height: 60px;
+  width: 68px;
+  height: 68px;
   flex-shrink: 0;
 }
 .dam-prog-ring svg {
   transform: rotate(-90deg);
+  filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.35));
 }
 .dam-prog-track {
   fill: none;
@@ -12064,10 +12066,10 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
 }
 .dam-prog-arc {
   fill: none;
-  stroke: #F97316;
+  stroke: url(#damProgGrad);
   stroke-width: 5.5;
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.28s ease;
+  transition: stroke-dashoffset 0.25s ease;
 }
 .dam-prog-pct {
   position: absolute;
@@ -12075,41 +12077,81 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 900;
-  color: #FDBA74;
+  color: #FDE68A;
 }
 .dam-prog-info {
   flex: 1;
   min-width: 0;
 }
 .dam-prog-title {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 900;
   color: #FFFFFF;
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 .dam-prog-stage {
   font-size: 11.5px;
   color: #CBD5E1;
-  line-height: 1.45;
+  line-height: 1.5;
+}
+.dam-prog-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
 }
 .dam-prog-elapsed {
   font-size: 10.5px;
   color: #94A3B8;
-  margin-top: 3px;
-  font-weight: 700;
+  font-weight: 800;
+}
+.dam-prog-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(249, 115, 22, 0.18);
+  color: #FDBA74;
+  border: 1px solid rgba(251, 146, 60, 0.3);
 }
 .dam-prog-bar-wrap {
-  height: 6px;
+  height: 7px;
   border-radius: 999px;
-  background: rgba(148, 163, 184, 0.2);
+  background: rgba(148, 163, 184, 0.18);
   overflow: hidden;
-  margin-top: 12px;
+  margin-top: 14px;
 }
 .dam-prog-bar {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #EA580C 0%, #F59E0B 100%);
-  transition: width 0.28s ease;
+  background: linear-gradient(90deg, #EA580C 0%, #F59E0B 60%, #FDE047 100%);
+  box-shadow: 0 0 12px rgba(249, 115, 22, 0.45);
+  transition: width 0.25s ease;
+}
+.dam-prog-actions {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+.dam-prog-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  background: rgba(239, 68, 68, 0.16);
+  color: #FCA5A5;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s ease, background-color 0.15s ease;
+}
+.dam-prog-cancel:active {
+  transform: scale(0.96);
+  background: rgba(239, 68, 68, 0.28);
 }

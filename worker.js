@@ -17,7 +17,7 @@ let cfVisionAgreed = false;
 let groqRegionBlockedUntil = 0;
 const keyCooldowns = {};
 const ipRateBuckets = new Map();
-const MAX_REQ_PER_MIN = 30;
+const MAX_REQ_PER_MIN = 60;
 const MAX_PROMPT_CHARS = 60000;
 const MAX_IMAGE_B64_CHARS = 6 * 1024 * 1024;
 const ALLOWED_ORIGINS = new Set([
@@ -236,7 +236,7 @@ export default {
       return jsonResp({
         ok: true,
         service: 'danesh-ai-proxy',
-        version: '13.0.2',
+        version: '13.0.3',
         status: (gKeys.length || qKeys.length || oKeys.length || hasCfAi) ? 'ready' : 'unconfigured'
       }, 200);
     }
@@ -353,7 +353,7 @@ export default {
             }
           }
 
-          if (r.status === 429) keyCooldowns[item.name] = Date.now() + 600000;
+          if (r.status === 429) keyCooldowns[item.name] = Date.now() + 60000;
           else if (r.status === 503) keyCooldowns[item.name] = Date.now() + 45000;
           else if (r.status === 401) keyCooldowns[item.name] = Date.now() + 1800000;
 
@@ -398,7 +398,7 @@ export default {
                 headers: {
                   'Content-Type': 'application/json',
                   'Authorization': `Bearer ${item.key}`,
-                  'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.2'
+                  'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.3'
                 },
                 body: JSON.stringify({ model: m, messages: [{ role: 'user', content: solverPrompt }], temperature: temp })
               },
@@ -410,7 +410,7 @@ export default {
 
             if ((r.status === 404 || r.status === 400) && timeLeft() > 6000) {
               const lr = await fetchWithTimeout('https://api.groq.com/openai/v1/models', {
-                headers: { 'Authorization': `Bearer ${item.key}`, 'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.2' }
+                headers: { 'Authorization': `Bearer ${item.key}`, 'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.3' }
               }, 4000);
               const ld = await lr.json().catch(() => ({}));
               const ids = (ld?.data || []).map(x => x.id).filter(id => id && !/whisper|tts|guard|embed/i.test(id));

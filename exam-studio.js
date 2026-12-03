@@ -1,4 +1,4 @@
-/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.2 - فاز ج) */
+/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.3 - فاز ج) */
 
 
 /* --- Block #37 (id="v1034ExamMakerMasterFix") --- */
@@ -678,7 +678,8 @@
 
         const prompt = this.buildExamPrompt(this.currentBranch, spreadNote);
         if (window.DamProgress) window.DamProgress.update(34, 'ارسال به سرور هوش مصنوعی و طراحی سؤالات (تا ۹۰ ثانیه)...');
-        const raw = await this.callArgonAI(prompt, this.tempAiImages || []);
+        if (userCancelled) throw new Error('USER_CANCELLED');
+        const raw = await this.callArgonAI(prompt, this.tempAiImages || [], aiCancelCtrl ? { signal: aiCancelCtrl.signal } : {});
         if (window.DamProgress) window.DamProgress.update(82, 'پارس و تراز کردن سؤالات و بارم‌بندی...');
         if (this.parseAndAddQuestions(raw, this.currentBranch, this.state.switches.clearBeforeAi)) {
           this.balanceScoresTo();
@@ -694,7 +695,10 @@
         }
       } catch (e) {
         if (window.DamProgress) window.DamProgress.fail();
-        if (typeof toast === 'function') toast('⚠️ ' + (e?.message || e));
+        const em = String(e?.message || e || '');
+        if (!userCancelled && em !== 'USER_CANCELLED' && e?.name !== 'AbortError') {
+          if (typeof toast === 'function') toast('⚠️ ' + em);
+        }
       } finally {
         if (window.DamProgress) setTimeout(() => window.DamProgress.hide(), 450);
         if (btn) {
@@ -1916,8 +1920,17 @@ ${sourceBlock}
         btn.innerHTML = '⏳ در حال تصویربرداری دقیق از صفحات درس و طراحی آزمون...';
       }
 
+      const aiCancelCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      let userCancelled = false;
       if (window.DamProgress) {
-        window.DamProgress.start({ title: '✨ طراحی هوشمند آزمون', stage: 'آماده‌سازی و خوانش صفحات انتخاب‌شده درس...', estimatedSec: 38, initialPct: 12 });
+        window.DamProgress.start({
+          title: '✨ طراحی هوشمند آزمون',
+          stage: 'شروع خوانش صفحات انتخاب‌شده درس...',
+          estimatedSec: 40,
+          initialPct: 6,
+          onCancel: () => { userCancelled = true; try { aiCancelCtrl?.abort(); } catch (_) {} }
+        });
+        if (aiCancelCtrl) window.DamProgress.bindAbort(aiCancelCtrl);
       }
       try {
         // همیشه منبع قبلی را پاک کن تا هیچ متن کهنه‌ای از کتاب/صفحه دیگر وارد نشود
@@ -1981,7 +1994,14 @@ ${sourceBlock}
 
           const freshImgs = [];
           const pageChunks = [];
+          let _pgDone = 0;
           for (const item of finalPages) {
+            if (userCancelled) throw new Error('USER_CANCELLED');
+            _pgDone++;
+            if (window.DamProgress) {
+              const pgPct = 8 + Math.round((_pgDone / Math.max(1, finalPages.length)) * 24);
+              window.DamProgress.update(pgPct, `خواندن و تصویربرداری صفحه ${toFa(_pgDone)} از ${toFa(finalPages.length)} (ص ${toFa(item.page)})...`);
+            }
             try {
               const page = await this.pdfDoc.getPage(item.page);
               const vp = page.getViewport({ scale: 1.25 });
