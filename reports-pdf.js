@@ -9389,7 +9389,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
       const rawNormImages = this.normalizeImagesForProxy(imagesArray).slice(0, maxImgs);
       const normImages = [];
       for (const im of rawNormImages) {
-        if (im.base64 && im.base64.length > 320000 && typeof Image !== 'undefined' && typeof document !== 'undefined') {
+        if (im.base64 && im.base64.length > 280000 && typeof Image !== 'undefined' && typeof document !== 'undefined') {
           try {
             const shrunk = await new Promise((resolve) => {
               const imgEl = new Image();
@@ -9423,7 +9423,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
         ? String(opts.model).trim()
         : '';
       const temperature = typeof opts.temperature === 'number' ? opts.temperature : 0.2;
-      const timeoutMs = Math.max(30000, Math.min(95000, Number(opts.timeoutMs) || 90000));
+      const timeoutMs = Math.max(15000, Math.min(95000, Number(opts.timeoutMs) || 90000));
 
       let resp = null;
       const reqBody = {
@@ -9531,6 +9531,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
       this.proxyState = {
         status: 'online',
         model: usedModel,
+        provider: String(data?.provider || 'gemini'),
         latencyMs,
         message: 'متصل به سرور واسط پیش‌فرض',
         checkedAt: Date.now()

@@ -182,23 +182,21 @@ async function extractPageTextViaCfVision(env, imgObj, purpose = 'questions') {
   }
 }
 
-async function runCfTextSolver(env, promptText) {
+async function runCfTextSolver(env, promptText, maxTok = 6144) {
   if (!env?.AI || typeof env.AI.run !== 'function') return { text: '', model: '' };
   const messages = [
     {
       role: 'system',
-      content: 'تو دبیر رسمی و متخصص کتاب‌های درسی آموزش و پرورش ایران هستی. اگر «متن کامل همین درس» در پیام کاربر آمده است، پاسخ هر پرسش را منحصراً و دقیقاً از عبارات، تیترها، شمارش‌ها و کلیدواژه‌های همان متن درس استخراج کن و هرگز مفاهیم پایه‌های دیگر یا دانش عمومی غیرمرتبط را جایگزین متن کتاب نکن. هرگز متن یک کادر دیگر صفحه (مثل کادر «پیشنهاد») را به اشتباه به‌عنوان جواب سؤال قبلی کپی نکن! اگر قالب JSON خواسته شده، فقط JSON معتبر بدون علامت‌های ستاره (**) برگردان.'
+      content: 'تو دبیر رسمی و متخصص کتاب‌های درسی آموزش و پرورش ایران هستی. قوانین قطعی: (۱) فقط و فقط به زبان فارسی معیار و روان بنویس و هرگز حتی یک کاراکتر چینی، انگلیسی غیرضروری یا غلط نگارشی تولید نکن. (۲) تمام سؤالات باید از نظر موضوع کاملاً غیرتکراری باشند و گزینه‌های انحرافی باید منطقی، هم‌جنس و علمی باشند. (۳) پاسخ هر پرسش را منحصراً از متن کتاب درسی استخراج کن. (۴) اگر قالب JSON خواسته شده، فقط JSON معتبر بدون علامت‌های ستاره (**) برگردان.'
     },
     { role: 'user', content: promptText }
   ];
-  for (const mdl of [CF_TEXT_MODEL, CF_TEXT_LITE]) {
-    try {
-      const out = await env.AI.run(mdl, { messages, max_tokens: 4096 });
-      const txt = extractCfAiText(out);
-      if (txt) return { text: txt, model: `cf/${mdl.split('/').pop()}` };
-    } catch (err) {
-      console.warn('[Worker] CF text model failed:', mdl, err?.message || err);
-    }
+  try {
+    const out = await env.AI.run(CF_TEXT_MODEL, { messages, max_tokens: Math.min(6144, Math.max(1024, maxTok)) });
+    const txt = extractCfAiText(out);
+    if (txt) return { text: txt, model: `cf/${CF_TEXT_MODEL.split('/').pop()}` };
+  } catch (err) {
+    console.warn('[Worker] CF 70B text model failed:', err?.message || err);
   }
   return { text: '', model: '' };
 }
@@ -335,7 +333,7 @@ export default {
             parts.push({ inlineData: { mimeType: imgObj.mimeType || 'image/jpeg', data: imgObj.base64 } });
           }
           const wantJson = Boolean(b.isJson);
-          const reqMaxTokens = Math.min(16384, Math.max(4096, Number(b.maxOutputTokens) || 16384));
+          const reqMaxTokens = Math.min(16384, Math.max(1024, Number(b.maxOutputTokens) || 16384));
           const callG = (m, tMs, forceJson = wantJson, disableThinking = true) => {
             const gCfg = { temperature: temp, maxOutputTokens: reqMaxTokens };
             if (forceJson) gCfg.responseMimeType = 'application/json';
@@ -357,7 +355,8 @@ export default {
             );
           };
 
-          let r = await callG(cachedG, 55000);
+          const perKeyTimeoutMs = (!imgs.length && reqMaxTokens <= 3000) ? 16000 : 28000;
+          let r = await callG(cachedG, perKeyTimeoutMs);
           let d = await r.json().catch(() => ({}));
 
           if ((r.status === 404 || r.status === 400) && timeLeft() > 9000) {
@@ -404,7 +403,14 @@ export default {
       let ocrExtracted = '';
       if (imgs.length && hasCfAi && timeLeft() > 10000) {
         try {
-          ocrExtracted = await extractPageTextViaCfVision(env, imgs[0], 'questions');
+          const ocrTargets = imgs.slice(0, 3);
+          const ocrChunks = await Promise.all(ocrTargets.map(async (im, idx) => {
+            try {
+              const t = await extractPageTextViaCfVision(env, im, 'lesson_text');
+              return t ? `--- صفحه ${idx + 1} ---\n${t}` : '';
+            } catch (_) { return ''; }
+          }));
+          ocrExtracted = ocrChunks.filter(Boolean).join('\n\n');
         } catch (cfErr) {
           errs.push(`CF_OCR:${String(cfErr?.message || 'err').slice(0, 40)}`);
         }
