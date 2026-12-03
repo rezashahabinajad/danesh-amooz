@@ -205,7 +205,7 @@
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   
-    /* v13.0.5: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
+    /* v13.0.6: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
     :root, body.theme-classic-orange, body.theme-cyber-orange {
       --t-bg: #FFF7ED;
       --t-card: #FFFFFF;
@@ -382,7 +382,7 @@
     .cd-num { display: block; font-size: 20px; font-weight: 900; color: var(--t-accent); line-height: 1.2; font-variant-numeric: tabular-nums; }
     .cd-lbl { display: block; font-size: 10px; font-weight: 800; color: var(--t-muted); margin-top: 2px; }
   
-    /* v13.0.5: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
+    /* v13.0.6: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
     .hero.rep-mode { background: linear-gradient(135deg, var(--t-primary), var(--t-primary2)); }
     .rep-card { background: var(--t-card); border: 1.5px solid var(--t-border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
     .rep-note-banner { background: var(--t-soft); border: 1.5px dashed var(--t-primary); border-radius: 14px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--t-text); margin-bottom: 12px; line-height: 1.8; }
@@ -406,7 +406,7 @@
       body { background: #fff !important; color: #111 !important; }
     }
   
-    /* v13.0.5: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
+    /* v13.0.6: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
     .rep-sec-title { font-size: 13px; font-weight: 900; color: var(--t-primary); display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
     .rep-att-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 8px; }
     .rep-att-pill { border-radius: 12px; padding: 8px 6px; text-align: center; border: 1px solid var(--t-border); background: var(--t-soft); }
@@ -591,7 +591,7 @@
 
       <!-- رسید موفقیت -->
       
-      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v13.0.5) -->
+      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v13.0.6) -->
       <div id="repSection" class="hidden">
         <div id="repPickerBox">
           <div id="repLockPill" class="rep-lock-pill">🔒 <b>قفل اختصاصی گوشی فعال است:</b> پس از انتخاب نام خود، این گوشی به پرونده شما متصل می‌شود و دیگران با گوشی دیگر نمی‌توانند گزارش شما را ببینند.</div>
@@ -955,7 +955,7 @@
             roster: Array.isArray(r.roster) ? r.roster : []
           };
           onlineMode = true;
-          // v13.0.5: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
+          // v13.0.6: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
@@ -1595,7 +1595,7 @@
   };
 
 
-// ==================== v13.0.5: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
+// ==================== v13.0.6: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
   let repSelectedStudent = null;
 
   function isRepDeviceLockEnabled() {

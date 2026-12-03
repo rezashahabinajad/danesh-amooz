@@ -1,11 +1,11 @@
-/* دانش‌آموز من — موتور گزارش‌های PDF، آموزش، هوش مصنوعی و همگام‌سازی ابری (v13.0.5 - فاز ج) */
+/* دانش‌آموز من — موتور گزارش‌های PDF، آموزش، هوش مصنوعی و همگام‌سازی ابری (v13.0.6 - فاز ج) */
 
 
 /* --- Block #23 (id="v950MasterUpgradeSuite") --- */
 (function() {
   'use strict';
 
-  const V950_VER = '13.0.5';
+  const V950_VER = '13.0.6';
   window.DANESH_APP_VERSION = V950_VER;
   window.DAM_AUDIT_VERSION = V950_VER;
 
@@ -1514,7 +1514,7 @@
 (function() {
   'use strict';
 
-  const V960_VERSION = '13.0.5';
+  const V960_VERSION = '13.0.6';
   const V960_VERSION_FA = '۱۳.۰.۵';
   window.DANESH_APP_VERSION = V960_VERSION;
   window.DAM_AUDIT_VERSION = V960_VERSION;
@@ -3579,7 +3579,7 @@
 (function() {
   'use strict';
 
-  const V970_VERSION = '13.0.5';
+  const V970_VERSION = '13.0.6';
   const V970_VERSION_FA = '۱۳.۰.۵';
   window.DANESH_APP_VERSION = V970_VERSION;
   window.DAM_AUDIT_VERSION = V970_VERSION;
@@ -5554,7 +5554,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
 (function() {
   'use strict';
 
-  const V971_VERSION = '13.0.5';
+  const V971_VERSION = '13.0.6';
   const V971_VERSION_FA = '۱۳.۰.۵';
   window.DANESH_APP_VERSION = V971_VERSION;
 
@@ -5760,7 +5760,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
           pdfBtn.innerHTML = '📄 دانلود فایل PDF رسمی لیست کلاسی (A4)';
         }
 
-        // 5. v13.0.5: حذف کامل فیلتر وضعیت، فیلتر درس و جهت کاغذ (با حفظ مقادیر پیش‌فرض ایمن)
+        // 5. v13.0.6: حذف کامل فیلتر وضعیت، فیلتر درس و جهت کاغذ (با حفظ مقادیر پیش‌فرض ایمن)
         ['repModStatusFilterSel', 'repModSubjectFilterSel', 'repModSubjectSel', 'repModPageOrientSel'].forEach(selId => {
           const sel = document.getElementById(selId);
           if (sel) {
@@ -6657,7 +6657,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
           ctx.textAlign = 'left';
           ctx.fillStyle = '#9A3412';
           ctx.font = 'bold 7.5px Vazirmatn, Tahoma, sans-serif';
-          ctx.fillText(`نسخه ${safeFa(window.APP_VERSION || '13.0.5')} · صفحه ${safeFa(idx + 1)} از ${safeFa(totalPages)}`, marginX + 7, sigBarY + 12.0);
+          ctx.fillText(`نسخه ${safeFa(window.APP_VERSION || '13.0.6')} · صفحه ${safeFa(idx + 1)} از ${safeFa(totalPages)}`, marginX + 7, sigBarY + 12.0);
           ctx.fillStyle = '#64748B';
           ctx.font = '6.6px Vazirmatn, Tahoma, sans-serif';
           ctx.fillText(`${activeTerm} · ${todayFa}`, marginX + 7, sigBarY + 22.4);
@@ -7400,7 +7400,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V980_VERSION = '13.0.5';
+  const V980_VERSION = '13.0.6';
   const V980_VERSION_FA = '۱۳.۰.۵';
   const UNIFIED_SOLVE_BTN_LABEL = '✨ حل تمرین‌ها و فعالیت‌های این صفحه';
   const CACHE_MODEL_KEY_V980 = 'v980_cached_gemini_model';
@@ -8670,7 +8670,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V982_VERSION = '13.0.5';
+  const V982_VERSION = '13.0.6';
   const V982_VERSION_FA = '۱۳.۰.۵';
   const MULTI_KEY_STORAGE = 'dam_ai_multi_keys_v950';
   const MODEL_CACHE_STORAGE = 'v982_ai_model_cache_map';
@@ -9374,11 +9374,19 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     },
 
     async callDefaultProxy(promptText, imagesArray = [], opts = {}) {
-      // Do not pre-block on navigator.onLine (Android PWA/VPN frequently reports false while online)
+      // v13.0.6: unified 90s timeout, up to 6 compressed images, isJson passthrough, real AbortSignal cancel
+      const externalSignal = opts.signal || null;
+      if (externalSignal && externalSignal.aborted) {
+        const abortErr = new Error('عملیات توسط کاربر لغو شد.');
+        abortErr.name = 'AbortError';
+        abortErr.code = 'USER_ABORTED';
+        throw abortErr;
+      }
 
       const start = Date.now();
       const endpoint = this.getProxyEndpoint();
-      const rawNormImages = this.normalizeImagesForProxy(imagesArray).slice(0, 2);
+      const maxImgs = Math.max(1, Math.min(6, Number(opts.maxImages) || 6));
+      const rawNormImages = this.normalizeImagesForProxy(imagesArray).slice(0, maxImgs);
       const normImages = [];
       for (const im of rawNormImages) {
         if (im.base64 && im.base64.length > 320000 && typeof Image !== 'undefined' && typeof document !== 'undefined') {
@@ -9387,7 +9395,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
               const imgEl = new Image();
               imgEl.onload = () => {
                 try {
-                  const sc = Math.min(1, 1024 / Math.max(1, imgEl.width));
+                  const sc = Math.min(1, 960 / Math.max(1, imgEl.width));
                   const cv = document.createElement('canvas');
                   cv.width = Math.max(1, Math.round(imgEl.width * sc));
                   cv.height = Math.max(1, Math.round(imgEl.height * sc));
@@ -9395,8 +9403,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
                   c2.fillStyle = '#FFFFFF';
                   c2.fillRect(0, 0, cv.width, cv.height);
                   c2.drawImage(imgEl, 0, 0, cv.width, cv.height);
-                  let du = cv.toDataURL('image/jpeg', 0.70);
-                  if (du.length > 300000) du = cv.toDataURL('image/jpeg', 0.56);
+                  let du = cv.toDataURL('image/jpeg', 0.68);
+                  if (du.length > 260000) du = cv.toDataURL('image/jpeg', 0.56);
                   resolve({ mimeType: 'image/jpeg', base64: du.split(',')[1] });
                 } catch (_) { resolve(im); }
               };
@@ -9413,50 +9421,81 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
       const finalPrompt = sysP ? `${sysP}\n\n${String(promptText || '')}` : String(promptText || '');
       const model = (opts.model && String(opts.model).startsWith('gemini'))
         ? String(opts.model).trim()
-        : 'gemini-3.8-flash';
+        : '';
       const temperature = typeof opts.temperature === 'number' ? opts.temperature : 0.2;
+      const timeoutMs = Math.max(30000, Math.min(95000, Number(opts.timeoutMs) || 90000));
 
       let resp = null;
-      const payloadStr = JSON.stringify({
-        model,
+      const reqBody = {
         prompt: finalPrompt,
         images: normImages,
-        temperature
-      });
+        temperature,
+        isJson: Boolean(opts.isJson)
+      };
+      if (model) reqBody.model = model;
+      if (Number(opts.maxOutputTokens) > 0) reqBody.maxOutputTokens = Number(opts.maxOutputTokens);
+      const payloadStr = JSON.stringify(reqBody);
+
       let lastNetErr = null;
+      let userAborted = false;
       for (let attempt = 0; attempt < 2; attempt++) {
+        if (externalSignal && externalSignal.aborted) {
+          userAborted = true;
+          break;
+        }
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timer = ctrl ? setTimeout(() => ctrl.abort(), 55000) : null;
+        let timedOut = false;
+        const onExtAbort = () => {
+          userAborted = true;
+          try { if (ctrl) ctrl.abort(); } catch (_) {}
+        };
+        if (externalSignal && typeof externalSignal.addEventListener === 'function') {
+          externalSignal.addEventListener('abort', onExtAbort, { once: true });
+        }
+        const timer = ctrl ? setTimeout(() => { timedOut = true; ctrl.abort(); }, timeoutMs) : null;
         try {
           resp = await fetch(endpoint, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v13.0.5'
+              'X-Client-App': 'DaneshAmoozMan-v13.0.6'
             },
             body: payloadStr,
             signal: ctrl ? ctrl.signal : undefined
           });
-          if (timer) clearTimeout(timer);
           lastNetErr = null;
           break;
         } catch (netErr) {
-          if (timer) clearTimeout(timer);
           lastNetErr = netErr;
-          if (attempt === 0 && netErr?.name !== 'AbortError') {
+          if (userAborted || (externalSignal && externalSignal.aborted)) {
+            userAborted = true;
+            break;
+          }
+          if (attempt === 0 && !timedOut && netErr?.name !== 'AbortError') {
             await new Promise(r => setTimeout(r, 900));
             continue;
           }
           break;
+        } finally {
+          if (timer) clearTimeout(timer);
+          if (externalSignal && typeof externalSignal.removeEventListener === 'function') {
+            externalSignal.removeEventListener('abort', onExtAbort);
+          }
         }
+      }
+      if (userAborted) {
+        const abortErr = new Error('عملیات توسط کاربر لغو شد.');
+        abortErr.name = 'AbortError';
+        abortErr.code = 'USER_ABORTED';
+        throw abortErr;
       }
       if (!resp || lastNetErr) {
         const isTimeout = lastNetErr && lastNetErr.name === 'AbortError';
         const err = new Error(isTimeout
-          ? 'پاسخ‌دهی سرور هوش مصنوعی بیش از حد طول کشید؛ لطفاً یک بار دیگر تلاش کنید.'
+          ? 'پاسخ‌دهی سرور هوش مصنوعی بیش از ۹۰ ثانیه طول کشید؛ لطفاً دوباره تلاش کنید یا تعداد صفحات انتخابی را کمتر کنید.'
           : 'ارتباط موقتاً با سرور واسط قطع شد. لطفاً یک بار دیگر روی تلاش مجدد بزنید.');
         err.code = 'NETWORK_ERROR';
-        this.proxyState = { ...this.proxyState, status: 'error', message: isTimeout ? 'زمان انتظار به پایان رسید' : 'قطع لحظه‌ای شبکه موبایل', checkedAt: Date.now() };
+        this.proxyState = { ...this.proxyState, status: 'error', message: isTimeout ? 'زمان انتظار (۹۰ ثانیه) به پایان رسید' : 'قطع لحظه‌ای شبکه موبایل', checkedAt: Date.now() };
         this.saveProxyState();
         this.syncAllUiBadges();
         throw err;
@@ -9512,20 +9551,20 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     async ocrBookPages(pagesList = []) {
       const cleanPages = (Array.isArray(pagesList) ? pagesList : [])
         .filter(p => p && p.base64 && Number(p.pageNo) > 0)
-        .slice(0, 3)
+        .slice(0, 6)
         .map(p => ({ pageNo: Number(p.pageNo), mimeType: p.mimeType || 'image/jpeg', base64: p.base64 }));
       if (!cleanPages.length) return { ok: true, pages: {} };
       const endpoint = this.getProxyEndpoint();
       const bodyStr = JSON.stringify({ mode: 'ocr_pages', pages: cleanPages });
       for (let attempt = 0; attempt < 2; attempt++) {
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        const timer = ctrl ? setTimeout(() => ctrl.abort(), 32000) : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), 45000) : null;
         try {
           const r = await fetch(endpoint, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v13.0.5'
+              'X-Client-App': 'DaneshAmoozMan-v13.0.6'
             },
             body: bodyStr,
             signal: ctrl ? ctrl.signal : undefined
@@ -9683,7 +9722,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
         const qN = Number(d.groqKeys || 0);
         const oN = Number(d.openRouterKeys || 0);
         const cfOn = Boolean(d.workersAiBound);
-        const infoTxt = `✅ سرور واسط آنلاین (v${d.version || '13.0.5'}) · Gemini: ${safeFa(gN)} · Groq: ${safeFa(qN)}${cfOn ? ' · Workers AI دیداری: فعال ☁️' : ''}${oN ? ` · OpenRouter: ${safeFa(oN)}` : ''}`;
+        const infoTxt = `✅ سرور واسط آنلاین (v${d.version || '13.0.6'}) · Gemini: ${safeFa(gN)} · Groq: ${safeFa(qN)}${cfOn ? ' · Workers AI دیداری: فعال ☁️' : ''}${oN ? ` · OpenRouter: ${safeFa(oN)}` : ''}`;
         this.proxyState = {
           ...this.proxyState,
           status: (gN + qN + oN > 0 || cfOn) ? 'online' : 'error',
@@ -10403,7 +10442,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V987_VERSION = '13.0.5';
+  const V987_VERSION = '13.0.6';
   const V987_VERSION_FA = '۱۳.۰.۵';
   const SB_URL = 'https://wazycdrhwlnoylfmsenx.supabase.co';
   const SB_KEY = 'sb_publishable_SjneXL0bzHA-mXFfdQwklw_0x9fwo0N';
@@ -12027,8 +12066,66 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             }
           }
           const prevCachedBook = (typeof db !== 'undefined' && db && db.cachedBook) ? db.cachedBook : null;
+          const prevBookLibrary = (typeof db !== 'undefined' && db && Array.isArray(db.bookLibrary)) ? db.bookLibrary : [];
           const clean = typeof sanitizeDb === 'function' ? sanitizeDb(cloudDb) : cloudDb;
-          if (prevCachedBook && !clean.cachedBook) clean.cachedBook = prevCachedBook;
+
+          // v13.0.6: حفظ کامل فهرست کتاب‌ها و متن صفحات محلی هنگام همگام‌سازی ابری یا بروزرسانی
+          const hasRealBookData = (b) => Boolean(
+            b && typeof b === 'object' && (
+              (b.name && String(b.name).trim().length > 0) ||
+              (Number(b.pageCount) > 0) ||
+              (b.pages && typeof b.pages === 'object' && Object.keys(b.pages).length > 0)
+            )
+          );
+          const mergeBookRecords = (cloudB, localB) => {
+            if (!hasRealBookData(localB)) return cloudB;
+            if (!hasRealBookData(cloudB)) return { ...localB };
+            const mergedPages = { ...(localB.pages || {}), ...(cloudB.pages || {}) };
+            return {
+              ...localB,
+              ...cloudB,
+              pages: mergedPages,
+              pageCount: Math.max(Number(localB.pageCount) || 0, Number(cloudB.pageCount) || 0, Object.keys(mergedPages).length),
+              notes: { ...(localB.notes || {}), ...(cloudB.notes || {}) },
+              solvedActivities: { ...(localB.solvedActivities || {}), ...(cloudB.solvedActivities || {}) },
+              bookmarks: (Array.isArray(cloudB.bookmarks) && cloudB.bookmarks.length) ? cloudB.bookmarks : (Array.isArray(localB.bookmarks) ? localB.bookmarks : []),
+              extractedBank: (Array.isArray(cloudB.extractedBank) && cloudB.extractedBank.length) ? cloudB.extractedBank : (Array.isArray(localB.extractedBank) ? localB.extractedBank : [])
+            };
+          };
+
+          if (hasRealBookData(prevCachedBook)) {
+            if (!hasRealBookData(clean.cachedBook)) {
+              clean.cachedBook = { ...prevCachedBook };
+            } else if ((prevCachedBook.id && prevCachedBook.id === clean.cachedBook.id) || (prevCachedBook.name && prevCachedBook.name === clean.cachedBook.name)) {
+              clean.cachedBook = mergeBookRecords(clean.cachedBook, prevCachedBook);
+            }
+          }
+
+          if (prevBookLibrary.length > 0) {
+            const cloudLib = Array.isArray(clean.bookLibrary) ? clean.bookLibrary : [];
+            const mergedLib = [];
+            const seenKeys = new Set();
+            const bookKey = (b) => (b?.id && b.id !== 'default_book') ? ('id:' + b.id) : ('name:' + String(b?.name || '').trim());
+            for (const cb of cloudLib) {
+              if (!hasRealBookData(cb)) continue;
+              const k = bookKey(cb);
+              const localMatch = prevBookLibrary.find(lb => hasRealBookData(lb) && ((cb.id && lb.id === cb.id) || (cb.name && lb.name === cb.name)));
+              mergedLib.push(localMatch ? mergeBookRecords(cb, localMatch) : cb);
+              seenKeys.add(k);
+              if (cb.name) seenKeys.add('name:' + String(cb.name).trim());
+            }
+            for (const lb of prevBookLibrary) {
+              if (!hasRealBookData(lb)) continue;
+              const k = bookKey(lb);
+              const nk = lb.name ? ('name:' + String(lb.name).trim()) : '';
+              if (!seenKeys.has(k) && (!nk || !seenKeys.has(nk))) {
+                mergedLib.push({ ...lb });
+                seenKeys.add(k);
+                if (nk) seenKeys.add(nk);
+              }
+            }
+            clean.bookLibrary = mergedLib;
+          }
 
           for (const { student: st } of iterateAllStudents(clean)) {
             const localRec = existingPhotoById.get(st.id);
@@ -12051,6 +12148,9 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
         }
 
         if (typeof renderAll === 'function') renderAll();
+        if (window.TeachAssistant && typeof window.TeachAssistant.renderCachedBookUI === 'function') {
+          try { window.TeachAssistant.renderCachedBookUI(); } catch (_) {}
+        }
         return true;
       } finally {
         this._isRestoring = false;
@@ -12786,7 +12886,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           }
         });
         setTimeout(() => {
-          // v13.0.5: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
+          // v13.0.6: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
         }, 2500);
 
         if (!cbResult?.handled && this.isLoggedIn() && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
@@ -12901,7 +13001,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V10_VERSION = '13.0.5';
+  const V10_VERSION = '13.0.6';
   const V10_VERSION_FA = '۱۳.۰.۵';
   const TEACH_RETURN_KEY = 'dam_v10_teach_return_state';
   const TODAY_LAST_CLASS_KEY = 'dam_v10_today_last_class';
@@ -16384,7 +16484,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       const settingsBtn = document.getElementById('btnSettingsCheckUpdate');
       const localVer = (typeof APP_VERSION !== 'undefined' && APP_VERSION)
         ? String(APP_VERSION)
-        : (document.querySelector('meta[name="version"]')?.content || '13.0.5');
+        : (document.querySelector('meta[name="version"]')?.content || '13.0.6');
 
       if (btn) { btn.disabled = true; btn.textContent = '⏳ بررسی...'; }
       if (settingsBtn) { settingsBtn.disabled = true; settingsBtn.textContent = '⏳ در حال بررسی سرور...'; }
