@@ -11965,51 +11965,22 @@ body.theme-copper-chronograph .sheethead .close {
   content-visibility: auto;
 }
 
-
-/* ==================== Phase 1: Native Smooth Mobile UX & Stable Wheel ==================== */
-html {
-  scroll-behavior: smooth;
-  -webkit-tap-highlight-color: transparent;
-}
-body {
-  overscroll-behavior-y: none;
-  -webkit-font-smoothing: antialiased;
-}
-button, a, .btn, .card, .nav button, .chip, .v1110-wheel-item, select, input[type="checkbox"], input[type="radio"] {
+/* ==================== Phase 1 (v13.0.1): Safe Mobile Smooth UX & Stable Wheel ==================== */
+button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 .btn, .nav button {
-  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+  transition: transform 0.1s ease, background-color 0.14s ease, opacity 0.14s ease;
 }
 .btn:active:not(:disabled), .nav button:active {
-  transform: scale(0.972);
+  transform: scale(0.975);
 }
 
-/* ورود و خروج نرم مودال و قفل اسکرول پشتی */
-#modal {
-  transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
-  overscroll-behavior: contain;
-}
+/* مودال نرم بدون هیچ تداخلی با اسکرول صفحه اصلی */
 #modal #sheet {
-  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-  transform: translate3d(0, 18px, 0) scale(0.985);
-  opacity: 0;
-}
-#modal.show #sheet {
-  transform: translate3d(0, 0, 0) scale(1);
-  opacity: 1;
-}
-
-/* جابه‌جایی نرم بین تب‌ها و صفحات */
-@keyframes damSmoothViewIn {
-  from { opacity: 0; transform: translate3d(0, 8px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-.view.active {
-  animation: damSmoothViewIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  overscroll-behavior-y: contain;
 }
 
 /* چرخنده تاریخ نرم و بدون پرش اندروید */
@@ -12032,21 +12003,17 @@ button, a, .btn, .card, .nav button, .chip, .v1110-wheel-item, select, input[typ
   scroll-snap-type: y proximity !important;
   overscroll-behavior: contain !important;
   touch-action: pan-y !important;
-  will-change: scroll-position;
 }
 .v1110-wheel-item {
-  transition: color 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
-  opacity: 0.62;
+  transition: color 0.12s ease, opacity 0.12s ease;
+  opacity: 0.65;
 }
 .v1110-wheel-item.active {
   opacity: 1;
-  transform: scale(1.06);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .view.active, #modal, #modal #sheet, .btn, .nav button, .v1110-wheel-item {
-    animation: none !important;
+  .btn, .nav button, .v1110-wheel-item {
     transition: none !important;
   }
 }
