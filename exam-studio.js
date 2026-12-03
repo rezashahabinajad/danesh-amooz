@@ -1,4 +1,4 @@
-/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.11 - فاز ج) */
+/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.13 - فاز ج) */
 
 
 /* --- Block #37 (id="v1034ExamMakerMasterFix") --- */
@@ -237,7 +237,7 @@
 {"detectedGrade":"پایه هشتم","detectedSubject":"پیام‌های آسمان","questions":[{"type":"mcq","text":"...","score":0.5,"options":["...","...","...","..."],"correctIndex":0,"hint":"","explanation":"..."},{"type":"tf","text":"...","score":0.25,"tfCorrect":"صحیح","hint":"","explanation":"..."},{"type":"blank","text":"... ........ ...","score":0.5,"blankWord":"...","hint":"","explanation":"..."},{"type":"desc","text":"...","score":1.5,"lines":2,"hint":"","explanation":"..."}]}`;
     };
 
-    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.11 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
+    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.13 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
     function extractQuestionsPayloadV1305(raw) {
       const isQObj = (it) => Boolean(it && typeof it === 'object' && !Array.isArray(it) && (it.text || it.q || it.question || it['صورت'] || it['متن']));
       const pullArr = (node) => {
@@ -1045,7 +1045,10 @@ ${existingList}
       if (idx === -1) return;
       const oldQ = list[idx];
       const isHarder = direction === 'harder';
-      const dirLabel = isHarder ? 'سخت‌تر (مفهومی و تحلیلی‌تر)' : 'ساده‌تر (روان و مستقیم‌تر)';
+      const isReplace = direction === 'replace';
+      const dirLabel = isReplace
+        ? 'یک سؤال کاملاً جدید، استاندارد و غیرتکراری از همین بخش کتاب (با موضوع متفاوت از سؤال فعلی و گزینه‌های منطقی و فارسی خالص)'
+        : (isHarder ? 'سخت‌تر (مفهومی و تحلیلی‌تر)' : 'ساده‌تر (روان و مستقیم‌تر)');
 
       if (typeof toast === 'function') toast(`⏳ در حال بازنویسی سؤال به‌صورت ${dirLabel}...`);
 
@@ -1059,7 +1062,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
 {"type":"${oldQ.type}","text":"...","score":${oldQ.score},"options":["...","...","...","..."],"correctIndex":0,"tfCorrect":"صحیح","blankWord":"...","lines":${oldQ.lines || 2},"sourcePage":${oldQ.sourcePage || 0},"hint":"","explanation":"..."}`;
 
       try {
-        const raw = await this.callArgonAI(prompt, []);
+        const raw = await this.callArgonAI(prompt, [], { isJson: true, maxOutputTokens: 1536, timeoutMs: 25000, temperature: isReplace ? 0.55 : 0.35, feature: 'single_question' });
         let parsed = null;
         if (typeof window.extractValidJsonFromAiText === 'function') {
           parsed = window.extractValidJsonFromAiText(raw, 'any');
@@ -1084,7 +1087,11 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
         list[idx] = normalized;
         this.save();
         this.renderAll();
-        if (typeof toast === 'function') toast(`✅ سؤال با موفقیت ${isHarder ? 'سخت‌تر' : 'ساده‌تر'} شد ✨`);
+        if (window.DamExamQualityV1312) {
+          window.DamExamQualityV1312.sanitizeQuestion(normalized);
+          if (normalized.type === 'mcq') window.DamExamQualityV1312.balanceMcqOptions([normalized]);
+        }
+        if (typeof toast === 'function') toast(isReplace ? '✅ سؤال جدید با موفقیت جایگزین شد 🔄' : `✅ سؤال با موفقیت ${isHarder ? 'سخت‌تر' : 'ساده‌تر'} شد ✨`);
       } catch (err) {
         if (typeof toast === 'function') toast('⚠️ خطا در تغییر سطح سؤال: ' + (err?.message || 'اتصال برقرار نشد'));
       }
@@ -1123,7 +1130,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
     // ۵. تزریق دکمه‌های «⬆️سخت‌تر» / «⬇️ساده‌تر» و برچسب غیرقابل‌چاپ «📄 منبع: صفحه ...» روی هر ردیف سؤال
     window.ExamApp.renderQuestionRowHTML = function(q, rowNumber, isKey) {
       let rowHtml = origRenderRow(q, rowNumber, isKey);
-      const diffBtns = `<button class="act-icon v1038-diff-btn" title="سخت‌تر کردن این سؤال با هوش مصنوعی" onclick="ExamApp.adjustQuestionDifficultyLive(${q.id},'harder')">⬆️سخت‌تر</button><button class="act-icon v1038-diff-btn" title="ساده‌تر کردن این سؤال با هوش مصنوعی" onclick="ExamApp.adjustQuestionDifficultyLive(${q.id},'easier')">⬇️ساده‌تر</button>`;
+      const diffBtns = `<button class="act-icon v1038-diff-btn" title="تعویض این سؤال با یک سؤال جدید" onclick="ExamApp.adjustQuestionDifficultyLive(${q.id},'replace')">🔄جایگزین</button><button class="act-icon v1038-diff-btn" title="سخت‌تر کردن این سؤال با هوش مصنوعی" onclick="ExamApp.adjustQuestionDifficultyLive(${q.id},'harder')">⬆️سخت‌تر</button><button class="act-icon v1038-diff-btn" title="ساده‌تر کردن این سؤال با هوش مصنوعی" onclick="ExamApp.adjustQuestionDifficultyLive(${q.id},'easier')">⬇️ساده‌تر</button>`;
       rowHtml = rowHtml.replace('<div class="row-actions">', '<div class="row-actions">' + diffBtns);
 
       const srcPage = q.sourcePage || inferSourcePageV1038(q, this._v1037PageChunks || []);
@@ -1431,7 +1438,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
    * تراز هوشمند بارم با احترام مطلق به قفل بارم صفحاتی که معلم دستی تعیین کرده است
    */
   function balanceScoresWithLocksV1040(qs, targetTotal, customStep = null) {
-    // v13.0.11: بارم‌بندی هوشمند بر اساس نوع و حجم پاسخ + احترام واقعی به گام رُندسازی نمره
+    // v13.0.13: بارم‌بندی هوشمند بر اساس نوع و حجم پاسخ + احترام واقعی به گام رُندسازی نمره
     if (!Array.isArray(qs) || !qs.length) return qs;
     let rawStep = Number(customStep);
     if (!rawStep || rawStep <= 0) {
@@ -2159,20 +2166,14 @@ ${sourceBlock}
           const freshImgs = [];
           const pageChunks = [];
           let _pgDone = 0;
-          for (const item of finalPages) {
-            if (userCancelled || aiCancelCtrl?.signal?.aborted) throw new Error('USER_CANCELLED');
-            _pgDone++;
-            if (window.DamProgress) {
-              const pgPct = 8 + Math.round((_pgDone / Math.max(1, finalPages.length)) * 26);
-              window.DamProgress.update(pgPct, `خواندن و فشرده‌سازی صفحه ${toFa(_pgDone)} از ${toFa(finalPages.length)} (ص ${toFa(item.page)})...`, 0);
-            }
-            let page = null;
-            let c = null;
+          const renderOnePageFast = async (item) => {
+            if (userCancelled || aiCancelCtrl?.signal?.aborted) return null;
+            let page = null, c = null, imgRes = null;
             try {
               page = await this.pdfDoc.getPage(item.page);
               const baseVp = page.getViewport({ scale: 1.0 });
               const maxDim = Math.max(baseVp.width || 1, baseVp.height || 1);
-              const fitScale = Math.min(1.0, 960 / maxDim);
+              const fitScale = Math.min(1.0, 840 / maxDim);
               const vp = page.getViewport({ scale: fitScale });
               c = document.createElement('canvas');
               c.width = Math.max(1, Math.floor(vp.width));
@@ -2180,17 +2181,31 @@ ${sourceBlock}
               const renderTask = page.render({ canvasContext: c.getContext('2d'), viewport: vp });
               await Promise.race([
                 renderTask.promise,
-                new Promise((_, rej) => setTimeout(() => { try { renderTask.cancel?.(); } catch (_) {} rej(new Error('PAGE_RENDER_TIMEOUT')); }, 12000))
+                new Promise((_, rej) => setTimeout(() => { try { renderTask.cancel?.(); } catch (_) {} rej(new Error('PAGE_RENDER_TIMEOUT')); }, 10000))
               ]);
-              freshImgs.push({ mimeType: 'image/jpeg', base64: c.toDataURL('image/jpeg', 0.68).split(',')[1] });
+              imgRes = { mimeType: 'image/jpeg', base64: c.toDataURL('image/jpeg', 0.62).split(',')[1] };
             } catch (_) {
             } finally {
               if (c) { c.width = 0; c.height = 0; }
               try { page?.cleanup?.(); } catch (_) {}
             }
-            if (item.text && item.text.trim().length >= 15) {
-              pageChunks.push(`--- صفحه ${item.page} ---\n${item.text}`);
+            _pgDone++;
+            if (window.DamProgress) {
+              const pgPct = 8 + Math.round((_pgDone / Math.max(1, finalPages.length)) * 26);
+              window.DamProgress.update(pgPct, `آماده‌سازی سریع صفحه ${toFa(_pgDone)} از ${toFa(finalPages.length)} (ص ${toFa(item.page)})...`, 0);
             }
+            return { imgRes, item };
+          };
+          for (let bi = 0; bi < finalPages.length; bi += 3) {
+            if (userCancelled || aiCancelCtrl?.signal?.aborted) break;
+            const batchOut = await Promise.all(finalPages.slice(bi, bi + 3).map(renderOnePageFast));
+            batchOut.forEach(res => {
+              if (!res) return;
+              if (res.imgRes) freshImgs.push(res.imgRes);
+              if (res.item.text && res.item.text.trim().length >= 15) {
+                pageChunks.push(`--- صفحه ${res.item.page} ---\n${res.item.text}`);
+              }
+            });
           }
 
           this.tempAiImages = freshImgs;
@@ -2320,6 +2335,14 @@ ${sourceBlock}
             window.DamProgress.update(92, 'چیدمان نهایی برگه A4 و آماده‌سازی پیش‌نمایش...', 3);
           }
 
+          if (window.DamExamQualityV1312) {
+            const curBranchList = this.getQuestions();
+            const cleaned = window.DamExamQualityV1312.processExamQuestions(curBranchList);
+            if (cleaned.length > 0) this.state.branches[this.currentBranch] = cleaned;
+          }
+          this._lastAiEngineLabel = (window.V950AiTransport?.proxyState?.provider === 'cloudflare_ai')
+            ? '☁️ پشتیبان کلادفلر'
+            : '✨ جمنای';
           this.balanceScoresTo(targetTotal);
           const targetPagesFit = Number(document.getElementById('aiTargetPages')?.value ?? 1);
           if (targetPagesFit > 0 && typeof this.fitSheetToPages === 'function') {
@@ -2362,7 +2385,7 @@ ${sourceBlock}
 ;
 
 // ============================================================================
-// v13.0.11: میان‌بُرهای نوع سؤال، نوار راهنمای زنده و تاریخچه بازه صفحات هر کتاب
+// v13.0.13: میان‌بُرهای نوع سؤال، نوار راهنمای زنده و تاریخچه بازه صفحات هر کتاب
 // ============================================================================
 (function initExamStudioV1307Helpers() {
   const toFa = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
@@ -2491,4 +2514,124 @@ ${sourceBlock}
   } else {
     setTimeout(installHelpers, 120);
   }
+})();
+
+
+/* ==================== v13.0.13: نگهبان کیفیت سؤالات (پاک‌سازی غیرفارسی، حذف تکراری، بُر زدن متعادل گزینه‌ها) ==================== */
+(function initDamExamQualityV1312() {
+  const CJK_RE = /[\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]+/g;
+  const STOP_WORDS = new Set(['از', 'در', 'به', 'با', 'که', 'این', 'آن', 'است', 'را', 'می', 'برای', 'چه', 'کدام', 'چگونه', 'چرا', 'چیست', 'شود', 'دارد', 'بود', 'های', 'بر', 'اساس', 'متن', 'درس', 'زیر', 'یک', 'دو', 'او', 'وی', 'خود']);
+
+  function sanitizePersianText(str) {
+    if (typeof str !== 'string') return str;
+    let s = str.replace(CJK_RE, ' ');
+    s = s.replace(/چیزیرا/g, 'چیزی را').replace(/کسیرا/g, 'کسی را').replace(/آنرا/g, 'آن را').replace(/اینرا/g, 'این را');
+    s = s.replace(/\s{2,}/g, ' ').trim();
+    return s;
+  }
+
+  function sanitizeQuestion(q) {
+    if (!q || typeof q !== 'object') return q;
+    if (q.text) q.text = sanitizePersianText(q.text);
+    if (q.explanation) q.explanation = sanitizePersianText(q.explanation);
+    if (q.blankWord) q.blankWord = sanitizePersianText(q.blankWord);
+    if (Array.isArray(q.options)) {
+      q.options = q.options.map(o => sanitizePersianText(String(o || '')));
+    }
+    return q;
+  }
+
+  function tokenizeStem(text) {
+    const clean = String(text || '')
+      .replace(/[؟?!.,،؛:()«»"'\-]/g, ' ')
+      .replace(/[ي]/g, 'ی').replace(/[ك]/g, 'ک')
+      .toLowerCase();
+    return new Set(clean.split(/\s+/).filter(w => w.length >= 2 && !STOP_WORDS.has(w)));
+  }
+
+  function jaccardSimilarity(setA, setB) {
+    if (!setA.size || !setB.size) return 0;
+    let inter = 0;
+    for (const w of setA) if (setB.has(w)) inter++;
+    const union = setA.size + setB.size - inter;
+    return union > 0 ? inter / union : 0;
+  }
+
+  function deduplicateQuestions(list, threshold = 0.62) {
+    if (!Array.isArray(list)) return [];
+    const kept = [];
+    const keptTokens = [];
+    for (const q of list) {
+      if (!q || !String(q.text || '').trim()) continue;
+      const tok = tokenizeStem(q.text);
+      let isDup = false;
+      for (let i = 0; i < keptTokens.length; i++) {
+        if (jaccardSimilarity(tok, keptTokens[i]) >= threshold) {
+          isDup = true;
+          break;
+        }
+      }
+      if (!isDup) {
+        kept.push(q);
+        keptTokens.push(tok);
+      }
+    }
+    return kept;
+  }
+
+  function balanceMcqOptions(list) {
+    if (!Array.isArray(list)) return list;
+    let slotPool = [];
+    const nextBalancedSlot = () => {
+      if (!slotPool.length) {
+        slotPool = [0, 1, 2, 3];
+        for (let i = slotPool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [slotPool[i], slotPool[j]] = [slotPool[j], slotPool[i]];
+        }
+      }
+      return slotPool.pop();
+    };
+
+    for (const q of list) {
+      if (!q || q.type !== 'mcq' || !Array.isArray(q.options) || q.options.length !== 4) continue;
+      const hasPositional = q.options.some(o => /همه موارد|همه گزینه‌ها|گزینه|هیچ‌کدام|هیچکدام|الف و ب|ب و ج/i.test(String(o || '')));
+      if (hasPositional) continue;
+      const curIdx = Number.isInteger(q.correctIndex) ? q.correctIndex : (Number.isInteger(q.ans) ? q.ans : 0);
+      if (curIdx < 0 || curIdx > 3) continue;
+
+      const targetIdx = nextBalancedSlot();
+      const correctText = q.options[curIdx];
+      const others = q.options.filter((_, idx) => idx !== curIdx);
+      for (let i = others.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [others[i], others[j]] = [others[j], others[i]];
+      }
+      const newOpts = [];
+      let oi = 0;
+      for (let k = 0; k < 4; k++) {
+        newOpts.push(k === targetIdx ? correctText : others[oi++]);
+      }
+      q.options = newOpts;
+      if ('correctIndex' in q) q.correctIndex = targetIdx;
+      if ('ans' in q) q.ans = targetIdx;
+    }
+    return list;
+  }
+
+  function processExamQuestions(list) {
+    if (!Array.isArray(list)) return [];
+    list.forEach(sanitizeQuestion);
+    const unique = deduplicateQuestions(list, 0.62);
+    balanceMcqOptions(unique);
+    return unique;
+  }
+
+  window.DamExamQualityV1312 = {
+    sanitizePersianText,
+    sanitizeQuestion,
+    deduplicateQuestions,
+    balanceMcqOptions,
+    processExamQuestions
+  };
 })();

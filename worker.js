@@ -233,7 +233,7 @@ export default {
       return jsonResp({
         ok: true,
         service: 'danesh-ai-proxy',
-        version: '13.0.11',
+        version: '13.0.13',
         status: (gKeys.length || qKeys.length || hasCfAi) ? 'ready' : 'unconfigured',
         geminiKeys: gKeys.length
       }, 200);
@@ -337,7 +337,7 @@ export default {
           const callG = (m, tMs, forceJson = wantJson, disableThinking = true) => {
             const gCfg = { temperature: temp, maxOutputTokens: reqMaxTokens };
             if (forceJson) gCfg.responseMimeType = 'application/json';
-            // v13.0.11: غیرفعال‌سازی تفکر پنهان در مدل‌های gemini-2.5 برای سرعت ۳ تا ۵ برابر بیشتر و جلوگیری از کم آمدن سؤالات
+            // v13.0.13: غیرفعال‌سازی تفکر پنهان در مدل‌های gemini-2.5 برای سرعت ۳ تا ۵ برابر بیشتر و جلوگیری از کم آمدن سؤالات
             if (disableThinking && /^gemini-2\.5/i.test(String(m || ''))) {
               gCfg.thinkingConfig = { thinkingBudget: 0 };
             }
@@ -449,7 +449,7 @@ export default {
                 headers: {
                   'Content-Type': 'application/json',
                   'Authorization': `Bearer ${item.key}`,
-                  'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.11'
+                  'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.13'
                 },
                 body: JSON.stringify({ model: m, messages: [{ role: 'user', content: prompt }], temperature: temp })
               },
@@ -461,7 +461,7 @@ export default {
 
             if ((r.status === 404 || r.status === 400) && timeLeft() > 6000) {
               const lr = await fetchWithTimeout('https://api.groq.com/openai/v1/models', {
-                headers: { 'Authorization': `Bearer ${item.key}`, 'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.11' }
+                headers: { 'Authorization': `Bearer ${item.key}`, 'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.13' }
               }, 4000);
               const ld = await lr.json().catch(() => ({}));
               const ids = (ld?.data || []).map(x => x.id).filter(id => id && !/whisper|tts|guard|embed/i.test(id));

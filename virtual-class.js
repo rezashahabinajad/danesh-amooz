@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.11 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.13 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v13.0.11: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v13.0.13: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -2389,17 +2389,91 @@
         if (typeof toast === 'function') toast('⚠️ ابتدا حداقل یک مدرسه و کلاس بسازید.');
         return;
       }
+      const recentKeys = (() => {
+        try { return JSON.parse(localStorage.getItem('dam_recent_classes_v1312') || '[]'); } catch (_) { return []; }
+      })();
+      const firstVal = (recentKeys[0] && options.some(o => `${o.sid}:::${o.cid}` === recentKeys[0]))
+        ? recentKeys[0]
+        : `${options[0].sid}:::${options[0].cid}`;
+
+      const subjectColorClass = (subj) => {
+        const s = String(subj || '');
+        if (/قرآن/.test(s)) return 'subj-quran';
+        if (/پیام|دینی|هدیه/.test(s)) return 'subj-payam';
+        if (/عربی/.test(s)) return 'subj-arabic';
+        if (/کار|فناوری|رایانه/.test(s)) return 'subj-tech';
+        return 'subj-default';
+      };
+
+      const recentItems = recentKeys
+        .map(k => {
+          const [rsid, rcid] = String(k).split(':::');
+          const sc = schools.find(x => String(x.id) === String(rsid));
+          const cl = sc ? (sc.classes || []).find(x => String(x.id) === String(rcid)) : null;
+          return (sc && cl) ? { sc, cl, val: k } : null;
+        })
+        .filter(Boolean)
+        .slice(0, 3);
+
+      const schoolTabsHtml = schools.length > 1
+        ? `<div class="dam-cls-school-tabs">
+            <button type="button" class="dam-cls-tab active" data-sid="all" onclick="V1050VirtualAttendance.filterStudioClassPicker('all', this)">همه مدارس (${toFa(options.length)})</button>
+            ${schools.map(s => `<button type="button" class="dam-cls-tab" data-sid="${esc(s.id)}" onclick="V1050VirtualAttendance.filterStudioClassPicker('${esc(s.id)}', this)">🏫 ${esc(s.name)}</button>`).join('')}
+          </div>`
+        : '';
+
+      const recentHtml = recentItems.length
+        ? `<div class="dam-cls-recent-wrap">
+            <div class="dam-cls-section-lbl">⚡ انتخاب سریع (اخیر)</div>
+            <div class="dam-cls-recent-row">
+              ${recentItems.map(it => `<button type="button" class="dam-cls-recent-chip ${it.val === firstVal ? 'active' : ''}" data-cls-val="${esc(it.val)}" onclick="V1050VirtualAttendance.pickStudioClass('${esc(it.val)}')">
+                <span>${esc(it.cl.name)}</span>
+                <small>${esc(it.cl.subject || it.sc.name)}</small>
+              </button>`).join('')}
+            </div>
+          </div>`
+        : '';
+
+      const groupedHtml = schools.map(s => {
+        const clsList = s.classes || [];
+        if (!clsList.length) return '';
+        return `<div class="dam-cls-school-group" data-school-id="${esc(s.id)}">
+          <div class="dam-cls-school-hdr">
+            <span>🏫 ${esc(s.name)}</span>
+            <span class="dam-cls-school-cnt">${toFa(clsList.length)} کلاس</span>
+          </div>
+          <div class="dam-cls-cards-grid">
+            ${clsList.map(c => {
+              const val = `${s.id}:::${c.id}`;
+              const stCount = Array.isArray(c.students) ? c.students.length : 0;
+              const subj = c.subject || c.lesson || 'درس عمومی';
+              return `<button type="button" class="dam-cls-card ${val === firstVal ? 'active' : ''}" data-cls-val="${esc(val)}" onclick="V1050VirtualAttendance.pickStudioClass('${esc(val)}')">
+                <div class="dam-cls-card-top">
+                  <b class="dam-cls-name">${esc(c.name)}</b>
+                  <span class="dam-cls-check" aria-hidden="true">✓</span>
+                </div>
+                <div class="dam-cls-card-meta">
+                  <span class="dam-cls-subj ${subjectColorClass(subj)}">${esc(subj)}</span>
+                  <span class="dam-cls-st">${toFa(stCount)} نفر</span>
+                </div>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('');
+
       const hdr = typeof formHeader === 'function' ? formHeader('📡 انتشار آزمون از آزمون‌ساز') : '<h3>📡 انتشار آزمون آنلاین</h3>';
       openModal(hdr + `
-        <div class="v1050-box">
-          <div style="font-size:12px;font-weight:800;margin-bottom:8px">
-            تعداد سؤالات آماده در آزمون‌ساز: <span class="chip">${toFa(studioQs.length)} سؤال</span>
+        <div class="v1050-box dam-cls-picker-modal">
+          <div class="dam-cls-top-info">
+            <span>تعداد سؤالات آماده:</span>
+            <span class="chip">${toFa(studioQs.length)} سؤال</span>
           </div>
-          <label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:4px">کلاس مقصد را انتخاب کنید:</label>
-          <select id="oeStudioTargetCls" style="margin-bottom:10px">
-            ${options.map(o => `<option value="${esc(o.sid)}:::${esc(o.cid)}">${esc(o.label)}</option>`).join('')}
-          </select>
-          <label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:4px">عنوان آزمون آنلاین:</label>
+          <input type="hidden" id="oeStudioTargetCls" value="${esc(firstVal)}">
+          ${recentHtml}
+          ${schoolTabsHtml}
+          <div class="dam-cls-groups-scroll" id="damStudioClsGroups">${groupedHtml}</div>
+          <label style="display:block;font-size:11.5px;font-weight:800;margin:10px 0 4px">عنوان آزمون آنلاین:</label>
           <input type="text" id="oeStudioTitle" value="${esc(document.getElementById('exTitle')?.value || 'آزمون آنلاین')}" style="margin-bottom:10px">
           <div style="display:flex;gap:8px">
             <button type="button" class="btn primary" style="flex:1" onclick="V1050VirtualAttendance.confirmPublishFromStudio()">✅ انتقال به کلاس و تنظیمات آزمون</button>
@@ -2409,10 +2483,31 @@
       `);
     },
 
+    pickStudioClass(val) {
+      const inp = document.getElementById('oeStudioTargetCls');
+      if (inp) inp.value = val;
+      document.querySelectorAll('.dam-cls-card, .dam-cls-recent-chip').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-cls-val') === val);
+      });
+    },
+
+    filterStudioClassPicker(sid, btn) {
+      document.querySelectorAll('.dam-cls-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.querySelectorAll('.dam-cls-school-group').forEach(g => {
+        g.style.display = (sid === 'all' || g.getAttribute('data-school-id') === String(sid)) ? '' : 'none';
+      });
+    },
+
     confirmPublishFromStudio() {
       const val = document.getElementById('oeStudioTargetCls')?.value || '';
       const [sid, cid] = val.split(':::');
       if (!sid || !cid) return;
+      try {
+        const prev = JSON.parse(localStorage.getItem('dam_recent_classes_v1312') || '[]').filter(x => x !== val);
+        prev.unshift(val);
+        localStorage.setItem('dam_recent_classes_v1312', JSON.stringify(prev.slice(0, 5)));
+      } catch (_) {}
       const title = (document.getElementById('oeStudioTitle')?.value || '').trim();
       const s = typeof findSchool === 'function' ? findSchool(sid) : null;
       const c = s ? (s.classes || []).find(x => String(x.id) === String(cid)) : null;
@@ -3457,7 +3552,7 @@
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v13.0.11: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v13.0.13: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -3516,7 +3611,7 @@
 
 
 /* === Module: v1100FrozenTermsEngine === */
-/* ==================== v13.0.11: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v13.0.13: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -3865,7 +3960,7 @@
   window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
   window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
 
-  // v13.0.11: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
+  // v13.0.13: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
   if (typeof window.savePersistent === 'function' && !window.__v1230AutoReportSyncHooked) {
     window.__v1230AutoReportSyncHooked = true;
     const _origSavePersV1230 = window.savePersistent;
@@ -3882,7 +3977,7 @@
   }
 
 
-  // ==================== v13.0.11: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  // ==================== v13.0.13: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
   window.buildRealClassGradingGuideV1150 = function(cls) {
     const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)
