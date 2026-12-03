@@ -1,4 +1,4 @@
-/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.15 - فاز ج) */
+/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.16 - فاز ج) */
 
 
 /* --- Block #37 (id="v1034ExamMakerMasterFix") --- */
@@ -237,7 +237,7 @@
 {"detectedGrade":"پایه هشتم","detectedSubject":"پیام‌های آسمان","questions":[{"type":"mcq","text":"...","score":0.5,"options":["...","...","...","..."],"correctIndex":0,"hint":"","explanation":"..."},{"type":"tf","text":"...","score":0.25,"tfCorrect":"صحیح","hint":"","explanation":"..."},{"type":"blank","text":"... ........ ...","score":0.5,"blankWord":"...","hint":"","explanation":"..."},{"type":"desc","text":"...","score":1.5,"lines":2,"hint":"","explanation":"..."}]}`;
     };
 
-    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.15 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
+    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.16 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
     function extractQuestionsPayloadV1305(raw) {
       const isQObj = (it) => Boolean(it && typeof it === 'object' && !Array.isArray(it) && (it.text || it.q || it.question || it['صورت'] || it['متن']));
       const pullArr = (node) => {
@@ -1457,7 +1457,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
    * تراز هوشمند بارم با احترام مطلق به قفل بارم صفحاتی که معلم دستی تعیین کرده است
    */
   function balanceScoresWithLocksV1040(qs, targetTotal, customStep = null) {
-    // v13.0.15: بارم‌بندی هوشمند بر اساس نوع و حجم پاسخ + احترام واقعی به گام رُندسازی نمره
+    // v13.0.16: بارم‌بندی هوشمند بر اساس نوع و حجم پاسخ + احترام واقعی به گام رُندسازی نمره
     if (!Array.isArray(qs) || !qs.length) return qs;
     let rawStep = Number(customStep);
     if (!rawStep || rawStep <= 0) {
@@ -2425,7 +2425,7 @@ ${sourceBlock}
 ;
 
 // ============================================================================
-// v13.0.15: میان‌بُرهای نوع سؤال، نوار راهنمای زنده و تاریخچه بازه صفحات هر کتاب
+// v13.0.16: میان‌بُرهای نوع سؤال، نوار راهنمای زنده و تاریخچه بازه صفحات هر کتاب
 // ============================================================================
 (function initExamStudioV1307Helpers() {
   const toFa = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
@@ -2557,7 +2557,7 @@ ${sourceBlock}
 })();
 
 
-/* ==================== v13.0.15: نگهبان کیفیت سؤالات (پاک‌سازی غیرفارسی، حذف تکراری، بُر زدن متعادل گزینه‌ها) ==================== */
+/* ==================== v13.0.16: نگهبان کیفیت سؤالات (پاک‌سازی غیرفارسی، حذف تکراری، بُر زدن متعادل گزینه‌ها) ==================== */
 (function initDamExamQualityV1312() {
   const CJK_RE = /[\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]+/g;
   const STOP_WORDS = new Set(['از', 'در', 'به', 'با', 'که', 'این', 'آن', 'است', 'را', 'می', 'برای', 'چه', 'کدام', 'چگونه', 'چرا', 'چیست', 'شود', 'دارد', 'بود', 'های', 'بر', 'اساس', 'متن', 'درس', 'زیر', 'یک', 'دو', 'او', 'وی', 'خود']);
@@ -2676,7 +2676,7 @@ ${sourceBlock}
   };
 })();
 
-/* v13.0.15: کارت هشدار شیک «حفظ کیفیت آزمون» با گزارش شفاف وضعیت کلیدهای جمنای */
+/* v13.0.16: کارت هشدار شیک «حفظ کیفیت آزمون» با گزارش شفاف وضعیت کلیدهای جمنای */
 window.showDamQualityAlertModal = function (errObj, onRetry) {
   try {
     const existing = document.getElementById('damQualityAlertModal');
@@ -2746,3 +2746,129 @@ window.showDamQualityAlertModal = function (errObj, onRetry) {
     if (typeof toast === 'function') toast('⚠️ ' + String(errObj?.faError || errObj?.message || 'خطای کیفیت هوش مصنوعی'), { type: 'warn', duration: 8000 });
   }
 };
+
+/* v13.0.16: ذخیره دائمی و لحظه‌ای تنظیمات آزمون‌ساز (مقاوم در برابر رفرش و بروزرسانی PWA) */
+(function initDamExamPrefsV1316() {
+  const EXAM_PREFS_KEY = 'dam_exam_prefs_v1';
+  const VALUE_IDS = [
+    'aiExamDuration', 'aiTotalTarget', 'aiScoreRoundStep', 'aiTargetPages',
+    'aiCountMcq', 'aiCountTf', 'aiCountBlank', 'aiCountMatch', 'aiCountDesc',
+    'aiLevel', 'pdfTotalTarget', 'pdfLevelSelect', 'pdfRoundStepSelect',
+    'pdfCountMcq', 'pdfCountTf', 'pdfCountBlank', 'pdfCountMatch', 'pdfCountDesc'
+  ];
+  const CHECK_IDS = ['swClearBeforeAi'];
+
+  function saveExamFormPrefs() {
+    try {
+      const snap = { values: {}, checks: {}, updatedAt: Date.now() };
+      for (const id of VALUE_IDS) {
+        const el = document.getElementById(id);
+        if (el && el.value !== undefined) snap.values[id] = String(el.value);
+      }
+      for (const id of CHECK_IDS) {
+        const el = document.getElementById(id);
+        if (el) snap.checks[id] = Boolean(el.checked);
+      }
+      if (window.ExamApp && typeof window.ExamApp.targetFitPages === 'number') {
+        snap.targetFitPages = window.ExamApp.targetFitPages;
+      }
+      localStorage.setItem(EXAM_PREFS_KEY, JSON.stringify(snap));
+      if (window.ExamApp && window.ExamApp.state) {
+        window.ExamApp.state.savedFormPrefs = snap;
+        if (typeof window.ExamApp.save === 'function') window.ExamApp.save();
+      }
+    } catch (_) {}
+  }
+
+  function restoreExamFormPrefs() {
+    try {
+      let snap = null;
+      const raw = localStorage.getItem(EXAM_PREFS_KEY);
+      if (raw) snap = JSON.parse(raw);
+      if (!snap && window.ExamApp?.state?.savedFormPrefs) {
+        snap = window.ExamApp.state.savedFormPrefs;
+      }
+      if (!snap || typeof snap !== 'object') return false;
+      const vals = snap.values || {};
+      const chks = snap.checks || {};
+      for (const id of VALUE_IDS) {
+        if (Object.prototype.hasOwnProperty.call(vals, id)) {
+          const el = document.getElementById(id);
+          if (el) el.value = vals[id];
+        }
+      }
+      for (const id of CHECK_IDS) {
+        if (Object.prototype.hasOwnProperty.call(chks, id)) {
+          const el = document.getElementById(id);
+          if (el) {
+            el.checked = Boolean(chks[id]);
+            if (id === 'swClearBeforeAi' && window.ExamApp?.state?.switches) {
+              window.ExamApp.state.switches.clearBeforeAi = Boolean(chks[id]);
+            }
+          }
+        }
+      }
+      if (typeof snap.targetFitPages === 'number' && window.ExamApp) {
+        window.ExamApp.targetFitPages = snap.targetFitPages;
+        document.getElementById('btnFit1')?.classList.toggle('active', snap.targetFitPages === 1);
+        document.getElementById('btnFit2')?.classList.toggle('active', snap.targetFitPages === 2);
+        document.getElementById('btnFitFree')?.classList.toggle('active', snap.targetFitPages === 0);
+      }
+      if (window.ExamApp && typeof window.ExamApp.updateLiveExamSummary === 'function') {
+        window.ExamApp.updateLiveExamSummary();
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function bindExamFormPrefsPersistence() {
+    if (window.ExamApp) {
+      window.ExamApp.saveExamFormPrefs = saveExamFormPrefs;
+      window.ExamApp.restoreExamFormPrefs = restoreExamFormPrefs;
+      if (typeof window.ExamApp.applyQuestionTypePreset === 'function' && !window.ExamApp.applyQuestionTypePreset._v1316Wrapped) {
+        const origPreset = window.ExamApp.applyQuestionTypePreset;
+        window.ExamApp.applyQuestionTypePreset = function() {
+          const res = origPreset.apply(this, arguments);
+          saveExamFormPrefs();
+          return res;
+        };
+        window.ExamApp.applyQuestionTypePreset._v1316Wrapped = true;
+      }
+      if (typeof window.ExamApp.fitSheetToPages === 'function' && !window.ExamApp.fitSheetToPages._v1316Wrapped) {
+        const origFit = window.ExamApp.fitSheetToPages;
+        window.ExamApp.fitSheetToPages = function() {
+          const res = origFit.apply(this, arguments);
+          saveExamFormPrefs();
+          return res;
+        };
+        window.ExamApp.fitSheetToPages._v1316Wrapped = true;
+      }
+    }
+
+    const allIds = [...VALUE_IDS, ...CHECK_IDS];
+    for (const id of allIds) {
+      const el = document.getElementById(id);
+      if (el && !el._v1316PrefBound) {
+        el._v1316PrefBound = true;
+        el.addEventListener('change', saveExamFormPrefs);
+        el.addEventListener('input', saveExamFormPrefs);
+      }
+    }
+    restoreExamFormPrefs();
+  }
+
+  window.damSaveExamFormPrefs = saveExamFormPrefs;
+  window.damRestoreExamFormPrefs = restoreExamFormPrefs;
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(bindExamFormPrefsPersistence, 200);
+      setTimeout(bindExamFormPrefsPersistence, 750);
+    });
+  } else {
+    setTimeout(bindExamFormPrefsPersistence, 200);
+    setTimeout(bindExamFormPrefsPersistence, 750);
+  }
+})();
