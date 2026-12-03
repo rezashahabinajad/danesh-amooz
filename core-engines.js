@@ -1,4 +1,4 @@
-/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.36 - فاز ج) */
+/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.35 - فاز ج) */
 
 
 /* --- Block #4 (inline) --- */
@@ -78,7 +78,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '13.0.36';
+const APP_VERSION = '13.0.35';
 window.damSafeBlobUrl = function(blob, ttlMs = 15000) {
   const url = URL.createObjectURL(blob);
   setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, ttlMs);
@@ -939,244 +939,32 @@ function pickRandomStudent(sid, cid) {
   openModal(formHeader('🎲 قرعه‌کشی پرسش کلاسی') + `<div style="text-align:center;padding:14px 10px"><div class="avatar" style="margin:auto;width:74px!important;height:74px!important;font-size:28px">${chosen.photo ? `<img src="${chosen.photo}">` : esc((chosen.name || '?')[0])}</div><h2 style="margin:12px 0 4px;color:var(--primary)">${formatStudentName(chosen)}</h2><div class="muted">میانگین: ${avgGrade(chosen) !== null ? fmtScore(avgGrade(chosen)) : '—'} · ➕ ${fa(chosen.behavior.positives.length)} · ➖ ${fa(chosen.behavior.negatives.length)}</div><div class="actions" style="justify-content:center;margin-top:16px"><button class="btn green" onclick="inlScore('${sid}','${cid}','${chosen.id}','positive');closeModal()">➕ مثبت</button><button class="btn danger" onclick="inlScore('${sid}','${cid}','${chosen.id}','negative');closeModal()">➖ منفی</button><button class="btn primary" onclick="closeModal();addGrade('${sid}','${cid}','${chosen.id}')">📚 ثبت نمره</button></div><button class="btn soft block" style="margin-top:12px" onclick="pickRandomStudent('${sid}','${cid}')">🔄 قرعه‌کشی نفر بعدی</button></div>`);
 }
 
-window._damOpenAttendanceHooks = window._damOpenAttendanceHooks || [];
 function openAttendance(sid, cid) {
   currentSchoolId = sid; currentClassId = cid;
   const s = findSchool(sid), c = findClass(sid, cid); if (!s || !c) return;
   const dates = attendanceDates(c), students = sortStudents(c.students || []), shortcuts = getShortcuts();
   if (!Array.isArray(c.gradeColumns)) c.gradeColumns = [];
-  if (!c.contExamScores || typeof c.contExamScores !== 'object') c.contExamScores = {};
   const gradeCols = c.gradeColumns;
-  const dupGroups = window.findDuplicateStudentsInClass(c);
-  const activeFocusDate = window._attFocusDate && dates.includes(window._attFocusDate) ? window._attFocusDate : (dates[0] || localISODate());
-
-  let header = `<div class="detailhead" style="padding:12px 14px;margin-bottom:10px">
-    <div class="school-head">
-      <div>
-        <h1 class="title" style="font-size:17px;margin:0">📋 جدول جامع حضور، کتبی مستمر و ترم</h1>
-        <div class="muted">${esc(s.name)} · ${esc(c.name)} · ${fa(students.length)} دانش‌آموز · ${fa(dates.length)} جلسه</div>
-      </div>
-      <span class="term-badge">📚 ${esc(c.currentTermName || 'ترم جاری')}</span>
-    </div>
-    <div class="actions" style="margin-top:9px">
-      <button class="btn primary btn-sm" onclick="openColumnTransferModal('${sid}','${cid}','${activeFocusDate}')">🔄 انتقال نمره جلسه به کتبی مستمر</button>
-      <button class="btn soft btn-sm" onclick="addCustomGradeColumn('${sid}','${cid}')">＋ ستون سفارشی</button>
-      <button class="btn soft btn-sm" onclick="openBatchScoreModal('${sid}','${cid}')">⚡ نمره‌دهی جمعی/ارفاق</button>
-      <button class="btn gray btn-sm" onclick="editAttendanceSettings('${sid}','${cid}')">⚙ جلسات</button>
-      <button class="btn gray btn-sm" onclick="showTermArchive('${sid}','${cid}')">🗃️ آرشیو (${fa((c.archivedTerms || []).length)})</button>
-      <button class="btn danger btn-sm" onclick="startNewTerm('${sid}','${cid}')">🗂️ ترم جدید</button>
-    </div>
-    ${dupGroups.length ? `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--danger-bg);border:1px solid var(--neon-red);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:12px;font-weight:800;color:var(--neon-red)">⚠️ ${fa(dupGroups.length)} نام تکراری در این کلاس دیده شد!</span><button type="button" class="btn primary btn-sm" onclick="openDuplicateStudentsInspector('${sid}','${cid}')">🔗 ادغام و اصلاح تکراری‌ها</button></div>` : ''}
-  </div>`;
-
-  if (!students.length) {
-    document.getElementById('attendanceContent').innerHTML = header + empty('👨‍🎓', 'دانش‌آموزی نیست', '');
-    showView('attendance');
-    return;
-  }
-
-  let rows = students.map((st, idx) => {
-    const contScoreVal = getStudentWrittenContScore(c, st);
-    const termScore = c.termScores?.[st.id] ?? '';
-    const calcFinal = calculateFinalStudentScore(c, st);
-    const isAbsFocus = attendanceStatus(c, activeFocusDate, st.id) === 'absent';
-    const hasScoreFocus = attendanceScore(c, activeFocusDate, st.id) !== null || contScoreVal !== null;
-    const isAttn = isAutoAttention(c, st);
-
+  let header = `<div class="detailhead"><div class="school-head"><div><h1 class="title">📋 جدول جامع حضور، نمرات و ترم</h1><div class="muted">${esc(s.name)} · ${esc(c.name)} · ${fa(dates.length)} جلسه</div></div><div class="school-icon">📋</div></div><div class="actions"><button class="btn soft" onclick="editAttendanceSettings('${sid}','${cid}')">⚙ تنظیم جلسات</button><button class="btn gray" onclick="addAttendanceDate('${sid}','${cid}')">＋ جلسه جدید</button><button class="btn primary" onclick="showView('backup')">📤 خروجی و ضرایب</button><button class="btn danger" onclick="startNewTerm('${sid}','${cid}')">🗂️ ترم جدید</button></div></div>`;
+  if (!students.length) { document.getElementById('attendanceContent').innerHTML = header + empty('👨‍🎓', 'دانش‌آموزی نیست', ''); showView('attendance'); return; }
+  let rows = students.map(st => {
+    let termScore = c.termScores?.[st.id] ?? '', calcFinal = calculateFinalStudentScore(c, st);
     let shBtns = shortcuts.slice(0, 4).map(sh => `<button class="qb ${sh.type === 'positive' ? 'pos' : 'neg'}" onclick="gridApplyShortcut('${sid}','${cid}','${st.id}','${esc(sh.code)}')">${sh.type === 'positive' ? '＋' : '－'}${esc(sh.code)}</button>`).join('') + `<button class="qb" style="background:var(--bg-panel);color:var(--primary);border:1px solid var(--primary-border)" onclick="openQuickBehEditorModal('${sid}','${cid}','${st.id}')" title="ویرایش، افزودن یا کم کردن مثبت و منفی">✎±</button>`;
-
+    const activeFocusDate = window._attFocusDate && dates.includes(window._attFocusDate) ? window._attFocusDate : (dates[0] || localISODate());
     let cols = dates.map(d => {
       let isAbs = attendanceStatus(c, d, st.id) === 'absent', sc = attendanceScore(c, d, st.id);
-      const scClass = getScoreColorClass(sc);
-      return `<td data-date="${d}" class="col-session-date ${d === activeFocusDate ? 'active-date-col' : ''}"><div class="att-combo"><button id="attCell_${st.id}_${d}" class="att-cell ${isAbs ? 'absent' : 'present'}" onclick="gridToggleAtt('${sid}','${cid}','${st.id}','${d}',this)">${isAbs ? '✖' : '✓'}</button><input id="attInp_${st.id}_${d}" class="att-score-input ${scClass}" type="number" step="0.25" min="0" max="20" value="${sc === null ? '' : sc}" placeholder="نمره" onchange="saveAttendanceGrade('${sid}','${cid}','${st.id}','${d}',this.value,this)"></div></td>`;
+      return `<td data-date="${d}" class="${d === activeFocusDate ? 'active-date-col' : ''}"><div class="att-combo"><button id="attCell_${st.id}_${d}" class="att-cell ${isAbs ? 'absent' : 'present'}" onclick="gridToggleAtt('${sid}','${cid}','${st.id}','${d}',this)">${isAbs ? '✖' : '✓'}</button><input id="attInp_${st.id}_${d}" class="att-score-input" type="number" step="0.25" min="0" max="20" value="${sc === null ? '' : sc}" placeholder="نمره" onchange="saveAttendanceGrade('${sid}','${cid}','${st.id}','${d}',this.value,this)"></div></td>`;
     }).join('');
-
-    const customCells = gradeCols.map(g => {
-      const val = g.scores?.[st.id] ?? '';
-      return `<td class="col-grade-summary"><input class="att-custom-input ${getScoreColorClass(val)}" type="number" min="0" max="${Number(g.max)||20}" step="0.25" value="${val}" placeholder="/${Number(g.max)||20}" onchange="saveCustomGrade('${sid}','${cid}','${st.id}','${g.id}',this.value)"></td>`;
-    }).join('');
-
-    const contAvg = avgGrade(st);
-
-    return `<tr id="attRow_${st.id}" data-st-name="${esc(st.lastName + ' ' + st.name + ' ' + (st.fatherName || ''))}" data-st-abs="${isAbsFocus ? '1' : '0'}" data-st-scored="${hasScoreFocus ? '1' : '0'}" data-st-attn="${isAttn ? '1' : '0'}">
-      <td>
-        <div style="display:flex;align-items:center">
-          <span class="row-num-badge">${fa(idx + 1)}</span>
-          <b style="cursor:pointer;color:${isAttn ? 'var(--neon-red)' : 'var(--primary-dark)'}" onclick="openStudent('${sid}','${cid}','${st.id}')">${formatStudentName(st)}${isAttn ? ' 🔴' : ''}</b>
-        </div>
-        <div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:4px">${shBtns}</div>
-      </td>
-      <td class="col-grade-summary">
-        <input id="contInp_${st.id}" class="cont-exam-input ${getScoreColorClass(contScoreVal)}" type="number" step="0.25" min="0" max="20" value="${contScoreVal === null ? '' : contScoreVal}" placeholder="مستمر" title="نمره امتحان کتبی مستمر (با ضریب مستمر)" onchange="saveContExamScore('${sid}','${cid}','${st.id}',this.value,this)">
-      </td>
-      <td class="col-grade-summary">
-        <input id="termInp_${st.id}" class="term-score-input ${getScoreColorClass(termScore)}" type="number" step="0.25" min="0" max="20" value="${termScore}" placeholder="ترم" onchange="saveTermScore('${sid}','${cid}','${st.id}',this.value,this)">
-      </td>
-      <td id="finalCell_${st.id}" class="col-grade-summary" data-score="${calcFinal}" style="font-weight:900;color:${calcFinal < 10 ? 'var(--neon-red)' : 'var(--neon-green)'}">${fmtScore(calcFinal)}</td>
-      <td id="customAvgCell_${st.id}" class="col-grade-summary">${contAvg === null ? '—' : fmtScore(contAvg)}</td>
-      <td id="behCell_${st.id}" class="col-grade-summary">${window.renderInteractiveBehCellInner ? window.renderInteractiveBehCellInner(sid, cid, st) : `➕${fa(st.behavior.positives.length)} / ➖${fa(st.behavior.negatives.length)}`}</td>
-      ${customCells}
-      ${cols}
-    </tr>`;
+    const customCells = gradeCols.map(g => { const val = g.scores?.[st.id] ?? ''; return `<td><input class="att-custom-input" type="number" min="0" max="${Number(g.max)||20}" step="0.25" value="${val}" placeholder="/${Number(g.max)||20}" onchange="saveCustomGrade('${sid}','${cid}','${st.id}','${g.id}',this.value)"></td>`; }).join('');
+    const vals = gradeCols.map(g => { const v = Number(g.scores?.[st.id]); const mx = Number(g.max)||20; return g.scores?.[st.id] !== undefined && g.scores?.[st.id] !== '' && Number.isFinite(v) && mx > 0 ? (v/mx)*20 : null; }).filter(v => v !== null);
+    const customAvg = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
+    return `<tr id="attRow_${st.id}"><td><b style="cursor:pointer;color:var(--primary-dark)" onclick="openStudent('${sid}','${cid}','${st.id}')">${formatStudentName(st)}</b><div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:4px">${shBtns}</div></td><td><input id="termInp_${st.id}" class="term-score-input" type="number" step="0.25" min="0" max="20" value="${termScore}" placeholder="ترم" onchange="saveTermScore('${sid}','${cid}','${st.id}',this.value,this)"></td><td id="finalCell_${st.id}" data-score="${calcFinal}" style="font-weight:900;color:${calcFinal < 10 ? 'var(--neon-red)' : 'var(--neon-green)'}">${fmtScore(calcFinal)}</td><td id="customAvgCell_${st.id}">${customAvg===null?'—':fmtScore(customAvg)}</td><td id="behCell_${st.id}">${window.renderInteractiveBehCellInner ? window.renderInteractiveBehCellInner(sid, cid, st) : `➕${fa(st.behavior.positives.length)} / ➖${fa(st.behavior.negatives.length)}`}</td>${customCells}${cols}</tr>`;
   }).join('');
-
-  const dateSelectOpts = dates.map((d, idx) => {
-    const scCnt = (c.students || []).filter(st => attendanceScore(c, d, st.id) !== null).length;
-    return `<option value="${d}" ${d === activeFocusDate ? 'selected' : ''}>جلسه ${fa(idx + 1)}: ${formatJalaliDate(d)}${scCnt ? ` (${fa(scCnt)} نمره)` : ''}</option>`;
-  }).join('');
-
-  const vMode = window._attTableViewMode || 'all';
-  const modeClass = vMode === 'grades' ? 'mode-grades-only' : (vMode === 'att' ? 'mode-att-only' : '');
-
-  document.getElementById('attendanceContent').innerHTML = header + `
-    <div class="att-top-sticky-bar" id="attTopStickyBar">
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;justify-content:space-between">
-        <div class="pill-switch" id="attViewModePills">
-          <button type="button" class="pill-btn ${vMode === 'all' ? 'active' : ''}" data-vmode="all" onclick="setAttTableViewMode('all')">📋 همه ستون‌ها</button>
-          <button type="button" class="pill-btn ${vMode === 'grades' ? 'active' : ''}" data-vmode="grades" onclick="setAttTableViewMode('grades')">📝 فقط نمرات و مستمر</button>
-          <button type="button" class="pill-btn ${vMode === 'att' ? 'active' : ''}" data-vmode="att" onclick="setAttTableViewMode('att')">📅 فقط حضور و غیاب</button>
-        </div>
-        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
-          <select id="attFocusDateSelect" onchange="focusAttendanceDateColumn('${sid}','${cid}',this.value)" style="width:auto;padding:4px 8px;font-size:11.5px;font-weight:700">${dateSelectOpts}</select>
-          <button type="button" class="btn soft btn-sm" onclick="openColumnTransferModal('${sid}','${cid}',document.getElementById('attFocusDateSelect')?.value || '${activeFocusDate}')" title="انتقال نمرات این جلسه به ستون امتحان کتبی مستمر">⚡ انتقال به مستمر</button>
-          <button type="button" class="btn gray btn-sm" onclick="addAttendanceDate('${sid}','${cid}')" title="افزودن جلسه جدید">＋ جلسه</button>
-        </div>
-      </div>
-      <div class="att-filter-strip" style="width:100%;margin-top:4px;margin-bottom:0">
-        <input type="search" placeholder="🔍 جستجوی سریع نام دانش‌آموز در جدول..." oninput="filterAttendanceTableRows(this.value, null)">
-        <div style="display:flex;gap:4px;flex-wrap:wrap" id="attQuickFilterPills">
-          <span class="chip" data-qf="all" onclick="filterAttendanceTableRows(null,'all')">همه (${fa(students.length)})</span>
-          <span class="chip" data-qf="absent" onclick="filterAttendanceTableRows(null,'absent')">🔴 غایبین جلسه</span>
-          <span class="chip" data-qf="no_score" onclick="filterAttendanceTableRows(null,'no_score')">⚪ بدون نمره</span>
-          <span class="chip" data-qf="attn" onclick="filterAttendanceTableRows(null,'attn')">⚠️ نیازمند توجه</span>
-        </div>
-      </div>
-    </div>
-    <div class="card" style="padding:0;overflow:hidden">
-      <div class="att-wrap" id="attTableScrollWrap">
-        <table class="att-table ${modeClass}" id="attMainTable">
-          <thead>
-            <tr>
-              <th>ردیف و نام دانش‌آموز (${fa(students.length)} نفر)</th>
-              <th class="col-grade-summary">
-                <div style="display:grid;gap:2px">
-                  <span style="color:var(--neon-purple)">📝 کتبی مستمر</span>
-                  <button type="button" class="col-transfer-chip" onclick="openColumnTransferModal('${sid}','${cid}','${activeFocusDate}')">📥 دریافت از جلسه</button>
-                </div>
-              </th>
-              <th class="col-grade-summary">🎓 نمره ترم</th>
-              <th class="col-grade-summary">⭐ نهایی</th>
-              <th class="col-grade-summary">میانگین مستمر</th>
-              <th class="col-grade-summary">مثبت/منفی</th>
-              ${gradeCols.map(g => `<th class="col-grade-summary"><div style="display:grid;gap:3px;min-width:95px"><b>${esc(g.title)} (${fa(g.max)})</b><div style="display:flex;gap:3px;justify-content:center"><button class="btn gray btn-sm" onclick="editCustomGradeColumn('${sid}','${cid}','${g.id}')">✎</button><button class="btn danger btn-sm" onclick="removeCustomGradeColumn('${sid}','${cid}','${g.id}')">×</button></div></div></th>`).join('')}
-              ${dates.map(d => {
-                const scCnt = (c.students || []).filter(st => attendanceScore(c, d, st.id) !== null).length;
-                return `<th data-date="${d}" class="col-session-date ${d === activeFocusDate ? 'active-date-col' : ''}">
-                  <div style="display:grid;gap:2px;justify-items:center">
-                    <button class="link att-date" onclick="editAttendanceDate('${sid}','${cid}','${d}')" title="ویرایش تاریخ ${formatJalaliDate(d)}">✎ ${formatAttendanceDate(d)}</button>${window.isVirtualSessionDateV1060?.(c, d) ? '<span class="v1060-virt-col-tag">📡 مجازی</span>' : ''}
-                    ${scCnt > 0 ? `<button type="button" class="col-transfer-chip" onclick="openColumnTransferModal('${sid}','${cid}','${d}')" title="انتقال ${fa(scCnt)} نمره این جلسه به امتحان کتبی مستمر">⚡ به مستمر (${fa(scCnt)})</button>` : ''}
-                  </div>
-                </th>`;
-              }).join('')}
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>
-    </div>`;
+  const activeFocusDate = window._attFocusDate && dates.includes(window._attFocusDate) ? window._attFocusDate : (dates[0] || localISODate());
+  const dateSelectOpts = dates.map((d, idx) => `<option value="${d}" ${d === activeFocusDate ? 'selected' : ''}>جلسه ${fa(idx + 1)}: ${formatJalaliDate(d)}</option>`).join('');
+  document.getElementById('attendanceContent').innerHTML = header + `<div class="att-top-sticky-bar" id="attTopStickyBar"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="term-badge">📚 ترم فعال: ${esc(c.currentTermName || 'ترم جاری')}</span><button class="btn soft btn-sm" onclick="showTermArchive('${sid}','${cid}')">🗃️ ترم‌های گذشته (${fa((c.archivedTerms || []).length)})</button><button class="btn primary btn-sm" onclick="addCustomGradeColumn('${sid}','${cid}')">＋ ستون نمره سفارشی</button></div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><label class="muted" style="font-weight:700">📅 تاریخ جلسه فعال:</label><select id="attFocusDateSelect" onchange="focusAttendanceDateColumn('${sid}','${cid}',this.value)" style="width:auto;padding:5px 9px;font-size:12px;font-weight:700">${dateSelectOpts}</select><button class="btn gray btn-sm" onclick="editAttendanceDate('${sid}','${cid}',document.getElementById('attFocusDateSelect')?.value || '${activeFocusDate}')">✎ ویرایش تاریخ</button></div></div><div class="card" style="padding:0;overflow:hidden"><div class="att-wrap" id="attTableScrollWrap"><table class="att-table" id="attMainTable"><thead><tr><th>نام خانوادگی و نام (${fa(students.length)} نفر)</th><th>نمره ترم</th><th>نهایی</th><th>میانگین ارزیابی‌ها /۲۰</th><th>مثبت/منفی</th>${gradeCols.map(g=>`<th><div style="display:grid;gap:4px;min-width:95px"><b>${esc(g.title)} (${fa(g.max)})</b><div style="display:flex;gap:3px;justify-content:center"><button class="btn gray btn-sm" onclick="editCustomGradeColumn('${sid}','${cid}','${g.id}')">✎</button><button class="btn danger btn-sm" onclick="removeCustomGradeColumn('${sid}','${cid}','${g.id}')">×</button></div></div></th>`).join('')}${dates.map(d => `<th data-date="${d}" class="${d === activeFocusDate ? 'active-date-col' : ''}"><button class="link att-date" onclick="editAttendanceDate('${sid}','${cid}','${d}')" title="ویرایش تاریخ ${formatJalaliDate(d)}">✎ ${formatAttendanceDate(d)}</button>${window.isVirtualSessionDateV1060?.(c, d) ? '<div class="v1060-virt-col-tag">📡 مجازی</div>' : ''}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
   showView('attendance');
   triggerCyberScan('attendanceContent');
-
-  // عکس کوچک قابل تشخیص دانش‌آموزان و ستون تعاملی تکالیف و کار عملی
-  if (typeof window.isListStudentPhotosEnabled === 'function') {
-    const showPhotos = window.isListStudentPhotosEnabled();
-    const topBar = document.querySelector('#attTopStickyBar > div:first-child > div:last-child');
-    if (topBar && !document.getElementById('btnAttTogglePhotos')) {
-      const pBtn = document.createElement('button');
-      pBtn.type = 'button';
-      pBtn.id = 'btnAttTogglePhotos';
-      pBtn.className = `btn ${showPhotos ? 'primary' : 'gray'} btn-sm`;
-      pBtn.innerHTML = `🖼️ عکس‌ها: ${showPhotos ? 'روشن' : 'خاموش'}`;
-      pBtn.onclick = () => window.toggleListStudentPhotos();
-      topBar.prepend(pBtn);
-    }
-    const tbl = document.getElementById('attMainTable');
-    if (tbl) {
-      const headRow = tbl.querySelector('thead tr');
-      if (headRow && !headRow.querySelector('.th-hw-col')) {
-        const behTh = headRow.children[5];
-        const hwTh = document.createElement('th');
-        hwTh.className = 'col-grade-summary th-hw-col';
-        hwTh.innerHTML = '📓 تکالیف و کار عملی';
-        if (behTh && behTh.nextSibling) headRow.insertBefore(hwTh, behTh.nextSibling);
-        else headRow.appendChild(hwTh);
-      }
-      students.forEach(st => {
-        const row = document.getElementById('attRow_' + st.id);
-        if (!row) return;
-        const firstTdDiv = row.querySelector('td:first-child > div:first-child');
-        if (firstTdDiv && showPhotos && !firstTdDiv.querySelector('.att-stu-thumb')) {
-          const av = document.createElement('div');
-          av.className = 'att-stu-thumb';
-          if (st.photo) {
-            av.innerHTML = `<img src="${st.photo}" alt="${esc(st.name)}">`;
-            av.onclick = (ev) => { ev.stopPropagation(); openPhotoViewer(st.photo, `${safeFileName(st.name + '-' + st.lastName)}.jpg`); };
-          } else {
-            av.innerHTML = `<label style="cursor:pointer;width:100%;height:100%;display:grid;place-items:center;margin:0" onclick="event.stopPropagation()" title="افزودن عکس">📷<input type="file" accept="image/*" hidden onchange="quickUploadStudentPhotoInline('${sid}','${cid}','${st.id}',event)"></label>`;
-          }
-          const badge = firstTdDiv.querySelector('.row-num-badge');
-          if (badge && badge.nextSibling) firstTdDiv.insertBefore(av, badge.nextSibling);
-          else firstTdDiv.prepend(av);
-        }
-        const behTd = document.getElementById('behCell_' + st.id);
-        if (behTd && !document.getElementById('hwCell_' + st.id) && typeof window.renderInteractiveHwCellInner === 'function') {
-          const hwTd = document.createElement('td');
-          hwTd.id = 'hwCell_' + st.id;
-          hwTd.className = 'col-grade-summary';
-          hwTd.innerHTML = window.renderInteractiveHwCellInner(sid, cid, st);
-          if (behTd.nextSibling) row.insertBefore(hwTd, behTd.nextSibling);
-          else row.appendChild(hwTd);
-        }
-      });
-    }
-  }
-
-  // دکمه ثبت چند نمره کتبی مستمر و دکمه‌های ریز نمرات هر دانش‌آموز
-  if (typeof window.openClassMultiContExamModal === 'function' && typeof window.getStudentWrittenContList === 'function') {
-    const stickyBar = document.getElementById('attTopStickyBar');
-    if (stickyBar && !document.getElementById('btnOpenMultiContExamModal')) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.id = 'btnOpenMultiContExamModal';
-      btn.className = 'btn primary btn-sm';
-      btn.innerHTML = '📝➕ ثبت چند نمره کتبی مستمر (نوبت ۱، ۲، ۳...)';
-      btn.onclick = () => window.openClassMultiContExamModal(sid, cid);
-      stickyBar.firstElementChild?.appendChild(btn);
-    }
-    (c.students || []).forEach(st => {
-      const inp = document.getElementById('contInp_' + st.id);
-      if (inp && inp.parentElement && !inp.parentElement.querySelector('.multi-cont-mini-btn')) {
-        const wList = window.getStudentWrittenContList(c, st);
-        const wrap = document.createElement('div');
-        wrap.className = 'multi-cont-cell-wrap';
-        inp.parentElement.insertBefore(wrap, inp);
-        wrap.appendChild(inp);
-
-        const miniBtn = document.createElement('button');
-        miniBtn.type = 'button';
-        miniBtn.className = 'multi-cont-mini-btn';
-        miniBtn.innerHTML = wList.length > 1
-          ? `📚 میانگین ${fa(wList.length)} کتبی`
-          : `➕ کتبی بعدی`;
-        miniBtn.title = wList.map(x => `${x.title}: ${fmtScore(x.score)}`).join(' | ') || 'افزودن یا مشاهده چند نمره کتبی مستمر';
-        miniBtn.onclick = () => window.openStudentMultiContExamsModal(sid, cid, st.id);
-        wrap.appendChild(miniBtn);
-      }
-    });
-  }
-
-  // اجرای هوک‌های پس‌ازرندر جدول جامع (مانند نوار تمام‌صفحه)
-  (window._damOpenAttendanceHooks || []).forEach(fn => { try { fn(sid, cid); } catch (e) { console.warn('openAttendance hook error:', e); } });
 }
 function clonePlain(value) { return JSON.parse(JSON.stringify(value)); }
 function startNewTerm(sid, cid) {
@@ -2746,7 +2534,7 @@ const ExamApp = {
   },
   syncDurationToHeader(v) { this.state.header.time = this.toFa(parseInt(enDigits(v)) || 20) + ' دقیقه'; this.syncHeaderToInputs(); this.save(); this.renderAll(); },
   suggestQuestionCountsByTime() {
-    // v13.0.36: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
+    // v13.0.35: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
     const m = Math.max(5, Math.min(180, parseInt(enDigits(document.getElementById('aiExamDuration')?.value)) || 20));
     const fields = [
       { id: 'aiCountMcq', minPerQ: 1.0, maxQ: 30, defRatio: 0.35 },
@@ -4798,7 +4586,154 @@ window.filterAttendanceTableRows = function(query, quickFilter = null) {
   });
 };
 
+// بازنویسی openAttendance با ستون «📝 کتبی مستمر»، دکمه انتقال ستون، شماره ردیف، فیلتر موبایل و تشخیص تکراری
+openAttendance = function(sid, cid) {
+  currentSchoolId = sid; currentClassId = cid;
+  const s = findSchool(sid), c = findClass(sid, cid); if (!s || !c) return;
+  const dates = attendanceDates(c), students = sortStudents(c.students || []), shortcuts = getShortcuts();
+  if (!Array.isArray(c.gradeColumns)) c.gradeColumns = [];
+  if (!c.contExamScores || typeof c.contExamScores !== 'object') c.contExamScores = {};
+  const gradeCols = c.gradeColumns;
+  const dupGroups = window.findDuplicateStudentsInClass(c);
+  const activeFocusDate = window._attFocusDate && dates.includes(window._attFocusDate) ? window._attFocusDate : (dates[0] || localISODate());
 
+  let header = `<div class="detailhead" style="padding:12px 14px;margin-bottom:10px">
+    <div class="school-head">
+      <div>
+        <h1 class="title" style="font-size:17px;margin:0">📋 جدول جامع حضور، کتبی مستمر و ترم</h1>
+        <div class="muted">${esc(s.name)} · ${esc(c.name)} · ${fa(students.length)} دانش‌آموز · ${fa(dates.length)} جلسه</div>
+      </div>
+      <span class="term-badge">📚 ${esc(c.currentTermName || 'ترم جاری')}</span>
+    </div>
+    <div class="actions" style="margin-top:9px">
+      <button class="btn primary btn-sm" onclick="openColumnTransferModal('${sid}','${cid}','${activeFocusDate}')">🔄 انتقال نمره جلسه به کتبی مستمر</button>
+      <button class="btn soft btn-sm" onclick="addCustomGradeColumn('${sid}','${cid}')">＋ ستون سفارشی</button>
+      <button class="btn soft btn-sm" onclick="openBatchScoreModal('${sid}','${cid}')">⚡ نمره‌دهی جمعی/ارفاق</button>
+      <button class="btn gray btn-sm" onclick="editAttendanceSettings('${sid}','${cid}')">⚙ جلسات</button>
+      <button class="btn gray btn-sm" onclick="showTermArchive('${sid}','${cid}')">🗃️ آرشیو (${fa((c.archivedTerms || []).length)})</button>
+      <button class="btn danger btn-sm" onclick="startNewTerm('${sid}','${cid}')">🗂️ ترم جدید</button>
+    </div>
+    ${dupGroups.length ? `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;background:var(--danger-bg);border:1px solid var(--neon-red);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:12px;font-weight:800;color:var(--neon-red)">⚠️ ${fa(dupGroups.length)} نام تکراری در این کلاس دیده شد!</span><button type="button" class="btn primary btn-sm" onclick="openDuplicateStudentsInspector('${sid}','${cid}')">🔗 ادغام و اصلاح تکراری‌ها</button></div>` : ''}
+  </div>`;
+
+  if (!students.length) {
+    document.getElementById('attendanceContent').innerHTML = header + empty('👨‍🎓', 'دانش‌آموزی نیست', '');
+    showView('attendance');
+    return;
+  }
+
+  let rows = students.map((st, idx) => {
+    const contScoreVal = getStudentWrittenContScore(c, st);
+    const termScore = c.termScores?.[st.id] ?? '';
+    const calcFinal = calculateFinalStudentScore(c, st);
+    const isAbsFocus = attendanceStatus(c, activeFocusDate, st.id) === 'absent';
+    const hasScoreFocus = attendanceScore(c, activeFocusDate, st.id) !== null || contScoreVal !== null;
+    const isAttn = isAutoAttention(c, st);
+
+    let shBtns = shortcuts.slice(0, 4).map(sh => `<button class="qb ${sh.type === 'positive' ? 'pos' : 'neg'}" onclick="gridApplyShortcut('${sid}','${cid}','${st.id}','${esc(sh.code)}')">${sh.type === 'positive' ? '＋' : '－'}${esc(sh.code)}</button>`).join('') + `<button class="qb" style="background:var(--bg-panel);color:var(--primary);border:1px solid var(--primary-border)" onclick="openQuickBehEditorModal('${sid}','${cid}','${st.id}')" title="ویرایش، افزودن یا کم کردن مثبت و منفی">✎±</button>`;
+
+    let cols = dates.map(d => {
+      let isAbs = attendanceStatus(c, d, st.id) === 'absent', sc = attendanceScore(c, d, st.id);
+      const scClass = getScoreColorClass(sc);
+      return `<td data-date="${d}" class="col-session-date ${d === activeFocusDate ? 'active-date-col' : ''}"><div class="att-combo"><button id="attCell_${st.id}_${d}" class="att-cell ${isAbs ? 'absent' : 'present'}" onclick="gridToggleAtt('${sid}','${cid}','${st.id}','${d}',this)">${isAbs ? '✖' : '✓'}</button><input id="attInp_${st.id}_${d}" class="att-score-input ${scClass}" type="number" step="0.25" min="0" max="20" value="${sc === null ? '' : sc}" placeholder="نمره" onchange="saveAttendanceGrade('${sid}','${cid}','${st.id}','${d}',this.value,this)"></div></td>`;
+    }).join('');
+
+    const customCells = gradeCols.map(g => {
+      const val = g.scores?.[st.id] ?? '';
+      return `<td class="col-grade-summary"><input class="att-custom-input ${getScoreColorClass(val)}" type="number" min="0" max="${Number(g.max)||20}" step="0.25" value="${val}" placeholder="/${Number(g.max)||20}" onchange="saveCustomGrade('${sid}','${cid}','${st.id}','${g.id}',this.value)"></td>`;
+    }).join('');
+
+    const contAvg = avgGrade(st);
+
+    return `<tr id="attRow_${st.id}" data-st-name="${esc(st.lastName + ' ' + st.name + ' ' + (st.fatherName || ''))}" data-st-abs="${isAbsFocus ? '1' : '0'}" data-st-scored="${hasScoreFocus ? '1' : '0'}" data-st-attn="${isAttn ? '1' : '0'}">
+      <td>
+        <div style="display:flex;align-items:center">
+          <span class="row-num-badge">${fa(idx + 1)}</span>
+          <b style="cursor:pointer;color:${isAttn ? 'var(--neon-red)' : 'var(--primary-dark)'}" onclick="openStudent('${sid}','${cid}','${st.id}')">${formatStudentName(st)}${isAttn ? ' 🔴' : ''}</b>
+        </div>
+        <div style="display:flex;gap:3px;flex-wrap:wrap;margin-top:4px">${shBtns}</div>
+      </td>
+      <td class="col-grade-summary">
+        <input id="contInp_${st.id}" class="cont-exam-input ${getScoreColorClass(contScoreVal)}" type="number" step="0.25" min="0" max="20" value="${contScoreVal === null ? '' : contScoreVal}" placeholder="مستمر" title="نمره امتحان کتبی مستمر (با ضریب مستمر)" onchange="saveContExamScore('${sid}','${cid}','${st.id}',this.value,this)">
+      </td>
+      <td class="col-grade-summary">
+        <input id="termInp_${st.id}" class="term-score-input ${getScoreColorClass(termScore)}" type="number" step="0.25" min="0" max="20" value="${termScore}" placeholder="ترم" onchange="saveTermScore('${sid}','${cid}','${st.id}',this.value,this)">
+      </td>
+      <td id="finalCell_${st.id}" class="col-grade-summary" data-score="${calcFinal}" style="font-weight:900;color:${calcFinal < 10 ? 'var(--neon-red)' : 'var(--neon-green)'}">${fmtScore(calcFinal)}</td>
+      <td id="customAvgCell_${st.id}" class="col-grade-summary">${contAvg === null ? '—' : fmtScore(contAvg)}</td>
+      <td id="behCell_${st.id}" class="col-grade-summary">${window.renderInteractiveBehCellInner ? window.renderInteractiveBehCellInner(sid, cid, st) : `➕${fa(st.behavior.positives.length)} / ➖${fa(st.behavior.negatives.length)}`}</td>
+      ${customCells}
+      ${cols}
+    </tr>`;
+  }).join('');
+
+  const dateSelectOpts = dates.map((d, idx) => {
+    const scCnt = (c.students || []).filter(st => attendanceScore(c, d, st.id) !== null).length;
+    return `<option value="${d}" ${d === activeFocusDate ? 'selected' : ''}>جلسه ${fa(idx + 1)}: ${formatJalaliDate(d)}${scCnt ? ` (${fa(scCnt)} نمره)` : ''}</option>`;
+  }).join('');
+
+  const vMode = window._attTableViewMode || 'all';
+  const modeClass = vMode === 'grades' ? 'mode-grades-only' : (vMode === 'att' ? 'mode-att-only' : '');
+
+  document.getElementById('attendanceContent').innerHTML = header + `
+    <div class="att-top-sticky-bar" id="attTopStickyBar">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;justify-content:space-between">
+        <div class="pill-switch" id="attViewModePills">
+          <button type="button" class="pill-btn ${vMode === 'all' ? 'active' : ''}" data-vmode="all" onclick="setAttTableViewMode('all')">📋 همه ستون‌ها</button>
+          <button type="button" class="pill-btn ${vMode === 'grades' ? 'active' : ''}" data-vmode="grades" onclick="setAttTableViewMode('grades')">📝 فقط نمرات و مستمر</button>
+          <button type="button" class="pill-btn ${vMode === 'att' ? 'active' : ''}" data-vmode="att" onclick="setAttTableViewMode('att')">📅 فقط حضور و غیاب</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+          <select id="attFocusDateSelect" onchange="focusAttendanceDateColumn('${sid}','${cid}',this.value)" style="width:auto;padding:4px 8px;font-size:11.5px;font-weight:700">${dateSelectOpts}</select>
+          <button type="button" class="btn soft btn-sm" onclick="openColumnTransferModal('${sid}','${cid}',document.getElementById('attFocusDateSelect')?.value || '${activeFocusDate}')" title="انتقال نمرات این جلسه به ستون امتحان کتبی مستمر">⚡ انتقال به مستمر</button>
+          <button type="button" class="btn gray btn-sm" onclick="addAttendanceDate('${sid}','${cid}')" title="افزودن جلسه جدید">＋ جلسه</button>
+        </div>
+      </div>
+      <div class="att-filter-strip" style="width:100%;margin-top:4px;margin-bottom:0">
+        <input type="search" placeholder="🔍 جستجوی سریع نام دانش‌آموز در جدول..." oninput="filterAttendanceTableRows(this.value, null)">
+        <div style="display:flex;gap:4px;flex-wrap:wrap" id="attQuickFilterPills">
+          <span class="chip" data-qf="all" onclick="filterAttendanceTableRows(null,'all')">همه (${fa(students.length)})</span>
+          <span class="chip" data-qf="absent" onclick="filterAttendanceTableRows(null,'absent')">🔴 غایبین جلسه</span>
+          <span class="chip" data-qf="no_score" onclick="filterAttendanceTableRows(null,'no_score')">⚪ بدون نمره</span>
+          <span class="chip" data-qf="attn" onclick="filterAttendanceTableRows(null,'attn')">⚠️ نیازمند توجه</span>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="att-wrap" id="attTableScrollWrap">
+        <table class="att-table ${modeClass}" id="attMainTable">
+          <thead>
+            <tr>
+              <th>ردیف و نام دانش‌آموز (${fa(students.length)} نفر)</th>
+              <th class="col-grade-summary">
+                <div style="display:grid;gap:2px">
+                  <span style="color:var(--neon-purple)">📝 کتبی مستمر</span>
+                  <button type="button" class="col-transfer-chip" onclick="openColumnTransferModal('${sid}','${cid}','${activeFocusDate}')">📥 دریافت از جلسه</button>
+                </div>
+              </th>
+              <th class="col-grade-summary">🎓 نمره ترم</th>
+              <th class="col-grade-summary">⭐ نهایی</th>
+              <th class="col-grade-summary">میانگین مستمر</th>
+              <th class="col-grade-summary">مثبت/منفی</th>
+              ${gradeCols.map(g => `<th class="col-grade-summary"><div style="display:grid;gap:3px;min-width:95px"><b>${esc(g.title)} (${fa(g.max)})</b><div style="display:flex;gap:3px;justify-content:center"><button class="btn gray btn-sm" onclick="editCustomGradeColumn('${sid}','${cid}','${g.id}')">✎</button><button class="btn danger btn-sm" onclick="removeCustomGradeColumn('${sid}','${cid}','${g.id}')">×</button></div></div></th>`).join('')}
+              ${dates.map(d => {
+                const scCnt = (c.students || []).filter(st => attendanceScore(c, d, st.id) !== null).length;
+                return `<th data-date="${d}" class="col-session-date ${d === activeFocusDate ? 'active-date-col' : ''}">
+                  <div style="display:grid;gap:2px;justify-items:center">
+                    <button class="link att-date" onclick="editAttendanceDate('${sid}','${cid}','${d}')" title="ویرایش تاریخ ${formatJalaliDate(d)}">✎ ${formatAttendanceDate(d)}</button>${window.isVirtualSessionDateV1060?.(c, d) ? '<span class="v1060-virt-col-tag">📡 مجازی</span>' : ''}
+                    ${scCnt > 0 ? `<button type="button" class="col-transfer-chip" onclick="openColumnTransferModal('${sid}','${cid}','${d}')" title="انتقال ${fa(scCnt)} نمره این جلسه به امتحان کتبی مستمر">⚡ به مستمر (${fa(scCnt)})</button>` : ''}
+                  </div>
+                </th>`;
+              }).join('')}
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+  showView('attendance');
+  triggerCyberScan('attendanceContent');
+};
 
 // ارتقای لیست امروز (renderTodayListInner) با شماره ردیف و دکمه مستقیم انتقال نمرات امروز به امتحان کتبی مستمر
 renderTodayListInner = function(sid, cid) {
@@ -5586,78 +5521,52 @@ function getStandardBackupFilename(type = 'full') {
   return `DaneshAmoozMan_Backups_${jDate}_${timeStr}_${suffix}.json`;
 }
 
-window._damBackupPayloadHooks = window._damBackupPayloadHooks || [];
 function buildBackupPayloadObject(type = 'full') {
-  if (typeof window.deduplicateDatabaseRecords === 'function') window.deduplicateDatabaseRecords(db);
-  if (typeof window.hydrateDbWithPhotoVault === 'function') window.hydrateDbWithPhotoVault(db, window._photoVaultMemoryCache);
-  if (typeof window.extractAllPhotosFromDb === 'function') window.extractAllPhotosFromDb(db, window._photoVaultMemoryCache);
-
-  let payload;
   if (type === 'raw') {
-    payload = {
-      version: Number(db.version) || 1,
-      appVersion: window.DANESH_APP_VERSION || APP_VERSION,
+    return {
+      version: 1,
+      appVersion: APP_VERSION,
       backupFolder: 'DaneshAmoozMan_Backups',
       exportedAt: new Date().toISOString(),
       backupType: 'raw',
-      schools: (db.schools || []).map(s => ({
-        id: s.id,
-        name: s.name,
-        year: s.year,
-        photos: Array.isArray(s.photos) ? [...s.photos] : [],
-        classes: (s.classes || []).map(c => ({
-          id: c.id,
-          name: c.name,
-          grade: c.grade,
-          photos: Array.isArray(c.photos) ? [...c.photos] : [],
-          students: (c.students || []).map(st => ({
-            id: st.id,
-            name: st.name,
-            firstName: st.firstName || st.name || '',
-            lastName: st.lastName,
-            fatherName: st.fatherName || '',
-            birth: st.birth || '',
-            phone: st.phone || '',
-            photo: st.photo || '',
-            interests: st.interests || ''
+      schools: db.schools.map(s => ({
+        id: s.id, name: s.name, year: s.year,
+        classes: s.classes.map(c => ({
+          id: c.id, name: c.name, grade: c.grade,
+          students: c.students.map(st => ({
+            id: st.id, name: st.name, lastName: st.lastName, fatherName: st.fatherName || '',
+            birth: st.birth || '', phone: st.phone || '', photo: st.photo || '', interests: st.interests || ''
           }))
         }))
       }))
     };
-  } else {
-    const fullSnap = typeof window.buildFastMetadataOnlyDb === 'function' ? window.buildFastMetadataOnlyDb(db, false) : { ...db };
-    payload = {
-      ...fullSnap,
-      version: Number(db.version) || 1,
-      appVersion: window.DANESH_APP_VERSION || APP_VERSION,
-      backupFolder: 'DaneshAmoozMan_Backups',
-      exportedAt: new Date().toISOString(),
-      exportedTimestamp: Date.now(),
-      backupType: 'full',
-      cachedBook: typeof window.cloneCachedBookComplete === 'function' ? window.cloneCachedBookComplete(db.cachedBook) : db.cachedBook,
-      bookLibrary: Array.isArray(db.bookLibrary) ? db.bookLibrary.map(b => typeof window.cloneCachedBookComplete === 'function' ? window.cloneCachedBookComplete(b) : b) : [],
-      archivedTermsGlobal: Array.isArray(db.archivedTermsGlobal) ? [...db.archivedTermsGlobal] : [],
-      keepsakeSchoolsArchive: Array.isArray(db.keepsakeSchoolsArchive) ? [...db.keepsakeSchoolsArchive] : [],
-      examData: window.ExamApp ? JSON.parse(JSON.stringify(ExamApp.state || {})) : null,
-      photoVault: { ...(window._photoVaultMemoryCache || {}) }
-    };
-    if (typeof window.computePayloadIntegrityHash === 'function') {
-      payload.integrityChecksum = window.computePayloadIntegrityHash(payload.schools);
-    }
-    if (payload.examData && typeof payload.examData === 'object') {
-      payload.examData.apiKey = '';
-    }
-    payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
-    payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
   }
-
-  (window._damBackupPayloadHooks || []).forEach(fn => {
-    try { fn(payload, type); } catch (e) { console.warn('buildBackupPayloadObject hook error:', e); }
-  });
-  return payload;
+  return {
+    ...db,
+    appVersion: APP_VERSION,
+    backupFolder: 'DaneshAmoozMan_Backups',
+    exportedAt: new Date().toISOString(),
+    examData: window.ExamApp ? ExamApp.state : null,
+    appSettings: typeof collectPersistentSettingsSnapshot === 'function' ? collectPersistentSettingsSnapshot() : null,
+    backupType: 'full'
+  };
 }
 
-
+window.selectDedicatedBackupDirectory = async function() {
+  if (typeof window.showDirectoryPicker === 'function') {
+    try {
+      const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+      window._dedicatedBackupDirHandle = dirHandle;
+      const badge = document.getElementById('dedicatedFolderStatusBadge');
+      if (badge) badge.textContent = `📂 پوشه متصل: ${dirHandle.name}`;
+      toast(`پوشه «${dirHandle.name}» به عنوان پوشه ثابت پشتیبان تنظیم شد ✅`);
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+    }
+  }
+  window.smartAlert('در مرورگر فعلی گوشی شما، فایل‌های پشتیبان با پیشوند ثابت «DaneshAmoozMan_Backups_...» ذخیره می‌شوند و همچنین در «گاوصندوق داخلی برنامه» و از طریق دکمه «اشتراک‌گذاری مستقیم فایل پشتیبان» قابل نگهداری در پوشه اختصاصی هستند.');
+};
 
 window.saveBackupToDedicatedFolder = async function(type = 'full') {
   const payload = buildBackupPayloadObject(type);
@@ -5701,7 +5610,28 @@ window.saveBackupToDedicatedFolder = async function(type = 'full') {
   toast(`✅ فایل «${fileName}» دانلود و در گاوصندوق داخلی هم ذخیره شد!`);
 };
 
+window.shareBackupFileDirectly = async function(type = 'full') {
+  const payload = buildBackupPayloadObject(type);
+  const fileName = getStandardBackupFilename(type);
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const file = new File([blob], fileName, { type: 'application/json' });
 
+  await window.createInternalVaultSnapshot('پشتیبان اشتراک‌گذاری‌شده', true);
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        title: `پشتیبان دانش‌آموز من (${formatJalaliDate(localISODate())})`,
+        text: `فایل پشتیبان کامل برنامه دانش‌آموز من — تاریخ: ${formatJalaliDate(localISODate())}`,
+        files: [file]
+      });
+      toast('پشتیبان با موفقیت به برنامه مقصد ارسال شد 📲');
+      return;
+    } catch (e) {}
+  }
+  downloadJson(payload, fileName);
+  toast('فایل پشتیبان آماده ذخیره در فضای ابری یا پیام‌رسان‌ها شد ⬇️');
+};
 
 /* گاوصندوق پشتیبان داخلی برنامه (IndexedDB ASSET_STORE -> 'internal_backup_vault_v1') */
 async function loadInternalVaultList() {
@@ -6644,78 +6574,7 @@ window.startDigiFormExamTimer = function(minutes) {
 window.renderStudentOnlinePortal = function(payload, isTeacherPreview = false) {
   const ov = document.getElementById('studentOnlinePortalOverlay');
   if (!ov || !payload) return;
-  if (payload.cn && typeof window.cleanClassDisplayName === 'function') {
-    payload.cn = window.cleanClassDisplayName(payload.cn);
-  }
   window._activeStudentPortalPayload = payload;
-  const cfg = payload.cfg || (typeof window.getOnlineFormSettings === 'function' ? window.getOnlineFormSettings(payload.c || 'default') : {});
-  const injectMandatorySelfie = () => {
-    if (typeof window.buildMandatorySelfieBoxHTML !== 'function') return;
-    const isMandatory = cfg.mandatorySelfie !== false;
-    const selfieHtml = window.buildMandatorySelfieBoxHTML(isMandatory);
-    if (payload.m === 'att') {
-      const card = ov.querySelector('.clean-student-att-card');
-      const lbl = card?.querySelector('label');
-      if (card && lbl && !document.getElementById('portalSelfieMandatoryBox')) {
-        const wrap = document.createElement('div');
-        wrap.innerHTML = selfieHtml;
-        card.insertBefore(wrap.firstElementChild, lbl);
-      }
-    } else {
-      const bodyEl = ov.querySelector('.digiform-body');
-      if (bodyEl && !document.getElementById('portalSelfieMandatoryBox')) {
-        const wrap = document.createElement('div');
-        wrap.innerHTML = selfieHtml;
-        bodyEl.insertBefore(wrap.firstElementChild, bodyEl.firstElementChild);
-      }
-    }
-  };
-
-  // حالت حضور و غیاب ساده با کارت سفید تمیز
-  if (payload.m === 'att') {
-    ov.style.display = 'block';
-    const hasRoster = Array.isArray(payload.r) && payload.r.length > 0;
-    const datalistHtml = hasRoster
-      ? `<datalist id="cleanAttRosterList">${payload.r.map(st => `<option value="${esc(st.n)}"></option>`).join('')}</datalist>`
-      : '';
-    ov.innerHTML = `
-      <div class="student-portal-box" style="direction:${cfg.textDirection || 'rtl'}">
-        ${isTeacherPreview ? `
-          <div style="background:#1E293B;border:1.5px solid #38BDF8;color:#FFFFFF;padding:10px 14px;border-radius:14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px">
-            <b style="font-size:12.5px">👁️ پیش‌نمایش فرم حضور و غیاب آنلاین دانش‌آموز</b>
-            <button type="button" class="btn primary btn-sm" onclick="document.getElementById('studentOnlinePortalOverlay').style.display='none'">بازگشت به پنل معلم ↩️</button>
-          </div>
-        ` : ''}
-
-        <div class="clean-student-att-card">
-          <div style="text-align:center;margin-bottom:14px">
-            <span style="background:#DCFCE7;color:#15803D;padding:3px 12px;border-radius:99px;font-size:11.5px;font-weight:900">✋ فرم حضور و غیاب آنلاین</span>
-            <h2 style="margin:8px 0 4px;font-size:18px;color:#0F172A;font-weight:900">${esc(payload.cn || 'کلاس درس')} — ${esc(payload.sn || '')}</h2>
-            <div style="font-size:12px;color:#64748B;font-weight:700">📅 تاریخ: ${esc(payload.jd || formatJalaliDate(localISODate()))}</div>
-          </div>
-
-          <label style="display:block;font-size:13.5px;font-weight:900;color:#1E293B;margin-bottom:6px">
-            نام و نام خانوادگی خود را وارد نمایید <span style="color:#EF4444">*</span>
-          </label>
-          <div class="clean-att-input-wrap">
-            <div class="clean-att-user-icon">👤</div>
-            <input type="text" id="portalStudentTypedName" list="cleanAttRosterList" placeholder="نام و نام خانوادگی..." style="border:none!important;background:transparent!important;color:#0F172A!important;font-size:14px!important;font-weight:800!important;box-shadow:none!important;padding:8px 4px!important;width:100%">
-            ${datalistHtml}
-          </div>
-          <input type="hidden" id="portalAttStatusVal" value="present">
-
-          <button type="button" class="clean-att-green-submit" id="btnSubmitPortalForm" onclick="submitStudentOnlinePortalForm()">
-            ثبت
-          </button>
-
-          <div id="portalResultBox" style="display:none;margin-top:12px"></div>
-        </div>
-      </div>
-    `;
-    injectMandatorySelfie();
-    return;
-  }
-
   ov.style.display = 'block';
 
   const hasRoster = Array.isArray(payload.r) && payload.r.length > 0;
@@ -6937,43 +6796,6 @@ window.renderStudentOnlinePortal = function(payload, isTeacherPreview = false) {
   if (isExam && payload.ex?.durationMin) {
     window.startDigiFormExamTimer(payload.ex.durationMin);
   }
-
-
-  // نوار معرفی ظریف در پایین پنل آنلاین دانش‌آموز
-  if (typeof window.isSubtleBrandEnabled === 'function' && window.isSubtleBrandEnabled()) {
-    const box = document.querySelector('#studentOnlinePortalOverlay .student-portal-box');
-    if (box && !box.querySelector('.portal-subtle-brand')) {
-      const f = document.createElement('div');
-      f.className = 'portal-subtle-brand';
-      f.style.cssText = 'text-align:center;margin-top:12px;padding:8px 12px;border-radius:10px;background:var(--bg-panel);border:1px dashed var(--border);font-size:11.5px;color:var(--text-muted)';
-      f.innerHTML = '🎓 قدرت‌گرفته از سامانه هوشمند <b style="color:var(--primary)">«دانش‌آموز من»</b> — دفتر هوشمند معلم و آزمون‌ساز آنلاین';
-      box.appendChild(f);
-    }
-  }
-
-  // فیلدهای اختیاری ثبت‌نام در صورت انتخاب معلم
-  if (payload.m === 'reg') {
-    const optKeys = cfg.regOptionalFields || [];
-    const bodyEl = ov.querySelector('.digiform-body');
-    const submitBtn = document.getElementById('btnSubmitPortalForm');
-    if (bodyEl && submitBtn && optKeys.length && typeof REG_OPTIONAL_FIELDS !== 'undefined') {
-      const extraWrap = document.createElement('div');
-      extraWrap.id = 'portalRegExtraFieldsBox';
-      extraWrap.innerHTML = optKeys.map(k => {
-        const def = REG_OPTIONAL_FIELDS.find(x => x.key === k);
-        if (!def) return '';
-        return `
-          <div class="digiform-field-box">
-            <label class="digiform-label"><span>📌 ${esc(def.label)}</span></label>
-            <input type="${def.type === 'file' ? 'text' : def.type}" class="digiform-input reg-extra-inp" data-fkey="${def.key}" placeholder="${esc(def.label)} خود را وارد کنید...">
-          </div>
-        `;
-      }).join('');
-      bodyEl.insertBefore(extraWrap, submitBtn);
-    }
-  }
-
-  injectMandatorySelfie();
 };
 
 window.submitStudentOnlinePortalForm = async function() {
@@ -7717,7 +7539,20 @@ if (window.ExamApp && ExamApp.drawVisualAnnotationsOnPaper) {
   };
 }
 
-
+// افزودن نوار معرفی ظریف در پایین پنل آنلاین دانش‌آموز
+const _origRenderStudentPortalV54 = window.renderStudentOnlinePortal;
+window.renderStudentOnlinePortal = function(payload, isTeacherPreview = false) {
+  _origRenderStudentPortalV54(payload, isTeacherPreview);
+  if (!window.isSubtleBrandEnabled()) return;
+  const box = document.querySelector('#studentOnlinePortalOverlay .student-portal-box');
+  if (box && !box.querySelector('.portal-subtle-brand')) {
+    const f = document.createElement('div');
+    f.className = 'portal-subtle-brand';
+    f.style.cssText = 'text-align:center;margin-top:12px;padding:8px 12px;border-radius:10px;background:var(--bg-panel);border:1px dashed var(--border);font-size:11.5px;color:var(--text-muted)';
+    f.innerHTML = '🎓 قدرت‌گرفته از سامانه هوشمند <b style="color:var(--primary)">«دانش‌آموز من»</b> — دفتر هوشمند معلم و آزمون‌ساز آنلاین';
+    box.appendChild(f);
+  }
+};
 
 /* ==================== ۴. عیب‌یاب، باگ‌گیر و تعمیرکار هوشمند برنامه (Smart Diagnostics & Auto-Fixer) ==================== */
 window.normalizeBirthYear2To4 = function(birthStr) {
@@ -9242,7 +9077,44 @@ window.deleteClassGroup = function(sid, cid, grpId) {
   window.openClassGroupsModal(sid, cid);
 };
 
+window.applyGroupScoreToMembers = function(sid, cid, grpId) {
+  const c = findClass(sid, cid);
+  const grp = (c?.groups || []).find(g => g.id === grpId);
+  if (!c || !grp) return;
+  const rawSc = document.getElementById(`grpScoreInp_${grpId}`)?.value;
+  const weightVal = Number(document.getElementById(`grpWeightInp_${grpId}`)?.value) || 1.5;
+  const sc = roundQuarter(enDigits(rawSc || '19'));
+  grp.lastScore = sc;
+  grp.weight = weightVal;
+  localStorage.setItem('weight_group_score', String(weightVal));
 
+  let applied = 0;
+  (grp.memberIds || []).forEach(stid => {
+    const st = c.students.find(x => x.id === stid);
+    if (!st) return;
+    const subjTitle = `نمره گروهی (${grp.name}${grp.tasks ? ' - ' + grp.tasks : ''})`;
+    let ex = (st.grades || []).find(g => g.groupId === grpId);
+    if (ex) {
+      ex.score = sc;
+      ex.subject = subjTitle;
+      ex.gradeType = 'group_score';
+    } else {
+      gradesData(st).push({
+        id: uid(),
+        groupId: grpId,
+        date: new Date().toISOString(),
+        subject: subjTitle,
+        score: sc,
+        gradeType: 'group_score'
+      });
+    }
+    evaluateAutoStatus(c, st);
+    applied++;
+  });
+  save();
+  window.openClassGroupsModal(sid, cid);
+  toast(`✅ نمره گروهی ${fmtScore(sc)} (با ضریب ${fa(weightVal)}) برای ${fa(applied)} عضو «${grp.name}» ثبت شد!`);
+};
 
 /* ۱۱. حساب کاربری اختصاصی معلم (اتصال به جیمیل + شماره همراه) + پنل مدیریت سازنده برنامه (Super-Admin) */
 const TEACHER_ACCOUNT_KEY = 'danesh_teacher_account_v59';
@@ -9627,7 +9499,83 @@ window.publishAndCopyHubCleanForm = function(sid, cid, mode) {
   toast('🔄 لینک اختصاصی فرم منتشر و در حافظه کپی شد!');
 };
 
+/* بازنویسی فرم حضور و غیاب دانش‌آموز به سبک کارت سفید فوق‌العاده ساده و تمیز (مطابق اسکرین‌شات 1000185224) + پشتیبانی از فیلدهای سفارشی ثبت‌نام */
+const _origRenderStudentPortalV58 = window.renderStudentOnlinePortal;
+window.renderStudentOnlinePortal = function(payload, isTeacherPreview = false) {
+  const ov = document.getElementById('studentOnlinePortalOverlay');
+  if (!ov || !payload) return;
+  window._activeStudentPortalPayload = payload;
+  const cfg = payload.cfg || window.getOnlineFormSettings(payload.c || 'default');
 
+  // اگر حالت حضور و غیاب ساده است، دقیقاً مطابق اسکرین‌شات ارسالی (کارت سفید تمیز با کادر نام و نام خانوادگی + آیکون سبز کاربر + دکمه سبز ثبت) نمایش بده
+  if (payload.m === 'att') {
+    ov.style.display = 'block';
+    const hasRoster = Array.isArray(payload.r) && payload.r.length > 0;
+    const datalistHtml = hasRoster
+      ? `<datalist id="cleanAttRosterList">${payload.r.map(st => `<option value="${esc(st.n)}"></option>`).join('')}</datalist>`
+      : '';
+
+    ov.innerHTML = `
+      <div class="student-portal-box" style="direction:${cfg.textDirection || 'rtl'}">
+        ${isTeacherPreview ? `
+          <div style="background:#1E293B;border:1.5px solid #38BDF8;color:#FFFFFF;padding:10px 14px;border-radius:14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <b style="font-size:12.5px">👁️ پیش‌نمایش فرم حضور و غیاب آنلاین دانش‌آموز</b>
+            <button type="button" class="btn primary btn-sm" onclick="document.getElementById('studentOnlinePortalOverlay').style.display='none'">بازگشت به پنل معلم ↩️</button>
+          </div>
+        ` : ''}
+
+        <div class="clean-student-att-card">
+          <div style="text-align:center;margin-bottom:14px">
+            <span style="background:#DCFCE7;color:#15803D;padding:3px 12px;border-radius:99px;font-size:11.5px;font-weight:900">✋ فرم حضور و غیاب آنلاین</span>
+            <h2 style="margin:8px 0 4px;font-size:18px;color:#0F172A;font-weight:900">${esc(payload.cn || 'کلاس درس')} — ${esc(payload.sn || '')}</h2>
+            <div style="font-size:12px;color:#64748B;font-weight:700">📅 تاریخ: ${esc(payload.jd || formatJalaliDate(localISODate()))}</div>
+          </div>
+
+          <label style="display:block;font-size:13.5px;font-weight:900;color:#1E293B;margin-bottom:6px">
+            نام و نام خانوادگی خود را وارد نمایید <span style="color:#EF4444">*</span>
+          </label>
+          <div class="clean-att-input-wrap">
+            <div class="clean-att-user-icon">👤</div>
+            <input type="text" id="portalStudentTypedName" list="cleanAttRosterList" placeholder="نام و نام خانوادگی..." style="border:none!important;background:transparent!important;color:#0F172A!important;font-size:14px!important;font-weight:800!important;box-shadow:none!important;padding:8px 4px!important;width:100%">
+            ${datalistHtml}
+          </div>
+          <input type="hidden" id="portalAttStatusVal" value="present">
+
+          <button type="button" class="clean-att-green-submit" id="btnSubmitPortalForm" onclick="submitStudentOnlinePortalForm()">
+            ثبت
+          </button>
+
+          <div id="portalResultBox" style="display:none;margin-top:12px"></div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // برای آزمون آنلاین و ثبت‌نام، رندر استاندارد را اجرا کن و فیلدهای انتخابی ثبت‌نام را اضافه کن
+  _origRenderStudentPortalV58(payload, isTeacherPreview);
+
+  if (payload.m === 'reg') {
+    const optKeys = cfg.regOptionalFields || [];
+    const bodyEl = ov.querySelector('.digiform-body');
+    const submitBtn = document.getElementById('btnSubmitPortalForm');
+    if (bodyEl && submitBtn && optKeys.length) {
+      const extraWrap = document.createElement('div');
+      extraWrap.id = 'portalRegExtraFieldsBox';
+      extraWrap.innerHTML = optKeys.map(k => {
+        const def = REG_OPTIONAL_FIELDS.find(x => x.key === k);
+        if (!def) return '';
+        return `
+          <div class="digiform-field-box">
+            <label class="digiform-label"><span>📌 ${esc(def.label)}</span></label>
+            <input type="${def.type === 'file' ? 'text' : def.type}" class="digiform-input reg-extra-inp" data-fkey="${def.key}" placeholder="${esc(def.label)} خود را وارد کنید...">
+          </div>
+        `;
+      }).join('');
+      bodyEl.insertBefore(extraWrap, submitBtn);
+    }
+  }
+};
 
 
 
@@ -9717,7 +9665,7 @@ if (window.ExamApp) {
         }
       }
       // نمایش نوار وضعیت انتقال خودکار در بالای آزمون‌ساز
-      // v13.0.36: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
+      // v13.0.35: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
       const oldBanner = document.getElementById('autoOnlineExamSyncBanner');
       if (oldBanner) oldBanner.remove();
     } catch (_) {}
@@ -10015,7 +9963,35 @@ window.renderOnlineClassHub = function(activeTab = null) {
   }
 };
 
+const _origRenderStudentPortalV59 = window.renderStudentOnlinePortal;
+window.renderStudentOnlinePortal = function(payload, isTeacherPreview = false) {
+  if (payload && payload.cn) {
+    payload.cn = window.cleanClassDisplayName(payload.cn);
+  }
+  _origRenderStudentPortalV59(payload, isTeacherPreview);
+  const ov = document.getElementById('studentOnlinePortalOverlay');
+  if (!ov) return;
+  const cfg = payload?.cfg || window.getOnlineFormSettings(payload?.c || 'default');
+  const isMandatory = cfg.mandatorySelfie !== false;
+  const selfieHtml = window.buildMandatorySelfieBoxHTML(isMandatory);
 
+  if (payload?.m === 'att') {
+    const card = ov.querySelector('.clean-student-att-card');
+    const lbl = card?.querySelector('label');
+    if (card && lbl && !document.getElementById('portalSelfieMandatoryBox')) {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = selfieHtml;
+      card.insertBefore(wrap.firstElementChild, lbl);
+    }
+  } else {
+    const bodyEl = ov.querySelector('.digiform-body');
+    if (bodyEl && !document.getElementById('portalSelfieMandatoryBox')) {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = selfieHtml;
+      bodyEl.insertBefore(wrap.firstElementChild, bodyEl.firstElementChild);
+    }
+  }
+};
 
 const _origSubmitStudentOnlinePortalFormV59 = window.submitStudentOnlinePortalForm;
 window.submitStudentOnlinePortalForm = async function() {
@@ -11717,7 +11693,23 @@ window.switchActiveTeacherAccount = async function(accountCode) {
   await window.syncAccountNowWithPhotos(false, 'pull_first');
 };
 
-
+window.openAccountQrShareModal = function() {
+  const acc = window.getTeacherAccount();
+  const code = acc.accountCode || localStorage.getItem('danesh_cloud_sync_key') || 'dam_teacher';
+  openModal(formHeader('⊞ کارت اتصال و QR کد حساب کاربری شما') + `
+    <div style="text-align:center;padding:12px">
+      <div class="qr-canvas-box"><canvas id="tgAccountQrCanvas" width="160" height="160"></canvas></div>
+      <b style="font-size:15px;display:block;margin-top:8px;color:var(--primary)">${esc(acc.name || getTeacherName())}</b>
+      <div class="muted" style="font-family:monospace;margin-top:3px" dir="ltr">${esc(acc.gmail || acc.phone || code)}</div>
+      <p class="muted" style="font-size:11.5px;margin-top:8px">با وارد کردن این ایمیل یا کد در هر دستگاه دیگری، تمام کلاس‌ها، نمرات و عکس‌های شما بلافاصله بالا می‌آید.</p>
+    </div>
+    <div class="formactions">
+      <button type="button" class="btn primary" onclick="copyText('${esc(acc.gmail || code)}')">📋 کپی شناسه اکانت</button>
+      <button type="button" class="btn gray" onclick="closeModal()">بستن</button>
+    </div>
+  `);
+  setTimeout(() => drawRoomVisualCode(document.getElementById('tgAccountQrCanvas'), acc.gmail || code, code.slice(0, 8)), 50);
+};
 
 window.openSettingsMoreMenuModal = function() {
   openModal(formHeader('⋮ منوی سریع حساب کاربری') + `
@@ -12363,7 +12355,53 @@ function computeFastStringHash(str) {
 
 const _origSyncWithPhotosV70 = window.syncAccountNowWithPhotos;
 
-
+window.applyIncomingDeltaPacketsFromCloud = async function(topic) {
+  try {
+    const customEp = getValidCustomCloudEndpoint(false);
+    if (!customEp) return;
+    const pollUrl = customEp;
+    const res = await fetch(pollUrl);
+    if (!res.ok) return;
+    const lines = (await res.text()).trim().split('\n').map(l => l.trim()).filter(Boolean);
+    let appliedAny = false;
+    for (const line of lines) {
+      try {
+        const obj = JSON.parse(line);
+        const msg = obj.message ? JSON.parse(obj.message) : obj;
+        if (msg && msg.type === 'DAM_CLOUD_DELTA_V72' && msg.zDelta) {
+          const decStr = await window.decompressStringGzipBase64(msg.zDelta);
+          const delta = JSON.parse(decStr);
+          if (delta.changedClasses) {
+            delta.changedClasses.forEach(cSnap => {
+              let s = findSchool(cSnap.sid) || db.schools.find(x => x.name === cSnap.sName);
+              if (!s) {
+                s = { id: cSnap.sid || uid(), name: cSnap.sName || 'مدرسه', year: cSnap.sYear || '۱۴۰۵-۱۴۰۶', photos: [], classes: [] };
+                db.schools.push(s);
+              }
+              let c = s.classes.find(x => x.id === cSnap.cid) || s.classes.find(x => x.name === cSnap.name && (x.grade || '') === (cSnap.grade || ''));
+              const existingPhotosMap = {};
+              if (c) (c.students || []).forEach(st => { if (st.photo) existingPhotosMap[st.id] = st.photo; });
+              const mergedStudents = (cSnap.students || []).map(st => ({
+                ...st,
+                photo: (delta.newPhotos && delta.newPhotos[st.id]) || existingPhotosMap[st.id] || st.photo || ''
+              }));
+              if (!c) {
+                s.classes.push({ ...cSnap, id: cSnap.cid, students: mergedStudents });
+              } else {
+                Object.assign(c, { ...cSnap, id: c.id, students: mergedStudents });
+              }
+              appliedAny = true;
+            });
+          }
+        }
+      } catch (_) {}
+    }
+    if (appliedAny) {
+      savePersistent();
+      renderAll();
+    }
+  } catch (_) {}
+};
 
 
 /* د) سامانه «📊 لینک نتایج آزمون»:
@@ -13762,7 +13800,43 @@ restorePersistent = async function() {
 /* ==================== ۶. موتور پشتیبان‌گیری و بازیابی ابری نسل جدید (پشتیبانی کامل از عکس‌ها + ضمیمه‌های ابری secure-cloud-endpoint + چند کاناله) ==================== */
 
 // دریافت تمام کلیدها و کانال‌های ابری مرتبط با اکانت معلم (شامل کدهای ۱۸ حرفی جدید، ۱۲ حرفی قدیمی، جیمیل و شماره تلفن)
+window.getAllCandidateCloudTopics = function() {
+  const acc = window.getTeacherAccount ? window.getTeacherAccount() : {};
+  const customKey = (document.getElementById('cloudSyncSecretKey')?.value || localStorage.getItem('danesh_cloud_sync_key') || '').trim();
+  const rawKeys = new Set();
 
+  if (customKey && customKey.length >= 3) rawKeys.add(customKey);
+  if (acc.accountCode && acc.accountCode.length >= 3) rawKeys.add(acc.accountCode);
+  if (acc.gmail && acc.gmail.length >= 3) {
+    rawKeys.add(acc.gmail.toLowerCase());
+    const seed = acc.gmail.toLowerCase().replace(/[^a-z0-9]/gi, '');
+    if (seed) {
+      rawKeys.add('acc_' + seed.slice(0, 18));
+      rawKeys.add('acc_' + seed.slice(0, 12));
+    }
+  }
+  if (acc.phone && acc.phone.length >= 3) {
+    rawKeys.add(acc.phone);
+    const pSeed = enDigits(acc.phone).replace(/[^0-9]/g, '');
+    if (pSeed) {
+      rawKeys.add('acc_' + pSeed.slice(0, 18));
+      rawKeys.add('acc_' + pSeed.slice(0, 12));
+    }
+  }
+
+  // همچنین اگر در localStorage کلیدهای dam_cloud_mirror_ از قبل وجود دارد، موضوع آن‌ها را هم اضافه کن
+  const topics = new Set();
+  rawKeys.forEach(k => topics.add(getCloudTopicHash(k)));
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const lk = localStorage.key(i) || '';
+      if (lk.startsWith('dam_cloud_mirror_')) {
+        topics.add(lk.replace('dam_cloud_mirror_', ''));
+      }
+    }
+  } catch (_) {}
+  return Array.from(topics).filter(Boolean);
+};
 
 window.updateCloudBackupStatusBannerUI = function(progressPct = null, statusText = null) {
   const c = counts();
@@ -13797,7 +13871,120 @@ window.updateCloudBackupStatusBannerUI = function(progressPct = null, statusText
 };
 
 // اعمال یک بسته رمزگشایی‌شده ابری (چه دیتابیس کامل و چه بسته تفاضلی یا بسته عکس) روی db و گاوصندوق عکس‌ها
+async function applyDecodedCloudObjectToDb(obj) {
+  if (!obj || typeof obj !== 'object') return false;
+  let changed = false;
 
+  // حالت ۱: بسته حاوی نقشه عکس‌های ابری (DAM_CLOUD_PHOTO_PACK_V74 یا newPhotos)
+  if (obj.photoVaultEntries && typeof obj.photoVaultEntries === 'object') {
+    Object.assign(window._photoVaultMemoryCache, obj.photoVaultEntries);
+    changed = true;
+  }
+  if (obj.newPhotos && typeof obj.newPhotos === 'object') {
+    Object.entries(obj.newPhotos).forEach(([idOrKey, ph]) => {
+      if (ph && ph.length > 50) {
+        if (idOrKey.startsWith('sch_') || idOrKey.startsWith('cls_') || idOrKey.startsWith('stu_') || idOrKey.startsWith('schname_') || idOrKey.startsWith('clsname_') || idOrKey.startsWith('stuname_')) {
+          window._photoVaultMemoryCache[idOrKey] = ph;
+        } else {
+          window._photoVaultMemoryCache['stu_' + idOrKey] = ph;
+        }
+        changed = true;
+      }
+    });
+  }
+
+  // حالت ۲: بسته دیتابیس کامل (دارای آرایه schools)
+  const targetDb = Array.isArray(obj.schools) ? obj : (obj.db && Array.isArray(obj.db.schools) ? obj.db : null);
+  if (targetDb) {
+    if (targetDb.teacherAccount) {
+      const curAcc = window.getTeacherAccount();
+      const mergedAcc = { ...targetDb.teacherAccount, ...curAcc, avatar: curAcc.avatar || targetDb.teacherAccount.avatar || '' };
+      localStorage.setItem(TEACHER_ACCOUNT_KEY, JSON.stringify(mergedAcc));
+    }
+    extractAllPhotosFromDb(targetDb, window._photoVaultMemoryCache);
+    db = mergeTwoDatabasesNonDestructively(db, targetDb);
+    changed = true;
+  }
+
+  // حالت ۳: بسته تفاضلی کلاس‌ها (changedClasses در DAM_CLOUD_DELTA_V72 / V74)
+  if (Array.isArray(obj.changedClasses) && obj.changedClasses.length > 0) {
+    obj.changedClasses.forEach(cSnap => {
+      const sNorm = normFaKey(cSnap.sName);
+      let s = findSchool(cSnap.sid) || db.schools.find(x => sNorm && normFaKey(x.name) === sNorm);
+      if (!s) {
+        s = { id: cSnap.sid || uid(), name: cSnap.sName || 'مدرسه', year: cSnap.sYear || '۱۴۰۵/۱۴۰۶', photos: cSnap.sPhotos || [], classes: [] };
+        db.schools.push(s);
+      } else if ((!s.photos || !s.photos.length) && Array.isArray(cSnap.sPhotos) && cSnap.sPhotos.length) {
+        s.photos = [...cSnap.sPhotos];
+      }
+
+      const cNorm = normFaKey(cSnap.name);
+      let c = (s.classes || []).find(x => x.id === cSnap.cid) || (cNorm ? (s.classes || []).find(x => normFaKey(x.name) === cNorm && normFaKey(x.grade || '') === normFaKey(cSnap.grade || '')) : null);
+      const existingPhotosById = {};
+      const existingPhotosByName = {};
+      if (c) {
+        (c.students || []).forEach(st => {
+          if (st.photo && st.photo.length > 50) {
+            existingPhotosById[st.id] = st.photo;
+            existingPhotosByName[normFaKey(`${st.name || ''} ${st.lastName || ''}`)] = st.photo;
+          }
+        });
+      }
+
+      const mergedStudents = (cSnap.students || []).map(st => {
+        const fn = normFaKey(`${st.name || ''} ${st.lastName || ''}`);
+        const resolvedPhoto =
+          st.photo ||
+          (obj.newPhotos && obj.newPhotos[st.id]) ||
+          existingPhotosById[st.id] ||
+          existingPhotosByName[fn] ||
+          window._photoVaultMemoryCache['stu_' + st.id] ||
+          window._photoVaultMemoryCache['stuname_' + fn] ||
+          '';
+        return { ...st, photo: resolvedPhoto };
+      });
+
+      if (!c) {
+        s.classes.push({
+          ...cSnap,
+          id: cSnap.cid || uid(),
+          photos: Array.isArray(cSnap.cPhotos) ? cSnap.cPhotos : [],
+          students: mergedStudents
+        });
+      } else {
+        const preservedClassPhotos = (Array.isArray(c.photos) && c.photos.length) ? c.photos : (Array.isArray(cSnap.cPhotos) ? cSnap.cPhotos : []);
+        c.attendance = { ...(c.attendance || {}), ...(cSnap.attendance || {}) };
+        c.termScores = { ...(c.termScores || {}), ...(cSnap.termScores || {}) };
+        c.contExamScores = { ...(c.contExamScores || {}), ...(cSnap.contExamScores || {}) };
+        c.onlineExamResults = { ...(c.onlineExamResults || {}), ...(cSnap.onlineExamResults || {}) };
+        if (Array.isArray(cSnap.gradeColumns) && cSnap.gradeColumns.length) c.gradeColumns = cSnap.gradeColumns;
+        c.photos = preservedClassPhotos;
+        // ادغام دانش‌آموزان بدون حذف دانش‌آموزانی که در محلی هستند
+        mergedStudents.forEach(mSt => {
+          const mFn = normFaKey(`${mSt.name || ''} ${mSt.lastName || ''}`);
+          const exIdx = (c.students || []).findIndex(x => x.id === mSt.id || (mFn.length > 2 && normFaKey(`${x.name || ''} ${x.lastName || ''}`) === mFn));
+          if (exIdx >= 0) {
+            const exSt = c.students[exIdx];
+            c.students[exIdx] = {
+              ...exSt,
+              ...mSt,
+              photo: mSt.photo || exSt.photo || '',
+              examPapers: (mSt.examPapers && mSt.examPapers.length) ? mSt.examPapers : (exSt.examPapers || [])
+            };
+          } else {
+            c.students.push(mSt);
+          }
+        });
+      }
+      changed = true;
+    });
+  }
+
+  if (changed) {
+    hydrateDbWithPhotoVault(db, window._photoVaultMemoryCache);
+  }
+  return changed;
+}
 
 // اسکن و دریافت تمام بسته‌های ابری (شامل پیام‌های متنی، تکه‌های چندبخشی و فایل‌های ضمیمه بالای ۴ کیلوبایت در secure-cloud-endpoint!)
 
@@ -15567,7 +15754,73 @@ renderTodayListInner = function(sid, cid) {
   }
 };
 
+// ارتقای جدول جامع (openAttendance) برای:
+// ۱. نمایش عکس کوچک قابل تشخیص دانش‌آموزان (با دکمه روشن/خاموش 🖼️ عکس‌ها)
+// ۲. افزودن ستون تعاملی «📓 تکالیف و کار عملی فردی» در کنار ستون مثبت/منفی
+const _origOpenAttendanceV75 = openAttendance;
+openAttendance = function(sid, cid) {
+  _origOpenAttendanceV75(sid, cid);
+  const c = findClass(sid, cid);
+  if (!c) return;
+  const showPhotos = window.isListStudentPhotosEnabled();
 
+  // ۱. افزودن دکمه روشن/خاموش عکس‌ها در نوار بالای جدول جامع
+  const topBar = document.querySelector('#attTopStickyBar > div:first-child > div:last-child');
+  if (topBar && !document.getElementById('btnAttTogglePhotos')) {
+    const pBtn = document.createElement('button');
+    pBtn.type = 'button';
+    pBtn.id = 'btnAttTogglePhotos';
+    pBtn.className = `btn ${showPhotos ? 'primary' : 'gray'} btn-sm`;
+    pBtn.innerHTML = `🖼️ عکس‌ها: ${showPhotos ? 'روشن' : 'خاموش'}`;
+    pBtn.onclick = () => window.toggleListStudentPhotos();
+    topBar.prepend(pBtn);
+  }
+
+  // ۲. افزودن ستون «📓 تکالیف و کار عملی» در هدر جدول جامع و ردیف‌ها + تزریق عکس قابل تشخیص کنار نام دانش‌آموز
+  const tbl = document.getElementById('attMainTable');
+  if (!tbl) return;
+  const headRow = tbl.querySelector('thead tr');
+  if (headRow && !headRow.querySelector('.th-hw-col')) {
+    const behTh = headRow.children[5]; // ستون مثبت/منفی
+    const hwTh = document.createElement('th');
+    hwTh.className = 'col-grade-summary th-hw-col';
+    hwTh.innerHTML = '📓 تکالیف و کار عملی';
+    if (behTh && behTh.nextSibling) headRow.insertBefore(hwTh, behTh.nextSibling);
+    else headRow.appendChild(hwTh);
+  }
+
+  sortStudents(c.students || []).forEach(st => {
+    const row = document.getElementById('attRow_' + st.id);
+    if (!row) return;
+
+    // تزریق عکس قابل تشخیص در ستون اول
+    const firstTdDiv = row.querySelector('td:first-child > div:first-child');
+    if (firstTdDiv && showPhotos && !firstTdDiv.querySelector('.att-stu-thumb')) {
+      const av = document.createElement('div');
+      av.className = 'att-stu-thumb';
+      if (st.photo) {
+        av.innerHTML = `<img src="${st.photo}" alt="${esc(st.name)}">`;
+        av.onclick = (ev) => { ev.stopPropagation(); openPhotoViewer(st.photo, `${safeFileName(st.name + '-' + st.lastName)}.jpg`); };
+      } else {
+        av.innerHTML = `<label style="cursor:pointer;width:100%;height:100%;display:grid;place-items:center;margin:0" onclick="event.stopPropagation()" title="افزودن عکس">📷<input type="file" accept="image/*" hidden onchange="quickUploadStudentPhotoInline('${sid}','${cid}','${st.id}',event)"></label>`;
+      }
+      const badge = firstTdDiv.querySelector('.row-num-badge');
+      if (badge && badge.nextSibling) firstTdDiv.insertBefore(av, badge.nextSibling);
+      else firstTdDiv.prepend(av);
+    }
+
+    // تزریق سلول تعاملی تکالیف و کار عملی فردی بعد از سلول مثبت/منفی
+    const behTd = document.getElementById('behCell_' + st.id);
+    if (behTd && !document.getElementById('hwCell_' + st.id)) {
+      const hwTd = document.createElement('td');
+      hwTd.id = 'hwCell_' + st.id;
+      hwTd.className = 'col-grade-summary';
+      hwTd.innerHTML = window.renderInteractiveHwCellInner(sid, cid, st);
+      if (behTd.nextSibling) row.insertBefore(hwTd, behTd.nextSibling);
+      else row.appendChild(hwTd);
+    }
+  });
+};
 
 
 
@@ -16064,7 +16317,38 @@ renderSchools = function() {
   if (badge) badge.textContent = ksList.length ? `(${fa(ksList.length)})` : '';
 };
 
+window.openArchiveSchoolForKeepsakeModal = function(sid) {
+  const s = findSchool(sid);
+  if (!s) return;
+  const totalStudents = (s.classes || []).reduce((a, c) => a + (c.students || []).length, 0);
 
+  openModal(formHeader(`🏛️ ثبت «${s.name}» در گنجینه یادگاری همیشگی مدارس`) + `
+    <div class="card keepsake-school-card" style="margin-bottom:10px">
+      <b style="color:#B45309;font-size:13.5px;display:block;margin-bottom:4px">🌟 ثبت خاطرات و آلبوم همیشگی مدرسه و دانش‌آموزان</b>
+      <p class="muted" style="margin:0;font-size:11.5px;line-height:1.65">
+        با ثبت این مدرسه در <b>«گنجینه یادگاری همیشگی»</b>، تمام ${fa((s.classes || []).length)} کلاس، ${fa(totalStudents)} دانش‌آموز، عکس‌های مدرسه، کلاس‌ها، چهره دانش‌آموزان و نمرات این سال تحصیلی (${esc(s.year || 'جاری')}) برای همیشه به عنوان یادگاری محفوظ می‌ماند.
+      </p>
+    </div>
+
+    <div class="field" style="margin-bottom:10px">
+      <label>📝 دل‌نوشته یا خاطره یادگاری شما از این مدرسه و سال تحصیلی:</label>
+      <textarea id="keepsakeMemoryNoteInp" rows="3" placeholder="مثلاً: سال تحصیلی بسیار شیرین در کنار دانش‌آموزان بااخلاق و پرتلاش ${esc(s.name)}..."></textarea>
+    </div>
+
+    <div class="field" style="margin-bottom:12px">
+      <label>📦 نحوه بایگانی در گنجینه یادگاری:</label>
+      <select id="keepsakeArchiveModeSel">
+        <option value="copy" selected>📌 ثبت نسخه یادگاری در گنجینه (مدرسه در لیست فعال هم باقی بماند)</option>
+        <option value="move">🏛️ انتقال کامل به گنجینه یادگاری (بستن پرونده سال تحصیلی این مدرسه)</option>
+      </select>
+    </div>
+
+    <div class="formactions">
+      <button type="button" class="btn primary" onclick="confirmArchiveSchoolForKeepsake('${s.id}')">🏛️ ثبت همیشگی در گنجینه یادگاری</button>
+      <button type="button" class="btn gray" onclick="closeModal()">انصراف</button>
+    </div>
+  `);
+};
 
 window.confirmArchiveSchoolForKeepsake = async function(sid) {
   const s = findSchool(sid);
@@ -17045,7 +17329,7 @@ window.deleteKeepsakeSchoolItem = function(keepsakeId) {
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.36: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
+            // v13.0.35: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
           }
           await this.renderPdfGallery();
           return true;
@@ -17062,7 +17346,7 @@ window.deleteKeepsakeSchoolItem = function(keepsakeId) {
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.36: عدم انتخاب خودکار ۳ صفحه
+            // v13.0.35: عدم انتخاب خودکار ۳ صفحه
           }
           await this.renderPdfGallery();
           return true;
@@ -18203,7 +18487,7 @@ window.deleteKeepsakeSchoolItem = function(keepsakeId) {
         const tEl = document.getElementById('pdfRangeTo');
         if (fEl) fEl.value = 1;
         if (tEl) tEl.value = 1;
-        // v13.0.36: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
+        // v13.0.35: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
         try {
           const bookName = String(f.name || 'کتاب درسی').replace(/\.pdf$/i, '').trim() || 'کتاب درسی';
           if (typeof db !== 'undefined' && db) {
@@ -18241,7 +18525,7 @@ window.deleteKeepsakeSchoolItem = function(keepsakeId) {
             }
           }
         } catch (_) {}
-        // v13.0.36+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
+        // v13.0.35+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
         await this.renderPdfGallery();
         toast(`کتاب «${String(f.name || '').replace(/\.pdf$/i, '')}» (${this.toFa(this.pdfDoc.numPages)} صفحه) در کتابخانه ذخیره شد و آماده انتخاب است 📚`);
       } catch (err) {
@@ -21651,7 +21935,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.36</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.35</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -21793,7 +22077,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 13.0.36 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 13.0.35 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -23020,7 +23304,49 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
     toast(`✅ «${title}» برای ${fa(count)} دانش‌آموز ثبت شد و میانگین کتبی مستمر با ضریب اعمال گردید!`);
   };
 
+  // افزودن دکمه «📝➕ چند نمره کتبی مستمر» به جدول جامع حضور و غیاب و سلول کتبی هر دانش‌آموز
+  const _origOpenAttendanceV89 = window.openAttendance;
+  if (typeof _origOpenAttendanceV89 === 'function') {
+    window.openAttendance = function(sid, cid) {
+      _origOpenAttendanceV89(sid, cid);
+      const c = findClass(sid, cid);
+      if (!c) return;
 
+      // ۱. افزودن دکمه ثبت نوبت جدید کتبی مستمر در نوار بالای جدول حضور و غیاب
+      const stickyBar = document.getElementById('attTopStickyBar');
+      if (stickyBar && !document.getElementById('btnOpenMultiContExamModal')) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'btnOpenMultiContExamModal';
+        btn.className = 'btn primary btn-sm';
+        btn.innerHTML = '📝➕ ثبت چند نمره کتبی مستمر (نوبت ۱، ۲، ۳...)';
+        btn.onclick = () => window.openClassMultiContExamModal(sid, cid);
+        stickyBar.firstElementChild?.appendChild(btn);
+      }
+
+      // ۲. افزودن دکمه ریز نمرات کتبی مستمر زیر کادر کتبی هر دانش‌آموز در جدول
+      (c.students || []).forEach(st => {
+        const inp = document.getElementById('contInp_' + st.id);
+        if (inp && inp.parentElement && !inp.parentElement.querySelector('.multi-cont-mini-btn')) {
+          const wList = window.getStudentWrittenContList(c, st);
+          const wrap = document.createElement('div');
+          wrap.className = 'multi-cont-cell-wrap';
+          inp.parentElement.insertBefore(wrap, inp);
+          wrap.appendChild(inp);
+
+          const miniBtn = document.createElement('button');
+          miniBtn.type = 'button';
+          miniBtn.className = 'multi-cont-mini-btn';
+          miniBtn.innerHTML = wList.length > 1
+            ? `📚 میانگین ${fa(wList.length)} کتبی`
+            : `➕ کتبی بعدی`;
+          miniBtn.title = wList.map(x => `${x.title}: ${fmtScore(x.score)}`).join(' | ') || 'افزودن یا مشاهده چند نمره کتبی مستمر';
+          miniBtn.onclick = () => window.openStudentMultiContExamsModal(sid, cid, st.id);
+          wrap.appendChild(miniBtn);
+        }
+      });
+    };
+  }
 
 
   /* ==========================================================================================
@@ -23270,7 +23596,115 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
       : `${st.name || ''} ${st.lastName || ''}`.replace(/\s+/g, '');
   };
 
-  
+  window.repairDuplicateAndCrossMergedStudents = function(showToastIfFixed = false) {
+    if (!db || !Array.isArray(db.schools)) return 0;
+    let totalRemoved = 0;
+
+    db.schools.forEach(s => {
+      const classes = s.classes || [];
+
+      // ۱. حذف دانش‌آموزان تکراری داخل هر کلاس
+      classes.forEach(c => {
+        if (!Array.isArray(c.students) || c.students.length <= 1) return;
+        const kept = [];
+        const byId = new Map();
+        const byKey = new Map();
+
+        c.students.forEach(st => {
+          if (!st || (!st.name && !st.lastName)) return;
+          const fullKey = _normStudentFullKey(st);
+          const nameKey = _normStudentNameOnlyKey(st);
+          let existing = byId.get(st.id) || (fullKey.length > 3 ? byKey.get(fullKey) : null);
+          if (!existing && nameKey.length > 3 && !st.fatherName) {
+            existing = byKey.get(nameKey + '|');
+          }
+
+          if (!existing) {
+            kept.push(st);
+            if (st.id) byId.set(st.id, st);
+            if (fullKey.length > 3) byKey.set(fullKey, st);
+          } else {
+            if ((!existing.photo || existing.photo.length < 50) && st.photo && st.photo.length > 50) existing.photo = st.photo;
+            if (!existing.fatherName && st.fatherName) existing.fatherName = st.fatherName;
+            if (!existing.phone && st.phone) existing.phone = st.phone;
+            if ((!existing.grades || !existing.grades.length) && st.grades?.length) existing.grades = [...st.grades];
+            if ((!existing.behavior?.positives?.length) && st.behavior?.positives?.length) existing.behavior.positives = [...st.behavior.positives];
+            if ((!existing.behavior?.negatives?.length) && st.behavior?.negatives?.length) existing.behavior.negatives = [...st.behavior.negatives];
+            totalRemoved++;
+          }
+        });
+        c.students = kept;
+      });
+
+      // ۲. حذف دانش‌آموزانی که به خاطر هم‌نام بودن دو کلاس (مثلاً «ب» در پایه هفتم و «ب» در پایه نهم) در یک کلاس دیگر ادغام شده بودند
+      for (let i = 0; i < classes.length; i++) {
+        for (let j = 0; j < classes.length; j++) {
+          if (i === j) continue;
+          const cBig = classes[i];
+          const cSource = classes[j];
+          if (!Array.isArray(cBig.students) || !Array.isArray(cSource.students)) continue;
+          if (cSource.students.length < 5 || cBig.students.length <= cSource.students.length) continue;
+
+          const sourceIds = new Set(cSource.students.map(st => st.id).filter(Boolean));
+          const sourceNameKeys = new Set(cSource.students.map(st => _normStudentNameOnlyKey(st)).filter(k => k.length > 3));
+
+          const sameBaseClassName = (typeof normFaKey === 'function')
+            ? normFaKey(cBig.name) === normFaKey(cSource.name)
+            : String(cBig.name || '').trim() === String(cSource.name || '').trim();
+
+          let overlapCount = 0;
+          cBig.students.forEach(st => {
+            const nk = _normStudentNameOnlyKey(st);
+            if (sourceIds.has(st.id) || (sameBaseClassName && sourceNameKeys.has(nk))) {
+              overlapCount++;
+            }
+          });
+
+          if (overlapCount >= Math.max(8, Math.floor(cSource.students.length * 0.55))) {
+            const beforeCount = cBig.students.length;
+            const removedIds = new Set();
+            cBig.students = cBig.students.filter(st => {
+              const nk = _normStudentNameOnlyKey(st);
+              const isFromSource = sourceIds.has(st.id) || (sameBaseClassName && sourceNameKeys.has(nk));
+              if (isFromSource) {
+                removedIds.add(st.id);
+                return false;
+              }
+              return true;
+            });
+
+            if (removedIds.size > 0) {
+              totalRemoved += (beforeCount - cBig.students.length);
+              if (cBig.termScores && typeof cBig.termScores === 'object') {
+                removedIds.forEach(id => { delete cBig.termScores[id]; });
+              }
+              if (cBig.contExamScores && typeof cBig.contExamScores === 'object') {
+                removedIds.forEach(id => { delete cBig.contExamScores[id]; });
+              }
+              if (cBig.attendance && typeof cBig.attendance === 'object') {
+                Object.keys(cBig.attendance).forEach(d => {
+                  if (cBig.attendance[d] && typeof cBig.attendance[d] === 'object') {
+                    removedIds.forEach(id => { delete cBig.attendance[d][id]; });
+                  }
+                });
+              }
+            }
+          }
+        }
+      }
+    });
+
+    if (totalRemoved > 0) {
+      try {
+        savePersistent();
+        if (typeof flushDbToIndexedDbNow === 'function') flushDbToIndexedDbNow();
+      } catch (_) {}
+      if (showToastIfFixed && typeof toast === 'function') {
+        toast(`✅ ${fa(totalRemoved)} دانش‌آموز تکراری/ادغام‌شده بین کلاس‌های هم‌نام اصلاح شد!`);
+      }
+    }
+    return totalRemoved;
+  };
 
   const _origRestorePersistentV89C = window.restorePersistent;
   if (typeof _origRestorePersistentV89C === 'function') {
@@ -23281,7 +23715,25 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
      موارد ۱، ۲، ۳ و ۴: استانداردسازی جدول گزارش کلاسی (هم‌قد شدن ردیف‌ها، خط ریز زیر ردیف،
      رفع بریدگی ستون‌های آخر در پرینت A4 و انتخاب چند کلاس هم‌زمان + دانلود پوشه‌ای جداگانه)
      ========================================================================================== */
-  
+  window.getShortCleanStatusBadgeHTML = function(st, det) {
+    if (!det || !det.isAttn) {
+      if (st?.status === 'good') {
+        return `<span style="display:inline-block;padding:1px 5px;border-radius:99px;background:#DCFCE7;color:#15803D;border:1px solid #86EFAC;font-size:8.5px;font-weight:800;white-space:nowrap">🟢 خوب</span>`;
+      }
+      return `<span style="color:#64748B;font-size:9px;white-space:nowrap">عادی</span>`;
+    }
+    const cats = det.categories || [];
+    const shortLabels = [];
+    if (cats.includes('academic')) shortLabels.push('📉 افت درسی');
+    if (cats.includes('discipline')) shortLabels.push('⚠️ انضباطی');
+    if (cats.includes('medical')) shortLabels.push('🏥 پزشکی');
+    if (cats.includes('absence')) shortLabels.push('📅 غیبت');
+    if (cats.includes('counseling')) shortLabels.push('💜 مشاوره');
+    if (cats.includes('special') || !shortLabels.length) shortLabels.push('⭐ توجه ویژه');
+
+    const text = shortLabels.slice(0, 2).join('·');
+    return `<span style="display:inline-block;padding:1px 5px;border-radius:99px;background:#FFE4E6;color:#BE123C;border:1px solid #FDA4AF;font-size:8.4px;font-weight:800;white-space:nowrap">${esc(text)}</span>`;
+  };
 
   window.generateFamilyAddressedAdvice = function(c, st, det = null) {
     if (!st) return '';
@@ -23627,7 +24079,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '13.0.36';
+  window.DAM_AUDIT_VERSION = '13.0.35';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -23870,7 +24322,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.36';
+  window.DANESH_APP_VERSION = '13.0.35';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -25279,7 +25731,63 @@ ${JSON.stringify(payloadSummary, null, 2)}
     return 'dam_fnv1a_' + (h >>> 0).toString(16).padStart(8, '0') + '_' + str.length;
   };
 
+  window.buildBackupPayloadObject = function(type = 'full') {
+    window.hydrateDbWithPhotoVault(db, window._photoVaultMemoryCache);
+    window.extractAllPhotosFromDb(db, window._photoVaultMemoryCache);
 
+    if (type === 'raw') {
+      return {
+        version: Number(db.version) || 1,
+        appVersion: window.DANESH_APP_VERSION || APP_VERSION,
+        backupFolder: 'DaneshAmoozMan_Backups',
+        exportedAt: new Date().toISOString(),
+        backupType: 'raw',
+        schools: (db.schools || []).map(s => ({
+          id: s.id,
+          name: s.name,
+          year: s.year,
+          photos: Array.isArray(s.photos) ? [...s.photos] : [],
+          classes: (s.classes || []).map(c => ({
+            id: c.id,
+            name: c.name,
+            grade: c.grade,
+            photos: Array.isArray(c.photos) ? [...c.photos] : [],
+            students: (c.students || []).map(st => ({
+              id: st.id,
+              name: st.name,
+              firstName: st.firstName || st.name || '',
+              lastName: st.lastName,
+              fatherName: st.fatherName || '',
+              birth: st.birth || '',
+              phone: st.phone || '',
+              photo: st.photo || '',
+              interests: st.interests || ''
+            }))
+          }))
+        }))
+      };
+    }
+
+    const fullSnap = window.buildFastMetadataOnlyDb(db, false);
+    const payload = {
+      ...fullSnap,
+      version: Number(db.version) || 1,
+      appVersion: window.DANESH_APP_VERSION || APP_VERSION,
+      backupFolder: 'DaneshAmoozMan_Backups',
+      exportedAt: new Date().toISOString(),
+      exportedTimestamp: Date.now(),
+      backupType: 'full',
+      cachedBook: window.cloneCachedBookComplete(db.cachedBook),
+      bookLibrary: Array.isArray(db.bookLibrary) ? db.bookLibrary.map(b => window.cloneCachedBookComplete(b)) : [],
+      archivedTermsGlobal: Array.isArray(db.archivedTermsGlobal) ? [...db.archivedTermsGlobal] : [],
+      keepsakeSchoolsArchive: Array.isArray(db.keepsakeSchoolsArchive) ? [...db.keepsakeSchoolsArchive] : [],
+      examData: window.ExamApp ? JSON.parse(JSON.stringify(ExamApp.state || {})) : null,
+      photoVault: { ...(window._photoVaultMemoryCache || {}) }
+    };
+    payload.integrityChecksum = window.computePayloadIntegrityHash(payload.schools);
+    return payload;
+  };
+  buildBackupPayloadObject = window.buildBackupPayloadObject;
 
   exportFullData = window.exportFullData;
 
@@ -28304,117 +28812,24 @@ ${JSON.stringify(payloadSummary, null, 2)}
 
   window.FlexibleGradingEngine = {
     ensureClassConfig(c) {
-      const r = typeof window.getRules === 'function' ? window.getRules() : {
-        weightCont: 1, weightTerm: 2, weightClass: 1, weightGroup: 1,
-        positiveValue: 0.25, penaltyPerNeg: 0.25, maxNegAllowed: 3, bonusNoNeg: 0.5
-      };
-      const buildSyncedDefault = () => ({
-        version: 92,
-        totalMaxScore: 20,
-        calculationMode: 'weighted_average',
-        allowDecimals: true,
-        decimalPrecision: 2,
-        roundToQuarterStep: false,
-        includeBehaviorInFinal: true,
-        scaleDirectSumToTotalMax: false,
-        _customSectionOverride: false,
-        _customBehaviorOverride: false,
-        sections: [
-          { id: 'continuous', key: 'continuous', title: 'نمره مستمر', type: 'system_continuous', enabled: true, maxScore: 20, weight: r.weightCont, shareOfTotal: 5 },
-          { id: 'final_exam', key: 'final_exam', title: 'امتحان پایانی', type: 'system_final', enabled: true, maxScore: 20, weight: r.weightTerm, shareOfTotal: 15 },
-          { id: 'practical', key: 'practical', title: 'کار عملی', type: 'system_practical', enabled: false, maxScore: 10, weight: 1, shareOfTotal: 0, transferToReportCard: true }
-        ],
-        behaviorConfig: {
-          positiveValue: r.positiveValue,
-          negativeValue: r.penaltyPerNeg,
-          enableNetting: true,
-          evaluationBasis: 'net_count',
-          maxNegAllowed: r.maxNegAllowed,
-          bonusNoNeg: r.bonusNoNeg,
-          enableNoNegBonus: true,
-          bonusAffectFinalGrade: true,
-          bonusOnNeutralizedZero: true
-        },
-        noNegStreakConfig: {
-          enabled: false,
-          sessionsRequired: 2,
-          rewardCount: 1,
-          rewardValue: 0.25,
-          rewardCode: 'ع.م',
-          rewardReason: 'عدم دریافت امتیاز منفی',
-          affectFinalGrade: true,
-          preserveHistoryOnDisable: true
-        }
-      });
-
-      const def = buildSyncedDefault();
-      let cfg;
-      if (!c || typeof c !== 'object') {
-        cfg = def;
+      if (!c || typeof c !== 'object') return createDefaultClassGradingConfig();
+      const def = createDefaultClassGradingConfig();
+      if (!c.gradingConfig || typeof c.gradingConfig !== 'object') {
+        // بررسی اینکه آیا قبلاً در کلاس نمرات از ۲۰ وارد شده است تا سازگاری با نسخه‌های قبلی حفظ شود
+        c.gradingConfig = createDefaultClassGradingConfig();
+        // به صورت پیش‌فرض اگر معلم هنوز سقفی کمتر از ۲۰ تعیین نکرده و نمرات قبلی از ۲۰ بوده، سقف ورودی ۲۰ نیز به درستی پشتیبانی می‌شود
       } else {
-        if (!c.gradingConfig || typeof c.gradingConfig !== 'object') {
-          c.gradingConfig = def;
-        } else {
-          Object.keys(def).forEach(k => {
-            if (c.gradingConfig[k] === undefined) c.gradingConfig[k] = def[k];
-          });
-          c.gradingConfig.behaviorConfig = Object.assign({}, def.behaviorConfig, c.gradingConfig.behaviorConfig || {});
-          if (!c.gradingConfig._customBehaviorOverride) {
-            c.gradingConfig.behaviorConfig.positiveValue = r.positiveValue;
-            if (c.gradingConfig.behaviorConfig.bonusNoNeg === undefined || c.gradingConfig.version < 92) {
-              c.gradingConfig.behaviorConfig.bonusNoNeg = r.bonusNoNeg;
-              c.gradingConfig.behaviorConfig.negativeValue = r.penaltyPerNeg;
-              c.gradingConfig.behaviorConfig.maxNegAllowed = r.maxNegAllowed;
-            }
-          }
-          c.gradingConfig.noNegStreakConfig = Object.assign({}, def.noNegStreakConfig, c.gradingConfig.noNegStreakConfig || {});
-          if (!Array.isArray(c.gradingConfig.sections) || !c.gradingConfig.sections.length) {
-            c.gradingConfig.sections = def.sections;
-          }
-          c.gradingConfig.version = 92;
-        }
-        if (!Array.isArray(c.practicalWorks)) c.practicalWorks = [];
-        cfg = c.gradingConfig;
-      }
-
-      if (cfg.subjectName === undefined) cfg.subjectName = (c && c.subject) ? c.subject : '';
-      if (cfg.classScoreMax === undefined) cfg.classScoreMax = 20;
-      if (cfg.groupActivityMax === undefined) cfg.groupActivityMax = 20;
-      if (cfg.writtenContMax === undefined) cfg.writtenContMax = 20;
-      if (cfg.classScoreWeight === undefined) cfg.classScoreWeight = r.weightClass;
-      if (cfg.groupActivityWeight === undefined) cfg.groupActivityWeight = r.weightGroup;
-      if (cfg.writtenContWeight === undefined) cfg.writtenContWeight = r.weightCont;
-      if (cfg.roundingMode === undefined) cfg.roundingMode = cfg.roundToQuarterStep ? 'quarter' : (cfg.allowDecimals === false ? 'integer' : 'exact');
-      if (cfg.absencePolicy === undefined) cfg.absencePolicy = 'exclude';
-      if (cfg.scaleDirectSumToTotalMax === undefined) cfg.scaleDirectSumToTotalMax = false;
-      if (!cfg.subjectConfigs || typeof cfg.subjectConfigs !== 'object') cfg.subjectConfigs = {};
-
-      if (!cfg.behaviorConfig) cfg.behaviorConfig = {};
-      if (cfg.behaviorConfig.enableNoNegBonus === undefined) cfg.behaviorConfig.enableNoNegBonus = true;
-      if (cfg.behaviorConfig.bonusAffectFinalGrade === undefined) cfg.behaviorConfig.bonusAffectFinalGrade = true;
-      if (cfg.behaviorConfig.bonusOnNeutralizedZero === undefined) cfg.behaviorConfig.bonusOnNeutralizedZero = true;
-      if (cfg.behaviorConfig.bonusNoNeg === undefined) {
-        cfg.behaviorConfig.bonusNoNeg = Number.isFinite(Number(r.bonusNoNeg)) ? Number(r.bonusNoNeg) : 0.5;
-      }
-
-      if (!cfg.noNegStreakConfig) cfg.noNegStreakConfig = {};
-      if (cfg.noNegStreakConfig.preserveHistoryOnDisable === undefined) {
-        cfg.noNegStreakConfig.preserveHistoryOnDisable = true;
-      }
-
-      if (cfg && !c?._v960CustomCapSet && typeof window.getClassAvgCap === 'function') {
-        const cap = window.getClassAvgCap(c);
-        cfg.totalMaxScore = cap;
-        cfg.classAvgCap = cap;
-        if (cfg.sections) {
-          ['continuous', 'oral', 'classwork', 'written', 'final', 'term'].forEach(k => {
-            if (cfg.sections[k] && (!cfg.sections[k].maxScore || cfg.sections[k].maxScore === 5)) {
-              cfg.sections[k].maxScore = cap;
-            }
-          });
+        Object.keys(def).forEach(k => {
+          if (c.gradingConfig[k] === undefined) c.gradingConfig[k] = def[k];
+        });
+        c.gradingConfig.behaviorConfig = Object.assign({}, def.behaviorConfig, c.gradingConfig.behaviorConfig || {});
+        c.gradingConfig.noNegStreakConfig = Object.assign({}, def.noNegStreakConfig, c.gradingConfig.noNegStreakConfig || {});
+        if (!Array.isArray(c.gradingConfig.sections) || !c.gradingConfig.sections.length) {
+          c.gradingConfig.sections = def.sections;
         }
       }
-      return cfg;
+      if (!Array.isArray(c.practicalWorks)) c.practicalWorks = [];
+      return c.gradingConfig;
     },
 
     formatNum(n, precision = 2) {
@@ -29431,13 +29846,13 @@ ${JSON.stringify(payloadSummary, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.36';
-  window.DAM_AUDIT_VERSION = '13.0.36';
+  window.DANESH_APP_VERSION = '13.0.35';
+  window.DAM_AUDIT_VERSION = '13.0.35';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۳۶';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۳۵';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '13.0.36');
+    if (metaVer) metaVer.setAttribute('content', '13.0.35');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -30137,7 +30552,97 @@ ${JSON.stringify(payloadSummary, null, 2)}
   };
   saveRules = window.saveRules;
 
+  // اطمینان از هماهنگی کامل تنظیمات کلاس با قوانین سراسری در صورت عدم تغییر اختصاصی
+  window.FlexibleGradingEngine.ensureClassConfig = function(c) {
+    const r = window.getRules();
+    const buildSyncedDefault = () => ({
+      version: 92,
+      totalMaxScore: 20,
+      calculationMode: 'weighted_average', // پیش‌فرض هماهنگ با ضرایب مستمر و پایانی؛ در صورت تغییر سقف بخش‌ها به ۵/۱۵ یا ۸/۱۲ با هر سه حالت کار می‌کند
+      allowDecimals: true,
+      decimalPrecision: 2,
+      roundToQuarterStep: false,
+      includeBehaviorInFinal: true,
+      _customSectionOverride: false,
+      _customBehaviorOverride: false,
+      sections: [
+        {
+          id: 'continuous',
+          key: 'continuous',
+          title: 'نمره مستمر',
+          type: 'system_continuous',
+          enabled: true,
+          maxScore: 20,
+          weight: r.weightCont,
+          shareOfTotal: 5
+        },
+        {
+          id: 'final_exam',
+          key: 'final_exam',
+          title: 'امتحان پایانی',
+          type: 'system_final',
+          enabled: true,
+          maxScore: 20,
+          weight: r.weightTerm,
+          shareOfTotal: 15
+        },
+        {
+          id: 'practical',
+          key: 'practical',
+          title: 'کار عملی',
+          type: 'system_practical',
+          enabled: false,
+          maxScore: 10,
+          weight: 1,
+          shareOfTotal: 0,
+          transferToReportCard: true
+        }
+      ],
+      behaviorConfig: {
+        positiveValue: r.positiveValue,
+        negativeValue: r.penaltyPerNeg,
+        enableNetting: true,
+        evaluationBasis: 'net_count',
+        maxNegAllowed: r.maxNegAllowed,
+        bonusNoNeg: r.bonusNoNeg
+      },
+      noNegStreakConfig: {
+        enabled: false,
+        sessionsRequired: 2,
+        rewardCount: 1,
+        rewardValue: 0.25,
+        rewardCode: 'ع.م',
+        rewardReason: 'عدم دریافت امتیاز منفی',
+        affectFinalGrade: true
+      }
+    });
 
+    if (!c || typeof c !== 'object') return buildSyncedDefault();
+    const def = buildSyncedDefault();
+    if (!c.gradingConfig || typeof c.gradingConfig !== 'object') {
+      c.gradingConfig = def;
+    } else {
+      Object.keys(def).forEach(k => {
+        if (c.gradingConfig[k] === undefined) c.gradingConfig[k] = def[k];
+      });
+      c.gradingConfig.behaviorConfig = Object.assign({}, def.behaviorConfig, c.gradingConfig.behaviorConfig || {});
+      if (!c.gradingConfig._customBehaviorOverride) {
+        c.gradingConfig.behaviorConfig.positiveValue = r.positiveValue;
+        if (c.gradingConfig.behaviorConfig.bonusNoNeg === undefined || c.gradingConfig.version < 92) {
+          c.gradingConfig.behaviorConfig.bonusNoNeg = r.bonusNoNeg;
+          c.gradingConfig.behaviorConfig.negativeValue = r.penaltyPerNeg;
+          c.gradingConfig.behaviorConfig.maxNegAllowed = r.maxNegAllowed;
+        }
+      }
+      c.gradingConfig.noNegStreakConfig = Object.assign({}, def.noNegStreakConfig, c.gradingConfig.noNegStreakConfig || {});
+      if (!Array.isArray(c.gradingConfig.sections) || !c.gradingConfig.sections.length) {
+        c.gradingConfig.sections = def.sections;
+      }
+      c.gradingConfig.version = 92;
+    }
+    if (!Array.isArray(c.practicalWorks)) c.practicalWorks = [];
+    return c.gradingConfig;
+  };
 
   // وقتی معلم سقف یک بخش را تغییر می‌دهد (مثلاً مستمر از ۵ یا ۸، پایانی از ۱۵ یا ۱۲)، بدون تغییر نمرات خام قبلی، حالت جمع سقف‌ها یا ضریب را هوشمند تنظیم کن
   const _origSetSectionConfigV91 = window.FlexibleGradingEngine.setSectionConfig.bind(window.FlexibleGradingEngine);
@@ -30658,7 +31163,23 @@ ${JSON.stringify(payloadSummary, null, 2)}
   exportCustomReport = window.exportCustomReport;
 
   // متد جامع تولید هر ۱۱ نوع گزارش استاندارد برای استفاده مستقیم معلم و تست‌های کنترل کیفیت
-  
+  window.generateTypedReportV920 = async function(reportType, format = 'pdf', extraOpts = {}) {
+    const typeMap = {
+      individual_card: { scope: 'student', reportType: 'student' },
+      parent_card: { scope: 'student', reportType: 'parent_card' },
+      class_report: { scope: 'class', reportType: 'class' },
+      school_report: { scope: 'school', reportType: 'school' },
+      all_schools_report: { scope: 'all', reportType: 'all' },
+      pos_neg_report: { scope: 'class', reportType: 'behavior_pos_neg' },
+      absence_report: { scope: 'class', reportType: 'absence' },
+      needs_attention_report: { scope: 'class', statusFilter: 'attn_all', reportType: 'needs_attention' },
+      continuous_report: { scope: 'class', reportType: 'continuous_perf' },
+      final_exam_report: { scope: 'class', reportType: 'final_exam_perf' },
+      practical_report: { scope: 'class', reportType: 'practical_perf' }
+    };
+    const baseOpts = typeMap[reportType] || { scope: 'class', reportType };
+    return await window.ReportApp.exportCurrent(format, { ...baseOpts, ...extraOpts });
+  };
 
   /* ==========================================================================================
      بخش ۴: تعمیر کامل کتاب‌خوان PDF، موتور PDF بومی آفلاین، تشخیص صفحات اسکن‌شده + OCR و اتصال به CentralAiEngine
@@ -31018,7 +31539,38 @@ ${JSON.stringify(payloadSummary, null, 2)}
     }
   };
 
-  
+  window.rollbackStudentEdit = function(sid, cid, stid, historyId = null) {
+    const st = findStudent(sid, cid, stid);
+    if (!st || !Array.isArray(st._editHistory) || !st._editHistory.length) return false;
+    const targetEntry = historyId
+      ? st._editHistory.find(h => h.historyId === historyId)
+      : st._editHistory[st._editHistory.length - 1];
+    if (!targetEntry || !targetEntry.before) return false;
+
+    const b = targetEntry.before;
+    st.name = b.name;
+    st.firstName = b.name;
+    st.lastName = b.lastName;
+    if (b.fatherName !== undefined) st.fatherName = b.fatherName;
+    if (b.phone !== undefined) st.phone = b.phone;
+    if (b.birth !== undefined) st.birth = b.birth;
+    if (b.studentCode !== undefined) st.studentCode = b.studentCode;
+    if (b.photo) st.photo = b.photo;
+    st._updatedAt = Date.now();
+    st._identitySnapshot = {
+      id: st.id,
+      originalName: st.name,
+      originalLastName: st.lastName,
+      capturedAt: new Date().toISOString(),
+      approvedByTeacher: true
+    };
+    st._editHistory = st._editHistory.filter(h => h.historyId !== targetEntry.historyId);
+    save();
+    if (typeof toast === 'function') {
+      toast(`↩️ مشخصات دانش‌آموز به وضعیت قبلی («${st.name} ${st.lastName}») بازگردانده شد.`);
+    }
+    return true;
+  };
 
   window.StudentIdentityGuard.isValidIdentitySnapshot = function(st, snap) {
     if (!st || !snap || typeof snap !== 'object') return false;
@@ -32059,7 +32611,21 @@ ${JSON.stringify(payloadSummary, null, 2)}
     } catch (_) {}
   })();
 
-
+  const _origBuildBackupPayloadV89 = window.buildBackupPayloadObject;
+  window.buildBackupPayloadObject = function(type = 'full') {
+    window.deduplicateDatabaseRecords(db);
+    const payload = _origBuildBackupPayloadV89(type);
+    if (type !== 'raw') {
+      if (payload.examData && typeof payload.examData === 'object') {
+        payload.examData.apiKey = '';
+      }
+      payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
+      payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
+      payload.appVersion = '13.0.35';
+    }
+    return payload;
+  };
+  buildBackupPayloadObject = window.buildBackupPayloadObject;
 
   exportFullData = window.exportFullData;
 
@@ -32559,14 +33125,14 @@ ${JSON.stringify(payloadSummary, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '13.0.36';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.36-orange';
+  const V921_VERSION = '13.0.35';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.35-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۳۶';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۳۵';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -33153,6 +33719,338 @@ ${JSON.stringify(payloadSummary, null, 2)}
     }
   ];
 
+  window.AiPermissionsAndPrivacyManager = {
+    definitions: PERMISSION_DEFINITIONS,
+    permissions: {
+      pdf_text_read: true,
+      book_page_image_ai: false,
+      scanned_page_ocr: false,
+      class_photos_ai: false,
+      exam_paper_images_ai: false,
+      device_camera_access: true,
+      gallery_image_select: true,
+      school_and_parental_consent: false
+    },
+    activeAbortControllers: new Set(),
+    transmissionHistory: [],
+    lastTeacherNotice: null,
+
+    init() {
+      try {
+        const raw = localStorage.getItem(AI_PERMISSIONS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            this.permissions = { ...this.permissions, ...parsed };
+          }
+        } else {
+          // همگام‌سازی اولیه با کلید قبلی در صورت وجود
+          const legacyConsent = localStorage.getItem('dam_teacher_image_ai_consent_v9') === '1';
+          if (legacyConsent) {
+            this.permissions.book_page_image_ai = true;
+            this.permissions.scanned_page_ocr = true;
+            this.permissions.exam_paper_images_ai = true;
+          }
+        }
+      } catch (_) {}
+      this.save();
+    },
+
+    save() {
+      try {
+        localStorage.setItem(AI_PERMISSIONS_STORAGE_KEY, JSON.stringify(this.permissions));
+        const anyImgAllowed = Boolean(
+          this.permissions.book_page_image_ai ||
+          this.permissions.scanned_page_ocr ||
+          this.permissions.class_photos_ai ||
+          this.permissions.exam_paper_images_ai
+        );
+        localStorage.setItem('dam_teacher_image_ai_consent_v9', anyImgAllowed ? '1' : '0');
+      } catch (_) {}
+    },
+
+    hasPermission(permKey) {
+      if (permKey === 'class_photos_ai') {
+        return Boolean(this.permissions.class_photos_ai && this.permissions.school_and_parental_consent);
+      }
+      return Boolean(this.permissions[permKey]);
+    },
+
+    setPermission(permKey, granted, options = {}) {
+      const boolVal = Boolean(granted);
+      this.permissions[permKey] = boolVal;
+      this.save();
+
+      // اگر مجوز ارسال تصویر لغو شد، تمام ارسال‌های در حال انجام مرتبط فوراً متوقف شوند!
+      if (!boolVal) {
+        this.abortAllActiveImageTransmissions(`مجوز «${this.getPermissionTitle(permKey)}» توسط معلم لغو شد؛ ارسال تصویر فوراً متوقف گردید.`);
+      }
+
+      this.refreshPrivacySettingsUI();
+      if (!options.silent && typeof toast === 'function') {
+        toast(`${boolVal ? '✅ فعال شد:' : '⛔ لغو شد:'} ${this.getPermissionTitle(permKey)}`);
+      }
+      return this.permissions[permKey];
+    },
+
+    setAllImagePermissions(granted) {
+      const b = Boolean(granted);
+      this.permissions.book_page_image_ai = b;
+      this.permissions.scanned_page_ocr = b;
+      this.permissions.class_photos_ai = b;
+      this.permissions.exam_paper_images_ai = b;
+      this.permissions.school_and_parental_consent = b;
+      this.save();
+      if (!b) {
+        this.abortAllActiveImageTransmissions('تمام مجوزهای ارسال تصویر به هوش مصنوعی توسط معلم لغو شدند؛ ارسال تصویر فوراً متوقف شد.');
+      }
+      this.refreshPrivacySettingsUI();
+      return b;
+    },
+
+    getPermissionTitle(permKey) {
+      if (permKey === 'school_and_parental_consent') {
+        return 'تأیید مجوز مدرسه و رضایت اولیا برای پردازش تصاویر دانش‌آموزان';
+      }
+      const def = PERMISSION_DEFINITIONS.find(d => d.key === permKey);
+      return def ? `${def.code}) ${def.title}` : permKey;
+    },
+
+    registerActiveImageRequest(abortController, meta = {}) {
+      if (!abortController) return;
+      const item = {
+        controller: abortController,
+        feature: meta.feature || 'image_ai',
+        permissionKey: meta.permissionKey || 'book_page_image_ai',
+        startedAt: Date.now()
+      };
+      this.activeAbortControllers.add(item);
+      return () => {
+        this.activeAbortControllers.delete(item);
+      };
+    },
+
+    abortAllActiveImageTransmissions(reason = 'لغو مجوز ارسال تصویر توسط معلم') {
+      let abortedCount = 0;
+      this.activeAbortControllers.forEach(item => {
+        try {
+          if (item.controller && !item.controller.signal.aborted) {
+            item.controller.abort(new Error(reason));
+            abortedCount++;
+          }
+        } catch (_) {}
+      });
+      this.activeAbortControllers.clear();
+      return abortedCount;
+    },
+
+    resolveRequiredPermissionForFeature(feature = '', hasImages = false) {
+      const f = String(feature || '').toLowerCase();
+      if (!hasImages) {
+        if (f.includes('book') || f.includes('pdf')) return 'pdf_text_read';
+        return null;
+      }
+      if (f.includes('ocr') || f.includes('scanned')) return 'scanned_page_ocr';
+      if (f.includes('class_photo') || f.includes('student_photo')) return 'class_photos_ai';
+      if (f.includes('exam_paper') || f.includes('grading') || f.includes('sida') || f.includes('roster')) return 'exam_paper_images_ai';
+      return 'book_page_image_ai';
+    },
+
+    verifyBeforeSendingImages(feature = 'book_page_image_ai', imageCount = 1) {
+      const reqPerm = this.resolveRequiredPermissionForFeature(feature, true) || 'book_page_image_ai';
+
+      // تفکیک صریح مجوز دوربین از رضایت ارسال تصویر به هوش مصنوعی
+      if (reqPerm === 'class_photos_ai') {
+        if (!this.permissions.school_and_parental_consent) {
+          return {
+            allowed: false,
+            status: 'permission_required',
+            requiredPermission: 'school_and_parental_consent',
+            error: '⛔ پردازش تصاویر دانش‌آموزان/کلاس بدون تأیید «مجوز مدرسه و رضایت اولیا» در بخش مجوزها و حریم خصوصی هوش مصنوعی مجاز نیست.'
+          };
+        }
+        if (!this.permissions.class_photos_ai) {
+          return {
+            allowed: false,
+            status: 'permission_required',
+            requiredPermission: 'class_photos_ai',
+            error: '⛔ ارسال عکس‌های کلاس به هوش مصنوعی غیرفعال است. لطفاً در بخش «مجوزها و حریم خصوصی هوش مصنوعی» گزینه (د: مجوز پردازش عکس‌های کلاس) را فعال کنید.'
+          };
+        }
+      } else if (!this.permissions[reqPerm]) {
+        return {
+          allowed: false,
+          status: 'permission_required',
+          requiredPermission: reqPerm,
+          error: `⛔ ارسال تصویر انجام نشد: «${this.getPermissionTitle(reqPerm)}» فعال نیست. (توجه: مجوز دوربین یا گالری به معنای اجازه ارسال تصویر به سرور هوش مصنوعی نیست).`
+        };
+      }
+
+      // ثبت اطلاع‌رسانی شفاف به معلم پیش از ارسال تصویر
+      const notice = {
+        timestamp: new Date().toISOString(),
+        permissionUsed: reqPerm,
+        permissionTitle: this.getPermissionTitle(reqPerm),
+        imageCount,
+        feature,
+        message: `📤 ارسال ${typeof fa === 'function' ? fa(imageCount) : imageCount} تصویر با مجوز «${this.getPermissionTitle(reqPerm)}» به سرور هوش مصنوعی (با اطلاع و رضایت معلم).`
+      };
+      this.lastTeacherNotice = notice;
+      this.transmissionHistory.push(notice);
+      if (this.transmissionHistory.length > 50) this.transmissionHistory.shift();
+
+      return {
+        allowed: true,
+        status: 'allowed',
+        requiredPermission: reqPerm,
+        notice
+      };
+    },
+
+    buildPrivacySectionHTML() {
+      const cardsHtml = PERMISSION_DEFINITIONS.map(def => {
+        const isChecked = Boolean(this.permissions[def.key]);
+        const extClass = def.sentToExternalServer ? 'ext-yes' : 'ext-no';
+        const extLabel = def.sentToExternalServer
+          ? '🌐 ارسال به سرور خارجی: بله (فقط در صورت فعال بودن این مجوز و با اطلاع معلم)'
+          : '🔒 ارسال به سرور خارجی: خیر (پردازش/دسترسی محلی در دستگاه)';
+
+        return `
+          <div class="dam-ai-perm-card ${isChecked ? 'perm-active' : ''}" id="permCard_${def.key}">
+            <label class="dam-ai-perm-header" style="cursor:pointer">
+              <span>${esc(def.code)}) ${esc(def.title)}</span>
+              <input type="checkbox" id="chkAiPerm_${def.key}" ${isChecked ? 'checked' : ''} onchange="AiPermissionsAndPrivacyManager.setPermission('${def.key}', this.checked)">
+            </label>
+            <div class="dam-ai-perm-meta">
+              <div>📋 <b>داده مورد پردازش:</b> ${esc(def.dataProcessed)}</div>
+              <div><span class="dam-ai-perm-badge ${extClass}">${esc(extLabel)}</span></div>
+              <div style="margin-top:3px;font-size:11px">${esc(def.externalServerNote)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const parentalChecked = Boolean(this.permissions.school_and_parental_consent);
+
+      return `
+        <div class="card" style="border:2px solid #F97316;background:#FFF7ED;padding:14px;margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <div>
+              <h3 style="margin:0;font-size:15px;color:#9A3412">🛡️ مجوزها و حریم خصوصی هوش مصنوعی</h3>
+              <small style="color:#7C2D12">مدیریت تفکیک‌شده رضایت ارسال تصویر، خواندن PDF، OCR و حفاظت از حریم خصوصی دانش‌آموزان</small>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn danger btn-sm" onclick="AiPermissionsAndPrivacyManager.setAllImagePermissions(false)">⛔ لغو فوری تمام مجوزهای ارسال تصویر</button>
+              <button type="button" class="btn soft btn-sm" onclick="PrivacyAndSecurityGuard.clearProcessedTemporaryImages()">🧹 پاک‌سازی تصاویر موقت</button>
+            </div>
+          </div>
+
+          <div style="background:#FFFFFF;border:1px solid #FDBA74;border-radius:10px;padding:10px;font-size:11.5px;line-height:1.8;color:#334155;margin-bottom:10px">
+            ✅ <b>اصول حریم خصوصی نسخه ۹.۸.۱:</b><br>
+            ۱. <b>تفکیک مجوز دوربین از هوش مصنوعی:</b> مجوز دوربین اندروید/مرورگر (و) یا انتخاب از گالری (ز) صرفاً برای ثبت عکس در دفتر معلم است و هرگز به معنای اجازه ارسال تصویر به سرور هوش مصنوعی نیست.<br>
+            ۲. <b>توقف آنی در حین کار:</b> با برداشتن تیک هر یک از مجوزها، حتی اگر درخواستی در حال ارسال باشد، ارتباط فوراً با <code>AbortController</code> قطع و ارسال تصویر متوقف می‌شود.<br>
+            ۳. <b>اطلاع کامل معلم:</b> هیچ تصویری بدون اطلاع معلم و پیش از اخذ رضایت صریح ارسال نمی‌گردد.
+          </div>
+
+          <div class="dam-ai-perm-card ${parentalChecked ? 'perm-active' : ''}" style="border-width:2px;border-color:${parentalChecked ? '#16A34A' : '#DC2626'}">
+            <label class="dam-ai-perm-header" style="cursor:pointer">
+              <span>👨‍👩‍👧 الزام قانونی: تأیید مجوز مدرسه و رضایت اولیا برای پردازش تصاویر دانش‌آموزان</span>
+              <input type="checkbox" id="chkAiPerm_school_and_parental_consent" ${parentalChecked ? 'checked' : ''} onchange="AiPermissionsAndPrivacyManager.setPermission('school_and_parental_consent', this.checked)">
+            </label>
+            <div class="dam-ai-perm-meta">
+              برای فعال‌سازی و استفاده از «د) مجوز پردازش عکس‌های کلاس»، تأیید دریافت مجوز مدرسه و رضایت اولیا الزامی است.
+            </div>
+          </div>
+
+          <div style="margin-top:10px">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+    },
+
+    refreshPrivacySettingsUI() {
+      const pane = document.getElementById('setPane-ai-privacy');
+      if (pane) {
+        pane.innerHTML = this.buildPrivacySectionHTML();
+      }
+      const inlineBox = document.getElementById('v921InlineAiPrivacyContainer');
+      if (inlineBox) {
+        inlineBox.innerHTML = this.buildPrivacySectionHTML();
+      }
+    },
+
+    openModal() {
+      openModal(
+        formHeader('🛡️ مجوزها و حریم خصوصی هوش مصنوعی') +
+        `<div id="v921InlineAiPrivacyContainer">${this.buildPrivacySectionHTML()}</div>` +
+        `<div class="formactions"><button type="button" class="btn primary" onclick="closeModal()">✅ ثبت و بستن</button></div>`
+      );
+    },
+
+    injectIntoSettingsView() {
+      const backupSec = document.getElementById('backup');
+      if (backupSec && !document.getElementById('setPane-ai-privacy')) {
+        const pane = document.createElement('div');
+        pane.id = 'setPane-ai-privacy';
+        pane.className = 'settings-pane';
+        pane.innerHTML = this.buildPrivacySectionHTML();
+        backupSec.appendChild(pane);
+      }
+
+      const tabsBar = document.getElementById('settingsTabsBar');
+      if (tabsBar && !tabsBar.querySelector('[data-stab="ai-privacy"]')) {
+        const tabBtn = document.createElement('button');
+        tabBtn.type = 'button';
+        tabBtn.className = 'set-tab-btn';
+        tabBtn.setAttribute('data-stab', 'ai-privacy');
+        tabBtn.onclick = () => window.openCloudSettingsSubpage('ai-privacy');
+        tabBtn.innerHTML = '<span>🛡️</span><span>مجوزها و حریم خصوصی هوش مصنوعی</span>';
+        tabsBar.insertBefore(tabBtn, tabsBar.firstElementChild);
+      }
+
+      const firstIsland = document.querySelector('#tgSettingsHomeWrap .dam-settings-island');
+      if (firstIsland && !firstIsland.querySelector('[data-ai-privacy-row="1"]')) {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'dam-settings-row';
+        row.setAttribute('data-ai-privacy-row', '1');
+        row.onclick = () => window.openCloudSettingsSubpage('ai-privacy');
+        row.innerHTML = `
+          <div class="dam-settings-row-right">
+            <span class="dam-3d-orb"><span>🛡️</span></span>
+            <div class="dam-settings-row-texts">
+              <b>مجوزها و حریم خصوصی هوش مصنوعی</b>
+              <span>مدیریت مجوزهای ۷گانه خواندن PDF، ارسال تصویر کتاب، OCR، عکس کلاس و رضایت اولیا</span>
+            </div>
+          </div>
+          <div class="dam-settings-row-left"><span>مدیریت ‹</span></div>
+        `;
+        firstIsland.insertBefore(row, firstIsland.firstElementChild);
+      }
+
+      // افزودن دکمه بررسی به‌روزرسانی به بخش درباره برنامه (#setPane-about)
+      const aboutPane = document.getElementById('setPane-about');
+      if (aboutPane && !document.getElementById('btnSettingsCheckUpdate')) {
+        const upCard = document.createElement('div');
+        upCard.className = 'card';
+        upCard.style.marginTop = '10px';
+        upCard.style.padding = '12px';
+        upCard.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <div>
+              <b>🔄 مدیریت به‌روزرسانی برنامه (نسخه ${fa(V921_VERSION)})</b>
+              <div class="muted" style="font-size:11.5px">بررسی دستی انتشار نسخه جدید بدون حذف اطلاعات</div>
+            </div>
+            <button type="button" id="btnSettingsCheckUpdate" class="btn primary btn-sm" onclick="CentralUpdateManager.checkForUpdatesManual()">🔄 بررسی به‌روزرسانی</button>
+          </div>
+        `;
+        aboutPane.insertBefore(upCard, aboutPane.firstElementChild);
+      }
+    }
+  };
+
+  window.AiPermissionsAndPrivacyManager.init();
 
   // اتصال PrivacyAndSecurityGuard به مدیر مجوزهای تفکیک‌شده
   window.PrivacyAndSecurityGuard.hasTeacherImageConsent = function(permKey = null) {
@@ -33173,6 +34071,11 @@ ${JSON.stringify(payloadSummary, null, 2)}
 
 
 
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(() => window.AiPermissionsAndPrivacyManager.injectIntoSettingsView(), 320));
+  } else {
+    setTimeout(() => window.AiPermissionsAndPrivacyManager.injectIntoSettingsView(), 320);
+  }
 
 
   /* ==========================================================================================
@@ -34303,8 +35206,8 @@ ${JSON.stringify(payloadSummary, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '13.0.36';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.36-orange';
+  const UNIFIED_VERSION = '13.0.35';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.35-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -34790,7 +35693,32 @@ ${JSON.stringify(payloadSummary, null, 2)}
     return Math.round((n + Number.EPSILON) * factor) / factor;
   };
 
+  const _origEnsureClassConfigV920 = window.FlexibleGradingEngine.ensureClassConfig.bind(window.FlexibleGradingEngine);
+  window.FlexibleGradingEngine.ensureClassConfig = function(c) {
+    const cfg = _origEnsureClassConfigV920(c);
+    const r = window.getRules();
+    if (cfg.subjectName === undefined) cfg.subjectName = (c && c.subject) ? c.subject : '';
+    if (cfg.classScoreMax === undefined) cfg.classScoreMax = 20;
+    if (cfg.groupActivityMax === undefined) cfg.groupActivityMax = 20;
+    if (cfg.writtenContMax === undefined) cfg.writtenContMax = 20;
+    if (cfg.classScoreWeight === undefined) cfg.classScoreWeight = r.weightClass;
+    if (cfg.groupActivityWeight === undefined) cfg.groupActivityWeight = r.weightGroup;
+    if (cfg.writtenContWeight === undefined) cfg.writtenContWeight = r.weightCont;
+    if (cfg.roundingMode === undefined) cfg.roundingMode = cfg.roundToQuarterStep ? 'quarter' : (cfg.allowDecimals === false ? 'integer' : 'exact');
+    if (cfg.absencePolicy === undefined) cfg.absencePolicy = 'exclude';
+    if (!cfg.subjectConfigs || typeof cfg.subjectConfigs !== 'object') cfg.subjectConfigs = {};
 
+    if (!cfg.behaviorConfig) cfg.behaviorConfig = {};
+    if (cfg.behaviorConfig.enableNoNegBonus === undefined) cfg.behaviorConfig.enableNoNegBonus = true;
+    if (cfg.behaviorConfig.bonusAffectFinalGrade === undefined) cfg.behaviorConfig.bonusAffectFinalGrade = true;
+    if (cfg.behaviorConfig.bonusOnNeutralizedZero === undefined) cfg.behaviorConfig.bonusOnNeutralizedZero = true;
+
+    if (!cfg.noNegStreakConfig) cfg.noNegStreakConfig = {};
+    if (cfg.noNegStreakConfig.preserveHistoryOnDisable === undefined) {
+      cfg.noNegStreakConfig.preserveHistoryOnDisable = true;
+    }
+    return cfg;
+  };
 
   window.FlexibleGradingEngine.getSubjectConfig = function(c, subjectName = null) {
     const baseCfg = this.ensureClassConfig(c);
@@ -35880,6 +36808,154 @@ ${JSON.stringify(payloadSummary, null, 2)}
      - رندر و ارسال جداگانه تمام صفحات انتخاب‌شده PDF به مدل
      - حفظ امکان لغو مجوز و توقف آنی ارسال تصویر (AbortController)
      ========================================================================================== */
+  if (window.AiPermissionsAndPrivacyManager) {
+    // ۱. فعال‌سازی مجوزهای تصویر هرگز نباید school_and_parental_consent را خودکار فعال کند!
+    window.AiPermissionsAndPrivacyManager.setAllImagePermissions = function(granted, includeParental = false) {
+      const b = Boolean(granted);
+      this.permissions.book_page_image_ai = b;
+      this.permissions.scanned_page_ocr = b;
+      this.permissions.class_photos_ai = b;
+      this.permissions.exam_paper_images_ai = b;
+      // فقط زمانی که لغو کلی (false) انجام می‌شود یا صریحاً includeParental===true باشد، رضایت اولیا تغییر کند؛
+      // فعال‌سازی مجوزهای تصویر هرگز نباید school_and_parental_consent را خودکار تیک بزند!
+      if (!b) {
+        this.permissions.school_and_parental_consent = false;
+      } else if (includeParental === true) {
+        this.permissions.school_and_parental_consent = true;
+      }
+      this.save();
+      if (!b) {
+        this.abortAllActiveImageTransmissions('تمام مجوزهای ارسال تصویر به هوش مصنوعی توسط معلم لغو شدند؛ ارسال تصویر فوراً متوقف شد.');
+      }
+      this.refreshPrivacySettingsUI();
+      return b;
+    };
+
+    window.PrivacyAndSecurityGuard.setTeacherImageConsent = function(granted) {
+      return window.AiPermissionsAndPrivacyManager.setAllImagePermissions(granted, false);
+    };
+
+    window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight = function(permissionKey = '') {
+      if (typeof switchView === 'function') {
+        switchView('settings');
+      }
+      if (typeof this.injectIntoSettingsView === 'function') {
+        this.injectIntoSettingsView();
+      }
+      setTimeout(() => {
+        if (permissionKey) {
+          const el = document.querySelector(`#permCard_${permissionKey}, #chkAiPerm_${permissionKey}, [data-ai-perm-key="${permissionKey}"]`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.style.outline = '3px solid #EA580C';
+          }
+        }
+      }, 100);
+    };
+
+    // ۲. هماهنگ‌سازی دقیق مجوزهای book_page_image_ai (ب) و scanned_page_ocr (ج) در verifyBeforeSendingImages
+    window.AiPermissionsAndPrivacyManager.verifyBeforeSendingImages = function(feature = 'book_page_image_ai', imageCount = 1) {
+      const f = String(feature || '').toLowerCase();
+      let reqPerm = this.resolveRequiredPermissionForFeature(feature, true) || 'book_page_image_ai';
+
+      // اگر درخواست مربوط به صفحات کتاب یا OCR کتاب است:
+      // - برای OCR صفحات اسکن‌شده (scanned_page_ocr): مجوز اصلی گزینه ج (scanned_page_ocr) است
+      // - برای تحلیل تصویری صفحات کتاب (book_page_image_ai / book_ai_*): مجوز اصلی گزینه ب (book_page_image_ai) است
+      // - اگر معلم دقیقاً گزینه ب را برای تصویر کتاب یا گزینه ج را برای OCR فعال کرده باشد، دقیقاً همان مجوز بررسی و ثبت می‌شود
+      if (reqPerm === 'class_photos_ai') {
+        if (!this.permissions.school_and_parental_consent) {
+          const reqKey = 'school_and_parental_consent';
+          return {
+            allowed: false,
+            status: 'permission_required',
+            requiredPermission: reqKey,
+            error: '⛔ پردازش تصاویر دانش‌آموزان/کلاس بدون تأیید «مجوز مدرسه و رضایت اولیا» در بخش مجوزها و حریم خصوصی هوش مصنوعی مجاز نیست.',
+            settingsJumpAction: () => window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight(reqKey),
+            actionButtonHtml: `<button type="button" class="btn primary btn-sm" onclick="window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight('${reqKey}')">⚙️ رفتن به تنظیمات مجوزهای هوش مصنوعی</button>`
+          };
+        }
+        if (!this.permissions.class_photos_ai) {
+          const reqKey = 'class_photos_ai';
+          return {
+            allowed: false,
+            status: 'permission_required',
+            requiredPermission: reqKey,
+            error: '⛔ ارسال عکس‌های کلاس به هوش مصنوعی غیرفعال است. لطفاً در بخش «مجوزها و حریم خصوصی هوش مصنوعی» گزینه (د: مجوز پردازش عکس‌های کلاس) را فعال کنید.',
+            settingsJumpAction: () => window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight(reqKey),
+            actionButtonHtml: `<button type="button" class="btn primary btn-sm" onclick="window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight('${reqKey}')">⚙️ رفتن به تنظیمات مجوزهای هوش مصنوعی</button>`
+          };
+        }
+      } else if (reqPerm === 'scanned_page_ocr') {
+        if (!this.permissions.scanned_page_ocr) {
+          const reqKey = 'scanned_page_ocr';
+          return {
+            allowed: false,
+            status: 'permission_required',
+            requiredPermission: reqKey,
+            error: `⛔ ارسال تصویر برای OCR انجام نشد: «${this.getPermissionTitle(reqKey)}» فعال نیست. لطفاً گزینه (ج: مجوز OCR تصویری صفحات اسکن‌شده) را فعال کنید.`,
+            settingsJumpAction: () => window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight(reqKey),
+            actionButtonHtml: `<button type="button" class="btn primary btn-sm" onclick="window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight('${reqKey}')">⚙️ رفتن به تنظیمات مجوزهای هوش مصنوعی</button>`
+          };
+        }
+      } else if (reqPerm === 'book_page_image_ai') {
+        if (!this.permissions.book_page_image_ai) {
+          const reqKey = 'book_page_image_ai';
+          return {
+            allowed: false,
+            status: 'permission_required',
+            requiredPermission: reqKey,
+            error: `⛔ ارسال تصویر صفحه کتاب انجام نشد: «${this.getPermissionTitle(reqKey)}» فعال نیست. لطفاً گزینه (ب: مجوز ارسال تصویر صفحات کتاب به هوش مصنوعی) را فعال کنید.`,
+            settingsJumpAction: () => window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight(reqKey),
+            actionButtonHtml: `<button type="button" class="btn primary btn-sm" onclick="window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight('${reqKey}')">⚙️ رفتن به تنظیمات مجوزهای هوش مصنوعی</button>`
+          };
+        }
+      } else if (!this.permissions[reqPerm]) {
+        return {
+          allowed: false,
+          status: 'permission_required',
+          requiredPermission: reqPerm,
+          error: `⛔ ارسال تصویر انجام نشد: «${this.getPermissionTitle(reqPerm)}» فعال نیست.`,
+          settingsJumpAction: () => window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight(reqPerm),
+          actionButtonHtml: `<button type="button" class="btn primary btn-sm" onclick="window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight('${reqPerm}')">⚙️ رفتن به تنظیمات مجوزهای هوش مصنوعی</button>`
+        };
+      }
+
+      const notice = {
+        timestamp: new Date().toISOString(),
+        permissionUsed: reqPerm,
+        permissionTitle: this.getPermissionTitle(reqPerm),
+        imageCount,
+        feature,
+        message: `📤 ارسال ${typeof fa === 'function' ? fa(imageCount) : imageCount} تصویر با مجوز «${this.getPermissionTitle(reqPerm)}» به سرور هوش مصنوعی (با اطلاع و رضایت معلم).`
+      };
+      this.lastTeacherNotice = notice;
+      this.transmissionHistory.push(notice);
+      if (this.transmissionHistory.length > 50) this.transmissionHistory.shift();
+
+      return {
+        allowed: true,
+        status: 'allowed',
+        requiredPermission: reqPerm,
+        notice
+      };
+    };
+
+    window.AiPermissionsAndPrivacyManager.assertPermission = function(key, customFeatureTitle = '') {
+      const allowed = this.hasPermission(key);
+      if (allowed) {
+        return { allowed: true, status: 'allowed', requiredPermission: key };
+      }
+      const title = this.getPermissionTitle(key) || customFeatureTitle || key;
+      return {
+        allowed: false,
+        status: 'permission_required',
+        requiredPermission: key,
+        error: `⛔ مجوز «${title}» غیرفعال است. لطفاً از بخش تنظیمات مجوزهای هوش مصنوعی آن را فعال نمایید.`,
+        settingsJumpAction: () => window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight(key),
+        actionButtonHtml: `<button type="button" class="btn primary btn-sm" onclick="window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight('${key}')">⚙️ رفتن به تنظیمات مجوزهای هوش مصنوعی</button>`
+      };
+    };
+  }
 
   // ۳. هماهنگ‌سازی دقیق TeachAssistant.runPageOcr (منطبق با گزینه ج: scanned_page_ocr) و analyzeBookContentWithAi (منطبق با گزینه ب: book_page_image_ai)
   if (window.TeachAssistant) {
@@ -36222,7 +37298,127 @@ ${JSON.stringify(payloadSummary, null, 2)}
     }
   };
 
-  
+  window.StudentAnalyticalDossier = {
+    analyzeStudent(c, st) {
+      if (!c || !st) return null;
+      const gradeRep = window.CentralGradeEngine.evaluateStudent(c, st);
+      const beh = gradeRep?.behavior || window.SmartBehaviorEngine.computeStudentBehaviorSummary(c, st);
+      const r = window.getRules();
+
+      const chronologicalGrades = (st.grades || [])
+        .filter(g => g && g.score !== undefined && g.score !== null && String(g.score).trim() !== '')
+        .map(g => {
+          const p = window.StrictGradeEngine.parseRawScore(g.score);
+          const m = Math.max(0.01, Number(g.maxScore) || 20);
+          return {
+            date: String(g.date || ''),
+            subject: String(g.subject || c.subject || 'عمومی'),
+            rawScore: p.value,
+            normalized20: p.value !== null ? Math.round((p.value / m) * 2000) / 100 : null
+          };
+        })
+        .filter(x => x.normalized20 !== null);
+
+      let academicTrend = 'stable';
+      let trendDelta = 0;
+      if (chronologicalGrades.length >= 2) {
+        const half = Math.floor(chronologicalGrades.length / 2);
+        const firstHalf = chronologicalGrades.slice(0, half);
+        const secondHalf = chronologicalGrades.slice(half);
+        const avgFirst = firstHalf.reduce((a, b) => a + b.normalized20, 0) / firstHalf.length;
+        const avgSecond = secondHalf.reduce((a, b) => a + b.normalized20, 0) / secondHalf.length;
+        trendDelta = Math.round((avgSecond - avgFirst) * 100) / 100;
+        if (trendDelta >= 1.5) academicTrend = 'progress';
+        else if (trendDelta <= -1.5) academicTrend = 'drop';
+      } else {
+        academicTrend = 'insufficient_data';
+      }
+
+      const att = (c.attendance && typeof c.attendance === 'object') ? c.attendance : {};
+      let absentCount = 0, lateCount = 0, presentCount = 0;
+      Object.values(att).forEach(dayMap => {
+        const rec = dayMap?.[st.id];
+        if (!rec) return;
+        if (rec.status === 'absent') absentCount++;
+        else if (rec.status === 'late') lateCount++;
+        else if (rec.status === 'present') presentCount++;
+      });
+      const hasFrequentAbsences = absentCount >= 3;
+
+      const negList = Array.isArray(st.behavior?.negatives) ? st.behavior.negatives : [];
+      const hasRisingNegatives = negList.length >= Math.max(2, Number(r.maxNegAllowed) || 2);
+
+      const subjectMap = {};
+      chronologicalGrades.forEach(g => {
+        if (!subjectMap[g.subject]) subjectMap[g.subject] = [];
+        subjectMap[g.subject].push(g.normalized20);
+      });
+      const perSubjectPerformance = Object.entries(subjectMap).map(([subj, arr]) => ({
+        subject: subj,
+        count: arr.length,
+        averageFrom20: Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 100) / 100
+      }));
+
+      const lowScoreThreshold = Number(r.lowScoreAttn) || 12;
+      const effectiveAcademic = gradeRep?.scoreAfterBehavior;
+      const hasLowGrade = effectiveAcademic !== null && gradeRep.isCompleteGrade && effectiveAcademic < lowScoreThreshold;
+      const needsAttention = Boolean(academicTrend === 'drop' || hasFrequentAbsences || hasRisingNegatives || hasLowGrade || st.status === 'attn');
+
+      const teacherSuggestions = [];
+      if (academicTrend === 'drop') {
+        teacherSuggestions.push(`📉 پیشنهاد بررسی افت تحصیلی (${fa(Math.abs(trendDelta))} نمره نسبت به ابتدای ترم): جلسه بازخورد فردی یا تمرین تقویتی هدفمند پیشنهاد می‌شود.`);
+      }
+      if (academicTrend === 'progress') {
+        teacherSuggestions.push(`📈 پیشنهاد تشویق پیشرفت تحصیلی (+${fa(trendDelta)} نمره): ثبت امتیاز تشویقی با تأیید معلم پیشنهاد می‌شود.`);
+      }
+      if (hasFrequentAbsences) {
+        teacherSuggestions.push(`📅 پیشنهاد پیگیری غیبت پرتکرار (${fa(absentCount)} جلسه غیبت): هماهنگی با اولیا و جبران مباحث تدریس‌شده پیشنهاد می‌شود.`);
+      }
+      if (hasRisingNegatives) {
+        teacherSuggestions.push(`⚠️ پیشنهاد مشاوره رفتاری (${fa(negList.length)} مورد منفی): گفت‌وگوی فردی و تعریف هدف «جلسات بدون منفی» پیشنهاد می‌شود.`);
+      }
+      if (gradeRep?.isPartialGrade) {
+        teacherSuggestions.push(`📝 یادآوری نمره ناقص: بخش «${gradeRep.unrecordedSectionTitles.join('، ')}» (${fa(gradeRep.unrecordedShareOfTotal)} نمره) هنوز ثبت نشده است.`);
+      }
+      if (teacherSuggestions.length === 0) {
+        teacherSuggestions.push(`✅ وضعیت تحصیلی و انضباطی متعادل است؛ ادامه روند فعلی پیشنهاد می‌شود.`);
+      }
+
+      return {
+        studentId: st.id,
+        studentName: `${st.name || st.firstName || ''} ${st.lastName || ''}`.trim(),
+        classId: c.id,
+        className: c.name,
+        academicTrend,
+        trendDelta,
+        absentCount,
+        lateCount,
+        presentCount,
+        hasFrequentAbsences,
+        negativeCount: negList.length,
+        positiveCount: beh.posCount,
+        hasRisingNegatives,
+        needsAttention,
+        perSubjectPerformance,
+        chronologicalGrades,
+        gradeReport: gradeRep,
+        teacherSuggestions,
+        requiresTeacherConfirmation: true,
+        autoMutated: false
+      };
+    },
+
+    applyTeacherConfirmedStatus(sid, cid, stid, newStatus, teacherNote = '') {
+      const st = findStudent(sid, cid, stid);
+      if (!st) return { ok: false, error: 'دانش‌آموز یافت نشد' };
+      window.createNonDestructiveSafetySnapshot('teacher_confirmed_dossier_status');
+      st.status = newStatus;
+      if (teacherNote) st.attnNote = teacherNote;
+      st._updatedAt = Date.now();
+      save();
+      return { ok: true, studentId: st.id, status: st.status };
+    }
+  };
 
   // یکپارچه‌سازی کامل StudentPhotoSwapManager و PhotoSwapManager با حفظ ۱۰۰٪ شناسه یکتای دانش‌آموزان (st.id)
   window.StudentPhotoSwapManager = {
@@ -36867,7 +38063,8 @@ ${JSON.stringify(payloadSummary, null, 2)}
 
     // اصلاح buildStandardTabularRowsForExport تا نمره موقت هرگز به عنوان نمره نهایی کامل در PDF / Word / Excel درج نشود
 
-    // استودیو یکپارچه گزارش و دانلود PDF رسمی لیست کلاسی (یکپارچه‌سازی کامل بدون لایه‌های اضافی)
+    // بازنویسی openModal تا دکمه‌های واقعی repFullscreenToggleBtn و repExpandListToggleBtn، ظرف repModLivePreviewBox،
+    // و فیلترهای درس، بازه تاریخ، جستجو و مرتب‌سازی واقعاً در رابط کاربری رندر و متصل شوند!
     window.ReportApp.openModal = function(initialScope = 'class', sid = null, cid = null, stid = null, statusFilter = null) {
       this.loadState();
       this.ensureValidTargets(
@@ -36875,11 +38072,8 @@ ${JSON.stringify(payloadSummary, null, 2)}
         sid,
         cid,
         stid,
-        'all'
+        statusFilter || 'all'
       );
-      this.state.statusFilter = 'all';
-      this.state.subjectFilter = 'all';
-      this.state.pageOrientation = 'portrait';
 
       const colDefs = [
         { key: 'photo', label: '🖼️ عکس/آواتار' },
@@ -36901,8 +38095,25 @@ ${JSON.stringify(payloadSummary, null, 2)}
         </label>`;
       }).join('');
 
-      openModal(formHeader('📊 استودیو یکپارچه گزارش و دانلود PDF رنگی') + `
+      const availSubjects = this.getAvailableSubjects();
+      const subjOptsHtml = `<option value="">📚 همه دروس</option>` +
+        availSubjects.map(sb => `<option value="${esc(sb)}" ${this.state.subjectFilter === sb ? 'selected' : ''}>📚 ${esc(sb)}</option>`).join('');
+
+      openModal(formHeader('📊 استودیو یکپارچه گزارش، فیلتر پیشرفته و دانلود رنگی') + `
         <div id="transparentReportModal" style="width:100%">
+          <!-- نوار ابزار بالای گزارش: دکمه‌های واقعی تمام‌صفحه و بزرگ‌کردن لیست -->
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;padding:6px 10px;background:#FFF7ED;border:1.5px solid #FDBA74;border-radius:10px">
+            <span style="font-size:11.5px;font-weight:900;color:#9A3412">🛠️ ابزارهای نمایش و بزرگ‌نمایی گزارش:</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" id="repExpandListToggleBtn" class="btn soft btn-sm" onclick="ReportApp.toggleExpandedView()">
+                ${this.state.isExpandedList ? '↕️ اندازه استاندارد لیست' : '↕️ بزرگ‌کردن لیست'}
+              </button>
+              <button type="button" id="repFullscreenToggleBtn" class="btn primary btn-sm" onclick="ReportApp.toggleFullscreen()">
+                ${this.state.isFullscreen ? '🗗 خروج از تمام‌صفحه' : '⛶ تمام‌صفحه واقعی'}
+              </button>
+            </div>
+          </div>
+
           <div class="card" style="background:var(--bg-panel);padding:10px;margin-bottom:10px;border:1.5px solid var(--primary)">
             <!-- ۱. انتخاب سطح گزارش (۴ سطحی) -->
             <div class="rep-v84-scope-grid" id="repModalScopeTabs">
@@ -36912,7 +38123,7 @@ ${JSON.stringify(payloadSummary, null, 2)}
               <button type="button" class="rep-v84-scope-btn ${this.state.scope === 'all' ? 'active' : ''}" data-rscope="all" onclick="ReportApp.setScope('all')">🌐 همه مدارس</button>
             </div>
 
-            <!-- ۲. انتخابگرهای تفکیکی مدرسه / کلاس / دانش‌آموز -->
+            <!-- ۲. انتخابگرهای تفکیکی مدرسه / کلاس / دانش‌آموز / وضعیت -->
             <div class="formgrid" style="margin-bottom:6px;gap:6px">
               <div class="field" id="repModSchoolField">
                 <label style="font-size:11px">🏫 مدرسه:</label>
@@ -36938,6 +38149,36 @@ ${JSON.stringify(payloadSummary, null, 2)}
                 <label style="font-size:11px">👨‍🎓 دانش‌آموز:</label>
                 <select id="repModStudentSel" onchange="ReportApp.onStudentChange()" style="height:36px;font-size:12px"></select>
               </div>
+              <div class="field">
+                <label style="font-size:11px">🚦 فیلتر وضعیت دانش‌آموزان:</label>
+                <select id="repModStatusFilterSel" onchange="ReportApp.onStatusFilterChange(this.value)" style="height:36px;font-size:12px">
+                  <option value="all">📋 همه دانش‌آموزان کلاس</option>
+                  <option value="good">🟢 فقط دانش‌آموزان خوب و برتر</option>
+                  <option value="attn_all">🔴 همه دانش‌آموزان نیازمند توجه</option>
+                  <option value="attn_academic">📉 نیازمند توجه: درسی و آموزشی</option>
+                  <option value="attn_discipline">⚠️ نیازمند توجه: انضباطی و رفتاری</option>
+                  <option value="attn_medical">🏥 نیازمند توجه: بیماری و پزشکی</option>
+                  <option value="attn_absence">📅 نیازمند توجه: غیبت مکرر</option>
+                  <option value="attn_counseling">💜 نیازمند توجه: روحی و مشاوره</option>
+                </select>
+              </div>
+              <div class="field">
+                <label style="font-size:11px">📚 فیلتر درس:</label>
+                <select id="repModSubjectFilter" onchange="ReportApp.setSubjectFilter(this.value)" style="height:36px;font-size:12px">
+                  ${subjOptsHtml}
+                </select>
+              </div>
+            </div>
+
+            <!-- جهت کاغذ در پرینت / PDF (فیلترهای تاریخ و جستجو در نسخه 9.8.1 حذف شدند) -->
+            <div class="formgrid" style="margin-bottom:6px;gap:6px">
+              <div class="field">
+                <label style="font-size:11px">📄 جهت کاغذ در پرینت / PDF:</label>
+                <select id="repModPageOrientSel" onchange="ReportApp.onOrientChange(this.value)" style="height:34px;font-size:11.5px">
+                  <option value="portrait" ${this.state.pageOrientation !== 'landscape' ? 'selected' : ''}>📄 عمودی استاندارد (A4 Portrait)</option>
+                  <option value="landscape" ${this.state.pageOrientation === 'landscape' ? 'selected' : ''}>🖼️ افقی عریض (A4 Landscape)</option>
+                </select>
+              </div>
             </div>
 
             <!-- ۳. تیک انتخاب ستون‌های دلخواه معلم -->
@@ -36946,10 +38187,33 @@ ${JSON.stringify(payloadSummary, null, 2)}
               ${colChecksHtml}
             </div>
 
-            <!-- ۴. دکمه خروجی رسمی PDF لیست کلاسی -->
-            <div style="display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px">
-              <button type="button" id="btnRepExportPdf" class="btn green btn-sm" style="grid-column:1 / -1;width:100%;justify-content:center;padding:11px 12px;font-size:13px;font-weight:900;white-space:normal;line-height:1.5" onclick="ReportApp.exportCurrent('print')">📄 دانلود فایل PDF رسمی لیست کلاسی (A4)</button>
+            <!-- ۴. دکمه‌های خروجی یکپارچه رنگی -->
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px">
+              <button type="button" id="btnRepExportPdf" class="btn green btn-sm" style="justify-content:center;padding:8px 4px;font-size:11.5px" onclick="ReportApp.exportCurrent('print')">🖨️ چاپ / PDF رنگی</button>
+              <button type="button" id="btnRepExportExcel" class="btn primary btn-sm" style="justify-content:center;padding:8px 4px;font-size:11.5px" onclick="ReportApp.exportCurrent('excel_color')">🎨 اکسل رنگی (.xlsx)</button>
+              <button type="button" id="btnRepExportWord" class="btn soft btn-sm" style="justify-content:center;padding:8px 4px;font-size:11.5px" onclick="ReportApp.exportCurrent('word')">📘 فایل Word رنگی (.docx)</button>
             </div>
+
+            <!-- ۵. دانلود جداگانه هر کلاس انتخاب‌شده در پوشه دلخواه -->
+            <div class="rep-folder-download-panel" id="repSeparateFolderDownloadPanel">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+                <b style="font-size:11.5px;color:#9A3412">📂 دانلود جداگانه هر کلاس انتخاب‌شده در پوشه دلخواه:</b>
+                <div style="display:flex;align-items:center;gap:4px;flex:1;min-width:190px">
+                  <span style="font-size:10.5px;color:#7C2D12;white-space:nowrap">📁 نام پوشه:</span>
+                  <input type="text" id="repCustomFolderNameInp" value="${esc(this.state.customFolderName || 'گزارشات-کلاسی')}" oninput="ReportApp.state.customFolderName=this.value;ReportApp.saveState()" placeholder="مثلاً گزارشات-شهبا" style="height:28px;font-size:11px;padding:2px 7px;border-radius:8px;border:1px solid #FDBA74;background:#FFFFFF;flex:1">
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+                <button type="button" class="btn primary btn-sm" style="justify-content:center;padding:7px 4px;font-size:10.8px" onclick="ReportApp.downloadSelectedSeparatelyToFolder('excel_color')">📂📊 اکسل جداگانه در پوشه</button>
+                <button type="button" class="btn soft btn-sm" style="justify-content:center;padding:7px 4px;font-size:10.8px" onclick="ReportApp.downloadSelectedSeparatelyToFolder('word')">📂📘 Word جداگانه در پوشه</button>
+                <button type="button" class="btn green btn-sm" style="justify-content:center;padding:7px 4px;font-size:10.8px" onclick="ReportApp.downloadSelectedSeparatelyToFolder('html_print')">📂🖨️ فایل چاپی جداگانه در پوشه</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ۶. پیش‌نمایش زنده با هر دو شناسه استاندارد repModLivePreviewBox و repModalLivePreviewWrap -->
+          <div id="repModLivePreviewBox" class="${this.state.isExpandedList ? 'dam-expanded-table-wrap' : ''}">
+            <div id="repModalLivePreviewWrap"></div>
           </div>
 
           <div class="formactions">
@@ -36962,11 +38226,13 @@ ${JSON.stringify(payloadSummary, null, 2)}
       if (sSel) {
         sSel.innerHTML = (db.schools || []).map(s => `<option value="${s.id}" ${s.id === this.state.sid ? 'selected' : ''}>🏫 ${esc(s.name)}</option>`).join('');
       }
+      const stFilterSel = document.getElementById('repModStatusFilterSel');
+      if (stFilterSel) stFilterSel.value = this.state.statusFilter || 'all';
 
       this.populateClassesDropdown(this.state.cid, this.state.stid);
       this.setScope(this.state.scope);
-      if (typeof this.renderMultiClassCheckboxes === 'function') {
-        this.renderMultiClassCheckboxes();
+      if (this.state.isFullscreen) {
+        this.toggleFullscreen(true);
       }
     };
 
@@ -37151,8 +38417,8 @@ ${JSON.stringify(payloadSummary, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '13.0.36';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.36-orange';
+  const V930_VERSION = '13.0.35';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.35-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -37162,7 +38428,7 @@ ${JSON.stringify(payloadSummary, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۳۶';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۳۵';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -37422,7 +38688,22 @@ ${JSON.stringify(payloadSummary, null, 2)}
      ۲. اصلاح ریشه‌ای موتور نمره‌دهی انعطاف‌پذیر (FlexibleGradingEngine & CentralGradeEngine v9.3.0)
      ========================================================================================== */
   if (window.FlexibleGradingEngine) {
-
+    const _prevEnsureConfigV921 = window.FlexibleGradingEngine.ensureClassConfig.bind(window.FlexibleGradingEngine);
+    window.FlexibleGradingEngine.ensureClassConfig = function(c) {
+      const cfg = _prevEnsureConfigV921(c);
+      if (cfg.scaleDirectSumToTotalMax === undefined) {
+        cfg.scaleDirectSumToTotalMax = false;
+      }
+      if (!cfg.behaviorConfig) cfg.behaviorConfig = {};
+      if (cfg.behaviorConfig.enableNoNegBonus === undefined) cfg.behaviorConfig.enableNoNegBonus = true;
+      if (cfg.behaviorConfig.bonusOnNeutralizedZero === undefined) cfg.behaviorConfig.bonusOnNeutralizedZero = true;
+      if (cfg.behaviorConfig.bonusAffectFinalGrade === undefined) cfg.behaviorConfig.bonusAffectFinalGrade = true;
+      if (cfg.behaviorConfig.bonusNoNeg === undefined) {
+        const r = typeof window.getRules === 'function' ? window.getRules() : {};
+        cfg.behaviorConfig.bonusNoNeg = Number.isFinite(Number(r.bonusNoNeg)) ? Number(r.bonusNoNeg) : 0.5;
+      }
+      return cfg;
+    };
 
     window.FlexibleGradingEngine.calculateStudentFullGradeReport = function(c, st, subjectOverride = null) {
       const cfg = subjectOverride ? this.getSubjectConfig(c, subjectOverride) : this.ensureClassConfig(c);
@@ -37616,7 +38897,7 @@ ${JSON.stringify(payloadSummary, null, 2)}
             ? `موقت: ${this.formatNum(provisionalScore)} از ${fa(denomDisplayForPartial)} (ناقص)`
             : 'ثبت‌نشده');
 
-      const rep = {
+      return {
         config: cfg,
         calculationMode: mode,
         scaleDirectSumToTotalMax: scaleDirectSum,
@@ -37651,72 +38932,6 @@ ${JSON.stringify(payloadSummary, null, 2)}
         finalDisplay,
         shortFinalTableDisplay
       };
-
-      // اصلاح سقف نمره موقت (ناقص) و تضمین عدم عبور نمره کامل از سقف تنظیم‌شده
-      if (rep.isPartialGrade && rep.academicScore !== null) {
-        const partialCap = Math.min(academicMax, Math.max(0, rep.recordedShareOfTotal || academicMax));
-        const rawWithBeh = cfg.includeBehaviorInFinal !== false
-          ? (rep.academicScore + (rep.behavior?.effectiveGradeDelta || 0))
-          : rep.academicScore;
-        const clampedPartial = this.roundNum(Math.max(0, Math.min(academicMax, rawWithBeh)), cfg);
-
-        rep.provisionalScore = clampedPartial;
-        rep.scoreAfterBehavior = clampedPartial;
-        rep.finalScore = clampedPartial;
-        rep.strictCompleteFinalScore = null;
-        rep.completeFinalScore = null;
-
-        if (partialCap > 0) {
-          const pct = (clampedPartial / partialCap) * 100;
-          if (pct >= 85) { rep.scoreTier = 'excellent'; rep.scoreTierLabel = '🟢 عالی (موقت)'; }
-          else if (pct >= 70) { rep.scoreTier = 'good'; rep.scoreTierLabel = '🔵 خوب (موقت)'; }
-          else if (pct >= 60) { rep.scoreTier = 'fair'; rep.scoreTierLabel = '🟡 قابل قبول (موقت)'; }
-          else { rep.scoreTier = 'low'; rep.scoreTierLabel = '🔴 نیازمند تلاش (موقت)'; }
-        }
-
-        const unrecList = (rep.unrecordedSectionTitles || []).join('، ');
-        rep.finalDisplay = `نمره موقت: ${this.formatNum(clampedPartial)} از ${this.formatNum(partialCap)} (${this.formatNum(rep.unrecordedShareOfTotal)} نمره ثبت‌نشده: ${unrecList})`;
-        rep.shortFinalTableDisplay = `موقت: ${this.formatNum(clampedPartial)} از ${this.formatNum(partialCap)} (ناقص)`;
-      } else if (rep.isCompleteGrade && rep.completeFinalScore !== null) {
-        const strictCapped = this.roundNum(Math.max(0, Math.min(academicMax, rep.completeFinalScore)), cfg);
-        rep.completeFinalScore = strictCapped;
-        rep.strictCompleteFinalScore = strictCapped;
-        rep.finalScore = strictCapped;
-        rep.scoreAfterBehavior = strictCapped;
-        rep.finalDisplay = `${this.formatNum(strictCapped)} از ${fa(academicMax)}`;
-        rep.shortFinalTableDisplay = `${this.formatNum(strictCapped)} از ${fa(academicMax)}`;
-      }
-
-      // هم‌ترازی یک‌مرحله‌ای با موتور محاسبه دقیق سقف کلاس (بدون فراخوانی تکراری)
-      if (typeof window.v950CalculateExactStudentReport === 'function') {
-        const exact = window.v950CalculateExactStudentReport(c, st, subjectOverride);
-        const cap = exact.cap || 20;
-        rep.totalMaxScore = cap;
-        rep.classAvgCap = cap;
-        rep.recordedShareOfTotal = cap;
-        rep.unrecordedShareOfTotal = 0;
-        rep.isComplete = exact.finalScore !== null;
-        rep.hasAnyScore = exact.hasScore;
-        rep.finalScore = exact.finalScore;
-        rep.provisionalScore = exact.finalScore;
-        rep.effectiveFinalScore = exact.finalScore;
-        rep.displayFinalScore = exact.finalScore;
-        rep.continuousScore = exact.continuousScore;
-        rep.oralAvg = exact.oralAvg;
-        rep.writtenAvg = exact.writtenAvg;
-        rep.termScore = exact.termScore;
-        rep.behaviorImpact = exact.behaviorImpact;
-        rep.exactV950 = exact;
-        const txt = exact.finalScore !== null ? `${this.formatNum(exact.finalScore)} از ${fa(cap)}` : 'ثبت‌نشده';
-        rep.finalDisplay = txt;
-        rep.shortFinalTableDisplay = txt;
-        if (rep.config) {
-          rep.config.totalMaxScore = cap;
-          rep.config.classAvgCap = cap;
-        }
-      }
-
-      return rep;
     };
   }
 
@@ -37899,7 +39114,45 @@ ${JSON.stringify(payloadSummary, null, 2)}
       return res;
     };
 
+    const _origOpenRepModalV921 = window.ReportApp.openModal.bind(window.ReportApp);
+    window.ReportApp.openModal = function(initialScope = 'class', sid = null, cid = null, stid = null, statusFilter = null) {
+      _origOpenRepModalV921(initialScope, sid, cid, stid, statusFilter);
 
+      const fsBtn = document.getElementById('repFullscreenToggleBtn');
+      if (fsBtn && !document.getElementById('repListZoomRange')) {
+        const zoomWrap = document.createElement('div');
+        zoomWrap.style.cssText = 'display:inline-flex;align-items:center;gap:4px;background:#FFFFFF;border:1px solid #FDBA74;padding:2px 8px;border-radius:8px;font-size:11px';
+        zoomWrap.innerHTML = `
+          <span>🔍 بزرگ‌نمایی لیست:</span>
+          <button type="button" class="btn soft btn-sm" style="padding:1px 6px" onclick="ReportApp.setListZoom((ReportApp.state.listZoom||100)-10)">➖</button>
+          <input type="range" id="repListZoomRange" min="75" max="150" step="5" value="${this.state.listZoom || 100}" oninput="ReportApp.setListZoom(this.value)" style="width:75px;accent-color:#EA580C">
+          <b id="repListZoomLbl" style="min-width:34px;text-align:center;color:#9A3412">${fa(this.state.listZoom || 100)}٪</b>
+          <button type="button" class="btn soft btn-sm" style="padding:1px 6px" onclick="ReportApp.setListZoom((ReportApp.state.listZoom||100)+10)">➕</button>
+        `;
+        fsBtn.parentElement?.insertBefore(zoomWrap, fsBtn);
+      }
+
+      const searchInp = document.getElementById('repModSearchInp');
+      if (searchInp && !document.getElementById('repModMinScoreInp')) {
+        const grid = searchInp.closest('.formgrid');
+        if (grid) {
+          const scoreField = document.createElement('div');
+          scoreField.className = 'field';
+          scoreField.innerHTML = `
+            <label style="font-size:11px">🎯 فیلتر بازه نمره (از نمره ... تا نمره ...):</label>
+            <div style="display:flex;gap:4px">
+              <input type="number" id="repModMinScoreInp" step="0.25" value="${esc(this.state.minScore || '')}" placeholder="حداقل (مثلاً ۱۲)" oninput="ReportApp.setScoreRangeFilter(this.value, document.getElementById('repModMaxScoreInp')?.value || '')" style="height:34px;font-size:11.5px;flex:1">
+              <input type="number" id="repModMaxScoreInp" step="0.25" value="${esc(this.state.maxScore || '')}" placeholder="حداکثر (مثلاً ۲۰)" oninput="ReportApp.setScoreRangeFilter(document.getElementById('repModMinScoreInp')?.value || '', this.value)" style="height:34px;font-size:11.5px;flex:1">
+            </div>
+          `;
+          grid.appendChild(scoreField);
+        }
+      }
+
+      if (this.state.listZoom && this.state.listZoom !== 100) {
+        this.setListZoom(this.state.listZoom);
+      }
+    };
 
     const _origResetFiltersV921 = window.ReportApp.resetAllFilters.bind(window.ReportApp);
     window.ReportApp.resetAllFilters = function() {
@@ -38270,7 +39523,7 @@ ${JSON.stringify(payloadSummary, null, 2)}
         hdrOutro.after(c3);
       }
 
-      /* v13.0.36: باکس قدیمی بانک سؤالات محلی از تب آرشیو حذف و با کارت «بانک سؤالات اشتراکی معلمان — به‌زودی» جایگزین شد */
+      /* v13.0.35: باکس قدیمی بانک سؤالات محلی از تب آرشیو حذف و با کارت «بانک سؤالات اشتراکی معلمان — به‌زودی» جایگزین شد */
       const oldBankCard = document.getElementById('examQuestionBankCardV930');
       if (oldBankCard) oldBankCard.remove();
     };
@@ -38287,9 +39540,9 @@ ${JSON.stringify(payloadSummary, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '13.0.36';
-  const V940_VERSION_FA = '۱۳.۰.۳۶';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.36-orange';
+  const V940_VERSION = '13.0.35';
+  const V940_VERSION_FA = '۱۳.۰.۳۵';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.35-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
@@ -38761,7 +40014,53 @@ ${JSON.stringify(payloadSummary, null, 2)}
      - هم‌ترازی ۱۰۰٪ تمام ماژول‌ها (کارت، شبیه‌ساز، کارنامه، رتبه‌بندی، گزارش‌گیری)
      ========================================================================================== */
   if (window.FlexibleGradingEngine) {
+    const _prevCalcV930 = window.FlexibleGradingEngine.calculateStudentFullGradeReport.bind(window.FlexibleGradingEngine);
+    window.FlexibleGradingEngine.calculateStudentFullGradeReport = function(c, st, subjectOverride = null) {
+      const rep = _prevCalcV930(c, st, subjectOverride);
+      if (!rep || !c || !st) return rep;
 
+      const cfg = rep.config || this.ensureClassConfig(c);
+      const academicMax = rep.totalMaxScore;
+
+      // اصلاح سقف نمره موقت (ناقص): هرگز نباید از recordedShareOfTotal بیشتر شود یا مخرج را به اشتباه ۲۰ نشان دهد
+      if (rep.isPartialGrade && rep.academicScore !== null) {
+        const partialCap = Math.min(academicMax, Math.max(0, rep.recordedShareOfTotal || academicMax));
+        const rawWithBeh = cfg.includeBehaviorInFinal !== false
+          ? (rep.academicScore + (rep.behavior?.effectiveGradeDelta || 0))
+          : rep.academicScore;
+        const clampedPartial = this.roundNum(Math.max(0, Math.min(academicMax, rawWithBeh)), cfg);
+
+        rep.provisionalScore = clampedPartial;
+        rep.scoreAfterBehavior = clampedPartial;
+        rep.finalScore = clampedPartial;
+        rep.strictCompleteFinalScore = null;
+        rep.completeFinalScore = null;
+
+        // تعیین سطح نمره بر اساس نسبت به بخش‌های ثبت‌شده
+        if (partialCap > 0) {
+          const pct = (clampedPartial / partialCap) * 100;
+          if (pct >= 85) { rep.scoreTier = 'excellent'; rep.scoreTierLabel = '🟢 عالی (موقت)'; }
+          else if (pct >= 70) { rep.scoreTier = 'good'; rep.scoreTierLabel = '🔵 خوب (موقت)'; }
+          else if (pct >= 60) { rep.scoreTier = 'fair'; rep.scoreTierLabel = '🟡 قابل قبول (موقت)'; }
+          else { rep.scoreTier = 'low'; rep.scoreTierLabel = '🔴 نیازمند تلاش (موقت)'; }
+        }
+
+        const unrecList = (rep.unrecordedSectionTitles || []).join('، ');
+        rep.finalDisplay = `نمره موقت: ${this.formatNum(clampedPartial)} از ${this.formatNum(partialCap)} (${this.formatNum(rep.unrecordedShareOfTotal)} نمره ثبت‌نشده: ${unrecList})`;
+        rep.shortFinalTableDisplay = `موقت: ${this.formatNum(clampedPartial)} از ${this.formatNum(partialCap)} (ناقص)`;
+      } else if (rep.isCompleteGrade && rep.completeFinalScore !== null) {
+        // تضمین قطعی عدم عبور نمره نهایی کامل از سقف تنظیم‌شده
+        const strictCapped = this.roundNum(Math.max(0, Math.min(academicMax, rep.completeFinalScore)), cfg);
+        rep.completeFinalScore = strictCapped;
+        rep.strictCompleteFinalScore = strictCapped;
+        rep.finalScore = strictCapped;
+        rep.scoreAfterBehavior = strictCapped;
+        rep.finalDisplay = `${this.formatNum(strictCapped)} از ${fa(academicMax)}`;
+        rep.shortFinalTableDisplay = `${this.formatNum(strictCapped)} از ${fa(academicMax)}`;
+      }
+
+      return rep;
+    };
 
     // هم‌ترازی یکپارچه CentralGradeEngine و توابع کمکی
     if (window.CentralGradeEngine) {
@@ -39281,7 +40580,7 @@ ${JSON.stringify(payloadSummary, null, 2)}
 })();
 ;
 
-/* ==================== v13.0.36: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
+/* ==================== v13.0.35: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
 window.DamProgress = (function() {
   let _el = null, _timer = null, _pct = 0, _startedAt = 0, _estMs = 15000, _onCancel = null, _active = false;
   let _steps = [], _activeStep = 0;
@@ -39603,7 +40902,7 @@ window.DamBackManager = (function() {
   return api;
 })();
 
-/* v13.0.36: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
+/* v13.0.35: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
 (function initAutoSaveGeneralSettingsV1316() {
   const MAP = [
     ['weightClassScore', 'weight_class_score'],

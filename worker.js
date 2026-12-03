@@ -145,7 +145,7 @@ async function diagnoseGeminiKeys(gKeys) {
     return {
       ok: true,
       mode: 'diagnose_keys',
-      version: '13.0.36',
+      version: '13.0.35',
       totalKeys: 0,
       workingCount: 0,
       keys: [],
@@ -235,7 +235,7 @@ async function diagnoseGeminiKeys(gKeys) {
   return {
     ok: true,
     mode: 'diagnose_keys',
-    version: '13.0.36',
+    version: '13.0.35',
     totalKeys: results.length,
     workingCount,
     keys: results,
@@ -347,7 +347,7 @@ export default {
       return jsonResp({
         ok: true,
         service: 'danesh-ai-proxy',
-        version: '13.0.36',
+        version: '13.0.35',
         status: gKeys.length ? 'ready' : 'unconfigured',
         geminiKeys: gKeys.length,
         ocrReady: hasCfAi,
@@ -383,7 +383,7 @@ export default {
         return jsonResp({ ok: false, error: 'Invalid JSON body', faError: 'بدنه درخواست نامعتبر است.' }, 400);
       }
 
-      // 00. Live Per-Key Gemini Health Diagnosis Mode (v13.0.36)
+      // 00. Live Per-Key Gemini Health Diagnosis Mode (v13.0.35)
       if (b.mode === 'diagnose_keys') {
         const diag = await diagnoseGeminiKeys(gKeys);
         return jsonResp(diag, 200);
@@ -440,7 +440,7 @@ export default {
       const temp = Number.isFinite(rawTemp) ? Math.max(0, Math.min(2, rawTemp)) : 0.2;
       const errs = [];
 
-      // 1. High-Quality Gemini-Only Pipeline (v13.0.36):
+      // 1. High-Quality Gemini-Only Pipeline (v13.0.35):
       //    Tries high-quality Gemini models in strict quality order across ALL configured keys:
       //    gemini-2.5-flash -> gemini-2.0-flash -> gemini-2.5-flash-lite
       //    NEVER falls back to weak Cloudflare Llama or Groq models that hurt exam quality.
@@ -542,7 +542,7 @@ export default {
         }
       }
 
-      // 2. Quality-Protection Guardrail (v13.0.36):
+      // 2. Quality-Protection Guardrail (v13.0.35):
       //    Never fall back to weak Cloudflare Llama or Groq models; return a clean, respectful Persian notice instead.
       const has429 = errs.some(e => /:429|:cooldown/.test(e));
       const hasAuth = errs.some(e => /:401|:403|:auth_cooldown/.test(e));
