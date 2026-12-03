@@ -1,4 +1,4 @@
-/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.35 - فاز ج) */
+/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.34 - فاز ج) */
 
 
 /* --- Block #4 (inline) --- */
@@ -78,7 +78,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '13.0.35';
+const APP_VERSION = '13.0.34';
 window.damSafeBlobUrl = function(blob, ttlMs = 15000) {
   const url = URL.createObjectURL(blob);
   setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, ttlMs);
@@ -411,22 +411,8 @@ function showView(id, opts) {
     document.getElementById('ruleMaxNegAllowed').value = r.maxNegAllowed;
     document.getElementById('rulePenaltyPerNeg').value = r.penaltyPerNeg;
     document.getElementById('behaviorPositiveDefault').value = r.positiveValue;
-    if (typeof window.openSettingsTab === 'function') window.openSettingsTab(window._activeSettingsTab || 'theme');
   }
-  if (id === 'animSettingsView' && typeof renderAnimSettingsPage === 'function') renderAnimSettingsPage();
-  if (id === 'termsView' && typeof renderTermsView === 'function') renderTermsView();
-  if (id === 'onlineClassView' && typeof window.renderOnlineClassHub === 'function') window.renderOnlineClassHub();
-  if (id === 'dashboard' && typeof window.updateJarvisCoreDisplay === 'function') window.updateJarvisCoreDisplay(false);
-  const viewEl = document.getElementById(id);
-  if (viewEl) {
-    if (typeof window.applyStaggeredCardEntrance === 'function') window.applyStaggeredCardEntrance(viewEl);
-    if (['schoolDetail', 'classDetail', 'studentDetail', 'attendance', 'statuses', 'termsView'].includes(id) && typeof window.triggerCyberScan === 'function') {
-      window.triggerCyberScan(viewEl);
-    }
-  }
-  if (typeof window.refreshTopNotifBadge === 'function') window.refreshTopNotifBadge();
   setTimeout(() => ScrollFX.refresh(), 50);
-  (window._damShowViewHooks || []).forEach(fn => { try { fn(id, opts); } catch (_) {} });
 }
 
 function renderAll() {
@@ -529,11 +515,6 @@ function renderDashboard() {
   const sBox = document.getElementById('dashboardSchools');
   if (sBox) sBox.innerHTML = db.schools.length ? db.schools.map(schoolCard).join('') : empty('🏫', 'هنوز مدرسه‌ای ثبت نشده', 'با زدن دکمه + اولین مدرسه را اضافه کنید.');
   renderDashBirthdays(); renderTodayClasses(); renderTodayAbsences(); renderSchoolProgressChart();
-  if (typeof window.updateJarvisCoreDisplay === 'function') window.updateJarvisCoreDisplay(false);
-  if (window.TeacherSmartReportCenter && typeof window.TeacherSmartReportCenter.renderDashboardHub === 'function') {
-    window.TeacherSmartReportCenter.renderDashboardHub();
-  }
-  (window._damRenderDashboardHooks || []).forEach(fn => { try { fn(); } catch (_) {} });
   setTimeout(() => ScrollFX.refresh(), 40);
 }
 function formatFullClassDotTitle(c) {
@@ -804,7 +785,7 @@ function openSchool(id) {
   let photos = Array.isArray(s.photos) ? s.photos : [];
   document.getElementById('schoolCrumb').textContent = s.name;
   let galleryHtml = photos.length ? `<div class="card" style="margin-bottom:12px"><b>📷 تصاویر و لوگوی مدرسه (${fa(photos.length)})</b><div class="class-gallery">${photos.map((src, i) => `<div><img src="${src}" class="photo-clickable" onclick="openPhotoViewer('${src}','مدرسه-${safeFileName(s.name)}-${i+1}.jpg')"><button class="btn soft block btn-sm" style="margin-top:5px" onclick="triggerPhotoDownload('${src}','مدرسه-${safeFileName(s.name)}-${i+1}.jpg')">⬇️ ذخیره در گالری</button></div>`).join('')}</div></div>` : '';
-  document.getElementById('schoolDetailContent').innerHTML = `<div class="detailhead"><div class="school-head"><div><h1 class="title">${esc(s.name)}</h1><div class="muted">سال تحصیلی ${esc(s.year || '—')}</div></div><div class="school-icon">${photos[0] ? `<img src="${photos[0]}">` : '<span>🏫</span>'}</div></div><div class="actions"><button class="btn primary" onclick="addClass('${id}')">＋ افزودن کلاس</button><button class="btn soft" onclick="editSchool('${id}')">✎ ویرایش و عکس مدرسه</button><button class="btn danger" onclick="deleteSchool('${id}')">حذف مدرسه</button><button class="btn soft btn-exp-school" onclick="window.openQuickExportForTarget('school','${id}',null,null)">📤 خروجی این مدرسه</button></div></div>${galleryHtml}<div class="grid">${s.classes.length ? s.classes.map(c => classCard(s, c)).join('') : empty('🚪', 'هنوز کلاسی در این مدرسه ثبت نشده', 'روی «＋ افزودن کلاس» بزنید.')}</div>`;
+  document.getElementById('schoolDetailContent').innerHTML = `<div class="detailhead"><div class="school-head"><div><h1 class="title">${esc(s.name)}</h1><div class="muted">سال تحصیلی ${esc(s.year || '—')}</div></div><div class="school-icon">${photos[0] ? `<img src="${photos[0]}">` : '🏫'}</div></div><div class="actions"><button class="btn primary" onclick="addClass('${id}')">＋ افزودن کلاس</button><button class="btn soft" onclick="editSchool('${id}')">✎ ویرایش و عکس مدرسه</button><button class="btn danger" onclick="deleteSchool('${id}')">حذف مدرسه</button></div></div>${galleryHtml}<div class="grid">${s.classes.length ? s.classes.map(c => classCard(s, c)).join('') : empty('🚪', 'هنوز کلاسی در این مدرسه ثبت نشده', 'روی «＋ افزودن کلاس» بزنید.')}</div>`;
   showView('schoolDetail');
 }
 function addSchool() {
@@ -857,42 +838,17 @@ function saveClassForm(sid, editCid = null) {
 }
 
 window.currentListDate = null;
-window._damOpenClassHooks = window._damOpenClassHooks || [];
 function openClass(sid, cid) {
-  const _run = () => {
-    if (window.StudentIdentityGuard && typeof window.StudentIdentityGuard.ensureStudentIdentityBindings === 'function') {
-      window.StudentIdentityGuard.ensureStudentIdentityBindings();
-    }
-    currentSchoolId = sid; currentClassId = cid;
-    let s = findSchool(sid), c = findClass(sid, cid); if (!s || !c) return;
-    if (window.ExamApp && ExamApp.state?.header) {
-      if (s.name) ExamApp.state.header.school = s.name;
-      if (c.grade) ExamApp.state.header.grade = c.grade;
-      if (c.subject) ExamApp.state.header.subject = c.subject;
-      ExamApp.syncHeaderToInputs?.();
-    }
-    let photos = Array.isArray(c.photos) ? c.photos : [];
-    document.getElementById('classCrumb').textContent = `${s.name} /${c.name}`;
-    const dates = attendanceDates(c), today = localISODate();
-    window.currentListDate = window.currentListDate || (dates.includes(today) ? today : dates.find(d => d >= today) || today);
-    const titleLabel = typeof window.getShortClassWithGrade === 'function'
-      ? `کلاس ${window.getShortClassWithGrade(c)}`
-      : (typeof window.cleanClassDisplayName === 'function' ? window.cleanClassDisplayName(c.name) : c.name);
-    const counselorBtnHtml = typeof window.buildClassSideCounselorBtnHTML === 'function'
-      ? window.buildClassSideCounselorBtnHTML(sid, cid)
-      : '';
-    const subtitleHtml = `${esc(s.name)} · پایه ${esc(c.grade || '—')}${c.subject ? ` · <b style="color:#C2410C">📚 درس: ${esc(c.subject)}</b>` : ''}`;
-    let galleryHtml = photos.length ? `<div class="card" style="margin-bottom:12px"><b>📷 عکس‌های کلاس (${fa(photos.length)})</b><div class="class-gallery">${photos.map((src, i) => `<div><img src="${src}" class="photo-clickable" onclick="openPhotoViewer('${src}','کلاس-${safeFileName(c.name)}-${i+1}.jpg')"><button class="btn soft block btn-sm" style="margin-top:5px" onclick="triggerPhotoDownload('${src}','کلاس-${safeFileName(c.name)}-${i+1}.jpg')">⬇️ ذخیره در گالری</button></div>`).join('')}</div></div>` : '';
-    document.getElementById('classDetailContent').innerHTML = `<div id="classMainView"><div class="detailhead"><div class="school-head"><div><div class="class-title-with-counselor-row"><h1 class="title" style="margin:0">${esc(titleLabel)}</h1>${counselorBtnHtml}</div><div class="muted">${subtitleHtml}</div></div><div class="school-icon"><span>🚪</span></div></div><div class="actions"><button class="btn primary" style="flex:1" onclick="openTodayList('${sid}','${cid}')">📄 لیست امروز (سریع)</button><button class="btn green" style="flex:1" onclick="V1050VirtualAttendance.open('${sid}','${cid}')">📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)</button><button class="btn soft" style="flex:1" onclick="openAttendance('${sid}','${cid}')">📋 جدول جامع و نمره ترم</button></div><div class="actions" style="margin-top:7px"><button class="btn soft" onclick="V102NotebookImportWizard.open()" title="نیاز به تکمیل و ارتقا در نسخه بعدی">📸 ثبت اسامی از عکس دفتر 🚧</button><button class="btn gray" onclick="editClass('${sid}','${cid}')">✎ ویرایش/عکس</button><button class="btn gray" onclick="copyClass('${sid}','${cid}')">📋 کپی کلاس</button><button class="btn danger" onclick="deleteClass('${sid}','${cid}')">حذف</button><button class="btn soft btn-class-groups" onclick="window.openClassGroupsModal('${sid}','${cid}')">👥 گروه‌بندی و نمره گروهی (${fa((c.groups || []).length)})</button></div></div>${galleryHtml}<div style="display:flex;gap:7px;flex-wrap:wrap;margin:12px 0"><button class="btn primary" onclick="addStudent('${sid}','${cid}')">＋ دانش‌آموز جدید</button><button class="btn soft" onclick="collectiveBehavior('${sid}','${cid}','positive')">➕ مثبت جمعی</button><button class="btn danger" onclick="collectiveBehavior('${sid}','${cid}','negative')">➖ منفی جمعی</button></div>${isFeatOn('feat_class_chart') ? renderClassLineChart(c) : ''}${isFeatOn('feat_class_leaders') ? renderTopStudents(c) + renderBehaviorLeaders(c) : ''}<div style="margin:14px 0 8px"><b>👨‍🎓 دانش‌آموزان کلاس (${fa(c.students.length)} نفر)</b></div><div class="grid">${c.students.length ? sortStudents(c.students).map(st => studentCard(s, c, st)).join('') : empty('👨‍🎓', 'هنوز دانش‌آموزی اضافه نشده', 'روی «＋ دانش‌آموز جدید» بزنید.')}</div></div><div id="classTodayListContainer" style="display:none"></div>`;
-    showView('classDetail');
-    setTimeout(() => ScrollFX.refresh(), 50);
-    (window._damOpenClassHooks || []).forEach(fn => { try { fn(sid, cid); } catch (_) {} });
-  };
-  if (typeof window.withPreservedScroll === 'function') {
-    window.withPreservedScroll(_run);
-  } else {
-    _run();
-  }
+  currentSchoolId = sid; currentClassId = cid;
+  let s = findSchool(sid), c = findClass(sid, cid); if (!s || !c) return;
+  let photos = Array.isArray(c.photos) ? c.photos : [];
+  document.getElementById('classCrumb').textContent = `${s.name} /${c.name}`;
+  const dates = attendanceDates(c), today = localISODate();
+  window.currentListDate = window.currentListDate || (dates.includes(today) ? today : dates.find(d => d >= today) || today);
+  let galleryHtml = photos.length ? `<div class="card" style="margin-bottom:12px"><b>📷 عکس‌های کلاس (${fa(photos.length)})</b><div class="class-gallery">${photos.map((src, i) => `<div><img src="${src}" class="photo-clickable" onclick="openPhotoViewer('${src}','کلاس-${safeFileName(c.name)}-${i+1}.jpg')"><button class="btn soft block btn-sm" style="margin-top:5px" onclick="triggerPhotoDownload('${src}','کلاس-${safeFileName(c.name)}-${i+1}.jpg')">⬇️ ذخیره در گالری</button></div>`).join('')}</div></div>` : '';
+  document.getElementById('classDetailContent').innerHTML = `<div id="classMainView"><div class="detailhead"><div class="school-head"><div><h1 class="title">${esc(c.name)}</h1><div class="muted">${esc(s.name)} · پایه ${esc(c.grade || '—')}</div></div><div class="school-icon">🚪</div></div><div class="actions"><button class="btn primary" style="flex:1" onclick="openTodayList('${sid}','${cid}')">📄 لیست امروز (سریع)</button><button class="btn green" style="flex:1" onclick="V1050VirtualAttendance.open('${sid}','${cid}')">📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)</button><button class="btn soft" style="flex:1" onclick="openAttendance('${sid}','${cid}')">📋 جدول جامع و نمره ترم</button></div><div class="actions" style="margin-top:7px"><button class="btn soft" onclick="V102NotebookImportWizard.open()" title="نیاز به تکمیل و ارتقا در نسخه بعدی">📸 ثبت اسامی از عکس دفتر 🚧</button><button class="btn gray" onclick="editClass('${sid}','${cid}')">✎ ویرایش/عکس</button><button class="btn gray" onclick="copyClass('${sid}','${cid}')">📋 کپی کلاس</button><button class="btn danger" onclick="deleteClass('${sid}','${cid}')">حذف</button></div></div>${galleryHtml}<div style="display:flex;gap:7px;flex-wrap:wrap;margin:12px 0"><button class="btn primary" onclick="addStudent('${sid}','${cid}')">＋ دانش‌آموز جدید</button><button class="btn soft" onclick="collectiveBehavior('${sid}','${cid}','positive')">➕ مثبت جمعی</button><button class="btn danger" onclick="collectiveBehavior('${sid}','${cid}','negative')">➖ منفی جمعی</button></div>${isFeatOn('feat_class_chart') ? renderClassLineChart(c) : ''}${isFeatOn('feat_class_leaders') ? renderTopStudents(c) + renderBehaviorLeaders(c) : ''}<div style="margin:14px 0 8px"><b>👨‍🎓 دانش‌آموزان کلاس (${fa(c.students.length)} نفر)</b></div><div class="grid">${c.students.length ? sortStudents(c.students).map(st => studentCard(s, c, st)).join('') : empty('👨‍🎓', 'هنوز دانش‌آموزی اضافه نشده', 'روی «＋ دانش‌آموز جدید» بزنید.')}</div></div><div id="classTodayListContainer" style="display:none"></div>`;
+  showView('classDetail');
+  setTimeout(() => ScrollFX.refresh(), 50);
 }
 
 window.openTodayList = function(sid, cid) {
@@ -906,29 +862,18 @@ window.closeTodayList = function() {
   document.getElementById('classMainView').style.display = 'block';
   setTimeout(() => ScrollFX.refresh(), 40);
 };
-window._damRenderTodayHooks = window._damRenderTodayHooks || [];
 function renderTodayListInner(sid, cid) {
-  const _run = () => {
-    const c = findClass(sid, cid); if (!c) return;
-    const dateISO = window.currentListDate || localISODate();
-    if (!c.attendance) c.attendance = {}; if (!c.attendance[dateISO]) c.attendance[dateISO] = {}; if (!c.sessionNotes) c.sessionNotes = {};
-    const noteVal = c.sessionNotes[dateISO] || '';
-    const allDates = attendanceDates(c);
-    const rows = sortStudents(c.students).map(st => {
-      const isAbs = attendanceStatus(c, dateISO, st.id) === 'absent', sc = attendanceScore(c, dateISO, st.id), b = behaviorData(st), autoAttn = isAutoAttention(c, st);
-      return `<div class="td-row" id="tdRow_${st.id}" style="${autoAttn ? 'background:rgba(248,113,113,0.10)' : ''}"><div style="display:flex;align-items:center;gap:9px;flex:1;min-width:0"><button id="tdAttBtn_${st.id}" class="att-cell ${isAbs ? 'absent' : 'present'}" style="width:42px;height:38px" onclick="inlAtt('${sid}','${cid}','${st.id}')" title="${isAbs ? 'غایب' : 'حاضر'}">${isAbs ? '✖' : '✓'}</button><div style="min-width:0;overflow:hidden"><b style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;color:${autoAttn ? 'var(--neon-red)' : 'var(--text-main)'}" onclick="openStudent('${sid}','${cid}','${st.id}')">${formatStudentName(st)}${autoAttn ? ' 🔴' : ''}</b><div class="muted" style="font-size:11px">➕ <span id="tdPos_${st.id}">${fa(b.positives.length)}</span> · ➖ <span id="tdNeg_${st.id}">${fa(b.negatives.length)}</span> · میانگین: <span id="tdAvg_${st.id}">${avgGrade(st) !== null ? fmtScore(avgGrade(st)) : '—'}</span></div></div></div><div style="display:flex;align-items:center;gap:5px;flex-shrink:0"><input id="tdScore_${st.id}" type="number" step="0.25" min="0" max="20" class="td-score-inp" value="${sc === null ? '' : sc}" placeholder="نمره" onchange="saveAttendanceGrade('${sid}','${cid}','${st.id}','${dateISO}',this.value,this)"><button class="td-btn-plus" onclick="inlScore('${sid}','${cid}','${st.id}','positive')" title="امتیاز مثبت">＋</button><button class="td-btn-minus" onclick="inlScore('${sid}','${cid}','${st.id}','negative')" title="امتیاز منفی">－</button></div></div>`;
-    }).join('');
-    const dateOptions = allDates.map(d => `<option value="${d}" ${d === dateISO ? 'selected' : ''}>${formatJalaliDate(d)}</option>`).join('');
-    const beaconBarHtml = typeof window.getBeaconButtonHTML === 'function'
-      ? `<div style="width:100%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 10px;border-radius:14px;background:linear-gradient(135deg,#FFFFFF,#FFF7ED);border:1.5px solid #FDBA74;margin-bottom:8px;box-shadow:0 3px 10px rgba(234,88,12,0.08)"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${window.getBeaconButtonHTML(sid, cid, true)}<span style="font-size:11.5px;font-weight:900;color:#9A3412">🚪 ${esc(c.name)}${c.subject ? ` · 📚 درس ${esc(c.subject)}` : ''}</span></div></div>`
-      : '';
-    document.getElementById('classTodayListContainer').innerHTML = `${beaconBarHtml}<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap"><button class="btn gray" onclick="closeTodayList()">← بازگشت به کلاس</button><div style="display:flex;gap:6px"><button class="btn soft" onclick="pickRandomStudent('${sid}','${cid}')">🎲 قرعه‌کشی پرسش</button><button class="btn soft" onclick="openAttendance('${sid}','${cid}')">📋 جدول جامع</button></div></div><div class="td-list-card" id="todayListCardBox"><div class="td-sticky-header-group"><div class="td-list-head"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b>📅 تاریخ جلسه:</b>${window.isVirtualSessionDateV1060?.(c, dateISO) ? '<span class="v1060-virt-col-tag">📡 جلسه مجازی</span>' : ''}<input id="todayDateJalaliInput" type="text" value="${formatJalaliDate(dateISO)}" onchange="changeListDate('${sid}','${cid}',this.value)" style="width:108px;padding:5px 8px;font-weight:bold;text-align:center;font-size:12.5px" title="ویرایش تاریخ شمسی">${allDates.length ? `<select onchange="selectListDateISO('${sid}','${cid}',this.value)" style="width:auto;padding:4px 8px;font-size:11.5px" title="انتخاب از جلسات تقویم"><option value="${dateISO}">انتخاب جلسه...</option>${dateOptions}</select>` : ''}</div><button class="btn soft btn-sm" onclick="inlAllPresent('${sid}','${cid}')">✓ همه حاضر</button></div><div style="padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--border-subtle)"><input type="text" value="${esc(noteVal)}" placeholder="📝 یادداشت یا مبحث تدریس‌شده در تاریخ ${formatJalaliDate(dateISO)}..." onchange="saveSessionNote('${sid}','${cid}','${dateISO}',this.value)" style="font-size:12px;padding:6px 10px"></div><div class="td-col-headers"><span>وضعیت حضور و نام دانش‌آموز (${fa(c.students.length)} نفر)</span><span>نمره جلسه · امتیاز (+ / −)</span></div><div style="padding:6px 14px;background:var(--bg-card);border-bottom:1px solid var(--border-subtle);display:flex;gap:6px;align-items:center"><input type="search" id="todayListSearchInp" placeholder="🔍 جستجوی سریع نام دانش‌آموز در لیست امروز..." oninput="filterTodayListRows(this.value)" style="height:32px;font-size:12px;padding:4px 10px"><button type="button" class="btn soft btn-sm" onclick="openClassGroupsModal('${sid}','${cid}')">👥 گروه‌ها</button><button type="button" class="btn gray btn-sm" onclick="openSmartStudentRepairModal('${sid}','${cid}')">🛠️ تعمیر اسامی</button></div></div><div class="td-scroll-body" id="tdScrollBody">${rows || '<div class="muted" style="padding:20px;text-align:center">دانش‌آموزی ثبت نشده است.</div>'}</div></div>`;
-    (window._damRenderTodayHooks || []).forEach(fn => { try { fn(sid, cid); } catch (_) {} });
-  };
-  if (typeof window.withPreservedScroll === 'function') {
-    return window.withPreservedScroll(_run);
-  }
-  return _run();
+  const c = findClass(sid, cid); if (!c) return;
+  const dateISO = window.currentListDate || localISODate();
+  if (!c.attendance) c.attendance = {}; if (!c.attendance[dateISO]) c.attendance[dateISO] = {}; if (!c.sessionNotes) c.sessionNotes = {};
+  const noteVal = c.sessionNotes[dateISO] || '';
+  const allDates = attendanceDates(c);
+  const rows = sortStudents(c.students).map(st => {
+    const isAbs = attendanceStatus(c, dateISO, st.id) === 'absent', sc = attendanceScore(c, dateISO, st.id), b = behaviorData(st), autoAttn = isAutoAttention(c, st);
+    return `<div class="td-row" id="tdRow_${st.id}" style="${autoAttn ? 'background:rgba(248,113,113,0.10)' : ''}"><div style="display:flex;align-items:center;gap:9px;flex:1;min-width:0"><button id="tdAttBtn_${st.id}" class="att-cell ${isAbs ? 'absent' : 'present'}" style="width:42px;height:38px" onclick="inlAtt('${sid}','${cid}','${st.id}')" title="${isAbs ? 'غایب' : 'حاضر'}">${isAbs ? '✖' : '✓'}</button><div style="min-width:0;overflow:hidden"><b style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;color:${autoAttn ? 'var(--neon-red)' : 'var(--text-main)'}" onclick="openStudent('${sid}','${cid}','${st.id}')">${formatStudentName(st)}${autoAttn ? ' 🔴' : ''}</b><div class="muted" style="font-size:11px">➕ <span id="tdPos_${st.id}">${fa(b.positives.length)}</span> · ➖ <span id="tdNeg_${st.id}">${fa(b.negatives.length)}</span> · میانگین: <span id="tdAvg_${st.id}">${avgGrade(st) !== null ? fmtScore(avgGrade(st)) : '—'}</span></div></div></div><div style="display:flex;align-items:center;gap:5px;flex-shrink:0"><input id="tdScore_${st.id}" type="number" step="0.25" min="0" max="20" class="td-score-inp" value="${sc === null ? '' : sc}" placeholder="نمره" onchange="saveAttendanceGrade('${sid}','${cid}','${st.id}','${dateISO}',this.value,this)"><button class="td-btn-plus" onclick="inlScore('${sid}','${cid}','${st.id}','positive')" title="امتیاز مثبت">＋</button><button class="td-btn-minus" onclick="inlScore('${sid}','${cid}','${st.id}','negative')" title="امتیاز منفی">－</button></div></div>`;
+  }).join('');
+  const dateOptions = allDates.map(d => `<option value="${d}" ${d === dateISO ? 'selected' : ''}>${formatJalaliDate(d)}</option>`).join('');
+  document.getElementById('classTodayListContainer').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap"><button class="btn gray" onclick="closeTodayList()">← بازگشت به کلاس</button><div style="display:flex;gap:6px"><button class="btn soft" onclick="pickRandomStudent('${sid}','${cid}')">🎲 قرعه‌کشی پرسش</button><button class="btn soft" onclick="openAttendance('${sid}','${cid}')">📋 جدول جامع</button></div></div><div class="td-list-card" id="todayListCardBox"><div class="td-sticky-header-group"><div class="td-list-head"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b>📅 تاریخ جلسه:</b>${window.isVirtualSessionDateV1060?.(c, dateISO) ? '<span class="v1060-virt-col-tag">📡 جلسه مجازی</span>' : ''}<input id="todayDateJalaliInput" type="text" value="${formatJalaliDate(dateISO)}" onchange="changeListDate('${sid}','${cid}',this.value)" style="width:108px;padding:5px 8px;font-weight:bold;text-align:center;font-size:12.5px" title="ویرایش تاریخ شمسی">${allDates.length ? `<select onchange="selectListDateISO('${sid}','${cid}',this.value)" style="width:auto;padding:4px 8px;font-size:11.5px" title="انتخاب از جلسات تقویم"><option value="${dateISO}">انتخاب جلسه...</option>${dateOptions}</select>` : ''}</div><button class="btn soft btn-sm" onclick="inlAllPresent('${sid}','${cid}')">✓ همه حاضر</button></div><div style="padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--border-subtle)"><input type="text" value="${esc(noteVal)}" placeholder="📝 یادداشت یا مبحث تدریس‌شده در تاریخ ${formatJalaliDate(dateISO)}..." onchange="saveSessionNote('${sid}','${cid}','${dateISO}',this.value)" style="font-size:12px;padding:6px 10px"></div><div class="td-col-headers"><span>وضعیت حضور و نام دانش‌آموز (${fa(c.students.length)} نفر)</span><span>نمره جلسه · امتیاز (+ / −)</span></div></div><div class="td-scroll-body" id="tdScrollBody">${rows || '<div class="muted" style="padding:20px;text-align:center">دانش‌آموزی ثبت نشده است.</div>'}</div></div>`;
 }
 window.saveSessionNote = function(sid, cid, d, t) { const c = findClass(sid, cid); if (!c) return; c.sessionNotes[d] = t.trim(); savePersistent(); toast('یادداشت ذخیره شد 📝'); };
 
@@ -1065,144 +1010,23 @@ function getAutoAttentionReasons(c, st) {
 function isAutoAttention(c, st) { return st.status === 'attn' || getAutoAttentionReasons(c, st).length > 0; }
 function evaluateAutoStatus(c, st) { if (st && isFeatOn('feat_auto_attn') && getAutoAttentionReasons(c, st).length > 0) st.status = 'attn'; }
 
-// رجیستری هوک‌های پس از رندر پرونده دانش‌آموز (جایگزین لایه‌های پوششی متعدد)
-window._damOpenStudentHooks = window._damOpenStudentHooks || [];
-
 function studentCard(s, c, st) {
-  const det = typeof window.getStudentAttentionDetails === 'function'
-    ? window.getStudentAttentionDetails(c, st)
-    : (() => {
-        const autoReasons = getAutoAttentionReasons(c, st);
-        return { isAttn: st.status === 'attn' || autoReasons.length > 0, badges: [], categories: [], attnNote: '' };
-      })();
-  const eff = det.isAttn ? 'attn' : (st.status === 'good' ? 'good' : 'none');
-  let badgesHtml = '';
-  if (eff === 'good') {
-    badgesHtml = '<span class="status good">🟢 خوب</span>';
-  } else if (eff === 'attn') {
-    badgesHtml = det.badges.length
-      ? det.badges.map(b => `<span class="attn-tag ${b.css}">${esc(b.label)}</span>`).join(' ')
-      : '<span class="status attn">🔴 نیازمند توجه</span>';
-  } else {
-    badgesHtml = '<span class="status none">⚪ عادی</span>';
-  }
-
-  const b = behaviorData(st), fin = calculateFinalStudentScore(c, st);
-  const noteBanner = det.attnNote ? `<div class="attn-note-banner">📌 ${esc(det.attnNote)}</div>` : '';
-
-  const schoolClassPill = (s && c)
-    ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;padding:3px 9px;border-radius:8px;background:var(--bg-panel);border:1px solid var(--border-subtle);font-size:10.5px;font-weight:800;color:var(--primary)"><span>🏫 ${esc(s.name)}</span><span>🚪 کلاس ${esc(typeof window.cleanClassDisplayName === 'function' ? window.cleanClassDisplayName(c.name) : c.name)}</span></div>`
-    : '';
-
-  const badge4Color = (window.ClassPhotoInspectorAI && s && c)
-    ? window.ClassPhotoInspectorAI.renderStudentBadgeHTML(s.id, c.id, st)
-    : '';
-  const codeChip = st.studentCode ? ` <span class="chip" style="font-size:10px;padding:1px 6px">🆔 ${esc(fa(st.studentCode))}</span>` : '';
-
-  let photoWarnBadge = '';
-  try {
-    if (c && st && st.id && window.StudentPhotoSwapManager) {
-      const scan = window.StudentPhotoSwapManager.scanClassPhotoAnomalies(c);
-      const warn = scan.anomaliesByStudentId[st.id];
-      if (warn) {
-        photoWarnBadge = ` <span class="stu-photo-warn-badge-v940" title="${esc(warn.message)}" onclick="event.stopPropagation();if(window.PhotoSwapManager){PhotoSwapManager.openModal('${s?.id || ''}','${c.id}','${st.id}','${warn.partnerId || ''}');}">⚠️ بررسی عکس</span>`;
-      }
-    }
-  } catch (_) {}
-
-  let adviceBlockHtml = '';
-  if (typeof window.generateStudentDignityAdvice === 'function' && s && c) {
-    const adviceTxt = window.generateStudentDignityAdvice(c, st, det);
-    const subjPill = c.subject ? `<span class="chip" style="background:#FFF7ED;color:#C2410C;border:1px solid #FDBA74;font-size:10px">📚 ${esc(c.subject)}</span>` : '';
-    adviceBlockHtml = `
-      <div class="dignity-psych-advice-box" onclick="event.stopPropagation()">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px">
-          <b style="color:#9A3412;font-size:11.5px">🧠 راهکار علمی و روانشناختی معلم (بر پایه کرامت انسانی):</b>
-          <div style="display:flex;gap:4px;align-items:center">
-            ${subjPill}
-            <button type="button" class="btn soft btn-sm" style="height:22px;padding:0 7px;font-size:10px" onclick="event.stopPropagation();requestCustomAiPsychAdviceForStudent('${s.id}','${c.id}','${st.id}',this)" title="دریافت توصیه اختصاصی جدید با هوش مصنوعی">✨ هوش مصنوعی</button>
-          </div>
-        </div>
-        <div style="white-space:pre-line;font-size:11.5px;color:#334155">${esc(adviceTxt)}</div>
-      </div>`;
-  }
-
-  return `<div class="card studentcard ${eff === 'attn' ? 'attn-border' : ''}">
-    ${schoolClassPill}
-    <div class="student">
-      <div class="avatar ${st.photo ? 'photo-clickable' : ''}" ${st.photo ? `onclick="event.stopPropagation();openPhotoViewer('${st.photo}','${safeFileName(st.lastName+'-'+st.name)}.jpg')"` : ''}>${st.photo ? `<img src="${st.photo}">` : esc((st.name || '?')[0])}</div>
-      <div style="min-width:0;flex:1">
-        <b style="font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${formatStudentName(st)} ${badge4Color}${codeChip}${photoWarnBadge}</b>
-        <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">${badgesHtml}</div>
-      </div>
-    </div>
-    ${noteBanner}
-    <div class="student-meta">${st.birth ? '🎂 ' + fa(st.birth) : ''}${st.phone ? ' · ☎ ' + fa(st.phone) : ''}<br>➕ ${fa(b.positives.length)} · ➖ ${fa(b.negatives.length)} · ⭐ نهایی: <b>${fmtScore(fin)}</b></div>
-    ${isFeatOn('feat_card_shortcuts') ? renderQuickBehaviorButtons(s.id, c.id, st) : ''}
-    <div class="actions">
-      <button class="btn soft" style="flex:1" onclick="openStudent('${s.id}','${c.id}','${st.id}')">پرونده</button>
-      <button class="btn gray" title="تعیین دسته‌بندی توجه (بیماری، درسی، انضباطی...)" onclick="openStudentAttentionModal('${s.id}','${c.id}','${st.id}')">🏷️ نوع توجه</button>
-      <button class="btn gray" onclick="openParentView('${s.id}','${c.id}','${st.id}')">👨‍👩‍👦</button>
-      <button class="btn gray" onclick="editStudent('${s.id}','${c.id}','${st.id}')">✎</button>
-    </div>
-    ${adviceBlockHtml}
-  </div>`;
+  const autoReasons = getAutoAttentionReasons(c, st), eff = (st.status === 'attn' || autoReasons.length > 0) ? 'attn' : (st.status === 'good' ? 'good' : 'none');
+  let badge = eff === 'good' ? '<span class="status good">🟢 خوب</span>' : eff === 'attn' ? `<span class="status attn">🔴 نیازمند توجه ${autoReasons.length ? '(' + esc(autoReasons[0]) + ')' : ''}</span>` : '<span class="status none">⚪ عادی</span>';
+  let b = behaviorData(st), fin = calculateFinalStudentScore(c, st);
+  return `<div class="card studentcard ${eff === 'attn' ? 'attn-border' : ''}"><div class="student"><div class="avatar ${st.photo ? 'photo-clickable' : ''}" ${st.photo ? `onclick="event.stopPropagation();openPhotoViewer('${st.photo}','${safeFileName(st.lastName+'-'+st.name)}.jpg')"` : ''}>${st.photo ? `<img src="${st.photo}">` : esc((st.name || '?')[0])}</div><div style="min-width:0;flex:1"><b style="font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${formatStudentName(st)}</b><div style="margin-top:4px">${badge}</div></div></div><div class="student-meta">${st.birth ? '🎂 ' + fa(st.birth) : ''}${st.phone ? ' · ☎ ' + fa(st.phone) : ''}<br>➕ ${fa(b.positives.length)} · ➖ ${fa(b.negatives.length)} · ⭐ نهایی: <b>${fmtScore(fin)}</b></div>${isFeatOn('feat_card_shortcuts') ? renderQuickBehaviorButtons(s.id, c.id, st) : ''}<div class="actions"><button class="btn soft" style="flex:1" onclick="openStudent('${s.id}','${c.id}','${st.id}')">پرونده و نمودار</button><button class="btn gray" onclick="openParentView('${s.id}','${c.id}','${st.id}')">👨‍👩‍👦</button><button class="btn gray" onclick="editStudent('${s.id}','${c.id}','${st.id}')">✎</button></div></div>`;
 }
 
 function openStudent(sid, cid, stid) {
   currentSchoolId = sid; currentClassId = cid; currentStudentId = stid;
   let s = findSchool(sid), c = findClass(sid, cid), st = findStudent(sid, cid, stid); if (!st) return;
-  if (c && window.SmartBehaviorEngine && typeof window.SmartBehaviorEngine.recalculateStudentAutoNoNegRewards === 'function') {
-    window.SmartBehaviorEngine.recalculateStudentAutoNoNegRewards(c, st);
-  }
   let b = behaviorData(st), g = gradesData(st), avg = avgGrade(st), fin = calculateFinalStudentScore(c, st), bt = behaviorTotals(st);
   document.getElementById('studentCrumb').textContent = `${st.lastName} ${st.name}`;
   const autoReasons = getAutoAttentionReasons(c, st), effStat = (st.status === 'attn' || autoReasons.length > 0) ? 'attn' : (st.status || 'none');
   let allBeh = [...b.positives.map(x => ({ ...x, type: 'positive' })), ...b.negatives.map(x => ({ ...x, type: 'negative' }))].sort((a, z) => new Date(z.date) - new Date(a.date));
   let papersHtml = (st.examPapers && st.examPapers.length) ? `<div class="card" style="margin-top:12px"><b>📸 برگه‌های امتحانی تصحیح‌شده (${fa(st.examPapers.length)})</b><div class="class-gallery" style="margin-top:8px">${st.examPapers.map((p, idx) => `<div style="border:1px solid var(--border);border-radius:12px;padding:6px;background:var(--bg-panel)"><img src="${p.img}" class="photo-clickable" onclick="openPhotoViewer('${p.img}','برگه-${idx+1}.jpg')"><div style="font-size:11.5px;font-weight:bold;margin-top:4px">${esc(p.title || 'آزمون')} — نمره: ${fmtScore(p.score)}</div><button class="btn soft block btn-sm" style="margin-top:4px" onclick="triggerPhotoDownload('${p.img}','برگه-${idx+1}.jpg')">⬇️ ذخیره برگه</button></div>`).join('')}</div></div>` : '';
-
-  const comprehensiveReportHtml = (s && c && typeof window.buildComprehensiveStudentReportCardHTML === 'function')
-    ? window.buildComprehensiveStudentReportCardHTML(s, c, st)
-    : '';
-
-  let attnCardHtml = '';
-  if (c && typeof window.getStudentAttentionDetails === 'function') {
-    const det = window.getStudentAttentionDetails(c, st);
-    const badgesHtml = det.badges.length
-      ? det.badges.map(x => `<span class="attn-tag ${x.css}">${esc(x.label)}</span>`).join(' ')
-      : '<span class="muted" style="font-size:12px">موردی ثبت نشده (وضعیت عادی/خوب)</span>';
-    attnCardHtml = `<div class="card" style="margin-top:12px;border-color:${det.isAttn ? 'rgba(248,113,113,0.45)' : 'var(--border)'}">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
-        <b>🚨 وضعیت پیگیری و تفکیک نیازمند توجه (درسی / انضباطی / بیماری / مشاوره)</b>
-        <button class="btn soft btn-sm" onclick="openStudentAttentionModal('${sid}','${cid}','${stid}')">🏷️ ویرایش دسته‌بندی و شرح بیماری</button>
-      </div>
-      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${badgesHtml}</div>
-      ${det.attnNote ? `<div class="attn-note-banner" style="margin-top:8px">🏥 شرح وضعیت / ملاحظات معلم: <b>${esc(det.attnNote)}</b></div>` : ''}
-    </div>`;
-  }
-
-  let homeworkCardHtml = '';
-  if (typeof window.getStudentHomeworkStats === 'function') {
-    const stats = window.getStudentHomeworkStats(st);
-    homeworkCardHtml = `<div id="stuHomeworkProfileCard" class="card" style="margin-top:12px">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
-        <b>📓 تکالیف و کار عملی فردی (${fa(stats.doneCnt)} کامل · ${fa(stats.missedCnt)} ناقص/نداده)</b>
-        <button type="button" class="btn primary btn-sm" onclick="openStudentHomeworkPracticalModal('${sid}','${cid}','${stid}')">＋ ثبت تکلیف / کار عملی</button>
-      </div>
-      <div style="margin-top:8px;display:grid;gap:6px">
-        ${stats.list.slice(0, 5).map(it => `
-          <div style="padding:7px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px">
-            <span><b>${esc(it.title)}</b> <small class="muted">(${esc(it.dateFa || '')})</small></span>
-            <span>${it.status === 'done' ? '✅ کامل' : (it.status === 'partial' ? '🟡 ناقص' : '❌ نداده')}${it.score !== null && it.score !== undefined ? ` · <b>${fmtScore(it.score)}</b>` : ''}</span>
-          </div>
-        `).join('') || '<div class="muted" style="font-size:12px">موردی ثبت نشده است.</div>'}
-      </div>
-    </div>`;
-  }
-
-  document.getElementById('studentDetailContent').innerHTML = `<div class="card"><div class="student"><div class="avatar ${st.photo ? 'photo-clickable' : ''}" style="width:74px!important;height:74px!important;font-size:28px" ${st.photo ? `onclick="openPhotoViewer('${st.photo}','photo.jpg')"` : ''}>${st.photo ? `<img src="${st.photo}">` : esc((st.name || '?')[0])}</div><div style="flex:1"><h1 class="title" style="margin:0">${formatStudentName(st)}</h1><div class="muted">${esc(s.name)} · ${esc(c.name)}</div><div class="chips"><span class="status ${effStat}">${effStat === 'good' ? '🟢 خوب' : effStat === 'attn' ? '🔴 نیازمند توجه' : '⚪ عادی'}</span><span class="chip">📚 مستمر: ${avg === null ? '—' : fmtScore(avg)}</span><span class="chip">⭐ نهایی: ${fmtScore(fin)}</span></div></div></div><div class="actions" style="margin-top:12px"><button class="btn primary" style="flex:1" onclick="openParentView('${sid}','${cid}','${stid}')">👨‍👩‍👦 نمایش به اولیا</button><button class="btn soft" onclick="sendParentSmsReport('${sid}','${cid}','${stid}')">📱 پیامک کارنامه</button><button class="btn gray btn-exp-st" onclick="window.openQuickExportForTarget('student','${sid}','${cid}','${stid}')">📤 خروجی پرونده (PDF/Excel)</button></div><hr style="border:0;border-top:1px solid var(--border);margin:14px 0"><div class="formgrid"><div><b>🎂 تولد:</b> <span class="muted">${fa(st.birth || '—')}</span></div><div><b>☎ تلفن:</b> <span class="muted">${fa(st.phone || '—')}</span></div><div class="field full"><b>❤️ علایق:</b> <span class="muted">${esc(st.interests || '—')}</span></div><div class="field full"><b>🔒 یادداشت معلم:</b> <span class="muted">${esc(st.notes || '—')}</span></div></div></div>${comprehensiveReportHtml}${attnCardHtml}${renderStudentLineChart(c, st)}${papersHtml}<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b>➕➖ سوابق مثبت و منفی</b><span class="chip">خالص: ${bt.net >= 0 ? '+' : ''}${fmtScore(bt.net)}</span></div><div class="actions"><button class="btn green" style="flex:1" onclick="addBehaviorModal('${sid}','${cid}','${stid}','positive')">➕ ثبت مثبت</button><button class="btn danger" style="flex:1" onclick="addBehaviorModal('${sid}','${cid}','${stid}','negative')">➖ ثبت منفی</button></div><div style="margin-top:10px;display:grid;gap:7px">${allBeh.map(x => `<div style="padding:9px 11px;background:var(--panel);border:1px solid var(--border);border-radius:11px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${x.type === 'positive' ? '➕' : '➖'} ${esc(x.reason)}</b><div class="muted">${formatEventDate(x.date)} · ${fmtScore(x.value || 0.25)}</div></div><div style="display:flex;gap:5px"><button class="btn gray btn-sm" onclick="editBehavior('${sid}','${cid}','${stid}','${x.type}','${x.id}')">✎</button><button class="btn danger btn-sm" onclick="deleteBehavior('${sid}','${cid}','${stid}','${x.type}','${x.id}')">حذف</button></div></div>`).join('') || '<div class="muted">موردی ثبت نشده.</div>'}</div></div><div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b>📚 نمرات ثبت‌شده</b><button class="btn primary btn-sm" onclick="addGrade('${sid}','${cid}','${stid}')">＋ ثبت نمره</button></div><div style="margin-top:10px;display:grid;gap:7px">${g.slice().sort((a, z) => new Date(z.date) - new Date(a.date)).map(x => `<div style="padding:9px 11px;background:var(--panel);border:1px solid var(--border);border-radius:11px;display:flex;justify-content:space-between;align-items:center"><div><b>${esc(x.subject || 'ارزیابی')} — <span style="color:var(--primary)">${fmtScore(x.score)}</span></b> <span class="chip" style="font-size:10px">${x.gradeType === 'cont_exam' ? 'کتبی مستمر' : 'کلاسی'}</span></div><div style="display:flex;gap:5px"><button class="btn gray btn-sm" onclick="editGrade('${sid}','${cid}','${stid}','${x.id}')">✎</button><button class="btn danger btn-sm" onclick="deleteGrade('${sid}','${cid}','${stid}','${x.id}')">حذف</button></div></div>`).join('') || '<div class="muted">نمره‌ای ثبت نشده.</div>'}</div></div><div class="actions" style="margin-top:14px"><button class="btn primary" onclick="editStudent('${sid}','${cid}','${stid}')">✎ ویرایش</button><button class="btn soft" onclick="copyStudentAdvanced('${sid}','${cid}','${stid}')">📋 کپی</button><button class="btn soft" onclick="moveStudent('${sid}','${cid}','${stid}')">🔀 انتقال</button><button class="btn danger" onclick="deleteStudent('${sid}','${cid}','${stid}')">حذف</button></div>${homeworkCardHtml}`;
+  document.getElementById('studentDetailContent').innerHTML = `<div class="card"><div class="student"><div class="avatar ${st.photo ? 'photo-clickable' : ''}" style="width:74px!important;height:74px!important;font-size:28px" ${st.photo ? `onclick="openPhotoViewer('${st.photo}','photo.jpg')"` : ''}>${st.photo ? `<img src="${st.photo}">` : esc((st.name || '?')[0])}</div><div style="flex:1"><h1 class="title" style="margin:0">${formatStudentName(st)}</h1><div class="muted">${esc(s.name)} · ${esc(c.name)}</div><div class="chips"><span class="status ${effStat}">${effStat === 'good' ? '🟢 خوب' : effStat === 'attn' ? '🔴 نیازمند توجه' : '⚪ عادی'}</span><span class="chip">📚 مستمر: ${avg === null ? '—' : fmtScore(avg)}</span><span class="chip">⭐ نهایی: ${fmtScore(fin)}</span></div></div></div><div class="actions" style="margin-top:12px"><button class="btn primary" style="flex:1" onclick="openParentView('${sid}','${cid}','${stid}')">👨‍👩‍👦 نمایش به اولیا</button><button class="btn soft" onclick="sendParentSmsReport('${sid}','${cid}','${stid}')">📱 پیامک کارنامه</button></div><hr style="border:0;border-top:1px solid var(--border);margin:14px 0"><div class="formgrid"><div><b>🎂 تولد:</b> <span class="muted">${fa(st.birth || '—')}</span></div><div><b>☎ تلفن:</b> <span class="muted">${fa(st.phone || '—')}</span></div><div class="field full"><b>❤️ علایق:</b> <span class="muted">${esc(st.interests || '—')}</span></div><div class="field full"><b>🔒 یادداشت معلم:</b> <span class="muted">${esc(st.notes || '—')}</span></div></div></div>${renderStudentLineChart(c, st)}${papersHtml}<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b>➕➖ سوابق مثبت و منفی</b><span class="chip">خالص: ${bt.net >= 0 ? '+' : ''}${fmtScore(bt.net)}</span></div><div class="actions"><button class="btn green" style="flex:1" onclick="addBehaviorModal('${sid}','${cid}','${stid}','positive')">➕ ثبت مثبت</button><button class="btn danger" style="flex:1" onclick="addBehaviorModal('${sid}','${cid}','${stid}','negative')">➖ ثبت منفی</button></div><div style="margin-top:10px;display:grid;gap:7px">${allBeh.map(x => `<div style="padding:9px 11px;background:var(--panel);border:1px solid var(--border);border-radius:11px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${x.type === 'positive' ? '➕' : '➖'} ${esc(x.reason)}</b><div class="muted">${formatEventDate(x.date)} · ${fmtScore(x.value || 0.25)}</div></div><div style="display:flex;gap:5px"><button class="btn gray btn-sm" onclick="editBehavior('${sid}','${cid}','${stid}','${x.type}','${x.id}')">✎</button><button class="btn danger btn-sm" onclick="deleteBehavior('${sid}','${cid}','${stid}','${x.type}','${x.id}')">حذف</button></div></div>`).join('') || '<div class="muted">موردی ثبت نشده.</div>'}</div></div><div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center"><b>📚 نمرات ثبت‌شده</b><button class="btn primary btn-sm" onclick="addGrade('${sid}','${cid}','${stid}')">＋ ثبت نمره</button></div><div style="margin-top:10px;display:grid;gap:7px">${g.slice().sort((a, z) => new Date(z.date) - new Date(a.date)).map(x => `<div style="padding:9px 11px;background:var(--panel);border:1px solid var(--border);border-radius:11px;display:flex;justify-content:space-between;align-items:center"><div><b>${esc(x.subject || 'ارزیابی')} — <span style="color:var(--primary)">${fmtScore(x.score)}</span></b> <span class="chip" style="font-size:10px">${x.gradeType === 'cont_exam' ? 'کتبی مستمر' : 'کلاسی'}</span></div><div style="display:flex;gap:5px"><button class="btn gray btn-sm" onclick="editGrade('${sid}','${cid}','${stid}','${x.id}')">✎</button><button class="btn danger btn-sm" onclick="deleteGrade('${sid}','${cid}','${stid}','${x.id}')">حذف</button></div></div>`).join('') || '<div class="muted">نمره‌ای ثبت نشده.</div>'}</div></div><div class="actions" style="margin-top:14px"><button class="btn primary" onclick="editStudent('${sid}','${cid}','${stid}')">✎ ویرایش</button><button class="btn soft" onclick="copyStudentAdvanced('${sid}','${cid}','${stid}')">📋 کپی</button><button class="btn soft" onclick="moveStudent('${sid}','${cid}','${stid}')">🔀 انتقال</button><button class="btn danger" onclick="deleteStudent('${sid}','${cid}','${stid}')">حذف</button></div>`;
   showView('studentDetail');
-  (window._damOpenStudentHooks || []).forEach(fn => { try { fn(sid, cid, stid); } catch (_) {} });
 }
 
 function getStudentChronologicalGrades(c, st) {
@@ -2534,7 +2358,7 @@ const ExamApp = {
   },
   syncDurationToHeader(v) { this.state.header.time = this.toFa(parseInt(enDigits(v)) || 20) + ' دقیقه'; this.syncHeaderToInputs(); this.save(); this.renderAll(); },
   suggestQuestionCountsByTime() {
-    // v13.0.35: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
+    // v13.0.34: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
     const m = Math.max(5, Math.min(180, parseInt(enDigits(document.getElementById('aiExamDuration')?.value)) || 20));
     const fields = [
       { id: 'aiCountMcq', minPerQ: 1.0, maxQ: 30, defRatio: 0.35 },
@@ -4095,7 +3919,26 @@ toggleTheme = function() {
   toast(next === 'dark' ? 'تم سایبری هوشمند تاریک فعال شد 🌌' : 'تم روشن فعال شد ☀️');
 };
 
+const _origShowView = showView;
+showView = function(id) {
+  _origShowView(id);
+  if (id === 'animSettingsView') renderAnimSettingsPage();
+  if (id === 'termsView') renderTermsView();
+  if (id === 'dashboard') window.updateJarvisCoreDisplay(false);
+  const viewEl = document.getElementById(id);
+  if (viewEl) {
+    window.applyStaggeredCardEntrance(viewEl);
+    if (['schoolDetail', 'classDetail', 'studentDetail', 'attendance', 'statuses', 'termsView'].includes(id)) {
+      window.triggerCyberScan(viewEl);
+    }
+  }
+};
 
+const _origRenderDashboard = renderDashboard;
+renderDashboard = function() {
+  _origRenderDashboard();
+  window.updateJarvisCoreDisplay(false);
+};
 
 /* [v9.2.1] تعاریف قدیمی و تکراری Service Worker حذف و به مدیر مرکزی واحد (window.CentralUpdateManager) منتقل شدند */
 let _pendingSwReg = null;
@@ -4120,7 +3963,31 @@ toggleTheme = function() {
   toast(`پوسته «${next.title}» فعال شد`);
 };
 
-
+/* ۲. مدیریت ۶ تب تفکیک‌شده تنظیمات */
+window.openSettingsTab = function(tabId, btnEl) {
+  window._activeSettingsTab = tabId;
+  document.querySelectorAll('#settingsTabsBar .set-tab-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-stab') === tabId);
+  });
+  document.querySelectorAll('#backup .settings-pane').forEach(p => {
+    p.classList.toggle('active', p.id === 'setPane-' + tabId);
+  });
+  if (tabId === 'theme') {
+    renderInlineAnimToggles();
+    const cur = localStorage.getItem('danesh_theme_v5') || 'classic-orange';
+    document.querySelectorAll('#themePickerCardsGrid .theme-pick-card').forEach(card => {
+      card.classList.toggle('active-theme', card.getAttribute('data-theme-id') === cur);
+    });
+  } else if (tabId === 'rules') {
+    updateLiveFormulaPreview();
+  } else if (tabId === 'shortcuts') {
+    renderShortcutSettingsUi();
+    const tInp = document.getElementById('settingsTeacherNameInp');
+    if (tInp) tInp.value = getTeacherName();
+  } else if (tabId === 'modules') {
+    renderFeatureToggles();
+  }
+};
 
 function renderInlineAnimToggles() {
   const box = document.getElementById('inlineAnimTogglesBox');
@@ -4797,7 +4664,14 @@ renderTodayListInner = function(sid, cid) {
     </div>`;
 };
 
-
+// همگام‌سازی تب‌های تنظیمات هنگام باز کردن صفحه تنظیمات
+const _prevShowViewV52 = showView;
+showView = function(id) {
+  _prevShowViewV52(id);
+  if (id === 'backup') {
+    window.openSettingsTab(window._activeSettingsTab || 'theme');
+  }
+};
 
 /* ==================== سامانه تفکیک هوشمند و دستی «نیازمند توجه‌ها» (نسخه ۵.۳.۰) ==================== */
 const ATTN_CATEGORIES = [
@@ -4989,7 +4863,45 @@ window.openQuickAssignAttentionModal = function() {
   `);
 };
 
+// ارتقای کارت دانش‌آموز (studentCard) برای نمایش تگ‌های رنگی تفکیک‌شده (بیماری، درسی، انضباطی و...) + دکمه تعیین نوع توجه
+studentCard = function(s, c, st) {
+  const det = window.getStudentAttentionDetails(c, st);
+  const eff = det.isAttn ? 'attn' : (st.status === 'good' ? 'good' : 'none');
+  let badgesHtml = '';
+  if (eff === 'good') {
+    badgesHtml = '<span class="status good">🟢 خوب</span>';
+  } else if (eff === 'attn') {
+    if (det.badges.length) {
+      badgesHtml = det.badges.map(b => `<span class="attn-tag ${b.css}">${esc(b.label)}</span>`).join(' ');
+    } else {
+      badgesHtml = '<span class="status attn">🔴 نیازمند توجه</span>';
+    }
+  } else {
+    badgesHtml = '<span class="status none">⚪ عادی</span>';
+  }
 
+  let b = behaviorData(st), fin = calculateFinalStudentScore(c, st);
+  const noteBanner = det.attnNote ? `<div class="attn-note-banner">📌 ${esc(det.attnNote)}</div>` : '';
+
+  return `<div class="card studentcard ${eff === 'attn' ? 'attn-border' : ''}">
+    <div class="student">
+      <div class="avatar ${st.photo ? 'photo-clickable' : ''}" ${st.photo ? `onclick="event.stopPropagation();openPhotoViewer('${st.photo}','${safeFileName(st.lastName+'-'+st.name)}.jpg')"` : ''}>${st.photo ? `<img src="${st.photo}">` : esc((st.name || '?')[0])}</div>
+      <div style="min-width:0;flex:1">
+        <b style="font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${formatStudentName(st)}</b>
+        <div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">${badgesHtml}</div>
+      </div>
+    </div>
+    ${noteBanner}
+    <div class="student-meta">${st.birth ? '🎂 ' + fa(st.birth) : ''}${st.phone ? ' · ☎ ' + fa(st.phone) : ''}<br>➕ ${fa(b.positives.length)} · ➖ ${fa(b.negatives.length)} · ⭐ نهایی: <b>${fmtScore(fin)}</b></div>
+    ${isFeatOn('feat_card_shortcuts') ? renderQuickBehaviorButtons(s.id, c.id, st) : ''}
+    <div class="actions">
+      <button class="btn soft" style="flex:1" onclick="openStudent('${s.id}','${c.id}','${st.id}')">پرونده</button>
+      <button class="btn gray" title="تعیین دسته‌بندی توجه (بیماری، درسی، انضباطی...)" onclick="openStudentAttentionModal('${s.id}','${c.id}','${st.id}')">🏷️ نوع توجه</button>
+      <button class="btn gray" onclick="openParentView('${s.id}','${c.id}','${st.id}')">👨‍👩‍👦</button>
+      <button class="btn gray" onclick="editStudent('${s.id}','${c.id}','${st.id}')">✎</button>
+    </div>
+  </div>`;
+};
 
 // ارتقای فرم افزودن/ویرایش دانش‌آموز (studentForm) برای ثبت دسته‌بندی توجه و شرح بیماری
 studentForm = function(sid, cid, st) {
@@ -5079,7 +4991,31 @@ saveStudentForm = function(e, sid, cid, stid) {
   closeModal(); save(); toast('ذخیره شد ✅');
 };
 
-
+// ارتقای صفحه پرونده دانش‌آموز (openStudent) برای نمایش تفکیک وضعیت نیازمند توجه (بیماری، درسی، انضباطی و...)
+const _origOpenStudentV53 = openStudent;
+openStudent = function(sid, cid, stid) {
+  _origOpenStudentV53(sid, cid, stid);
+  const c = findClass(sid, cid), st = findStudent(sid, cid, stid);
+  const box = document.getElementById('studentDetailContent');
+  if (!c || !st || !box) return;
+  const det = window.getStudentAttentionDetails(c, st);
+  const badgesHtml = det.badges.length
+    ? det.badges.map(b => `<span class="attn-tag ${b.css}">${esc(b.label)}</span>`).join(' ')
+    : '<span class="muted" style="font-size:12px">موردی ثبت نشده (وضعیت عادی/خوب)</span>';
+  const attnCard = document.createElement('div');
+  attnCard.className = 'card';
+  attnCard.style.marginTop = '12px';
+  attnCard.style.borderColor = det.isAttn ? 'rgba(248,113,113,0.45)' : 'var(--border)';
+  attnCard.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <b>🚨 وضعیت پیگیری و تفکیک نیازمند توجه (درسی / انضباطی / بیماری / مشاوره)</b>
+      <button class="btn soft btn-sm" onclick="openStudentAttentionModal('${sid}','${cid}','${stid}')">🏷️ ویرایش دسته‌بندی و شرح بیماری</button>
+    </div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${badgesHtml}</div>
+    ${det.attnNote ? `<div class="attn-note-banner" style="margin-top:8px">🏥 شرح وضعیت / ملاحظات معلم: <b>${esc(det.attnNote)}</b></div>` : ''}
+  `;
+  box.insertBefore(attnCard, box.children[1] || null);
+};
 
 // بازنویسی کامل renderStatuses برای نمایش تب‌های تفکیک‌شده (همه | درسی | انضباطی | بیماری و پزشکی | غیبت مکرر | روحی و خانوادگی | سایر)
 window.selectAttnCategoryTab = function(catId) {
@@ -5505,9 +5441,47 @@ window.exportSingleStudentFullDossier = function(s, c, item, kind) {
 };
 
 
+/* افزودن دکمه‌های خروجی مستقیم در صفحه مدرسه، کلاس و پرونده فردی دانش‌آموز */
+const _origOpenSchoolV54 = openSchool;
+openSchool = function(id) {
+  _origOpenSchoolV54(id);
+  const box = document.querySelector('#schoolDetailContent .detailhead .actions');
+  if (box && !box.querySelector('.btn-exp-school')) {
+    const btn = document.createElement('button');
+    btn.className = 'btn soft btn-exp-school';
+    btn.innerHTML = '📤 خروجی این مدرسه';
+    btn.onclick = () => window.openQuickExportForTarget('school', id, null, null);
+    box.appendChild(btn);
+  }
+};
 
+const _origOpenClassV54 = openClass;
+openClass = function(sid, cid) {
+  _origOpenClassV54(sid, cid);
+  const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
+  if (box && !box.querySelector('.btn-quick-export-cls')) {
+    // v13.0.34: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
+    const btnExp = document.createElement('button');
+    btnExp.className = 'btn soft btn-quick-export-cls';
+    btnExp.innerHTML = '📤 خروجی این کلاس';
+    btnExp.onclick = () => window.openQuickExportForTarget('class', sid, cid, null);
+    box.appendChild(btnExp);
+  }
+};
 
+const _origOpenStudentV54 = openStudent;
+openStudent = function(sid, cid, stid) {
+  _origOpenStudentV54(sid, cid, stid);
+  const box = document.querySelector('#studentDetailContent .card .actions');
+  if (box && !box.querySelector('.btn-exp-st')) {
+    const btn = document.createElement('button');
+    btn.className = 'btn gray btn-exp-st';
+    btn.innerHTML = '📤 خروجی پرونده (Word/Excel)';
+    btn.onclick = () => window.openQuickExportForTarget('student', sid, cid, stid);
+    box.appendChild(btn);
+  }
+};
 
 /* ==================== ۳. پوشه اختصاصی پشتیبان‌گیری + گاوصندوق داخلی + پشتیبان ابری آنلاین ==================== */
 window._dedicatedBackupDirHandle = null;
@@ -7256,7 +7230,17 @@ window.processBulkStudentReceipts = function() {
   toast(`✅ تعداد ${fa(count)} ثبت‌نام، حاضری و نمره آزمون با موفقیت در لیست کلاس ثبت شد!`);
 };
 
-
+// اتصال تب‌های خروجی و پشتیبان در openSettingsTab و بررسی پارامتر لینک دانش‌آموز هنگام ورود
+const _origOpenSettingsTabV54 = window.openSettingsTab;
+window.openSettingsTab = function(tabId, btnEl) {
+  if (_origOpenSettingsTabV54) _origOpenSettingsTabV54(tabId, btnEl);
+  if (tabId === 'export') {
+    window.initGranularExportSelectors();
+  } else if (tabId === 'data') {
+    window.renderInternalVaultUI();
+    window.loadCloudSyncSettings();
+  }
+};
 
 window.addEventListener('DOMContentLoaded', async () => {
   try {
@@ -7899,9 +7883,40 @@ window.filterClassStudentCards = function(query) {
   });
 };
 
+const _origRenderTodayListInnerV58 = renderTodayListInner;
+renderTodayListInner = function(sid, cid) {
+  _origRenderTodayListInnerV58(sid, cid);
+  const headGroup = document.querySelector('#todayListCardBox .td-sticky-header-group');
+  if (headGroup && !document.getElementById('todayListSearchInp')) {
+    const searchDiv = document.createElement('div');
+    searchDiv.style.cssText = 'padding:6px 14px;background:var(--bg-card);border-bottom:1px solid var(--border-subtle);display:flex;gap:6px;align-items:center';
+    searchDiv.innerHTML = `
+      <input type="search" id="todayListSearchInp" placeholder="🔍 جستجوی سریع نام دانش‌آموز در لیست امروز..." oninput="filterTodayListRows(this.value)" style="height:32px;font-size:12px;padding:4px 10px">
+      <button type="button" class="btn soft btn-sm" onclick="openClassGroupsModal('${sid}','${cid}')">👥 گروه‌ها</button>
+      <button type="button" class="btn gray btn-sm" onclick="openSmartStudentRepairModal('${sid}','${cid}')">🛠️ تعمیر اسامی</button>
+    `;
+    headGroup.appendChild(searchDiv);
+  }
+};
 
+const _origOpenClassV58 = openClass;
+openClass = function(sid, cid) {
+  _origOpenClassV58(sid, cid);
+  const c = findClass(sid, cid);
+  if (!c) return;
+  const actionsRow = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
+  if (actionsRow && !actionsRow.querySelector('.btn-class-groups')) {
+    const btnGrp = document.createElement('button');
+    btnGrp.className = 'btn soft btn-class-groups';
+    btnGrp.innerHTML = `👥 گروه‌بندی و نمره گروهی (${fa((c.groups || []).length)})`;
+    btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
+    actionsRow.appendChild(btnGrp);
 
+    // v13.0.34: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+  }
 
+  // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
+};
 
 /* ۵. مرکز هوشمند اعلانات و یادآوری‌ها (🔔 با قابلیت فعال/غیرفعال‌سازی اعلان تولدها و یادآوری شخصی معلم) */
 const NOTIF_SETTINGS_KEY = 'danesh_notif_settings_v59';
@@ -9577,7 +9592,15 @@ window.renderStudentOnlinePortal = function(payload, isTeacherPreview = false) {
   }
 };
 
-
+// اتصال نمای #onlineClassView در showView و بروزرسانی نشانگر زنگوله اعلانات
+const _prevShowViewV58 = showView;
+showView = function(id) {
+  _prevShowViewV58(id);
+  if (id === 'onlineClassView') {
+    window.renderOnlineClassHub();
+  }
+  window.refreshTopNotifBadge();
+};
 
 window.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => {
@@ -9665,7 +9688,7 @@ if (window.ExamApp) {
         }
       }
       // نمایش نوار وضعیت انتقال خودکار در بالای آزمون‌ساز
-      // v13.0.35: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
+      // v13.0.34: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
       const oldBanner = document.getElementById('autoOnlineExamSyncBanner');
       if (oldBanner) oldBanner.remove();
     } catch (_) {}
@@ -10049,7 +10072,17 @@ window._autoSyncTimerId = null;
 window._debouncedSaveSyncId = null;
 
 
-
+const _origSavePersistentV59 = savePersistent;
+savePersistent = async function() {
+  await _origSavePersistentV59();
+  const acc = window.getTeacherAccount ? window.getTeacherAccount() : null;
+  if (acc && (acc.gmail || acc.phone) && acc.autoSync !== false) {
+    clearTimeout(window._debouncedSaveSyncId);
+    window._debouncedSaveSyncId = setTimeout(() => {
+      window.uploadBackupToCloud(true);
+    }, 12000);
+  }
+};
 
 window.signInWithGoogleQuick = function() {
   const curAcc = window.getTeacherAccount();
@@ -10193,7 +10226,14 @@ window.openTeacherAccountModal = function() {
 window._statusFilterSid = '';
 window._statusFilterCid = '';
 
-
+const _origStudentCardV59 = studentCard;
+studentCard = function(s, c, st) {
+  const htmlCard = _origStudentCardV59(s, c, st);
+  if (!s || !c) return htmlCard;
+  const cleanCls = window.cleanClassDisplayName(c.name);
+  const schoolClassPill = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;padding:3px 9px;border-radius:8px;background:var(--bg-panel);border:1px solid var(--border-subtle);font-size:10.5px;font-weight:800;color:var(--primary)"><span>🏫 ${esc(s.name)}</span><span>🚪 کلاس ${esc(cleanCls)}</span></div>`;
+  return htmlCard.replace('<div class="student">', schoolClassPill + '<div class="student">');
+};
 
 renderStatuses = function(filter = 'attn') {
   window._currentStatusFilter = filter;
@@ -11472,7 +11512,12 @@ window.centerActivePillInStrip = function(btnEl) {
     setTimeout(() => window.toggleJarvisDeckCollapse(true), 50);
   }
 
-
+  const _origOpenSetTab = window.openSettingsTab;
+  window.openSettingsTab = function(tabId, btnEl) {
+    if (_origOpenSetTab) _origOpenSetTab(tabId, btnEl);
+    const activeBtn = btnEl || document.querySelector(`#settingsTabsBar .set-tab-btn[data-stab="${tabId}"]`);
+    window.centerActivePillInStrip(activeBtn);
+  };
 
   if (window.ExamApp && ExamApp.openTab) {
     const _origExOpenTab = ExamApp.openTab.bind(ExamApp);
@@ -11622,6 +11667,7 @@ window.backToCloudSettingsHub = function() {
 };
 
 // وقتی کاربر روی تب «⚙ تنظیمات» در نوار پایین می‌زند، همیشه ابتدا صفحه اصلی تنظیمات اختصاصی باز شود
+const _origOpenSettingsTabV70 = window.openSettingsTab;
 window.openSettingsTab = function(tabId, btnEl) {
   if (btnEl) {
     window.openCloudSettingsSubpage(tabId);
@@ -12024,22 +12070,14 @@ window.addEventListener('DOMContentLoaded', () => {
 
 /* ==================== منطق منوی تنظیمات کپسولی مینیمال نسخه v7.1.0 Pro ==================== */
 
-window._damOpenSubpageHooks = window._damOpenSubpageHooks || [];
 window.openCloudSettingsSubpage = function(paneId) {
-  if (paneId === 'aiperm') return;
-  if (paneId === 'modules') paneId = 'theme';
-  window._activeSettingsTab = paneId;
-  if (window.AiPermissionsAndPrivacyManager && typeof window.AiPermissionsAndPrivacyManager.injectIntoSettingsView === 'function') {
-    window.AiPermissionsAndPrivacyManager.injectIntoSettingsView();
-  }
-
   const home = document.getElementById('tgSettingsHomeWrap');
   const subBar = document.getElementById('tgSubpageHeaderBar');
   if (home) home.style.display = 'none';
   if (subBar) subBar.style.display = 'flex';
 
   const titles = {
-    rules: '⚙️ عمومی و ضرایب',
+    rules: '⚙️ عمومی (ضرایب نمرات، کدها و بخش‌ها)',
     shortcuts: '🔤 کدهای اختصاری و پیامک اولیا',
     modules: '🎛️ ویجت‌ها و بخش‌های نمایشی',
     account: '👤 حساب کاربری و پروفایل',
@@ -12047,15 +12085,18 @@ window.openCloudSettingsSubpage = function(paneId) {
     export: '📊 استودیو گزارش',
     theme: '🎨 ظاهر و احساس (پوسته و انیمیشن‌ها)',
     help: '❓ کمکم کنید! (عیب‌یاب و راهنما)',
-    about: 'ℹ️ درباره ما',
-    ai: '🤖 مرکز هوش‌واره و هوش مصنوعی (AI)',
-    'ai-privacy': '🛡️ مجوزها و حریم خصوصی هوش مصنوعی'
+    about: 'ℹ️ درباره ما'
   };
   const titleEl = document.getElementById('tgSubpageTitleText');
   if (titleEl) titleEl.textContent = titles[paneId] || 'تنظیمات';
 
   document.querySelectorAll('#backup .settings-pane').forEach(p => {
-    p.classList.toggle('active', p.id === 'setPane-' + paneId);
+    // وقتی روی «عمومی» (rules) کلیک می‌شود، هم ضرایب، هم کدهای اختصاری و هم بخش‌های نمایشی در دسترس باشند
+    if (paneId === 'rules') {
+      p.classList.toggle('active', p.id === 'setPane-rules' || p.id === 'setPane-shortcuts' || p.id === 'setPane-modules');
+    } else {
+      p.classList.toggle('active', p.id === 'setPane-' + paneId);
+    }
   });
 
   document.querySelectorAll('#settingsTabsBar .set-tab-btn').forEach(b => {
@@ -12064,9 +12105,8 @@ window.openCloudSettingsSubpage = function(paneId) {
     if (isAct && window.centerActivePillInStrip) window.centerActivePillInStrip(b);
   });
 
-  if (paneId === 'account') {
-    window.renderCloudSettingsHub();
-  } else if (paneId === 'help') {
+  if (paneId === 'account') window.renderCloudSettingsHub();
+  else if (paneId === 'help') {
     const kInp = document.getElementById('globalUnifiedAiKeyInp');
     if (kInp) kInp.value = window.ExamApp?.state?.apiKey || '';
   } else if (paneId === 'rules') {
@@ -12075,47 +12115,9 @@ window.openCloudSettingsSubpage = function(paneId) {
     renderFeatureToggles();
     const tInp = document.getElementById('settingsTeacherNameInp');
     if (tInp) tInp.value = getTeacherName();
-  } else if (paneId === 'theme') {
-    if (typeof renderInlineAnimToggles === 'function') renderInlineAnimToggles();
-    const cur = localStorage.getItem('danesh_theme_v5') || 'classic-orange';
-    document.querySelectorAll('#themePickerCardsGrid .theme-pick-card').forEach(card => {
-      card.classList.toggle('active-theme', card.getAttribute('data-theme-id') === cur);
-    });
-  } else if (paneId === 'shortcuts') {
-    if (typeof renderShortcutSettingsUi === 'function') renderShortcutSettingsUi();
-    const tInp = document.getElementById('settingsTeacherNameInp');
-    if (tInp) tInp.value = getTeacherName();
-  } else if (paneId === 'export') {
-    const exportPane = document.getElementById('setPane-export');
-    if (exportPane && !exportPane.querySelector('#embeddedSettingsReportStudioBtn')) {
-      const studioCard = document.createElement('div');
-      studioCard.className = 'card';
-      studioCard.style.cssText = 'margin-bottom:12px;border:2px solid #EA580C;background:linear-gradient(135deg,#FFF7ED 0%,#FFEDD5 100%)';
-      studioCard.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-          <div style="display:flex;align-items:center;gap:10px">
-            <span class="dam-3d-orb"><span>📊</span></span>
-            <div>
-              <b style="font-size:14px;color:#9A3412;display:block">استودیو گزارش‌های شفاف ۴سطحی و خروجی‌ها</b>
-              <span style="font-size:11.5px;color:#475569">گزارش تفکیکی ۱ دانش‌آموز، ۱ کلاس، ۱ مدرسه یا کل مدارس + تیک انتخاب ستون‌ها (تلفن، وضعیت، نام پدر و...)</span>
-            </div>
-          </div>
-          <button type="button" id="embeddedSettingsReportStudioBtn" class="btn primary" onclick="ReportApp.openModal('class')">📊 باز کردن استودیو گزارش‌گیری و چاپ</button>
-        </div>
-      `;
-      exportPane.insertBefore(studioCard, exportPane.firstElementChild);
-    }
-    if (typeof window.initGranularExportSelectors === 'function') window.initGranularExportSelectors();
-  } else if (paneId === 'data') {
-    if (typeof window.renderInternalVaultUI === 'function') window.renderInternalVaultUI();
-    if (typeof window.loadCloudSyncSettings === 'function') window.loadCloudSyncSettings();
-  } else if (paneId === 'ai-privacy') {
-    if (window.AiPermissionsAndPrivacyManager && typeof window.AiPermissionsAndPrivacyManager.refreshPrivacySettingsUI === 'function') {
-      window.AiPermissionsAndPrivacyManager.refreshPrivacySettingsUI();
-    }
+  } else if (typeof _origOpenSettingsTabV54 === 'function') {
+    _origOpenSettingsTabV54(paneId);
   }
-
-  (window._damOpenSubpageHooks || []).forEach(fn => { try { fn(paneId); } catch (_) {} });
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
@@ -13674,7 +13676,34 @@ async function flushDbToIndexedDbNow() {
   } catch (_) {}
 }
 
+savePersistent = async function() {
+  if (window._isDbLoading && !window._dbRestoredReady) return;
+  db._updatedAt = Date.now();
+  extractAllPhotosFromDb(db, window._photoVaultMemoryCache);
 
+  // ۱. ذخیره فوق‌سریع متادیتا در localStorage (بدون سریالایز کردن مگابایت‌ها عکس روی نخ اصلی -> صفر درصد هنگ!)
+  try {
+    const fastMeta = buildFastMetadataOnlyDb(db);
+    localStorage.setItem(KEY, JSON.stringify(fastMeta));
+  } catch (_) {}
+
+  // ۲. ذخیره Debounced در IndexedDB (۳۰۰ میلی‌ثانیه) تا کلیک‌های پیاپی رابط کاربری را قفل نکنند
+  clearTimeout(window._idbSaveDebounceTimer);
+  window._idbSaveDebounceTimer = setTimeout(() => {
+    flushDbToIndexedDbNow();
+  }, 280);
+
+  // ۳. همگام‌سازی پس‌زمینه ابری (فقط زمانی که کاربر حساب متصل دارد، با فاصله ۸ ثانیه پس از آخرین تغییر)
+  const acc = window.getTeacherAccount ? window.getTeacherAccount() : null;
+  if (acc && (acc.gmail || acc.phone || acc.accountCode)) {
+    clearTimeout(window._debouncedSaveSyncId);
+    window._debouncedSaveSyncId = setTimeout(() => {
+      if (!document.hidden && window.syncAccountNowWithPhotos) {
+        window.syncAccountNowWithPhotos(true, 'upload_only');
+      }
+    }, 8000);
+  }
+};
 
 // تضمین ذخیره فوری در IndexedDB هنگام بستن یا تعویض تب مرورگر
 window.addEventListener('visibilitychange', () => {
@@ -15822,7 +15851,35 @@ openAttendance = function(sid, cid) {
   });
 };
 
+// افزودن کارت «📓 تکالیف و کار عملی فردی» در صفحه پرونده دانش‌آموز (openStudent) و دکمه در صفحه کلاس
+const _origOpenStudentV75 = openStudent;
+openStudent = function(sid, cid, stid) {
+  _origOpenStudentV75(sid, cid, stid);
+  const c = findClass(sid, cid), st = findStudent(sid, cid, stid);
+  const box = document.getElementById('studentDetailContent');
+  if (!c || !st || !box || document.getElementById('stuHomeworkProfileCard')) return;
 
+  const stats = window.getStudentHomeworkStats(st);
+  const card = document.createElement('div');
+  card.id = 'stuHomeworkProfileCard';
+  card.className = 'card';
+  card.style.marginTop = '12px';
+  card.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+      <b>📓 تکالیف و کار عملی فردی (${fa(stats.doneCnt)} کامل · ${fa(stats.missedCnt)} ناقص/نداده)</b>
+      <button type="button" class="btn primary btn-sm" onclick="openStudentHomeworkPracticalModal('${sid}','${cid}','${stid}')">＋ ثبت تکلیف / کار عملی</button>
+    </div>
+    <div style="margin-top:8px;display:grid;gap:6px">
+      ${stats.list.slice(0, 5).map(it => `
+        <div style="padding:7px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12px">
+          <span><b>${esc(it.title)}</b> <small class="muted">(${esc(it.dateFa || '')})</small></span>
+          <span>${it.status === 'done' ? '✅ کامل' : (it.status === 'partial' ? '🟡 ناقص' : '❌ نداده')}${it.score !== null && it.score !== undefined ? ` · <b>${fmtScore(it.score)}</b>` : ''}</span>
+        </div>
+      `).join('') || '<div class="muted" style="font-size:12px">موردی ثبت نشده است.</div>'}
+    </div>
+  `;
+  box.appendChild(card);
+};
 
 
 /* ==================== ۴. جعبه ابزار حرفه‌ای، شیک و جمع‌وجور معلم (Teacher Pro Toolkit Studio) ==================== */
@@ -16307,7 +16364,20 @@ hydrateDbWithPhotoVault = function(data, photoMap) {
   return cnt;
 };
 
-
+// افزودن دکمه «🏛️ ثبت در گنجینه یادگاری» به صفحه مدرسه (openSchool) و کارت مدارس
+const _origOpenSchoolV75 = openSchool;
+openSchool = function(id) {
+  _origOpenSchoolV75(id);
+  const box = document.querySelector('#schoolDetailContent .detailhead .actions');
+  if (box && !box.querySelector('.btn-keepsake-school')) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn soft btn-keepsake-school';
+    btn.style.borderColor = '#F59E0B';
+    btn.style.fontWeight = '900';
+    // v13.0.34: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
+  }
+};
 
 const _origRenderSchoolsV75 = renderSchools;
 renderSchools = function() {
@@ -17329,7 +17399,7 @@ window.deleteKeepsakeSchoolItem = function(keepsakeId) {
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.35: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
+            // v13.0.34: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
           }
           await this.renderPdfGallery();
           return true;
@@ -17346,7 +17416,7 @@ window.deleteKeepsakeSchoolItem = function(keepsakeId) {
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.35: عدم انتخاب خودکار ۳ صفحه
+            // v13.0.34: عدم انتخاب خودکار ۳ صفحه
           }
           await this.renderPdfGallery();
           return true;
@@ -18487,7 +18557,7 @@ window.deleteKeepsakeSchoolItem = function(keepsakeId) {
         const tEl = document.getElementById('pdfRangeTo');
         if (fEl) fEl.value = 1;
         if (tEl) tEl.value = 1;
-        // v13.0.35: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
+        // v13.0.34: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
         try {
           const bookName = String(f.name || 'کتاب درسی').replace(/\.pdf$/i, '').trim() || 'کتاب درسی';
           if (typeof db !== 'undefined' && db) {
@@ -18525,7 +18595,7 @@ window.deleteKeepsakeSchoolItem = function(keepsakeId) {
             }
           }
         } catch (_) {}
-        // v13.0.35+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
+        // v13.0.34+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
         await this.renderPdfGallery();
         toast(`کتاب «${String(f.name || '').replace(/\.pdf$/i, '')}» (${this.toFa(this.pdfDoc.numPages)} صفحه) در کتابخانه ذخیره شد و آماده انتخاب است 📚`);
       } catch (err) {
@@ -20516,7 +20586,32 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
     }
   };
 
+  const _origStudentCardV83 = window.studentCard;
+  window.studentCard = function(s, c, st) {
+    let baseHtml = _origStudentCardV83(s, c, st);
+    const det = typeof window.getStudentAttentionDetails === 'function' ? window.getStudentAttentionDetails(c, st) : { isAttn: false, categories: [] };
+    const adviceTxt = window.generateStudentDignityAdvice(c, st, det);
+    const subjPill = c.subject ? `<span class="chip" style="background:#FFF7ED;color:#C2410C;border:1px solid #FDBA74;font-size:10px">📚 ${esc(c.subject)}</span>` : '';
 
+    const adviceBlockHtml = `
+      <div class="dignity-psych-advice-box" onclick="event.stopPropagation()">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+          <b style="color:#9A3412;font-size:11.5px">🧠 راهکار علمی و روانشناختی معلم (بر پایه کرامت انسانی):</b>
+          <div style="display:flex;gap:4px;align-items:center">
+            ${subjPill}
+            <button type="button" class="btn soft btn-sm" style="height:22px;padding:0 7px;font-size:10px" onclick="event.stopPropagation();requestCustomAiPsychAdviceForStudent('${s.id}','${c.id}','${st.id}',this)" title="دریافت توصیه اختصاصی جدید با هوش مصنوعی">✨ هوش مصنوعی</button>
+          </div>
+        </div>
+        <div style="white-space:pre-line;font-size:11.5px;color:#334155">${esc(adviceTxt)}</div>
+      </div>
+    `;
+
+    const lastDivIdx = baseHtml.lastIndexOf('</div>');
+    if (lastDivIdx !== -1) {
+      baseHtml = baseHtml.slice(0, lastDivIdx) + adviceBlockHtml + baseHtml.slice(lastDivIdx);
+    }
+    return baseHtml;
+  };
 
   const CLASSROOM_GUIDANCE_PRESETS = {
     good: {
@@ -20643,9 +20738,80 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
   /* ==========================================================================================
      بخش ۶: ارتقای نمای کلاس (`openClass`) و لیست سریع (`renderTodayListInner`)
      ========================================================================================== */
+  const _origOpenClassV83 = window.openClass;
+  window.openClass = function(sid, cid) {
+    window.withPreservedScroll(() => {
+      _origOpenClassV83(sid, cid);
+      const s = findSchool(sid);
+      const c = findClass(sid, cid);
+      if (!s || !c) return;
 
+      if (window.ExamApp && ExamApp.state?.header) {
+        if (s.name) ExamApp.state.header.school = s.name;
+        if (c.grade) ExamApp.state.header.grade = c.grade;
+        if (c.subject) ExamApp.state.header.subject = c.subject;
+        ExamApp.syncHeaderToInputs?.();
+      }
 
+      const subEl = document.querySelector('#classMainView .detailhead .school-head .muted');
+      if (subEl) {
+        subEl.innerHTML = `${esc(s.name)} · پایه ${esc(c.grade || '—')}${c.subject ? ` · <b style="color:#C2410C">📚 درس: ${esc(c.subject)}</b>` : ''}`;
+      }
 
+      const detailHead = document.querySelector('#classMainView .detailhead');
+      if (detailHead && !detailHead.querySelector('.v83-class-top-strip')) {
+        const strip = document.createElement('div');
+        strip.className = 'v83-class-top-strip v83-luxury-Quick-dock';
+        strip.style.marginTop = '8px';
+        strip.innerHTML = `
+          <button type="button" class="v83-luxury-card-btn" onclick="openClassroomGuidanceModal('${sid}','${cid}')">
+            <span class="siren-rotating-orb"><span class="siren-emoji-core">🚨</span></span>
+            <span class="v83-luxury-card-text">
+              <b>یادآور اول کلاس و کلاس‌داری</b>
+              <span>راهنمای برخورد بر پایه کرامت انسانی</span>
+            </span>
+          </button>
+          <button type="button" class="v83-luxury-card-btn" onclick="openTransparentReportModal('class','${sid}','${cid}')">
+            <span class="report-luxury-orb">📊</span>
+            <span class="v83-luxury-card-text">
+              <b>گزارش شفاف این کلاس</b>
+              <span>کارنامه کلاسی، فردی و مدرسه</span>
+            </span>
+          </button>
+        `;
+        const firstActions = detailHead.querySelector('.actions');
+        if (firstActions) {
+          detailHead.insertBefore(strip, firstActions);
+        } else {
+          detailHead.appendChild(strip);
+        }
+      }
+    });
+  };
+
+  const _origRenderTodayListInnerV83 = window.renderTodayListInner;
+  window.renderTodayListInner = function(sid, cid) {
+    return window.withPreservedScroll(() => {
+      _origRenderTodayListInnerV83(sid, cid);
+      const c = findClass(sid, cid);
+      const container = document.getElementById('classTodayListContainer');
+      if (!container || !c) return;
+
+      const topBar = container.firstElementChild;
+      if (topBar && !topBar.querySelector('.class-beacon-reminder-btn')) {
+        const beaconWrap = document.createElement('div');
+        beaconWrap.style.cssText = 'width:100%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:6px 10px;border-radius:14px;background:linear-gradient(135deg,#FFFFFF,#FFF7ED);border:1.5px solid #FDBA74;margin-bottom:8px;box-shadow:0 3px 10px rgba(234,88,12,0.08)';
+        beaconWrap.innerHTML = `
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            ${window.getBeaconButtonHTML(sid, cid, true)}
+            <span style="font-size:11.5px;font-weight:900;color:#9A3412">🚪 ${esc(c.name)}${c.subject ? ` · 📚 درس ${esc(c.subject)}` : ''}</span>
+          </div>
+          <button type="button" class="btn soft btn-sm" style="height:30px;padding:0 10px;font-size:11px;border-radius:999px" onclick="openTransparentReportModal('class','${sid}','${cid}')">📊 گزارش شفاف کلاس</button>
+        `;
+        container.insertBefore(beaconWrap, topBar);
+      }
+    });
+  };
 
   ['inlAtt', 'inlScore', 'saveAttendanceGrade', 'inlToggleHomeworkStatus'].forEach(fnName => {
     if (typeof window[fnName] === 'function') {
@@ -21935,7 +22101,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.35</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.34</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -22077,7 +22243,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 13.0.35 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 13.0.34 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -22748,18 +22914,83 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
     `;
   };
 
+  const _origOpenClassV86 = window.openClass;
+  window.openClass = function(sid, cid) {
+    if (typeof _origOpenClassV86 === 'function') {
+      _origOpenClassV86(sid, cid);
+    }
+    const s = findSchool(sid);
+    const c = findClass(sid, cid);
+    if (!s || !c) return;
 
+    // ۱. حذف نوار اضافی قبلی و دکمه گزارش از بالای کلاس (چون گزارشات به تنظیمات و خروجی‌ها منتقل شد)
+    document.querySelectorAll('#classMainView .v83-class-top-strip').forEach(el => el.remove());
+    document.querySelectorAll('#classMainView .detailhead .actions button').forEach(btn => {
+      if ((btn.textContent || '').includes('خروجی این کلاس')) btn.remove();
+    });
+
+    // ۲. قرار دادن دکمه گردون «🚨 مشاور هوشمند و کلاس‌داری» دقیقاً کنار نام کلاس در هدر ورود به کلاس
+    const titleEl = document.querySelector('#classMainView .detailhead .school-head h1.title');
+    if (titleEl && !titleEl.parentElement.querySelector('.class-side-counselor-btn')) {
+      const cleanName = window.cleanClassDisplayName ? window.cleanClassDisplayName(c.name) : c.name;
+      const rowWrap = document.createElement('div');
+      rowWrap.className = 'class-title-with-counselor-row';
+      rowWrap.innerHTML = `
+        <h1 class="title" style="margin:0">${esc(cleanName)}</h1>
+        ${window.buildClassSideCounselorBtnHTML(sid, cid)}
+      `;
+      titleEl.replaceWith(rowWrap);
+    }
+  };
 
   // قرار دادن دکمه گردون کنار نام کلاس در کارت کلاس‌ها (بدون دکمه گزارش)
   
 
-
+  // اصلاح نوار بالای «لیست امروز» هنگام ورود به لیست سریع کلاس (حذف دکمه گزارش از آن و نمایش دکمه مشاور کلاس)
+  const _origRenderTodayListInnerV86 = window.renderTodayListInner;
+  window.renderTodayListInner = function(sid, cid) {
+    if (typeof _origRenderTodayListInnerV86 === 'function') {
+      _origRenderTodayListInnerV86(sid, cid);
+    }
+    const container = document.getElementById('classTodayListContainer');
+    if (!container) return;
+    container.querySelectorAll('button[onclick*="openTransparentReportModal"]').forEach(btn => btn.remove());
+  };
 
 
   /* ==========================================================================================
      بخش ۳: انتقال کامل «گزارشات ۴سطحی» به داخل «تنظیمات و خروجی‌ها» (#backup -> setPane-export)
      ========================================================================================== */
-
+  const _origOpenCloudSettingsSubpageV87 = window.openCloudSettingsSubpage;
+  window.openCloudSettingsSubpage = function(paneId) {
+    if (typeof _origOpenCloudSettingsSubpageV87 === 'function') {
+      _origOpenCloudSettingsSubpageV87(paneId);
+    }
+    if (paneId === 'export') {
+      const exportPane = document.getElementById('setPane-export');
+      if (exportPane && !exportPane.querySelector('#embeddedSettingsReportStudioBtn')) {
+        const studioCard = document.createElement('div');
+        studioCard.className = 'card';
+        studioCard.style.cssText = 'margin-bottom:12px;border:2px solid #EA580C;background:linear-gradient(135deg,#FFF7ED 0%,#FFEDD5 100%)';
+        studioCard.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="dam-3d-orb"><span>📊</span></span>
+              <div>
+                <b style="font-size:14px;color:#9A3412;display:block">استودیو گزارش‌های شفاف ۴سطحی و خروجی‌ها</b>
+                <span style="font-size:11.5px;color:#475569">گزارش تفکیکی ۱ دانش‌آموز، ۱ کلاس، ۱ مدرسه یا کل مدارس + تیک انتخاب ستون‌ها (تلفن، وضعیت، نام پدر و...)</span>
+              </div>
+            </div>
+            <button type="button" id="embeddedSettingsReportStudioBtn" class="btn primary" onclick="ReportApp.openModal('class')">📊 باز کردن استودیو گزارش‌گیری و چاپ</button>
+          </div>
+        `;
+        exportPane.insertBefore(studioCard, exportPane.firstElementChild);
+      }
+      if (typeof window.initGranularExportSelectors === 'function') {
+        window.initGranularExportSelectors();
+      }
+    }
+  };
 
 
   /* ==========================================================================================
@@ -22803,8 +23034,13 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
     };
   }
 
-  window._damRenderDashboardHooks = window._damRenderDashboardHooks || [];
-  window._damRenderDashboardHooks.push(() => upgradeAllSectionIconsToSpinningOrbs());
+  const _origRenderDashboardV87 = window.renderDashboard;
+  if (typeof _origRenderDashboardV87 === 'function') {
+    window.renderDashboard = function() {
+      _origRenderDashboardV87();
+      upgradeAllSectionIconsToSpinningOrbs();
+    };
+  }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => setTimeout(upgradeAllSectionIconsToSpinningOrbs, 260));
@@ -23411,14 +23647,24 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
     }
   };
 
-  window._damOpenSubpageHooks = window._damOpenSubpageHooks || [];
-  window._damOpenSubpageHooks.push((paneId) => {
+  const _origOpenCloudSettingsSubpageV89 = window.openCloudSettingsSubpage;
+  window.openCloudSettingsSubpage = function(paneId) {
     injectAiHubIntoSettingsV89();
     if (paneId === 'ai') {
       const pane = document.getElementById('setPane-ai');
       if (pane) pane.innerHTML = AiHubApp.buildHubContentHTML('aiHubKeyInputPane', 'aiHubTestResultBoxPane');
     }
-  });
+    if (typeof _origOpenCloudSettingsSubpageV89 === 'function') {
+      _origOpenCloudSettingsSubpageV89(paneId);
+    }
+    if (paneId === 'ai') {
+      const titleEl = document.getElementById('tgSubpageTitleText');
+      if (titleEl) titleEl.textContent = '🤖 مرکز هوش‌واره و هوش مصنوعی (AI)';
+      document.querySelectorAll('#backup .settings-pane').forEach(p => {
+        p.classList.toggle('active', p.id === 'setPane-ai');
+      });
+    }
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => setTimeout(injectAiHubIntoSettingsV89, 280));
@@ -23572,7 +23818,37 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
     </div>`;
   };
 
+  // رفع سفیدی آیکون مدرسه (🏫) هنگام باز شدن صفحه داخلی مدرسه و کلاس
+  const _origOpenSchoolV89C = window.openSchool;
+  if (typeof _origOpenSchoolV89C === 'function') {
+    window.openSchool = function(id) {
+      _origOpenSchoolV89C(id);
+      document.querySelectorAll('#schoolDetail .school-icon').forEach(ico => {
+        if (!ico.querySelector('span') && !ico.querySelector('img')) {
+          ico.innerHTML = `<span>${ico.textContent || '🏫'}</span>`;
+        }
+      });
+    };
+  }
 
+  const _origOpenClassV89C = window.openClass;
+  if (typeof _origOpenClassV89C === 'function') {
+    window.openClass = function(sid, cid) {
+      _origOpenClassV89C(sid, cid);
+      const c = findClass(sid, cid);
+      if (!c) return;
+      const titleEl = document.querySelector('#classMainView .class-title-with-counselor-row h1.title')
+        || document.querySelector('#classMainView .detailhead .school-head h1.title');
+      if (titleEl) {
+        titleEl.textContent = `کلاس ${window.getShortClassWithGrade(c)}`;
+      }
+      document.querySelectorAll('#classMainView .school-icon').forEach(ico => {
+        if (!ico.querySelector('span') && !ico.querySelector('img')) {
+          ico.innerHTML = `<span>${ico.textContent || '🚪'}</span>`;
+        }
+      });
+    };
+  }
 
 
   /* ==========================================================================================
@@ -24079,7 +24355,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '13.0.35';
+  window.DAM_AUDIT_VERSION = '13.0.34';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -24236,7 +24512,8 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 
   const _origFlushDbToIndexedDbNow = window.flushDbToIndexedDbNow;
 
-
+  // مدیریت خطای پر شدن localStorage (QuotaExceededError) بدون از دست رفتن حتی یک بایت داده
+  const _origSavePersistentV892 = window.savePersistent;
   
 
   // تهیه نسخه پشتیبان خودکار در IndexedDB قبل از هرگونه بازیابی یا مهاجرت
@@ -24305,13 +24582,16 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
     } catch (_) {}
   };
 
-  window._damShowViewHooks = window._damShowViewHooks || [];
-  window._damShowViewHooks.push((id) => {
-    if (id === 'backup') {
-      ensureSettingsRowsSynced();
-      setTimeout(ensureSettingsRowsSynced, 60);
-    }
-  });
+  const _origShowViewV892 = window.showView;
+  if (typeof _origShowViewV892 === 'function') {
+    window.showView = function(id) {
+      _origShowViewV892(id);
+      if (id === 'backup') {
+        ensureSettingsRowsSynced();
+        setTimeout(ensureSettingsRowsSynced, 60);
+      }
+    };
+  }
 
   setTimeout(ensureSettingsRowsSynced, 260);
   setTimeout(ensureSettingsRowsSynced, 600);
@@ -24322,7 +24602,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.35';
+  window.DANESH_APP_VERSION = '13.0.34';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -24903,19 +25183,25 @@ ${JSON.stringify(payloadSummary, null, 2)}
     }
   };
 
-  window._damShowViewHooks = window._damShowViewHooks || [];
-  window._damShowViewHooks.push((id) => {
-    if (id === 'backup' || id === 'animSettingsView' || id === 'statuses' || id === 'examView' || id === 'teachView') {
-      syncAllV893Architecture();
-      setTimeout(syncAllV893Architecture, 80);
-    }
-  });
+  const _origShowViewV893 = window.showView;
+  if (typeof _origShowViewV893 === 'function') {
+    window.showView = function(id) {
+      _origShowViewV893(id);
+      if (id === 'backup' || id === 'animSettingsView' || id === 'statuses' || id === 'examView' || id === 'teachView') {
+        syncAllV893Architecture();
+        setTimeout(syncAllV893Architecture, 80);
+      }
+    };
+  }
 
-  window._damOpenSubpageHooks = window._damOpenSubpageHooks || [];
-  window._damOpenSubpageHooks.push(() => {
-    syncAllV893Architecture();
-    setTimeout(syncAllV893Architecture, 60);
-  });
+  const _origOpenSubpageV893 = window.openCloudSettingsSubpage;
+  if (typeof _origOpenSubpageV893 === 'function') {
+    window.openCloudSettingsSubpage = function(paneId) {
+      _origOpenSubpageV893(paneId);
+      syncAllV893Architecture();
+      setTimeout(syncAllV893Architecture, 60);
+    };
+  }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
@@ -28712,11 +28998,39 @@ ${JSON.stringify(payloadSummary, null, 2)}
   /* ==========================================================================================
      تزریق نوار جست‌وجوی سریع، دکمه‌های ابزار هوشمند و نشانگر ۴ رنگ در صفحه کلاس و کارت دانش‌آموز
      ========================================================================================== */
+  const _origStudentCardV9 = window.studentCard;
+  window.studentCard = function(s, c, st) {
+    let htmlCard = _origStudentCardV9(s, c, st);
+    const badge4Color = window.ClassPhotoInspectorAI.renderStudentBadgeHTML(s.id, c.id, st);
+    const codeChip = st.studentCode ? ` <span class="chip" style="font-size:10px;padding:1px 6px">🆔 ${esc(fa(st.studentCode))}</span>` : '';
+    const nameStr = formatStudentName(st);
+    const targetTag = `>${nameStr}</b>`;
+    if (htmlCard.includes(targetTag)) {
+      htmlCard = htmlCard.replace(targetTag, `>${nameStr} ${badge4Color}${codeChip}</b>`);
+    }
+    return htmlCard;
+  };
 
+  const _origOpenClassV9 = window.openClass;
+  window.openClass = function(sid, cid) {
+    window.StudentIdentityGuard.ensureStudentIdentityBindings();
+    if (typeof _origOpenClassV9 === 'function') {
+      _origOpenClassV9(sid, cid);
+    }
+    const c = findClass(sid, cid);
+    const mainView = document.getElementById('classMainView');
+    if (!c || !mainView) return;
 
+    // v9.9.9: کادر جستجوی تکراری دوم و دکمه‌های ابزار تصاویر/پایش از صفحه کلاس حذف و به تنظیمات منتقل شدند.
+  };
 
-
-
+  const _origRenderDashboardV9 = window.renderDashboard;
+  window.renderDashboard = function() {
+    if (typeof _origRenderDashboardV9 === 'function') {
+      _origRenderDashboardV9();
+    }
+    window.TeacherSmartReportCenter.renderDashboardHub();
+  };
 
   // راه‌اندازی اولیه
   const bootV900SmartTeacherOffice = async function() {
@@ -29820,7 +30134,27 @@ ${JSON.stringify(payloadSummary, null, 2)}
      - تعداد جلسات بدون منفی و مثبت‌های خودکار دریافت‌شده («عدم دریافت امتیاز منفی»)
      ========================================================================================== */
 
-
+  // تزریق کارنامه جامع در صفحه پرونده دانش‌آموز (openStudent) و پنجره کارنامه اولیا (openParentView)
+  const _origOpenStudentV91 = window.openStudent;
+  window.openStudent = function(sid, cid, stid) {
+    const s = findSchool(sid), c = findClass(sid, cid), st = findStudent(sid, cid, stid);
+    if (c && st) {
+      window.SmartBehaviorEngine.recalculateStudentAutoNoNegRewards(c, st);
+    }
+    if (typeof _origOpenStudentV91 === 'function') {
+      _origOpenStudentV91(sid, cid, stid);
+    }
+    const detailBox = document.getElementById('studentDetailContent');
+    if (detailBox && s && c && st && !document.getElementById('damComprehensiveReportCardBox')) {
+      const firstCard = detailBox.querySelector('.card');
+      const reportHtml = window.buildComprehensiveStudentReportCardHTML(s, c, st);
+      if (firstCard) {
+        firstCard.insertAdjacentHTML('afterend', reportHtml);
+      } else {
+        detailBox.insertAdjacentHTML('afterbegin', reportHtml);
+      }
+    }
+  };
 
   const _origOpenParentViewV91 = window.openParentView;
   window.openParentView = function(sid, cid, stid) {
@@ -29837,7 +30171,14 @@ ${JSON.stringify(payloadSummary, null, 2)}
     }
   };
 
-
+  // افزودن دکمه‌های «🛠️ کار عملی» و «⚖️ تنظیمات نمره‌دهی و سقف نمرات» به نوار ابزار کلاس و داشبورد
+  const _origOpenClassV91 = window.openClass;
+  window.openClass = function(sid, cid) {
+    if (typeof _origOpenClassV91 === 'function') {
+      _origOpenClassV91(sid, cid);
+    }
+    // v9.9.9: دکمه‌های کار عملی و سقف نمره و عدم منفی به بخش ضرایب و قوانین (#setPane-rules) منتقل شدند.
+  };
 
 })();
 ;
@@ -29846,13 +30187,13 @@ ${JSON.stringify(payloadSummary, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.35';
-  window.DAM_AUDIT_VERSION = '13.0.35';
+  window.DANESH_APP_VERSION = '13.0.34';
+  window.DAM_AUDIT_VERSION = '13.0.34';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۳۵';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۳۴';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '13.0.35');
+    if (metaVer) metaVer.setAttribute('content', '13.0.34');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -32621,7 +32962,7 @@ ${JSON.stringify(payloadSummary, null, 2)}
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '13.0.35';
+      payload.appVersion = '13.0.34';
     }
     return payload;
   };
@@ -33125,14 +33466,14 @@ ${JSON.stringify(payloadSummary, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '13.0.35';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.35-orange';
+  const V921_VERSION = '13.0.34';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.34-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۳۵';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۳۴';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -34069,7 +34410,21 @@ ${JSON.stringify(payloadSummary, null, 2)}
     return window.AiPermissionsAndPrivacyManager.setAllImagePermissions(granted);
   };
 
-
+  const _origOpenSubpageV921 = window.openCloudSettingsSubpage;
+  window.openCloudSettingsSubpage = function(paneId) {
+    window.AiPermissionsAndPrivacyManager.injectIntoSettingsView();
+    if (typeof _origOpenSubpageV921 === 'function') {
+      _origOpenSubpageV921(paneId);
+    }
+    if (paneId === 'ai-privacy') {
+      window.AiPermissionsAndPrivacyManager.refreshPrivacySettingsUI();
+      const titleEl = document.getElementById('tgSubpageTitleText');
+      if (titleEl) titleEl.textContent = '🛡️ مجوزها و حریم خصوصی هوش مصنوعی';
+      document.querySelectorAll('#backup .settings-pane').forEach(p => {
+        p.classList.toggle('active', p.id === 'setPane-ai-privacy');
+      });
+    }
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => setTimeout(() => window.AiPermissionsAndPrivacyManager.injectIntoSettingsView(), 320));
@@ -35206,8 +35561,8 @@ ${JSON.stringify(payloadSummary, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '13.0.35';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.35-orange';
+  const UNIFIED_VERSION = '13.0.34';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.34-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -35263,16 +35618,9 @@ ${JSON.stringify(payloadSummary, null, 2)}
      ========================================================================================== */
   const LS_META_KEY = 'danesh_amooz_man_v1_meta';
 
-  window._damAfterSaveHooks = window._damAfterSaveHooks || [];
   window.savePersistent = function(opts = {}) {
-    if (window.__V1100_FROZEN_ACTIVE) {
-      return Promise.resolve({ ok: false, frozen: true, error: 'آرشیو فریز‌شده فقط خواندنی است.' });
-    }
-    const { silentSync = false, preserveTimestamp = false } = (opts && typeof opts === 'object') ? opts : {};
     window._hasUnsavedChanges = true;
     window._pendingSaveCount = (Number(window._pendingSaveCount) || 0) + 1;
-    window._damPendingSaveCount = (Number(window._damPendingSaveCount) || 0) + 1;
-    window._damPendingSaveFlag = true;
     if (typeof window.updateStorageHealthBadgeUI === 'function') {
       window.updateStorageHealthBadgeUI(true, '⏳ در حال ذخیره‌سازی اتمیک در IndexedDB...');
     }
@@ -35299,7 +35647,7 @@ ${JSON.stringify(payloadSummary, null, 2)}
         const nextRev = Math.max((Number(window._dbRevisionSeq) || 0) + 1, (Number(db?._revision) || 0) + 1);
         window._dbRevisionSeq = nextRev;
         db._revision = nextRev;
-        if (!preserveTimestamp) db._updatedAt = Date.now();
+        db._updatedAt = Date.now();
 
         if (!window._photoVaultMemoryCache || typeof window._photoVaultMemoryCache !== 'object') {
           window._photoVaultMemoryCache = {};
@@ -35457,23 +35805,12 @@ ${JSON.stringify(payloadSummary, null, 2)}
         } catch (_) {}
 
         return resultObj;
-      } catch (err) {
-        const msg = String(err && err.message ? err.message : err);
-        if (msg.includes('QuotaExceeded') && typeof toast === 'function') {
-          toast('⚠️ حافظه دستگاه پر شده است؛ لطفاً از بخش پشتیبان‌گیری یک نسخه خروجی بگیرید و فضای دستگاه را آزاد کنید.');
-        }
-        return { ok: false, indexedDbOk: false, error: msg };
       } finally {
         window._pendingSaveCount = Math.max(0, (Number(window._pendingSaveCount) || 1) - 1);
-        window._damPendingSaveCount = Math.max(0, (Number(window._damPendingSaveCount) || 1) - 1);
-        window._damPendingSaveFlag = window._damPendingSaveCount > 0;
       }
     };
 
     window._storageMutexQueue = (window._storageMutexQueue || Promise.resolve()).then(runAtomicSave, runAtomicSave);
-    (window._damAfterSaveHooks || []).forEach(fn => {
-      try { fn({ silentSync, preserveTimestamp, opts }); } catch (_) {}
-    });
     return window._storageMutexQueue;
   };
   savePersistent = window.savePersistent;
@@ -38417,8 +38754,8 @@ ${JSON.stringify(payloadSummary, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '13.0.35';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.35-orange';
+  const V930_VERSION = '13.0.34';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.34-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -38428,7 +38765,7 @@ ${JSON.stringify(payloadSummary, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۳۵';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۳۴';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -39523,7 +39860,7 @@ ${JSON.stringify(payloadSummary, null, 2)}
         hdrOutro.after(c3);
       }
 
-      /* v13.0.35: باکس قدیمی بانک سؤالات محلی از تب آرشیو حذف و با کارت «بانک سؤالات اشتراکی معلمان — به‌زودی» جایگزین شد */
+      /* v13.0.34: باکس قدیمی بانک سؤالات محلی از تب آرشیو حذف و با کارت «بانک سؤالات اشتراکی معلمان — به‌زودی» جایگزین شد */
       const oldBankCard = document.getElementById('examQuestionBankCardV930');
       if (oldBankCard) oldBankCard.remove();
     };
@@ -39540,9 +39877,9 @@ ${JSON.stringify(payloadSummary, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '13.0.35';
-  const V940_VERSION_FA = '۱۳.۰.۳۵';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.35-orange';
+  const V940_VERSION = '13.0.34';
+  const V940_VERSION_FA = '۱۳.۰.۳۴';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.34-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
@@ -40560,7 +40897,24 @@ ${JSON.stringify(payloadSummary, null, 2)}
       return { ok: true, mode: 'ai_assisted_ready', ...localScan };
     };
 
-
+    // افزودن نشان هشدار عکس مشکوک کنار نام دانش‌آموز در کارت دانش‌آموز (بدون تغییر در شناسه یا حذف داده)
+    if (typeof window.studentCard === 'function') {
+      const _origStudentCardV940 = window.studentCard;
+      window.studentCard = function(s, c, st, ...rest) {
+        let htmlOut = _origStudentCardV940.call(this, s, c, st, ...rest);
+        try {
+          if (c && st && st.id && window.StudentPhotoSwapManager) {
+            const scan = window.StudentPhotoSwapManager.scanClassPhotoAnomalies(c);
+            const warn = scan.anomaliesByStudentId[st.id];
+            if (warn && typeof htmlOut === 'string' && !htmlOut.includes('stu-photo-warn-badge-v940')) {
+              const badgeHtml = `<span class="stu-photo-warn-badge-v940" title="${esc(warn.message)}" onclick="event.stopPropagation();if(window.PhotoSwapManager){PhotoSwapManager.openModal('${s?.id || ''}','${c.id}','${st.id}','${warn.partnerId || ''}');}">⚠️ بررسی عکس</span>`;
+              htmlOut = htmlOut.replace(/(<\/(?:b|strong|h4|div)>)/i, `${badgeHtml}$1`);
+            }
+          }
+        } catch (_) {}
+        return htmlOut;
+      };
+    }
   }
 
   /* ==========================================================================================
@@ -40568,7 +40922,26 @@ ${JSON.stringify(payloadSummary, null, 2)}
      ========================================================================================== */
   window._damPendingSaveCount = 0;
   window._damPendingSaveFlag = false;
-
+  if (typeof window.savePersistent === 'function') {
+    const _origSavePersV940 = window.savePersistent;
+    window.savePersistent = async function(opts = {}) {
+      window._damPendingSaveCount = (Number(window._damPendingSaveCount) || 0) + 1;
+      window._damPendingSaveFlag = true;
+      try {
+        return await _origSavePersV940(opts);
+      } catch (err) {
+        const msg = String(err && err.message ? err.message : err);
+        if (msg.includes('QuotaExceeded') && typeof toast === 'function') {
+          toast('⚠️ حافظه دستگاه پر شده است؛ لطفاً از بخش پشتیبان‌گیری یک نسخه خروجی بگیرید و فضای دستگاه را آزاد کنید.');
+        }
+        return { ok: false, indexedDbOk: false, error: msg };
+      } finally {
+        window._damPendingSaveCount = Math.max(0, (Number(window._damPendingSaveCount) || 1) - 1);
+        window._damPendingSaveFlag = window._damPendingSaveCount > 0;
+      }
+    };
+    try { savePersistent = window.savePersistent; } catch (_) {}
+  }
 
   window.addEventListener('beforeunload', (e) => {
     if (window._damPendingSaveCount > 0 || window._damPendingSaveFlag) {
@@ -40580,7 +40953,7 @@ ${JSON.stringify(payloadSummary, null, 2)}
 })();
 ;
 
-/* ==================== v13.0.35: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
+/* ==================== v13.0.34: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
 window.DamProgress = (function() {
   let _el = null, _timer = null, _pct = 0, _startedAt = 0, _estMs = 15000, _onCancel = null, _active = false;
   let _steps = [], _activeStep = 0;
@@ -40902,7 +41275,7 @@ window.DamBackManager = (function() {
   return api;
 })();
 
-/* v13.0.35: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
+/* v13.0.34: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
 (function initAutoSaveGeneralSettingsV1316() {
   const MAP = [
     ['weightClassScore', 'weight_class_score'],

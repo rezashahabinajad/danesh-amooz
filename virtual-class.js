@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.35 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.34 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v13.0.35: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v13.0.34: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -878,7 +878,7 @@
           }
         }
 
-        // v13.0.35: تفکیک دقیق امتحانات مجازی (آنلاین) از حضوری و افزودن جزئیات کامل آزمون‌های آنلاین به کارنامه
+        // v13.0.34: تفکیک دقیق امتحانات مجازی (آنلاین) از حضوری و افزودن جزئیات کامل آزمون‌های آنلاین به کارنامه
         const normTxtCmp = (x) => String(x ?? '').normalize('NFKC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim().toLowerCase();
         const stFullNorm = normTxtCmp(formatLastFirstNameV1090(st));
         const stAltNorm = normTxtCmp(`${st.name || ''} ${st.lastName || ''}`);
@@ -4666,7 +4666,7 @@ ${JSON.stringify(items)}`;
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v13.0.35: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v13.0.34: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -4725,7 +4725,7 @@ ${JSON.stringify(items)}`;
 
 
 /* === Module: v1100FrozenTermsEngine === */
-/* ==================== v13.0.35: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v13.0.34: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -4737,7 +4737,17 @@ ${JSON.stringify(items)}`;
   }
 
   // قفل ایمن ذخیره در حالت فریز‌شده تا هیچ‌وقت دیتای فریز‌شده روی ترم فعال ذخیره نشود
-  window.__v1100SaveGuarded = true;
+  if (typeof window.savePersistent === 'function' && !window.__v1100SaveGuarded) {
+    const _origSavePersistent = window.savePersistent;
+    window.savePersistent = async function(...args) {
+      if (window.__V1100_FROZEN_ACTIVE) {
+        return { ok: false, frozen: true, error: 'آرشیو فریز‌شده فقط خواندنی است.' };
+      }
+      return _origSavePersistent.apply(this, args);
+    };
+    try { savePersistent = window.savePersistent; } catch (_) {}
+    window.__v1100SaveGuarded = true;
+  }
 
   function ensureFrozenBanner() {
     let el = document.getElementById('v1100FrozenBanner');
@@ -5064,23 +5074,24 @@ ${JSON.stringify(items)}`;
   window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
   window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
 
-  // v13.0.35: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
+  // v13.0.34: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
   if (typeof window.savePersistent === 'function' && !window.__v1230AutoReportSyncHooked) {
     window.__v1230AutoReportSyncHooked = true;
-    window._damAfterSaveHooks = window._damAfterSaveHooks || [];
-    window._damAfterSaveHooks.push((ctx) => {
-      if (ctx && ctx.silentSync) return;
-      if (window.V987CloudSync && window.V987CloudSync._isRestoring) return;
+    const _origSavePersV1230 = window.savePersistent;
+    window.savePersistent = function() {
+      const res = _origSavePersV1230.apply(this, arguments);
       try {
         if (window.V1050VirtualAttendance && typeof window.V1050VirtualAttendance.scheduleAutoReportSync === 'function') {
           window.V1050VirtualAttendance.scheduleAutoReportSync();
         }
       } catch (_) {}
-    });
+      return res;
+    };
+    try { savePersistent = window.savePersistent; } catch (_) {}
   }
 
 
-  // ==================== v13.0.35: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  // ==================== v13.0.34: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
   window.buildRealClassGradingGuideV1150 = function(cls) {
     const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)
@@ -5235,7 +5246,7 @@ ${JSON.stringify(items)}`;
 })();
 
 
-/* v13.0.35 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
+/* v13.0.34 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
 window.DamClassPicker = (function () {
   const RECENT_KEY = 'dam_recent_classes_v1312';
   let _state = null;

@@ -1,11 +1,11 @@
-/* دانش‌آموز من — موتور گزارش‌های PDF، آموزش، هوش مصنوعی و همگام‌سازی ابری (v13.0.35 - فاز ج) */
+/* دانش‌آموز من — موتور گزارش‌های PDF، آموزش، هوش مصنوعی و همگام‌سازی ابری (v13.0.34 - فاز ج) */
 
 
 /* --- Block #23 (id="v950MasterUpgradeSuite") --- */
 (function() {
   'use strict';
 
-  const V950_VER = '13.0.35';
+  const V950_VER = '13.0.34';
   window.DANESH_APP_VERSION = V950_VER;
   window.DAM_AUDIT_VERSION = V950_VER;
 
@@ -1004,10 +1004,14 @@
     else host.prepend(bar);
   }
 
-  window._damOpenClassHooks = window._damOpenClassHooks || [];
-  window._damOpenClassHooks.push(() => {
-    setTimeout(injectClassAvgCapBar, 20);
-  });
+  if (typeof window.openClass === 'function') {
+    const _origOpenClass = window.openClass;
+    window.openClass = function(...args) {
+      const r = _origOpenClass.apply(this, args);
+      setTimeout(injectClassAvgCapBar, 20);
+      return r;
+    };
+  }
 
   /* ==========================================================================
      REQ 1: Clean Fullscreen Mode for Comprehensive List (#attendance)
@@ -1070,6 +1074,7 @@
       return r;
     };
 
+    const _origExportCurrent = window.ReportApp.exportCurrent.bind(window.ReportApp);
   }
 
   /* ==========================================================================
@@ -1174,22 +1179,42 @@
     window.V950AiKeyPool.renderUI();
   }
 
-  // Req 6: Register V950 settings subpage hook cleanly
-  window._damOpenSubpageHooks = window._damOpenSubpageHooks || [];
-  window._damOpenSubpageHooks.push((paneId) => {
-    setupSettingsPanesV950();
-    if (paneId === 'rules') {
-      const incZeroEl = document.getElementById('ruleIncludeZeroScore');
-      if (incZeroEl) incZeroEl.checked = localStorage.getItem('rule_include_zero_score') !== '0';
-      if (window.GradingSettingsDashboard && typeof window.GradingSettingsDashboard.renderInline === 'function') {
-        window.GradingSettingsDashboard.renderInline();
+  // Req 6: Ensure 'rules' ONLY shows #setPane-rules (never duplicates shortcuts or modules!)
+  if (typeof window.openCloudSettingsSubpage === 'function') {
+    const _origOpenSub = window.openCloudSettingsSubpage;
+    window.openCloudSettingsSubpage = function(paneId) {
+      if (paneId === 'aiperm') return;
+      if (paneId === 'modules') paneId = 'theme';
+      const r = _origOpenSub.call(this, paneId);
+      setupSettingsPanesV950();
+      if (paneId === 'rules') {
+        document.querySelectorAll('#backup .settings-pane').forEach(p => {
+          p.classList.toggle('active', p.id === 'setPane-rules');
+        });
+        const titleEl = document.getElementById('tgSubpageTitleText');
+        if (titleEl) titleEl.textContent = '⚙️ عمومی و ضرایب';
+        const incZeroEl = document.getElementById('ruleIncludeZeroScore');
+        if (incZeroEl) incZeroEl.checked = localStorage.getItem('rule_include_zero_score') !== '0';
+        if (window.GradingSettingsDashboard && typeof window.GradingSettingsDashboard.renderInline === 'function') {
+          window.GradingSettingsDashboard.renderInline();
+        }
+      } else if (paneId === 'theme') {
+        if (typeof renderFeatureToggles === 'function') renderFeatureToggles();
+      } else if (paneId === 'shortcuts') {
+        if (typeof renderShortcutSettingsUi === 'function') renderShortcutSettingsUi();
+        const tInp = document.getElementById('settingsTeacherNameInp');
+        if (tInp && typeof getTeacherName === 'function') tInp.value = getTeacherName();
+      } else if (paneId === 'export') {
+        const titleEl = document.getElementById('tgSubpageTitleText');
+        if (titleEl) titleEl.textContent = '📊 استودیو گزارش';
+      } else if (paneId === 'ai') {
+        window.V950AiKeyPool.renderUI();
+      } else if (paneId === 'data') {
+        if (typeof window.renderInternalVaultUI === 'function') window.renderInternalVaultUI();
       }
-    } else if (paneId === 'theme') {
-      if (typeof renderFeatureToggles === 'function') renderFeatureToggles();
-    } else if (paneId === 'ai') {
-      window.V950AiKeyPool.renderUI();
-    }
-  });
+      return r;
+    };
+  }
 
   // Req 12: Redesign Login Overlay (#cyberIntroOverlay) to modern minimal orange theme
   function renderModernOrangeLogin() {
@@ -1207,7 +1232,7 @@
           </svg>
         </div>
         <h2 style="margin:0 0 4px;font-size:20px;font-weight:900;color:#9A3412">ورود به دانش‌آموز من</h2>
-        <p style="margin:0 0 16px;font-size:12.5px;color:#64748B">دفتر هوشمند معلم · نسخه ۱۳.۰.۳۵</p>
+        <p style="margin:0 0 16px;font-size:12.5px;color:#64748B">دفتر هوشمند معلم · نسخه ۱۳.۰.۳۴</p>
         <div style="display:grid;gap:9px">
           <button type="button" class="v950-login-oauth-btn primary-google" onclick="if(typeof signInWithGoogleQuick==='function')signInWithGoogleQuick();document.getElementById('cyberIntroOverlay').classList.add('intro-hidden');">
             <span>🔵</span><span>ورود با حساب گوگل (Google)</span>
@@ -1240,7 +1265,7 @@
     renderModernOrangeLogin();
     // Ensure topVersion always displays ۹.۸.۱
     const tv = document.getElementById('topVersion');
-    if (tv) tv.textContent = 'نسخه ۱۳.۰.۳۵';
+    if (tv) tv.textContent = 'نسخه ۱۳.۰.۳۴';
     if (typeof window.renderInternalVaultUI === 'function') {
       window.renderInternalVaultUI().catch(() => {});
     }
@@ -1258,8 +1283,8 @@
 (function() {
   'use strict';
 
-  const V960_VERSION = '13.0.35';
-  const V960_VERSION_FA = '۱۳.۰.۳۵';
+  const V960_VERSION = '13.0.34';
+  const V960_VERSION_FA = '۱۳.۰.۳۴';
   window.DANESH_APP_VERSION = V960_VERSION;
   window.DAM_AUDIT_VERSION = V960_VERSION;
 
@@ -1797,10 +1822,14 @@
     }
   };
 
-  window._damAfterSaveHooks = window._damAfterSaveHooks || [];
-  window._damAfterSaveHooks.push(() => {
-    window.DaneshCounselingSync.notify('savePersistent');
-  });
+  if (typeof window.savePersistent === 'function') {
+    const _origSaveP = window.savePersistent;
+    window.savePersistent = function(...args) {
+      const r = _origSaveP.apply(this, args);
+      window.DaneshCounselingSync.notify('savePersistent');
+      return r;
+    };
+  }
 
   /* ==========================================================================
      REQ 13 & 14: Default ALL Class Grades Out of 20 & Eliminate "موقت: ۵ از ۵ (ناقص)"
@@ -2163,6 +2192,301 @@
 
   window.buildV960StylishReportHTML = buildV960StylishReportHTML;
 
+  // Upgrade binary PDF generator (GenuineOfficeExporter.buildGenuinePdfBlob) to match the stylish 12-col design + 4.5% watermark + v9.8.1 footer
+  if (window.GenuineOfficeExporter) {
+    const _origPdfBlob = window.GenuineOfficeExporter.buildGenuinePdfBlob?.bind(window.GenuineOfficeExporter);
+    window.GenuineOfficeExporter.buildGenuinePdfBlob = async function(title, subtitle, headers, rows, opts = {}) {
+      try {
+        const res = opts.reportRes || (window.ReportApp && typeof window.ReportApp.collectData === 'function' ? window.ReportApp.collectData(opts.customOpts || {}) : null);
+        if (!res || !Array.isArray(res.sections) || !res.sections.length) {
+          return _origPdfBlob ? await _origPdfBlob(title, subtitle, headers, rows, opts) : null;
+        }
+
+        const pageW = 1122, pageH = 794; // A4 Landscape @ 96dpi-scaled crisp canvas
+        const scale = 2;
+        const marginX = 28;
+        const usableW = pageW - marginX * 2;
+        const colPcts = [0.04, 0.19, 0.09, 0.05, 0.075, 0.07, 0.075, 0.075, 0.06, 0.065, 0.11, 0.10];
+        const colWidths = colPcts.map(p => p * usableW);
+
+        const pages = [];
+        const createPage = (sec, pageNumInSec) => {
+          const cv = document.createElement('canvas');
+          cv.width = pageW * scale;
+          cv.height = pageH * scale;
+          const ctx = cv.getContext('2d');
+          ctx.scale(scale, scale);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, pageW, pageH);
+
+          // Req 5: Subtle diagonal watermark (~4.5% opacity) across the entire PDF page
+          ctx.save();
+          ctx.globalAlpha = 0.045;
+          ctx.fillStyle = '#9A3412';
+          ctx.font = 'bold 18px Vazirmatn, Tahoma, sans-serif';
+          ctx.textAlign = 'center';
+          for (let wy = 70; wy < pageH + 120; wy += 170) {
+            for (let wx = 120; wx < pageW + 120; wx += 310) {
+              ctx.save();
+              ctx.translate(wx, wy);
+              ctx.rotate(-28 * Math.PI / 180);
+              ctx.fillText('دانش‌آموز من · دفتر هوشمند معلم', 0, 0);
+              ctx.restore();
+            }
+          }
+          ctx.restore();
+
+          const cap = window.getClassAvgCap(sec.cls);
+          let y = 22;
+
+          if (pageNumInSec === 1) {
+            const sampleRules = window.v950CalculateExactStudentReport(sec.cls, sec.items?.[0]?.st || {}, res.subjectFilter || null).weights;
+            // Top weights legend box
+            ctx.fillStyle = '#FFF7ED';
+            ctx.strokeStyle = '#FDBA74';
+            ctx.lineWidth = 1.2;
+            ctx.fillRect(marginX, y, usableW, 30);
+            ctx.strokeRect(marginX, y, usableW, 30);
+            ctx.fillStyle = '#7C2D12';
+            ctx.font = 'bold 10.5px Vazirmatn, Tahoma, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.direction = 'rtl';
+            const legendTxt = `راهنمای ضرایب: سقف کلاس ${safeFa(cap)} · کتبی مستمر ${safeFa(sampleRules.wContExam)} · کلاسی ${safeFa(sampleRules.wClass)} · پایانی ${safeFa(sampleRules.wTerm)} | هر مثبت +${safeFa(sampleRules.posVal)} · تشویقی بدون منفی +${safeFa(sampleRules.bonusNoNeg)} · سقف منفی ${safeFa(sampleRules.maxNegAllowed)} (کسر مازاد -${safeFa(sampleRules.penPerNeg)})`;
+            ctx.fillText(legendTxt, pageW - marginX - 10, y + 19);
+            y += 36;
+
+            // Header bar
+            ctx.fillStyle = '#FFEDD5';
+            ctx.strokeStyle = '#FB923C';
+            ctx.fillRect(marginX, y, usableW, 34);
+            ctx.strokeRect(marginX, y, usableW, 34);
+            ctx.fillStyle = '#9A3412';
+            ctx.font = 'bold 14px Vazirmatn, Tahoma, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(`${sec.school?.name || ''} — ${sec.cls?.name || ''}`, pageW - marginX - 12, y + 22);
+            ctx.fillStyle = '#475569';
+            ctx.font = '11px Vazirmatn, Tahoma, sans-serif';
+            ctx.textAlign = 'left';
+            const todayFa = typeof formatJalaliDate === 'function' ? formatJalaliDate(localISODate()) : '';
+            const tName = typeof getTeacherName === 'function' ? getTeacherName() : 'دبیر';
+            ctx.fillText(`دبیر: ${tName}  |  تاریخ: ${todayFa}`, marginX + 12, y + 21);
+            y += 40;
+
+            // 5 equal-width KPI capsules
+            const kpis = sec._kpis || [];
+            const kGap = 8;
+            const kW = (usableW - kGap * 4) / 5;
+            kpis.forEach((kTxt, ki) => {
+              const kx = pageW - marginX - (ki + 1) * kW - ki * kGap;
+              ctx.fillStyle = '#FFFBF7';
+              ctx.strokeStyle = '#FED7AA';
+              ctx.fillRect(kx, y, kW, 26);
+              ctx.strokeRect(kx, y, kW, 26);
+              ctx.fillStyle = '#9A3412';
+              ctx.font = 'bold 11px Vazirmatn, Tahoma, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(kTxt, kx + kW / 2, y + 17);
+            });
+            y += 34;
+          }
+
+          // Table Header (repeats on every page!)
+          const colHeaders = ['ردیف', 'نام خانوادگی و نام', 'نام پدر', 'غیبت', 'کتبی مستمر', 'کلاسی', 'مستمر کل', 'مثبت/منفی', 'تأثیر', 'پایانی', `نهایی (از ${safeFa(cap)})`, 'وضعیت'];
+          let rx = pageW - marginX;
+          ctx.fillStyle = '#EA580C';
+          ctx.fillRect(marginX, y, usableW, 26);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 10.2px Vazirmatn, Tahoma, sans-serif';
+          ctx.textAlign = 'center';
+          colHeaders.forEach((h, ci) => {
+            const cw = colWidths[ci];
+            rx -= cw;
+            ctx.strokeStyle = '#F97316';
+            ctx.strokeRect(rx, y, cw, 26);
+            ctx.fillText(h, rx + cw / 2, y + 17);
+          });
+          y += 26;
+
+          pages.push({ cv, ctx, y, cap });
+          return pages[pages.length - 1];
+        };
+
+        for (const sec of res.sections) {
+          const cap = window.getClassAvgCap(sec.cls);
+          const items = sec.items || [];
+          let sumF = 0, cntF = 0, sumP = 0, sumN = 0, sumA = 0, cntAt = 0;
+          const computed = items.map(it => {
+            const ex = window.v950CalculateExactStudentReport(sec.cls, it.st, res.subjectFilter || null);
+            if (ex.finalScore !== null) { sumF += ex.finalScore; cntF++; }
+            sumP += ex.posCount; sumN += ex.negCount; sumA += ex.absences;
+            if (['توجه ویژه','انضباطی','افت درسی'].includes(ex.statusLabel)) cntAt++;
+            return { st: it.st, ex };
+          });
+          const avg = cntF ? round2(sumF / cntF) : 0;
+          sec._kpis = [
+            `تعداد: ${safeFa(items.length)} نفر`,
+            `میانگین کل: ${fmtScoreV960(avg)} از ${safeFa(cap)}`,
+            `مثبت/منفی: +${safeFa(sumP)} / -${safeFa(sumN)}`,
+            `مجموع غیبت: ${safeFa(sumA)}`,
+            `نیازمند توجه: ${safeFa(cntAt)}`
+          ];
+
+          let pNum = 1;
+          let cur = createPage(sec, pNum);
+
+          computed.forEach((row, idx) => {
+            const rowH = 30;
+            const subH = 36;
+            if (cur.y + rowH + subH > pageH - 34) {
+              pNum++;
+              cur = createPage(sec, pNum);
+            }
+            const ctx = cur.ctx;
+            const st = row.st;
+            const ex = row.ex;
+            const fullName = `${st.lastName || ''} ${st.name || ''}`.trim() || 'بدون نام';
+            const badge = mapStatusBadgeV960(ex.statusLabel, ex.statusClass);
+            const behImpactStr = ex.behaviorImpact > 0 ? `+${fmtScoreV960(ex.behaviorImpact)}` : ex.behaviorImpact < 0 ? `${fmtScoreV960(ex.behaviorImpact)}` : '۰';
+            const cells = [
+              safeFa(idx + 1),
+              fullName,
+              st.fatherName || '—',
+              safeFa(ex.absences),
+              ex.writtenAvg !== null ? fmtScoreV960(ex.writtenAvg) : '—',
+              ex.oralAvg !== null ? fmtScoreV960(ex.oralAvg) : '—',
+              ex.continuousScore !== null ? fmtScoreV960(ex.continuousScore) : '—',
+              `+${safeFa(ex.posCount)} / -${safeFa(ex.negCount)}`,
+              behImpactStr,
+              ex.termScore !== null ? fmtScoreV960(ex.termScore) : '—',
+              ex.finalScore !== null ? `${fmtScoreV960(ex.finalScore)} از ${safeFa(cap)}` : '—',
+              badge.text
+            ];
+
+            let rx = pageW - marginX;
+            const _rowCW = getSecColWidthsV1230(sec);
+                cells.forEach((val, ci) => {
+                  const cw = _rowCW[ci];
+                  if (cw <= 0.1) return;
+              rx -= cw;
+              ctx.fillStyle = idx % 2 === 0 ? 'rgba(255,255,255,0.92)' : 'rgba(255,251,247,0.92)';
+              ctx.fillRect(rx, cur.y, cw, rowH);
+              ctx.strokeStyle = '#FED7AA';
+              ctx.strokeRect(rx, cur.y, cw, rowH);
+
+              if (ci === 10) {
+                // Final grade capsule
+                const px = rx + 6, py = cur.y + 5, pw = cw - 12, ph = rowH - 10;
+                ctx.fillStyle = ex.finalScore === null ? '#FFF7ED' : (ex.finalScore >= cap * 0.85 ? '#DCFCE7' : ex.finalScore >= cap * 0.6 ? '#FEF3C7' : '#FEE2E2');
+                ctx.fillRect(px, py, pw, ph);
+                ctx.strokeStyle = '#FB923C';
+                ctx.strokeRect(px, py, pw, ph);
+                ctx.fillStyle = '#9A3412';
+                ctx.font = 'bold 10px Vazirmatn, Tahoma, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(val, rx + cw / 2, cur.y + 19);
+              } else if (ci === 11) {
+                // Status badge capsule
+                const px = rx + 6, py = cur.y + 5, pw = cw - 12, ph = rowH - 10;
+                ctx.fillStyle = badge.cls === 'top' ? '#DCFCE7' : badge.cls === 'drop' ? '#FEE2E2' : badge.cls === 'discipline' ? '#FEF3C7' : badge.cls === 'attention' ? '#FFEDD5' : '#F1F5F9';
+                ctx.fillRect(px, py, pw, ph);
+                ctx.fillStyle = '#1E293B';
+                ctx.font = 'bold 9.8px Vazirmatn, Tahoma, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(val, rx + cw / 2, cur.y + 19);
+              } else {
+                ctx.fillStyle = ci === 8 ? (ex.behaviorImpact >= 0 ? '#15803D' : '#B91C1C') : '#0F172A';
+                ctx.font = (ci === 1 || ci === 6) ? 'bold 10.5px Vazirmatn, Tahoma, sans-serif' : '10.2px Vazirmatn, Tahoma, sans-serif';
+                ctx.textAlign = ci === 1 ? 'right' : 'center';
+                ctx.fillText(String(val).slice(0, 26), ci === 1 ? (rx + cw - 8) : (rx + cw / 2), cur.y + 19);
+              }
+            });
+            cur.y += rowH;
+
+            // Subrow: Oral breakdown + Family advice
+            ctx.fillStyle = 'rgba(255,251,247,0.95)';
+            ctx.fillRect(marginX, cur.y, usableW, subH);
+            ctx.strokeStyle = '#FED7AA';
+            ctx.strokeRect(marginX, cur.y, usableW, subH);
+            const oralTxt = ex.oralItems.length
+              ? `ریز نمرات کلاسی (${safeFa(ex.oralItems.length)} نوبت): ` + ex.oralItems.map((o, i) => `نوبت ${safeFa(i+1)}: ${fmtScoreV960(o.score)}/${safeFa(o.maxScore)} (معادل ${fmtScoreV960(o.scaled)})`).join(' · ')
+              : 'ریز نمرات کلاسی: ثبت نشده';
+            const advTxt = 'توصیه به خانواده: ' + window.DaneshSmartEngine.generateFamilyAdvice(sec.cls, st, res.subjectFilter || null);
+            ctx.fillStyle = '#334155';
+            ctx.font = '9.8px Vazirmatn, Tahoma, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(oralTxt.slice(0, 155), pageW - marginX - 10, cur.y + 14);
+            ctx.fillText(advTxt.slice(0, 155), pageW - marginX - 10, cur.y + 29);
+            cur.y += subH;
+          });
+        }
+
+        // Req 7: Version ۹.۸.۱ footer on every PDF page
+        const totalPages = pages.length;
+        const jpegPages = [];
+        pages.forEach((p, idx) => {
+          const ctx = p.ctx;
+          ctx.fillStyle = '#64748B';
+          ctx.font = 'bold 10px Vazirmatn, Tahoma, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`سامانه هوشمند «دانش‌آموز من» · دفتر هوشمند معلم · نسخه ${V960_VERSION_FA} — صفحه ${safeFa(idx + 1)} از ${safeFa(totalPages)}`, pageW / 2, pageH - 12);
+          const dataUrl = p.cv.toDataURL('image/jpeg', 0.9);
+          const bin = atob(dataUrl.split(',')[1]);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          jpegPages.push({ bytes, w: p.cv.width, h: p.cv.height });
+        });
+
+        // Build clean %PDF-1.4 binary wrapping all JPEG pages
+        const enc = new TextEncoder();
+        const chunks = [];
+        const offsets = [0];
+        let pos = 0;
+        const pushStr = (s) => { const b = enc.encode(s); chunks.push(b); pos += b.length; };
+        const pushBytes = (b) => { chunks.push(b); pos += b.length; };
+
+        pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+        const totalObjs = 2 + totalPages * 3;
+        const pageIds = [];
+        for (let i = 0; i < totalPages; i++) pageIds.push(3 + i * 3);
+
+        offsets.push(pos);
+        pushStr(`1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`);
+        offsets.push(pos);
+        pushStr(`2 0 obj\n<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${totalPages} >>\nendobj\n`);
+
+        jpegPages.forEach((jp, i) => {
+          const pId = 3 + i * 3;
+          const imgId = pId + 1;
+          const contId = pId + 2;
+          const ptW = 841.89, ptH = 595.28; // A4 Landscape in points
+
+          offsets.push(pos);
+          pushStr(`${pId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${ptW} ${ptH}] /Resources << /XObject << /Im${i} ${imgId} 0 R >> >> /Contents ${contId} 0 R >>\nendobj\n`);
+
+          offsets.push(pos);
+          pushStr(`${imgId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${jp.w} /Height ${jp.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jp.bytes.length} >>\nstream\n`);
+          pushBytes(jp.bytes);
+          pushStr(`\nendstream\nendobj\n`);
+
+          const streamCmd = `q ${ptW} 0 0 ${ptH} 0 0 cm /Im${i} Do Q`;
+          offsets.push(pos);
+          pushStr(`${contId} 0 obj\n<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}\nendstream\nendobj\n`);
+        });
+
+        const xrefPos = pos;
+        pushStr(`xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`);
+        for (let i = 1; i <= totalObjs; i++) {
+          pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+        }
+        pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+        return new Blob(chunks, { type: 'application/pdf' });
+      } catch (err) {
+        console.error('v960 PDF builder fallback:', err);
+        return _origPdfBlob ? await _origPdfBlob(title, subtitle, headers, rows, opts) : null;
+      }
+    };
+  }
+
   // Enforce PDF-Only in ReportApp modal & exports
   if (window.ReportApp) {
     const _origOpenRepModal = window.ReportApp.openModal.bind(window.ReportApp);
@@ -2185,7 +2509,7 @@
         if (pdfBtn) {
           pdfBtn.style.gridColumn = '1 / -1';
           pdfBtn.style.width = '100%';
-          pdfBtn.innerHTML = '📄 دانلود فایل PDF رنگی (نسخه ۱۳.۰.۳۵)';
+          pdfBtn.innerHTML = '📄 دانلود فایل PDF رنگی (نسخه ۱۳.۰.۳۴)';
         }
       }, 25);
       return r;
@@ -2244,7 +2568,7 @@
         document.body.appendChild(a);
         a.click();
         setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
-        if (typeof toast === 'function') toast('✅ فایل PDF رسمی (نسخه ۱۳.۰.۳۵) با موفقیت ساخته و دانلود شد!');
+        if (typeof toast === 'function') toast('✅ فایل PDF رسمی (نسخه ۱۳.۰.۳۴) با موفقیت ساخته و دانلود شد!');
         return { ok: true, format: 'pdf', size: blob.size, blob };
       }
       return { ok: false, format: 'pdf' };
@@ -2594,33 +2918,44 @@
   }
 
   // Fix Today List average display to use class cap (default 20) instead of raw /5
-  window._damRenderTodayHooks = window._damRenderTodayHooks || [];
-  window._damRenderTodayHooks.push((sid, cid) => {
-    setTimeout(() => {
-      const c = typeof findClass === 'function' ? findClass(sid, cid) : null;
-      if (c) {
-        const cap = window.getClassAvgCap(c);
-        (c.students || []).forEach(st => {
-          const avgEl = document.getElementById('tdAvg_' + st.id);
-          if (avgEl) {
-            const ex = window.v950CalculateExactStudentReport(c, st);
-            avgEl.textContent = ex.finalScore !== null ? `${fmtScoreV960(ex.finalScore)} از ${safeFa(cap)}` : '—';
-          }
-        });
-      }
-      injectTodayListSearch();
-    }, 20);
-  });
+  if (typeof window.renderTodayListInner === 'function') {
+    const _origRenderToday = window.renderTodayListInner;
+    window.renderTodayListInner = function(sid, cid) {
+      const r = _origRenderToday.apply(this, arguments);
+      setTimeout(() => {
+        const c = typeof findClass === 'function' ? findClass(sid, cid) : null;
+        if (c) {
+          const cap = window.getClassAvgCap(c);
+          (c.students || []).forEach(st => {
+            const avgEl = document.getElementById('tdAvg_' + st.id);
+            if (avgEl) {
+              const ex = window.v950CalculateExactStudentReport(c, st);
+              avgEl.textContent = ex.finalScore !== null ? `${fmtScoreV960(ex.finalScore)} از ${safeFa(cap)}` : '—';
+            }
+          });
+        }
+        injectTodayListSearch();
+      }, 20);
+      return r;
+    };
+    try { renderTodayListInner = window.renderTodayListInner; } catch (_) {}
+  }
 
-  window._damOpenClassHooks = window._damOpenClassHooks || [];
-  window._damOpenClassHooks.push(() => {
-    setTimeout(() => {
-      injectClassListSearch();
-      document.querySelectorAll('#classDetail button').forEach(b => {
-        if (/ترم جدید/.test(b.textContent || '') && b.id !== 'v960SchoolNewTermBtn') b.style.display = 'none';
-      });
-    }, 30);
-  });
+  if (typeof window.openClass === 'function') {
+    const _origOpenClassV960 = window.openClass;
+    window.openClass = function(...args) {
+      const r = _origOpenClassV960.apply(this, args);
+      setTimeout(() => {
+        injectClassListSearch();
+        // Req 17: Hide scattered New Term buttons inside class view if any
+        document.querySelectorAll('#classDetail button').forEach(b => {
+          if (/ترم جدید/.test(b.textContent || '') && b.id !== 'v960SchoolNewTermBtn') b.style.display = 'none';
+        });
+      }, 30);
+      return r;
+    };
+    try { openClass = window.openClass; } catch (_) {}
+  }
 
   /* ==========================================================================
      REQ 16: True Fullscreen API + Sleek Compact Fit-to-Screen for Matrix
@@ -2868,10 +3203,15 @@
     else host.prepend(card);
   }
 
-  window._damOpenStudentHooks = window._damOpenStudentHooks || [];
-  window._damOpenStudentHooks.push((sid, cid, stid) => {
-    setTimeout(() => injectLiveStudentCounseling(sid, cid, stid), 30);
-  });
+  if (typeof window.openStudent === 'function') {
+    const _origOpenStudent = window.openStudent;
+    window.openStudent = function(sid, cid, stid) {
+      const r = _origOpenStudent.apply(this, arguments);
+      setTimeout(() => injectLiveStudentCounseling(sid, cid, stid), 30);
+      return r;
+    };
+    try { openStudent = window.openStudent; } catch (_) {}
+  }
 
   function injectSmartAssistantInStatuses() {
     const host = document.getElementById('statuses');
@@ -2918,28 +3258,33 @@
   /* ==========================================================================
      Hook showView & Boot Sequence for v9.8.1
      ========================================================================== */
-  window._damShowViewHooks = window._damShowViewHooks || [];
-  window._damShowViewHooks.push((id) => {
-    setTimeout(() => {
-      if (id === 'schools') renderSchoolsTermBarV960();
-      if (id === 'statuses') {
-        const dup = document.getElementById('counselorUnifiedAiKeyBar');
-        if (dup) dup.remove();
-        injectSmartAssistantInStatuses();
-      }
-      if (id === 'home') {
-        const hub = document.getElementById('damTeacherSmartReportHub');
-        if (hub) hub.remove();
-        if (typeof window.renderDashBirthdays === 'function') window.renderDashBirthdays();
-      }
-    }, 25);
-  });
+  if (typeof window.showView === 'function') {
+    const _origShowViewV960 = window.showView;
+    window.showView = function(id) {
+      const r = _origShowViewV960.apply(this, arguments);
+      setTimeout(() => {
+        if (id === 'schools') renderSchoolsTermBarV960();
+        if (id === 'statuses') {
+          const dup = document.getElementById('counselorUnifiedAiKeyBar');
+          if (dup) dup.remove();
+          injectSmartAssistantInStatuses();
+        }
+        if (id === 'home') {
+          const hub = document.getElementById('damTeacherSmartReportHub');
+          if (hub) hub.remove();
+          if (typeof window.renderDashBirthdays === 'function') window.renderDashBirthdays();
+        }
+      }, 25);
+      return r;
+    };
+    try { showView = window.showView; } catch (_) {}
+  }
 
   function updateReportStudioCardCopyV960() {
     const card = document.getElementById('v950ReportStudioMainCard');
     if (card) {
       const p = card.querySelector('p');
-      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی و رنگی با قالب ۱۲ ستونه متقارن، واترمارک شیک و خروجی اختصاصی PDF (نسخه ۱۳.۰.۳۵)';
+      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی و رنگی با قالب ۱۲ ستونه متقارن، واترمارک شیک و خروجی اختصاصی PDF (نسخه ۱۳.۰.۳۴)';
     }
   }
 
@@ -3000,8 +3345,8 @@
 (function() {
   'use strict';
 
-  const V970_VERSION = '13.0.35';
-  const V970_VERSION_FA = '۱۳.۰.۳۵';
+  const V970_VERSION = '13.0.34';
+  const V970_VERSION_FA = '۱۳.۰.۳۴';
   window.DANESH_APP_VERSION = V970_VERSION;
   window.DAM_AUDIT_VERSION = V970_VERSION;
 
@@ -4449,7 +4794,9 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
   window.buildV970StylishReportHTML = buildV970StylishReportHTML;
   window.buildV960StylishReportHTML = buildV970StylishReportHTML;
 
-
+  if (window.GenuineOfficeExporter) {
+    const _origPdfBlobV960 = window.GenuineOfficeExporter.buildGenuinePdfBlob?.bind(window.GenuineOfficeExporter);
+  }
 
   if (window.ReportApp) {
     window.ReportApp.buildClassListStyleHTML = function(res) {
@@ -4472,16 +4819,21 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
   /* ==========================================================================
      Boot V9.8.1 & Hook showView
      ========================================================================== */
-  window._damShowViewHooks = window._damShowViewHooks || [];
-  window._damShowViewHooks.push((id) => {
-    setTimeout(() => {
-      if (id === 'schools') renderSchoolsTermBarV970();
-      if (id === 'teachView') {
-        const h1 = document.getElementById('teachMainTitle');
-        if (h1) h1.textContent = 'آموزش';
-      }
-    }, 30);
-  });
+  if (typeof window.showView === 'function') {
+    const _origShowV970 = window.showView;
+    window.showView = function(id) {
+      const r = _origShowV970.apply(this, arguments);
+      setTimeout(() => {
+        if (id === 'schools') renderSchoolsTermBarV970();
+        if (id === 'teachView') {
+          const h1 = document.getElementById('teachMainTitle');
+          if (h1) h1.textContent = 'آموزش';
+        }
+      }, 30);
+      return r;
+    };
+    try { showView = window.showView; } catch (_) {}
+  }
 
   function bootV970() {
     patchTeachAssistantV970();
@@ -4491,7 +4843,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
     const card = document.getElementById('v950ReportStudioMainCard');
     if (card) {
       const p = card.querySelector('p');
-      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی، گرافیکی و رنگی با نمودار توزیع وضعیت کلاس، آواتار دانش‌آموزان و خروجی اختصاصی PDF (نسخه ۱۳.۰.۳۵)';
+      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی، گرافیکی و رنگی با نمودار توزیع وضعیت کلاس، آواتار دانش‌آموزان و خروجی اختصاصی PDF (نسخه ۱۳.۰.۳۴)';
     }
   }
 
@@ -4508,8 +4860,8 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
 (function() {
   'use strict';
 
-  const V971_VERSION = '13.0.35';
-  const V971_VERSION_FA = '۱۳.۰.۳۵';
+  const V971_VERSION = '13.0.34';
+  const V971_VERSION_FA = '۱۳.۰.۳۴';
   window.DANESH_APP_VERSION = V971_VERSION;
 
   const safeEsc = (s) => typeof esc === 'function' ? esc(s) : String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -4714,7 +5066,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
           pdfBtn.innerHTML = '📄 دانلود فایل PDF رسمی لیست کلاسی (A4)';
         }
 
-        // 5. v13.0.35: حذف کامل فیلتر وضعیت، فیلتر درس و جهت کاغذ (با حفظ مقادیر پیش‌فرض ایمن)
+        // 5. v13.0.34: حذف کامل فیلتر وضعیت، فیلتر درس و جهت کاغذ (با حفظ مقادیر پیش‌فرض ایمن)
         ['repModStatusFilterSel', 'repModSubjectFilterSel', 'repModSubjectSel', 'repModPageOrientSel'].forEach(selId => {
           const sel = document.getElementById(selId);
           if (sel) {
@@ -5611,7 +5963,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
           ctx.textAlign = 'left';
           ctx.fillStyle = '#9A3412';
           ctx.font = 'bold 7.5px Vazirmatn, Tahoma, sans-serif';
-          ctx.fillText(`نسخه ${safeFa(window.APP_VERSION || '13.0.35')} · صفحه ${safeFa(idx + 1)} از ${safeFa(totalPages)}`, marginX + 7, sigBarY + 12.0);
+          ctx.fillText(`نسخه ${safeFa(window.APP_VERSION || '13.0.34')} · صفحه ${safeFa(idx + 1)} از ${safeFa(totalPages)}`, marginX + 7, sigBarY + 12.0);
           ctx.fillStyle = '#64748B';
           ctx.font = '6.6px Vazirmatn, Tahoma, sans-serif';
           ctx.fillText(`${activeTerm} · ${todayFa}`, marginX + 7, sigBarY + 22.4);
@@ -6324,8 +6676,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V980_VERSION = '13.0.35';
-  const V980_VERSION_FA = '۱۳.۰.۳۵';
+  const V980_VERSION = '13.0.34';
+  const V980_VERSION_FA = '۱۳.۰.۳۴';
   const UNIFIED_SOLVE_BTN_LABEL = '✨ حل تمرین‌ها و فعالیت‌های این صفحه';
   const CACHE_MODEL_KEY_V980 = 'v980_cached_gemini_model';
   const CACHE_KEY_SIG_V980 = 'v980_cached_gemini_key_sig';
@@ -7594,8 +7946,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V982_VERSION = '13.0.35';
-  const V982_VERSION_FA = '۱۳.۰.۳۵';
+  const V982_VERSION = '13.0.34';
+  const V982_VERSION_FA = '۱۳.۰.۳۴';
   const MULTI_KEY_STORAGE = 'dam_ai_multi_keys_v950';
   const MODEL_CACHE_STORAGE = 'v982_ai_model_cache_map';
   const ENDPOINT_CACHE_STORAGE = 'v982_ai_endpoint_cache_map';
@@ -8298,7 +8650,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     },
 
     async callDefaultProxy(promptText, imagesArray = [], opts = {}) {
-      // v13.0.35: unified 90s timeout, up to 6 compressed images, isJson passthrough, real AbortSignal cancel
+      // v13.0.34: unified 90s timeout, up to 6 compressed images, isJson passthrough, real AbortSignal cancel
       const externalSignal = opts.signal || null;
       if (externalSignal && externalSignal.aborted) {
         const abortErr = new Error('عملیات توسط کاربر لغو شد.');
@@ -8382,7 +8734,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v13.0.35'
+              'X-Client-App': 'DaneshAmoozMan-v13.0.34'
             },
             body: payloadStr,
             signal: ctrl ? ctrl.signal : undefined
@@ -8490,7 +8842,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v13.0.35'
+              'X-Client-App': 'DaneshAmoozMan-v13.0.34'
             },
             body: bodyStr,
             signal: ctrl ? ctrl.signal : undefined
@@ -8689,7 +9041,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             <div class="dam-alert-shield" style="background:${okCount > 0 ? 'linear-gradient(135deg,#D1FAE5,#A7F3D0);color:#047857' : 'linear-gradient(135deg,#FFE4E6,#FECDD3);color:#BE123C'}">${okCount > 0 ? '✅' : '🔍'}</div>
             <div>
               <h3 class="dam-alert-title">گزارش واقعی سلامت کلیدهای جمنای</h3>
-              <p class="dam-alert-sub">سرور واسط v${esc(diag.version || '13.0.35')} · ${safeFa(okCount)} کلید سالم از ${safeFa(total)} کلید</p>
+              <p class="dam-alert-sub">سرور واسط v${esc(diag.version || '13.0.34')} · ${safeFa(okCount)} کلید سالم از ${safeFa(total)} کلید</p>
             </div>
           </div>
           <div class="dam-alert-body" style="background:${okCount > 0 ? 'rgba(16,185,129,0.09);border-color:rgba(16,185,129,0.28)' : 'rgba(244,63,94,0.08);border-color:rgba(244,63,94,0.25)'}">${esc(diag.summaryFa || '')}</div>
@@ -8715,7 +9067,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
       try {
         const r = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Client-App': 'DaneshAmoozMan-v13.0.35' },
+          headers: { 'Content-Type': 'application/json', 'X-Client-App': 'DaneshAmoozMan-v13.0.34' },
           body: JSON.stringify({ mode: 'diagnose_keys' })
         });
         const d = await r.json().catch(() => null);
@@ -8723,7 +9075,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           const okN = Number(d.workingCount || 0);
           const totN = Number(d.totalKeys || 0);
           const infoTxt = okN > 0
-            ? `✅ ${safeFa(okN)} از ${safeFa(totN)} کلید جمنای سالم و آماده است (v${d.version || '13.0.35'})`
+            ? `✅ ${safeFa(okN)} از ${safeFa(totN)} کلید جمنای سالم و آماده است (v${d.version || '13.0.34'})`
             : `⚠️ هیچ‌یک از ${safeFa(totN)} کلید جمنای الان پاسخ سالم نداد (روی گزارش کلیک کنید)`;
           this.proxyState = {
             ...this.proxyState,
@@ -8746,7 +9098,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           return { ok: false };
         }
         const gN = Number(dg.geminiKeys || 0);
-        const infoTxt = `✅ سرور واسط آنلاین (v${dg.version || '13.0.35'}) · کلیدهای جمنای: ${safeFa(gN)}`;
+        const infoTxt = `✅ سرور واسط آنلاین (v${dg.version || '13.0.34'}) · کلیدهای جمنای: ${safeFa(gN)}`;
         notifyToast(infoTxt, { type: 'success' });
         return { ok: true, data: dg };
       } catch (_) {
@@ -9456,8 +9808,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V987_VERSION = '13.0.35';
-  const V987_VERSION_FA = '۱۳.۰.۳۵';
+  const V987_VERSION = '13.0.34';
+  const V987_VERSION_FA = '۱۳.۰.۳۴';
   const SB_URL = 'https://wazycdrhwlnoylfmsenx.supabase.co';
   const SB_KEY = 'sb_publishable_SjneXL0bzHA-mXFfdQwklw_0x9fwo0N';
   const SESSION_STORAGE_KEY = 'dam_sb_session_v983';
@@ -11082,7 +11434,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 
       this._isRestoring = true;
       try {
-        // v13.0.35: ادغام غیرمخرب آرشیو آزمون‌های تاییدشده معلم (حفظ کامل آرشیوهای محلی + ابری بدون پاک شدن هیچ موردی)
+        // v13.0.34: ادغام غیرمخرب آرشیو آزمون‌های تاییدشده معلم (حفظ کامل آرشیوهای محلی + ابری بدون پاک شدن هیچ موردی)
         if (cloudArchive.length > 0) {
           try {
             const localArch = (window.ExamApp && window.ExamApp.state && Array.isArray(window.ExamApp.state.approvedExamsArchive))
@@ -11117,7 +11469,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           const prevBookLibrary = (typeof db !== 'undefined' && db && Array.isArray(db.bookLibrary)) ? db.bookLibrary : [];
           const clean = typeof sanitizeDb === 'function' ? sanitizeDb(cloudDb) : cloudDb;
 
-          // v13.0.35: حفظ کامل فهرست کتاب‌ها و متن صفحات محلی هنگام همگام‌سازی ابری یا بروزرسانی
+          // v13.0.34: حفظ کامل فهرست کتاب‌ها و متن صفحات محلی هنگام همگام‌سازی ابری یا بروزرسانی
           const hasRealBookData = (b) => Boolean(
             b && typeof b === 'object' && (
               (b.name && String(b.name).trim().length > 0) ||
@@ -11322,13 +11674,15 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     },
 
     hookAppPipelines() {
-      if (!window._v987SaveHooked) {
-        window._v987SaveHooked = true;
-        window._damAfterSaveHooks = window._damAfterSaveHooks || [];
-        window._damAfterSaveHooks.push((ctx) => {
-          if (ctx && ctx.silentSync) return;
+      if (typeof window.savePersistent === 'function' && !window.savePersistent._v987Wrapped) {
+        const _origSaveP = window.savePersistent;
+        const wrapped = function() {
+          const out = _origSaveP.apply(this, arguments);
           try { SupabaseCloudSync.scheduleAutoSync(); } catch (_) {}
-        });
+          return out;
+        };
+        wrapped._v987Wrapped = true;
+        window.savePersistent = wrapped;
       }
 
       if (typeof Storage !== 'undefined' && !Storage.prototype._v987SettingsHooked) {
@@ -11932,7 +12286,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           }
         });
         setTimeout(() => {
-          // v13.0.35: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
+          // v13.0.34: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
         }, 2500);
 
         if (!cbResult?.handled && this.isLoggedIn() && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
@@ -12047,8 +12401,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V10_VERSION = '13.0.35';
-  const V10_VERSION_FA = '۱۳.۰.۳۵';
+  const V10_VERSION = '13.0.34';
+  const V10_VERSION_FA = '۱۳.۰.۳۴';
   const TEACH_RETURN_KEY = 'dam_v10_teach_return_state';
   const TODAY_LAST_CLASS_KEY = 'dam_v10_today_last_class';
   const BACKUP_TARGET_BYTES = 15 * 1024 * 1024; // 15 MB target guidance
@@ -12725,17 +13079,27 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     };
   }
 
-  window._damRenderTodayHooks = window._damRenderTodayHooks || [];
-  window._damRenderTodayHooks.push((sid, cid) => {
-    saveLastTodayClass(sid, cid);
-    setTimeout(() => {
-      injectTodayToTeachButton();
-      upgradeTodaySearchBarV10();
-    }, 65);
-  });
+  if (typeof window.renderTodayListInner === 'function') {
+    const _origRenderTodayV10 = window.renderTodayListInner;
+    window.renderTodayListInner = function(sid, cid) {
+      saveLastTodayClass(sid, cid);
+      const r = _origRenderTodayV10.apply(this, arguments);
+      setTimeout(() => {
+        injectTodayToTeachButton();
+        upgradeTodaySearchBarV10();
+      }, 65);
+      return r;
+    };
+  }
 
-  window._damRenderDashboardHooks = window._damRenderDashboardHooks || [];
-  window._damRenderDashboardHooks.push(() => updateCopperChronoTick());
+  if (typeof window.renderDashboard === 'function') {
+    const _origRenderDashV10 = window.renderDashboard;
+    window.renderDashboard = function() {
+      const r = _origRenderDashV10.apply(this, arguments);
+      updateCopperChronoTick();
+      return r;
+    };
+  }
 
   if (window.TeachAssistant && typeof window.TeachAssistant.goStudyPage === 'function') {
     const _origGoPage = window.TeachAssistant.goStudyPage.bind(window.TeachAssistant);
@@ -13155,7 +13519,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
   }
 
   function injectFullSampleExamBankUI() {
-    /* v13.0.35: باکس تکراری بانک نمونه سؤالات کامل از تب آرشیو حذف شد تا صفحه آرشیو خلوت و یکپارچه بماند */
+    /* v13.0.34: باکس تکراری بانک نمونه سؤالات کامل از تب آرشیو حذف شد تا صفحه آرشیو خلوت و یکپارچه بماند */
     const existing = document.getElementById('v101FullSampleBankCard');
     if (existing) existing.remove();
   }
@@ -14727,15 +15091,17 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
     ensurePapersArray();
 
     // نمایش خودکار برگه‌های تصحیح‌شده در پروفایل دانش‌آموز
-    if (!window._v102HookedOpenStudent) {
+    if (typeof window.openStudent === 'function' && !window._v102HookedOpenStudent) {
       window._v102HookedOpenStudent = true;
-      window._damOpenStudentHooks = window._damOpenStudentHooks || [];
-      window._damOpenStudentHooks.push((sid, cid, stid) => {
+      const _origOpenStu = window.openStudent;
+      window.openStudent = function(sid, cid, stid) {
+        const r = _origOpenStu.apply(this, arguments);
         setTimeout(() => V102GradedPapers.injectStudentProfilePapers(sid, cid, stid), 50);
-      });
+        return r;
+      };
     }
 
-    // v13.0.35: دکمه برگه‌های تصحیح‌شده و پاسخ به اعتراض به داخل خود مودال مصحح منتقل شد
+    // v13.0.34: دکمه برگه‌های تصحیح‌شده و پاسخ به اعتراض به داخل خود مودال مصحح منتقل شد
     const oldGradedBtn = document.getElementById('v102ExamToGradedBtn');
     if (oldGradedBtn) oldGradedBtn.remove();
 
@@ -15504,7 +15870,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       const settingsBtn = document.getElementById('btnSettingsCheckUpdate');
       const localVer = (typeof APP_VERSION !== 'undefined' && APP_VERSION)
         ? String(APP_VERSION)
-        : (document.querySelector('meta[name="version"]')?.content || '13.0.35');
+        : (document.querySelector('meta[name="version"]')?.content || '13.0.34');
 
       if (btn) { btn.disabled = true; btn.textContent = '⏳ بررسی...'; }
       if (settingsBtn) { settingsBtn.disabled = true; settingsBtn.textContent = '⏳ در حال بررسی سرور...'; }
