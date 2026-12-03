@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.26 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.28 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v13.0.26: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v13.0.28: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -878,7 +878,7 @@
           }
         }
 
-        // v13.0.26: تفکیک دقیق امتحانات مجازی (آنلاین) از حضوری و افزودن جزئیات کامل آزمون‌های آنلاین به کارنامه
+        // v13.0.28: تفکیک دقیق امتحانات مجازی (آنلاین) از حضوری و افزودن جزئیات کامل آزمون‌های آنلاین به کارنامه
         const normTxtCmp = (x) => String(x ?? '').normalize('NFKC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim().toLowerCase();
         const stFullNorm = normTxtCmp(formatLastFirstNameV1090(st));
         const stAltNorm = normTxtCmp(`${st.name || ''} ${st.lastName || ''}`);
@@ -3409,7 +3409,8 @@ ${JSON.stringify(payloadQs)}`;
           }
         }
         if (Array.isArray(rows)) {
-          oe.submissions = rows;
+          const delIds = new Set((oe.deletedSubmissionIds || []).map(String));
+          oe.submissions = rows.filter(r => r && r.status !== 'deleted' && (!r.id || !delIds.has(String(r.id))));
           persistPhoneSafe();
         }
         if (!silent && window.DamProgress) window.DamProgress.done(`${toFa((oe.submissions || []).length)} پاسخنامه دریافت شد ✅`);
@@ -3546,12 +3547,19 @@ ${JSON.stringify(payloadQs)}`;
           </div>
           ${hasManualQ ? `<div style="margin-bottom:8px"><button type="button" id="oeAiGradeBtn" class="btn soft btn-sm" style="width:100%;justify-content:center;font-weight:800" onclick="V1050VirtualAttendance.aiGradeSubmissionEssays(${subIdx})">🤖 پیشنهاد نمره سؤالات تشریحی با هوش مصنوعی</button></div>` : ''}
           <div id="oeSubQList" style="max-height:48vh;overflow-y:auto">${qRows}</div>
+          <div class="dam-sub-final-box">
+            <label for="oeFinalScoreOverrideInp" style="font-size:12px;font-weight:800;color:var(--text,#0f172a)">🎯 نمره نهایی دانش‌آموز (قابل تغییر مستقیم توسط معلم):</label>
+            <div style="display:flex;align-items:center;gap:6px">
+              <input type="number" id="oeFinalScoreOverrideInp" class="dam-sub-final-inp" step="0.25" min="0" max="${sub.max_score || 20}" value="${sub.final_score ?? sub.auto_score ?? 0}" oninput="this.dataset.userEdited='1'" />
+              <span style="font-size:11.5px;color:var(--muted,#64748b);font-weight:700">از ${toFa(sub.max_score || 20)}</span>
+            </div>
+          </div>
           <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-            <button type="button" class="btn primary" style="flex:1" onclick="V1050VirtualAttendance.saveManualGrading(${subIdx})">✅ ذخیره تصحیح دستی و نمره نهایی</button>
-            <button type="button" class="btn gray" onclick="V1050VirtualAttendance.renderModal(false)">بازگشت</button>
+            <button type="button" class="btn primary" style="flex:1" onclick="V1050VirtualAttendance.saveManualGrading(${subIdx})">✅ تأیید و ثبت نمره (لیست + گزارش)</button>
+            <button type="button" class="btn gray" data-modal-back="1" onclick="V1050VirtualAttendance.renderModal(false)">بازگشت</button>
           </div>
           <div style="margin-top:8px;text-align:center">
-            <button type="button" class="btn danger btn-sm" style="width:100%" onclick="V1050VirtualAttendance.resetStudentExamAttempt(${subIdx})">🔓 حذف پاسخنامه و اجازه شرکت مجدد به این دانش‌آموز</button>
+            <button type="button" id="oeResetAttemptBtn_${subIdx}" class="btn danger btn-sm" style="width:100%" onclick="V1050VirtualAttendance.resetStudentExamAttempt(${subIdx}, this)">🔓 حذف پاسخنامه و نمره‌اش از همه‌جا (اجازه شرکت مجدد)</button>
           </div>
         </div>
       `);
@@ -3722,25 +3730,57 @@ ${JSON.stringify(items)}`;
       }
     },
 
-    async resetStudentExamAttempt(subIdx) {
+    async resetStudentExamAttempt(subIdx, btnEl) {
       const { c } = this.getContext();
       if (!c) return;
       const va = ensureClassVirtualAtt(c);
       const oe = va.onlineExam;
       const sub = (oe.submissions || [])[subIdx];
       if (!sub) return;
-      if (typeof window.smartConfirm === 'function' && !window.smartConfirm(`پاسخنامه «${sub.student_name}» حذف شود تا بتواند دوباره در آزمون شرکت کند؟`)) return;
+      // تأییدیه دو مرحله‌ای داخلی (بدون وابستگی به window.confirm که در برخی مرورگرهای موبایل رد می‌شود)
+      if (btnEl && btnEl.dataset && btnEl.dataset.armed !== '1') {
+        btnEl.dataset.armed = '1';
+        btnEl.textContent = `⚠️ مطمئنید؟ دوباره بزنید تا پاسخنامه و نمره «${sub.student_name}» از همه‌جا پاک شود`;
+        btnEl.style.background = '#991b1b';
+        setTimeout(() => {
+          if (btnEl && btnEl.dataset && btnEl.dataset.armed === '1') {
+            btnEl.dataset.armed = '';
+            btnEl.textContent = '🔓 حذف پاسخنامه و نمره‌اش از همه‌جا (اجازه شرکت مجدد)';
+            btnEl.style.background = '';
+          }
+        }, 6000);
+        return;
+      }
+      if (!Array.isArray(oe.deletedSubmissionIds)) oe.deletedSubmissionIds = [];
       if (sub.id) {
+        if (!oe.deletedSubmissionIds.includes(String(sub.id))) oe.deletedSubmissionIds.push(String(sub.id));
         try {
-          await fetch(`${SB_URL}/rest/v1/virtual_exam_submissions?id=eq.${encodeURIComponent(sub.id)}`, {
+          const delRes = await fetch(`${SB_URL}/rest/v1/virtual_exam_submissions?id=eq.${encodeURIComponent(sub.id)}`, {
             method: 'DELETE',
             headers: getTeacherSbHeaders(false)
           });
+          if (!delRes.ok) {
+            // پشتیبان حذف نرم اگر RLS مجوز DELETE مستقیم نداد
+            await fetch(`${SB_URL}/rest/v1/virtual_exam_submissions?id=eq.${encodeURIComponent(sub.id)}`, {
+              method: 'PATCH',
+              headers: getTeacherSbHeaders(true),
+              body: JSON.stringify({ status: 'deleted' })
+            }).catch(() => {});
+          }
         } catch (_) {}
       }
       oe.submissions.splice(subIdx, 1);
+      // حذف نمره متناظر از لیست نمرات دفتر کلاس و جدول جامع
+      try {
+        const st = (c.students || []).find(x => studentMatchesName(x, sub.student_name, sub.student_id));
+        if (st && Array.isArray(st.grades)) {
+          st.grades = st.grades.filter(g => !(g && g.onlineExamId && g.onlineExamId === oe.examId));
+        }
+      } catch (_) {}
       persistPhoneSafe();
-      if (typeof toast === 'function') toast(`🔓 پاسخنامه «${sub.student_name}» حذف شد و امکان شرکت مجدد باز است.`);
+      if (typeof save === 'function') save();
+      if (typeof this.scheduleAutoReportSync === 'function') this.scheduleAutoReportSync();
+      if (typeof toast === 'function') toast(`🔓 پاسخنامه و نمره «${sub.student_name}» از سرور، دفتر کلاس و لینک گزارش پاک شد.`);
       this.renderModal(false);
     },
 
@@ -3787,12 +3827,39 @@ ${JSON.stringify(items)}`;
       });
       const autoBase = Number(sub.auto_score || 0);
       const maxSc = Number(sub.max_score || 20);
-      const finalSc = Math.min(maxSc, Math.round((autoBase + manualSum) * 100) / 100);
+      let finalSc = Math.min(maxSc, Math.round((autoBase + manualSum) * 100) / 100);
+      const ovInp = document.getElementById('oeFinalScoreOverrideInp');
+      if (ovInp && ovInp.value !== '' && (ovInp.dataset.userEdited === '1' || document.querySelectorAll('.oeManualInp').length === 0)) {
+        const customVal = Number(ovInp.value);
+        if (Number.isFinite(customVal) && customVal >= 0) {
+          finalSc = Math.min(maxSc, Math.round(customVal * 100) / 100);
+        }
+      }
       sub.manual_scores = manualScores;
       sub.manual_score = Math.round(manualSum * 100) / 100;
       sub.final_score = finalSc;
       sub.status = 'graded';
+      // همگام‌سازی خودکار نمره در لیست نمرات دفتر کلاس و جدول جامع
+      try {
+        const oe = va.onlineExam;
+        const st = (c.students || []).find(x => studentMatchesName(x, sub.student_name, sub.student_id));
+        if (st && !(typeof isFrozenTerm === 'function' && isFrozenTerm())) {
+          if (!Array.isArray(st.grades)) st.grades = [];
+          const exIdx = st.grades.findIndex(g => g && g.onlineExamId && g.onlineExamId === oe.examId);
+          const rec = {
+            id: exIdx >= 0 ? st.grades[exIdx].id : ('g_oe_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5)),
+            title: oe.title || 'آزمون آنلاین',
+            score: finalSc,
+            type: exIdx >= 0 ? (st.grades[exIdx].type || 'continuous') : 'continuous',
+            date: exIdx >= 0 ? (st.grades[exIdx].date || todayIsoStr()) : todayIsoStr(),
+            onlineExamId: oe.examId
+          };
+          if (exIdx >= 0) st.grades[exIdx] = rec;
+          else st.grades.push(rec);
+        }
+      } catch (_) {}
       persistPhoneSafe();
+      if (typeof save === 'function') save();
       if (sub.id) {
         try {
           await fetch(`${SB_URL}/rest/v1/virtual_exam_submissions?id=eq.${encodeURIComponent(sub.id)}`, {
@@ -4594,7 +4661,7 @@ ${JSON.stringify(items)}`;
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v13.0.26: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v13.0.28: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -4653,7 +4720,7 @@ ${JSON.stringify(items)}`;
 
 
 /* === Module: v1100FrozenTermsEngine === */
-/* ==================== v13.0.26: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v13.0.28: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -5002,7 +5069,7 @@ ${JSON.stringify(items)}`;
   window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
   window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
 
-  // v13.0.26: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
+  // v13.0.28: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
   if (typeof window.savePersistent === 'function' && !window.__v1230AutoReportSyncHooked) {
     window.__v1230AutoReportSyncHooked = true;
     const _origSavePersV1230 = window.savePersistent;
@@ -5019,7 +5086,7 @@ ${JSON.stringify(items)}`;
   }
 
 
-  // ==================== v13.0.26: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  // ==================== v13.0.28: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
   window.buildRealClassGradingGuideV1150 = function(cls) {
     const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)
@@ -5174,7 +5241,7 @@ ${JSON.stringify(items)}`;
 })();
 
 
-/* v13.0.26 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
+/* v13.0.28 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
 window.DamClassPicker = (function () {
   const RECENT_KEY = 'dam_recent_classes_v1312';
   let _state = null;
