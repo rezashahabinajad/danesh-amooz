@@ -1,4 +1,4 @@
-/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.3 - فاز ج) */
+/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.4 - فاز ج) */
 
 
 /* --- Block #37 (id="v1034ExamMakerMasterFix") --- */
@@ -1922,13 +1922,21 @@ ${sourceBlock}
 
       const aiCancelCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       let userCancelled = false;
+      let finishedOk = false;
       if (window.DamProgress) {
         window.DamProgress.start({
           title: '✨ طراحی هوشمند آزمون',
-          stage: 'شروع خوانش صفحات انتخاب‌شده درس...',
-          estimatedSec: 40,
+          stage: 'شروع خوانش و فشرده‌سازی صفحات انتخاب‌شده...',
+          estimatedSec: 28,
           initialPct: 6,
-          onCancel: () => { userCancelled = true; try { aiCancelCtrl?.abort(); } catch (_) {} }
+          steps: [
+            'خواندن و فشرده‌سازی صفحات انتخاب‌شده',
+            'ارسال به هوش مصنوعی و طراحی سؤالات',
+            'اعتبارسنجی سؤالات و تراز بارم',
+            'چیدمان نهایی برگه A4'
+          ],
+          activeStep: 0,
+          onCancel: () => { userCancelled = true; try { aiCancelCtrl?.abort(new Error('USER_CANCELLED')); } catch (_) {} }
         });
         if (aiCancelCtrl) window.DamProgress.bindAbort(aiCancelCtrl);
       }
@@ -1987,30 +1995,43 @@ ${sourceBlock}
             eduPages = fallbackPages.map(p => ({ page: p, text: '' }));
           }
 
-          // حداکثر ۸ صفحه با تصویر واضح (دقیقاً به سبک gemini-code با scale 1.25 و کیفیت 0.82)
-          const finalPages = eduPages.length <= 8
+          // حداکثر ۶ صفحه با فشرده‌سازی هوشمند و سبک برای آپلود ۵ برابر سریع‌تر روی موبایل
+          const finalPages = eduPages.length <= 6
             ? eduPages
-            : eduPages.filter((_, idx) => idx % Math.ceil(eduPages.length / 8) === 0).slice(0, 8);
+            : eduPages.filter((_, idx) => idx % Math.ceil(eduPages.length / 6) === 0).slice(0, 6);
 
           const freshImgs = [];
           const pageChunks = [];
           let _pgDone = 0;
           for (const item of finalPages) {
-            if (userCancelled) throw new Error('USER_CANCELLED');
+            if (userCancelled || aiCancelCtrl?.signal?.aborted) throw new Error('USER_CANCELLED');
             _pgDone++;
             if (window.DamProgress) {
-              const pgPct = 8 + Math.round((_pgDone / Math.max(1, finalPages.length)) * 24);
-              window.DamProgress.update(pgPct, `خواندن و تصویربرداری صفحه ${toFa(_pgDone)} از ${toFa(finalPages.length)} (ص ${toFa(item.page)})...`);
+              const pgPct = 8 + Math.round((_pgDone / Math.max(1, finalPages.length)) * 26);
+              window.DamProgress.update(pgPct, `خواندن و فشرده‌سازی صفحه ${toFa(_pgDone)} از ${toFa(finalPages.length)} (ص ${toFa(item.page)})...`, 0);
             }
+            let page = null;
+            let c = null;
             try {
-              const page = await this.pdfDoc.getPage(item.page);
-              const vp = page.getViewport({ scale: 1.25 });
-              const c = document.createElement('canvas');
-              c.width = Math.floor(vp.width);
-              c.height = Math.floor(vp.height);
-              await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-              freshImgs.push({ mimeType: 'image/jpeg', base64: c.toDataURL('image/jpeg', 0.82).split(',')[1] });
-            } catch (_) {}
+              page = await this.pdfDoc.getPage(item.page);
+              const baseVp = page.getViewport({ scale: 1.0 });
+              const maxDim = Math.max(baseVp.width || 1, baseVp.height || 1);
+              const fitScale = Math.min(1.0, 960 / maxDim);
+              const vp = page.getViewport({ scale: fitScale });
+              c = document.createElement('canvas');
+              c.width = Math.max(1, Math.floor(vp.width));
+              c.height = Math.max(1, Math.floor(vp.height));
+              const renderTask = page.render({ canvasContext: c.getContext('2d'), viewport: vp });
+              await Promise.race([
+                renderTask.promise,
+                new Promise((_, rej) => setTimeout(() => { try { renderTask.cancel?.(); } catch (_) {} rej(new Error('PAGE_RENDER_TIMEOUT')); }, 12000))
+              ]);
+              freshImgs.push({ mimeType: 'image/jpeg', base64: c.toDataURL('image/jpeg', 0.68).split(',')[1] });
+            } catch (_) {
+            } finally {
+              if (c) { c.width = 0; c.height = 0; }
+              try { page?.cleanup?.(); } catch (_) {}
+            }
             if (item.text && item.text.trim().length >= 15) {
               pageChunks.push(`--- صفحه ${item.page} ---\n${item.text}`);
             }
@@ -2022,8 +2043,25 @@ ${sourceBlock}
           this._lastExamSourceText = pageChunks.join('\n\n');
         }
 
+        if (userCancelled || aiCancelCtrl?.signal?.aborted) throw new Error('USER_CANCELLED');
+
+        if (window.DamProgress) {
+          const imgCnt = (this.tempAiImages || []).length;
+          window.DamProgress.update(38, imgCnt ? `ارسال ${toFa(imgCnt)} صفحه فشرده به هوش مصنوعی و طراحی سؤالات...` : 'ارسال متن درس به هوش مصنوعی و طراحی سؤالات...', 1);
+        }
+
         const prompt = this.buildExamPrompt(this.currentBranch);
-        const raw = await this.callArgonAI(prompt, this.tempAiImages || []);
+        const raw = await this.callArgonAI(prompt, this.tempAiImages || [], {
+          signal: aiCancelCtrl?.signal,
+          temperature: 0.35,
+          feature: 'exam_builder'
+        });
+
+        if (userCancelled || aiCancelCtrl?.signal?.aborted) throw new Error('USER_CANCELLED');
+        if (window.DamProgress) {
+          window.DamProgress.update(78, 'اعتبارسنجی سؤالات، رفع تکرار و تراز بارم...', 2);
+        }
+
         if (this.parseAndAddQuestions(raw, this.currentBranch, this.state.switches.clearBeforeAi)) {
           // اعمال قفل بارم روی صفحات تخصیص‌یافته
           const list = this.getQuestions();
@@ -2041,7 +2079,7 @@ ${sourceBlock}
             }
           });
 
-          // جبران خودکار در صورت کم شدن تعداد پس از فیلتر سؤالات نامربوط/تکراری
+          // جبران سریع متنی (بدون آپلود مجدد تصاویر سنگین) فقط در صورت کم بودن تعداد سؤالات
           const expectedTotal =
             (Number(document.getElementById('aiCountMcq')?.value) || 0) +
             (Number(document.getElementById('aiCountTf')?.value) || 0) +
@@ -2049,13 +2087,18 @@ ${sourceBlock}
             (Number(document.getElementById('aiCountMatch')?.value) || 0) +
             (Number(document.getElementById('aiCountDesc')?.value) || 0);
           const missing = Math.max(0, Math.min(3, expectedTotal - list.length));
-          if (missing > 0 && list.length > 0 && typeof this.callArgonAI === 'function') {
+          if (missing > 0 && list.length > 0 && !userCancelled && this._lastExamSourceText && this._lastExamSourceText.length >= 40 && typeof this.callArgonAI === 'function') {
             try {
+              if (window.DamProgress) window.DamProgress.update(84, `تکمیل ${toFa(missing)} سؤال باقی‌مانده...`, 2);
               const existingTxt = list.map((x, i) => `${i + 1}. ${x.text}`).join('\n');
-              const topUpPrompt = `دقیقاً ${missing} سؤال استاندارد و جدید فقط از همین تصاویر/متن پیوست‌شده طراحی کن که با هیچ‌کدام از سؤالات زیر تکراری نباشد:\n${existingTxt}\n${this._lastExamSourceText ? 'متن:\n' + this._lastExamSourceText.slice(0, 2600) : ''}\nفقط JSON معتبر برگردان: {"questions":[{"type":"desc","text":"...","score":1,"lines":2,"hint":"","explanation":"..."}]}`;
-              const rawTop = await this.callArgonAI(topUpPrompt, (this.tempAiImages || []).slice(0, 3));
+              const topUpPrompt = `دقیقاً ${missing} سؤال استاندارد و جدید فقط از همین متن درس طراحی کن که با هیچ‌کدام از سؤالات زیر تکراری نباشد:\n${existingTxt}\nمتن:\n${this._lastExamSourceText.slice(0, 2600)}\nفقط JSON معتبر برگردان: {"questions":[{"type":"desc","text":"...","score":1,"lines":2,"hint":"","explanation":"..."}]}`;
+              const rawTop = await this.callArgonAI(topUpPrompt, [], { signal: aiCancelCtrl?.signal, temperature: 0.35, feature: 'exam_builder' });
               this.parseAndAddQuestions(rawTop, this.currentBranch, false);
             } catch (_) {}
+          }
+
+          if (window.DamProgress) {
+            window.DamProgress.update(92, 'چیدمان نهایی برگه A4 و آماده‌سازی پیش‌نمایش...', 3);
           }
 
           this.balanceScoresTo(targetTotal);
@@ -2067,12 +2110,22 @@ ${sourceBlock}
             this.autoSyncToOnlineExam(false);
           }
           this.openTab('preview', document.getElementById('mobPreviewTabBtn'));
+          finishedOk = true;
           if (window.DamProgress) window.DamProgress.done('آزمون با موفقیت طراحی شد ✨');
           if (typeof toast === 'function') toast('✅ آزمون دقیق و استاندارد فقط از صفحات انتخاب‌شده طراحی شد ✨');
+        } else {
+          if (window.DamProgress) window.DamProgress.fail();
         }
       } catch (e) {
-        if (typeof toast === 'function') toast('⚠️ ' + (e?.message || e));
+        if (window.DamProgress) window.DamProgress.fail();
+        const em = String(e?.message || e || '');
+        if (!userCancelled && em !== 'USER_CANCELLED' && e?.name !== 'AbortError') {
+          if (typeof toast === 'function') toast('⚠️ ' + em);
+        }
       } finally {
+        if (!finishedOk && window.DamProgress && window.DamProgress.isActive()) {
+          window.DamProgress.hide();
+        }
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = oldHtml;

@@ -236,7 +236,7 @@ export default {
       return jsonResp({
         ok: true,
         service: 'danesh-ai-proxy',
-        version: '13.0.3',
+        version: '13.0.4',
         status: (gKeys.length || qKeys.length || oKeys.length || hasCfAi) ? 'ready' : 'unconfigured'
       }, 200);
     }
@@ -300,9 +300,19 @@ export default {
       if (prompt.length > MAX_PROMPT_CHARS) {
         return jsonResp({ ok: false, error: 'Prompt too large', faError: 'متن درخواست بیش از حد طولانی است.' }, 413);
       }
-      const imgs = Array.isArray(b.images)
-        ? b.images.filter(x => x && typeof x.base64 === 'string' && x.base64.length > 0 && x.base64.length <= MAX_IMAGE_B64_CHARS).slice(0, 1)
-        : [];
+      const MAX_TOTAL_IMAGES_B64_CHARS = 8 * 1024 * 1024;
+      const imgs = [];
+      let totalImgChars = 0;
+      if (Array.isArray(b.images)) {
+        for (const x of b.images) {
+          if (imgs.length >= 6) break;
+          if (x && typeof x.base64 === 'string' && x.base64.length > 0 && x.base64.length <= MAX_IMAGE_B64_CHARS) {
+            if (totalImgChars + x.base64.length > MAX_TOTAL_IMAGES_B64_CHARS) break;
+            imgs.push({ mimeType: x.mimeType || 'image/jpeg', base64: x.base64 });
+            totalImgChars += x.base64.length;
+          }
+        }
+      }
       if (!prompt && !imgs.length) {
         return jsonResp({ ok: false, error: 'Empty request', faError: 'متن یا تصویری برای پردازش ارسال نشده است.' }, 400);
       }
@@ -321,8 +331,8 @@ export default {
         try {
           const parts = [];
           if (prompt) parts.push({ text: prompt });
-          if (imgs.length) {
-            parts.push({ inlineData: { mimeType: imgs[0].mimeType || 'image/jpeg', data: imgs[0].base64 } });
+          for (const imgObj of imgs) {
+            parts.push({ inlineData: { mimeType: imgObj.mimeType || 'image/jpeg', data: imgObj.base64 } });
           }
           const callG = (m, tMs) => fetchWithTimeout(
             `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,
@@ -398,7 +408,7 @@ export default {
                 headers: {
                   'Content-Type': 'application/json',
                   'Authorization': `Bearer ${item.key}`,
-                  'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.3'
+                  'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.4'
                 },
                 body: JSON.stringify({ model: m, messages: [{ role: 'user', content: solverPrompt }], temperature: temp })
               },
@@ -410,7 +420,7 @@ export default {
 
             if ((r.status === 404 || r.status === 400) && timeLeft() > 6000) {
               const lr = await fetchWithTimeout('https://api.groq.com/openai/v1/models', {
-                headers: { 'Authorization': `Bearer ${item.key}`, 'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.3' }
+                headers: { 'Authorization': `Bearer ${item.key}`, 'User-Agent': 'Mozilla/5.0 DaneshAmoozMan/13.0.4' }
               }, 4000);
               const ld = await lr.json().catch(() => ({}));
               const ids = (ld?.data || []).map(x => x.id).filter(id => id && !/whisper|tts|guard|embed/i.test(id));

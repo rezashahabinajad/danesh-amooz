@@ -1,4 +1,4 @@
-/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.3 - فاز ج) */
+/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.4 - فاز ج) */
 
 
 /* --- Block #4 (inline) --- */
@@ -78,7 +78,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '13.0.3';
+const APP_VERSION = '13.0.4';
 window.damSafeBlobUrl = function(blob, ttlMs = 15000) {
   const url = URL.createObjectURL(blob);
   setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, ttlMs);
@@ -6407,7 +6407,7 @@ openClass = function(sid, cid) {
   _origOpenClassV54(sid, cid);
   const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
   if (box && !box.querySelector('.btn-quick-export-cls')) {
-    // v13.0.3: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
+    // v13.0.4: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
     const btnExp = document.createElement('button');
     btnExp.className = 'btn soft btn-quick-export-cls';
@@ -9297,7 +9297,7 @@ openClass = function(sid, cid) {
     btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
     actionsRow.appendChild(btnGrp);
 
-    // v13.0.3: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+    // v13.0.4: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
   }
 
   // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
@@ -19455,7 +19455,7 @@ openSchool = function(id) {
     btn.className = 'btn soft btn-keepsake-school';
     btn.style.borderColor = '#F59E0B';
     btn.style.fontWeight = '900';
-    // v13.0.3: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
+    // v13.0.4: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
   }
 };
 
@@ -27849,7 +27849,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.3</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.4</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -27991,7 +27991,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 13.0.3 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 13.0.4 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -31329,7 +31329,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '13.0.3';
+  window.DAM_AUDIT_VERSION = '13.0.4';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -31711,7 +31711,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.3';
+  window.DANESH_APP_VERSION = '13.0.4';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -34659,82 +34659,139 @@ ${JSON.stringify(batch, null, 2)}
       this.config.connectionStatus = 'online';
       this.config.lastCheckedAt = new Date().toISOString();
 
-      // ۱. اولویت اول: ارسال از طریق سرور واسط امن و احراز هویت‌شده (Authenticated Proxy Server) در صورت تنظیم
-      if (this.config.proxyEndpoint) {
-        try {
-          const headers = {
-            'Content-Type': 'application/json',
-            'X-AI-No-Training': 'true',
-            'X-Client-App': 'DaneshAmoozMan-v9'
-          };
-          if (_privateDecryptedProxyToken) {
-            headers['Authorization'] = `Bearer ${_privateDecryptedProxyToken}`;
-          }
-          if (_privateDecryptedApiKey) {
-            headers['X-Forwarded-AI-Key'] = _privateDecryptedApiKey;
-          }
-          const res = await fetch(this.config.proxyEndpoint, {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({
-              model,
-              prompt: promptText,
-              images: imgs,
-              temperature: opts.temperature ?? 0.2,
-              noTraining: true
-            })
-          });
-          if (res.ok) {
-            const data = await res.json();
-            const txt = data.text || data.result || data.choices?.[0]?.message?.content || '';
-            if (txt) {
-              this.config.connectionStatus = 'online';
-              this.config.lastStatusMessage = `متصل به سرور واسط امن (${model})`;
-              this.recordUsage(featureName, promptText, txt, true);
-              return String(txt).trim();
-            }
-          }
-        } catch (proxyErr) {
-          this.config.lastStatusMessage = 'خطا در سرور واسط امن؛ استفاده از مسیر پشتیبان';
+      // نرمال‌سازی تصاویر ورودی (پشتیبانی از آبجکت {mimeType, base64} و رشته خام) + اتصال سیگنال لغو واقعی
+      const normalizedImgs = imgs.map(item => {
+        if (item && typeof item === 'object' && item.base64) {
+          const clean = String(item.base64).includes('base64,') ? String(item.base64).split('base64,')[1] : String(item.base64);
+          return clean.length > 30 ? { mimeType: item.mimeType || 'image/jpeg', base64: clean } : null;
         }
-      }
+        if (typeof item === 'string') {
+          const clean = item.includes('base64,') ? item.split('base64,')[1] : item;
+          const m = item.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,/);
+          return clean.length > 30 ? { mimeType: m ? m[1] : 'image/jpeg', base64: clean } : null;
+        }
+        return null;
+      }).filter(Boolean).slice(0, 6);
 
-      // ۲. در صورتی که کلید در گاوصندوق رمزنگاری‌شده وجود دارد و ارسال مستقیم مجاز است
-      if (_privateDecryptedApiKey && !this.config.requireProxyOnly) {
-        try {
-          if (model.startsWith('gemini') || _privateDecryptedApiKey.startsWith('AIza')) {
-            const geminiModel = model.startsWith('gemini') ? model : 'gemini-2.5-flash';
-            const parts = [{ text: promptText }];
-            imgs.forEach(b64 => {
-              const cleanB64 = String(b64).includes(',') ? String(b64).split(',')[1] : String(b64);
-              parts.push({ inline_data: { mime_type: 'image/jpeg', data: cleanB64 } });
-            });
-            const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent`, {
+      const reqCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const extSig = opts.signal || null;
+      let _abortedByUser = Boolean(extSig && extSig.aborted);
+      if (_abortedByUser) throw new Error('USER_CANCELLED');
+      const _onExtAbort = () => { _abortedByUser = true; try { reqCtrl?.abort(new Error('USER_CANCELLED')); } catch (_) {} };
+      if (extSig && typeof extSig.addEventListener === 'function') {
+        extSig.addEventListener('abort', _onExtAbort, { once: true });
+      }
+      if (reqCtrl && window.DamProgress && typeof window.DamProgress.bindAbort === 'function' && window.DamProgress.isActive()) {
+        window.DamProgress.bindAbort(reqCtrl);
+      }
+      const _timeoutTimer = reqCtrl ? setTimeout(() => { try { reqCtrl.abort(new Error('AI_TIMEOUT')); } catch (_) {} }, 88000) : null;
+      const _cleanupCtrl = () => {
+        if (_timeoutTimer) clearTimeout(_timeoutTimer);
+        if (extSig && typeof extSig.removeEventListener === 'function') extSig.removeEventListener('abort', _onExtAbort);
+      };
+
+      let lastServerErr = '';
+      try {
+        // ۱. اولویت اول: ارسال از طریق سرور واسط امن و احراز هویت‌شده (Authenticated Proxy Server) در صورت تنظیم
+        if (this.config.proxyEndpoint) {
+          try {
+            const headers = {
+              'Content-Type': 'application/json',
+              'X-AI-No-Training': 'true',
+              'X-Client-App': 'DaneshAmoozMan-v13'
+            };
+            if (_privateDecryptedProxyToken) {
+              headers['Authorization'] = `Bearer ${_privateDecryptedProxyToken}`;
+            }
+            if (_privateDecryptedApiKey) {
+              headers['X-Forwarded-AI-Key'] = _privateDecryptedApiKey;
+            }
+            const res = await fetch(this.config.proxyEndpoint, {
               method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'x-goog-api-key': _privateDecryptedApiKey
-              },
+              headers,
+              signal: reqCtrl ? reqCtrl.signal : undefined,
               body: JSON.stringify({
-                contents: [{ parts }],
-                generationConfig: { temperature: opts.temperature ?? 0.2 }
+                model,
+                prompt: promptText,
+                images: normalizedImgs,
+                temperature: opts.temperature ?? 0.35,
+                noTraining: true
               })
             });
-            if (gRes.ok) {
-              const gData = await gRes.json();
-              const txt = gData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+              const txt = data.text || data.result || data.choices?.[0]?.message?.content || '';
               if (txt) {
                 this.config.connectionStatus = 'online';
-                this.config.lastStatusMessage = `متصل (${geminiModel})`;
+                this.config.lastStatusMessage = `متصل به سرور واسط امن (${data.model || model})`;
                 this.recordUsage(featureName, promptText, txt, true);
-                return txt.trim();
+                return String(txt).trim();
+              }
+            } else {
+              lastServerErr = data.faError || data.error || `خطای سرور (${res.status})`;
+            }
+          } catch (proxyErr) {
+            if (_abortedByUser || extSig?.aborted || String(proxyErr?.message || '').includes('USER_CANCELLED')) {
+              throw new Error('USER_CANCELLED');
+            }
+            lastServerErr = proxyErr?.name === 'AbortError'
+              ? 'پاسخ‌دهی سرور هوش مصنوعی بیش از حد طول کشید؛ لطفاً دوباره تلاش کنید یا تعداد صفحات را کمتر انتخاب کنید.'
+              : (proxyErr?.message || 'خطا در ارتباط با سرور واسط');
+            this.config.lastStatusMessage = 'خطا در سرور واسط امن؛ بررسی مسیر پشتیبان';
+          }
+        }
+
+        if (_abortedByUser || extSig?.aborted) throw new Error('USER_CANCELLED');
+
+        // ۲. در صورتی که کلید در گاوصندوق رمزنگاری‌شده وجود دارد و ارسال مستقیم مجاز است
+        if (_privateDecryptedApiKey && !this.config.requireProxyOnly) {
+          try {
+            if (model.startsWith('gemini') || _privateDecryptedApiKey.startsWith('AIza')) {
+              const geminiModel = model.startsWith('gemini') ? model : 'gemini-2.5-flash';
+              const parts = [{ text: promptText }];
+              normalizedImgs.forEach(imgObj => {
+                parts.push({ inline_data: { mime_type: imgObj.mimeType || 'image/jpeg', data: imgObj.base64 } });
+              });
+              const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'x-goog-api-key': _privateDecryptedApiKey
+                },
+                signal: reqCtrl ? reqCtrl.signal : undefined,
+                body: JSON.stringify({
+                  contents: [{ parts }],
+                  generationConfig: { temperature: opts.temperature ?? 0.35, maxOutputTokens: 8192 }
+                })
+              });
+              const gData = await gRes.json().catch(() => ({}));
+              if (gRes.ok) {
+                const txt = gData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                if (txt) {
+                  this.config.connectionStatus = 'online';
+                  this.config.lastStatusMessage = `متصل (${geminiModel})`;
+                  this.recordUsage(featureName, promptText, txt, true);
+                  return txt.trim();
+                }
+              } else {
+                lastServerErr = gData?.error?.message || lastServerErr;
               }
             }
+          } catch (err) {
+            if (_abortedByUser || extSig?.aborted || String(err?.message || '').includes('USER_CANCELLED')) {
+              throw new Error('USER_CANCELLED');
+            }
+            this.config.connectionStatus = 'error';
+            this.config.lastStatusMessage = 'عدم دسترسی به شبکه خارجی';
           }
-        } catch (err) {
-          this.config.connectionStatus = 'error';
-          this.config.lastStatusMessage = 'عدم دسترسی به شبکه خارجی؛ موتور محلی فعال شد';
         }
+
+        // در آزمون‌ساز اگر کاربر آنلاین است اما سرور خطا داد، پیام واقعی را نشان بده (به‌جای ۳ سؤال ساختگی آفلاین)
+        if (featureName === 'exam_builder' && (typeof navigator === 'undefined' || navigator.onLine !== false) && lastServerErr) {
+          throw new Error(lastServerErr);
+        }
+      } finally {
+        _cleanupCtrl();
       }
 
       // ۳. در محیط آفلاین یا عدم دسترسی به اینترنت، موتور تحلیلی هوشمند محلی پاسخ دقیق تولید می‌کند
@@ -36989,7 +37046,7 @@ ${JSON.stringify(batch, null, 2)}
 
       if (rawScore === null) {
         
-      // v13.0.3: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
+      // v13.0.4: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
       const includeVirtTicks = c?.includeVirtualInGrade !== false;
       const rawTicks = Array.isArray(st?.practicalTicks) ? st.practicalTicks : [];
       const activeTicks = rawTicks.filter(t => includeVirtTicks || t?.source !== 'virtual_homework');
@@ -38479,13 +38536,13 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.3';
-  window.DAM_AUDIT_VERSION = '13.0.3';
+  window.DANESH_APP_VERSION = '13.0.4';
+  window.DAM_AUDIT_VERSION = '13.0.4';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۳';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۴';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '13.0.3');
+    if (metaVer) metaVer.setAttribute('content', '13.0.4');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -42785,7 +42842,7 @@ ${JSON.stringify(batch, null, 2)}
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '13.0.3';
+      payload.appVersion = '13.0.4';
     }
     return payload;
   };
@@ -43304,14 +43361,14 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '13.0.3';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.3-orange';
+  const V921_VERSION = '13.0.4';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.4-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۳';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۴';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -45802,8 +45859,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '13.0.3';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.3-orange';
+  const UNIFIED_VERSION = '13.0.4';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.4-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -49577,8 +49634,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '13.0.3';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.3-orange';
+  const V930_VERSION = '13.0.4';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.4-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -49588,7 +49645,7 @@ ${JSON.stringify(batch, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۳';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۴';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -50724,9 +50781,9 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '13.0.3';
-  const V940_VERSION_FA = '۱۳.۰.۳';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.3-orange';
+  const V940_VERSION = '13.0.4';
+  const V940_VERSION_FA = '۱۳.۰.۴';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.4-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
@@ -52005,11 +52062,13 @@ ${JSON.stringify(batch, null, 2)}
 })();
 ;
 
-/* ==================== v13.0.3: Sleek Accurate Progress Overlay (Real Cancel) + Native Back Manager ==================== */
+/* ==================== v13.0.4: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
 window.DamProgress = (function() {
   let _el = null, _timer = null, _pct = 0, _startedAt = 0, _estMs = 15000, _onCancel = null, _active = false;
+  let _steps = [], _activeStep = 0;
   let _boundControllers = new Set();
   const toFaNum = s => String(s ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  const escHtml = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   const CIRC = 2 * Math.PI * 28; // r=28
 
   function ensureEl() {
@@ -52042,6 +52101,7 @@ window.DamProgress = (function() {
           </div>
         </div>
         <div class="dam-prog-bar-wrap"><div id="damProgBar" class="dam-prog-bar" style="width:0%"></div></div>
+        <div id="damProgSteps" class="dam-prog-steps" style="display:none"></div>
         <div class="dam-prog-actions">
           <button type="button" id="damProgCancelBtn" class="dam-prog-cancel">✖️ لغو عملیات</button>
         </div>
@@ -52050,6 +52110,23 @@ window.DamProgress = (function() {
     document.body.appendChild(_el);
     _el.querySelector('#damProgCancelBtn').onclick = () => cancel();
     return _el;
+  }
+
+  function renderSteps() {
+    const el = ensureEl();
+    const box = el.querySelector('#damProgSteps');
+    if (!box) return;
+    if (!Array.isArray(_steps) || !_steps.length) {
+      box.style.display = 'none';
+      box.innerHTML = '';
+      return;
+    }
+    box.style.display = 'flex';
+    box.innerHTML = _steps.map((label, idx) => {
+      const state = idx < _activeStep ? 'done' : (idx === _activeStep ? 'active' : 'pending');
+      const icon = state === 'done' ? '✅' : (state === 'active' ? '⏳' : '⬜');
+      return `<div class="dam-prog-step ${state}"><span class="dam-prog-step-ic">${icon}</span><span class="dam-prog-step-tx">${toFaNum(idx + 1)}. ${escHtml(label)}</span></div>`;
+    }).join('');
   }
 
   function paint(pct, stage) {
@@ -52076,6 +52153,15 @@ window.DamProgress = (function() {
     if (ctrl && typeof ctrl.abort === 'function') _boundControllers.add(ctrl);
   }
 
+  function setStep(stepIdx, stageText = '') {
+    if (!_active) return;
+    if (Number.isFinite(Number(stepIdx))) {
+      _activeStep = Math.max(0, Math.min(_steps.length, Number(stepIdx)));
+      renderSteps();
+    }
+    if (stageText) paint(_pct, stageText);
+  }
+
   function start(opts = {}) {
     clearInterval(_timer);
     _boundControllers.clear();
@@ -52084,24 +52170,30 @@ window.DamProgress = (function() {
     _startedAt = Date.now();
     _estMs = Math.max(3000, (Number(opts.estimatedSec) || 15) * 1000);
     _onCancel = typeof opts.onCancel === 'function' ? opts.onCancel : null;
+    _steps = Array.isArray(opts.steps) ? opts.steps.map(s => String(s || '').trim()).filter(Boolean) : [];
+    _activeStep = Number.isFinite(Number(opts.activeStep)) ? Number(opts.activeStep) : 0;
     const tEl = el.querySelector('#damProgTitle');
     if (tEl) tEl.textContent = opts.title || 'در حال انجام عملیات...';
     const cBtn = el.querySelector('#damProgCancelBtn');
     if (cBtn) cBtn.style.display = (opts.cancellable === false) ? 'none' : 'inline-flex';
+    renderSteps();
     el.classList.add('show');
-    paint(opts.initialPct || 5, opts.stage || 'در حال آماده‌سازی...');
+    paint(opts.initialPct || 5, opts.stage || (_steps[0] ? _steps[0] + '...' : 'در حال آماده‌سازی...'));
 
     _timer = setInterval(() => {
       if (!_active) return;
       const elapsed = Date.now() - _startedAt;
-      // فقط وقتی منتظر شبکه هستیم، درصد به‌آرامی تا ۹۲٪ جلو برود و زمان هر ثانیه دقیق آپدیت شود
       const targetAuto = Math.min(92, Math.round(92 * (1 - Math.exp(-elapsed / (_estMs * 0.65)))));
       paint(Math.max(_pct, targetAuto));
     }, 350);
   }
 
-  function update(pct, stage) {
+  function update(pct, stage, stepIdx = null) {
     if (!_active) return;
+    if (stepIdx !== null && stepIdx !== undefined && Number.isFinite(Number(stepIdx))) {
+      _activeStep = Math.max(0, Math.min(_steps.length, Number(stepIdx)));
+      renderSteps();
+    }
     paint(Math.max(_pct, pct), stage);
   }
 
@@ -52119,20 +52211,26 @@ window.DamProgress = (function() {
     clearInterval(_timer);
     _boundControllers.clear();
     if (!_active) return;
+    if (_steps.length) {
+      _activeStep = _steps.length;
+      renderSteps();
+    }
     paint(100, stage);
     _active = false;
-    setTimeout(() => { if (!_active) hide(); }, 380);
+    setTimeout(() => { if (!_active) hide(); }, 420);
   }
 
   function hide() {
     clearInterval(_timer);
     _active = false;
     _onCancel = null;
+    _steps = [];
+    _activeStep = 0;
     _boundControllers.clear();
     if (_el) _el.classList.remove('show');
   }
 
-  return { start, update, done, fail: hide, hide, cancel, bindAbort, isActive: () => _active };
+  return { start, update, setStep, done, fail: hide, hide, cancel, bindAbort, isActive: () => _active, getState: () => ({ active: _active, pct: _pct, activeStep: _activeStep, steps: _steps.slice() }) };
 })();
 
 /* مدیریت هوشمند دکمه برگشت (Back) گوشی در PWA — جلوگیری از خروج ناگهانی */

@@ -11965,7 +11965,7 @@ body.theme-copper-chronograph .sheethead .close {
   content-visibility: auto;
 }
 
-/* ==================== Phase 1 (v13.0.3): Safe Mobile Smooth UX & Stable Wheel ==================== */
+/* ==================== Phase 1 (v13.0.4): Safe Mobile Smooth UX & Stable Wheel ==================== */
 button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -12018,7 +12018,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   }
 }
 
-/* ==================== v13.0.3: Sleek Accurate Percentage Progress Overlay ==================== */
+/* ==================== v13.0.4: Sleek Accurate Percentage Progress Overlay ==================== */
 #damProgOverlay {
   display: none;
   position: fixed;
@@ -12154,4 +12154,44 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
 .dam-prog-cancel:active {
   transform: scale(0.96);
   background: rgba(239, 68, 68, 0.28);
+}
+
+/* ==================== v13.0.4: DamProgress Live Step-by-Step Checklist ==================== */
+.dam-prog-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+.dam-prog-step {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.2px;
+  line-height: 1.45;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+.dam-prog-step.done {
+  color: #86EFAC;
+  font-weight: 700;
+}
+.dam-prog-step.active {
+  color: #FDE68A;
+  font-weight: 900;
+}
+.dam-prog-step.pending {
+  color: #94A3B8;
+  opacity: 0.72;
+}
+.dam-prog-step-ic {
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.dam-prog-step-tx {
+  flex: 1;
+  min-width: 0;
 }
