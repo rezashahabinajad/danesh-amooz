@@ -3494,7 +3494,7 @@ body.theme-classic-orange .toast.toast-info { border-right-color: #EA580C !impor
 body.theme-classic-orange .toast.toast-info .toast-ico { background: #FFEDD5 !important; }
 body.theme-classic-orange .toast.toast-info .toast-bar { background: #EA580C !important; }
 
-/* v13.0.39: کارت هشدار شیک حفظ کیفیت آزمون و مودال سلامت کلیدها */
+/* v13.0.38: کارت هشدار شیک حفظ کیفیت آزمون و مودال سلامت کلیدها */
 .dam-alert-backdrop {
   position: fixed;
   inset: 0;
@@ -6589,7 +6589,10 @@ button.close {
 /* مخفی‌سازی کامل تمام دکمه‌های جعبه ابزار موقت در سراسر برنامه (تا بعداً جدا طراحی شود) */
 button[onclick*="openTeacherProToolkitModal"],
 #dashXiaomiAlarmPill,
-
+#xmAlarmQuickLaunchBanner,
+#miHyperQuickSwitcherBar {
+  display: none !important;
+}
 
 /* ==========================================================================================
    ۲. پوسته شب مشکی خالص AMOLED (data-theme-mode="amoled-black") و پوسته روز مرواریدی (data-theme-mode="pearl-light")
@@ -9106,7 +9109,12 @@ body:not(.dam-panel-orbit-on) .school-icon > * {
     gap: 8px !important;
     width: 100% !important;
   }
-  
+  #btnAnalyzeFullLesson,
+  #v970TeachWorkbenchCard .v970-teach-secondary-btn,
+  #v970TeachWorkbenchCard [data-legacy-solve-btn="true"],
+  #teachAiStatusBadge {
+    display: none !important;
+  }
   #btnAutoSolveEverything.v980-unified-solve-btn {
     width: 100% !important;
     min-height: 48px !important;
@@ -10588,7 +10596,9 @@ body:not(.dam-panel-orbit-on) .school-icon > * {
     align-items: center !important;
     gap: 12px !important;
   }
-  
+  body.theme-copper-chronograph #jarvisCoreWidget {
+    display: none !important;
+  }
   body.theme-copper-chronograph #v10CopperChronoStage {
     display: flex;
     flex-direction: column;
@@ -10616,7 +10626,9 @@ body:not(.dam-panel-orbit-on) .school-icon > * {
     color: #FDE68A !important;
     padding: 5px 14px !important;
   }
-  
+  body.theme-copper-chronograph #jarvisCommandDeck .jarvis-metric-pills {
+    display: none !important;
+  }
   body.theme-copper-chronograph #jarvisCommandDeck .actions {
     width: 100%;
     justify-content: center;
@@ -10808,7 +10820,9 @@ body:not(.dam-panel-orbit-on) .school-icon > * {
   }
 
   /* v11.6.0: نمایش ساعت کرنوگراف و تاریخ شمسی روی همه تم‌ها + انیمیشن لمس (بدون چرخش صفحه) */
-  
+  #jarvisCoreWidget {
+    display: none !important;
+  }
   #v10CopperChronoStage {
     display: flex !important;
     flex-direction: column;
@@ -10830,7 +10844,9 @@ body:not(.dam-panel-orbit-on) .school-icon > * {
     align-items: center !important;
     text-align: center !important;
   }
-  
+  #jarvisCommandDeck .jarvis-metric-pills {
+    display: none !important;
+  }
   #jarvisCommandDeck .actions {
     width: 100%;
     justify-content: center;
@@ -12126,7 +12142,10 @@ body.theme-copper-chronograph .sheethead .close {
 /* === Extracted Style #40 (v1151CleanFixes) === */
 /* v11.6.0: حذف کامل کادر انتخاب چند کلاس هم‌زمان در مرکز گزارش‌ها در هر ۳ پوسته */
 #repModMultiClassField,
-
+.rep-multi-class-box,
+#repMultiClassWrap {
+  display: none !important;
+}
 
 /* === Extracted Style #41 (v1160PerfAndDarkSafety) === */
 /* v11.6.0 (گام ۱): پوشش سراسری پس‌زمینه‌های روشن قدیمی در هر دو پوسته تاریک (فقط روی صفحه نمایش، بدون اثر روی چاپ A4 و پوسته روشن) */
@@ -12224,7 +12243,7 @@ body.theme-copper-chronograph .sheethead .close {
   content-visibility: auto;
 }
 
-/* ==================== Phase 1 (v13.0.39): Safe Mobile Smooth UX & Stable Wheel ==================== */
+/* ==================== Phase 1 (v13.0.38): Safe Mobile Smooth UX & Stable Wheel ==================== */
 button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -12277,7 +12296,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   }
 }
 
-/* ==================== v13.0.39: Sleek Accurate Percentage Progress Overlay ==================== */
+/* ==================== v13.0.38: Sleek Accurate Percentage Progress Overlay ==================== */
 #damProgOverlay {
   display: none;
   position: fixed;
@@ -12415,7 +12434,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   background: rgba(239, 68, 68, 0.28);
 }
 
-/* ==================== v13.0.39: DamProgress Live Step-by-Step Checklist ==================== */
+/* ==================== v13.0.38: DamProgress Live Step-by-Step Checklist ==================== */
 .dam-prog-steps {
   display: flex;
   flex-direction: column;
@@ -12456,7 +12475,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
 }
 
 
-/* ==================== v13.0.39: نوار وضعیت منظم و شیک بالای صفحه (نسخه، آپدیت و سینک) ==================== */
+/* ==================== v13.0.38: نوار وضعیت منظم و شیک بالای صفحه (نسخه، آپدیت و سینک) ==================== */
 .topbar-status-strip {
   max-width: 1120px;
   margin: 7px auto 0;
@@ -12558,7 +12577,7 @@ body.theme-cyber-dark #topbarSyncSlot .top-ver-pill {
 }
 
 
-/* v13.0.39: هدر شیک، خوانا و مینیمال آزمون‌ساز و مصحح هوشمند (سازگار با هر ۳ تم) */
+/* v13.0.38: هدر شیک، خوانا و مینیمال آزمون‌ساز و مصحح هوشمند (سازگار با هر ۳ تم) */
 .exam-top-actions.exam-studio-hero-v1311 {
   background: var(--card) !important;
   color: var(--text) !important;
@@ -12662,7 +12681,7 @@ body.theme-cyber-orange .exam-studio-hero-v1311 #topStatsText.exam-hero-stats {
 }
 
 
-/* v13.0.39: پنجره انتخاب کلاس شیک و دسته‌بندی‌شده بر اساس مدرسه */
+/* v13.0.38: پنجره انتخاب کلاس شیک و دسته‌بندی‌شده بر اساس مدرسه */
 .dam-cls-top-info {
   display: flex;
   align-items: center;
@@ -12842,7 +12861,7 @@ body.theme-cyber-orange .exam-studio-hero-v1311 #topStatsText.exam-hero-stats {
   font-weight: 700;
 }
 
-/* v13.0.39: تکمیل جزئیات پایه و انتخاب چندکلاسه در انتخابگر شیک کلاس */
+/* v13.0.38: تکمیل جزئیات پایه و انتخاب چندکلاسه در انتخابگر شیک کلاس */
 .dam-cls-school-hdr-actions {
   display: flex;
   align-items: center;
@@ -12897,7 +12916,7 @@ body.dark .dam-cls-selcount-chip {
   color: #6EE7B7 !important;
 }
 
-/* v13.0.39: طراحی شیک و منظم کارت‌های تنظیمات آزمون آنلاین معلم */
+/* v13.0.38: طراحی شیک و منظم کارت‌های تنظیمات آزمون آنلاین معلم */
 .dam-oe-card {
   background: var(--bg-card, #ffffff);
   border: 1px solid var(--border, rgba(148, 163, 184, 0.28));
@@ -13049,7 +13068,7 @@ body.dark .dam-oe-badge-def {
   transform: translateX(-18px);
 }
 
-/* ==================== v13.0.39: آرشیو تمیز و کارت بانک سؤالات اشتراکی معلمان (به‌زودی) ==================== */
+/* ==================== v13.0.38: آرشیو تمیز و کارت بانک سؤالات اشتراکی معلمان (به‌زودی) ==================== */
 .dam-archive-search {
   width: 100%;
   font-size: 12.5px;
@@ -13119,7 +13138,7 @@ body.dark .dam-oe-badge-def {
   color: var(--muted, #475569);
 }
 
-/* ==================== v13.0.39: کنترل فیلدهای هویتی دانش‌آموز (خاموش / اختیاری / اجباری) ==================== */
+/* ==================== v13.0.38: کنترل فیلدهای هویتی دانش‌آموز (خاموش / اختیاری / اجباری) ==================== */
 .dam-gf-list {
   display: flex;
   flex-direction: column;
@@ -13164,7 +13183,7 @@ body.dark .dam-oe-badge-def {
   color: #fff;
 }
 
-/* ==================== v13.0.39: رابط شیک و یکپارچه کلید سریع سؤالات (.dam-bk-*) ==================== */
+/* ==================== v13.0.38: رابط شیک و یکپارچه کلید سریع سؤالات (.dam-bk-*) ==================== */
 .dam-bk-shell {
   display: flex;
   flex-direction: column;
@@ -13341,7 +13360,7 @@ body.dark .dam-oe-badge-def {
   padding-top: 4px;
 }
 
-/* ==================== v13.0.39: بررسی رنگ‌بندی‌شده برگه دانش‌آموز و فیلتر غلط‌ها (.dam-sub-*) ==================== */
+/* ==================== v13.0.38: بررسی رنگ‌بندی‌شده برگه دانش‌آموز و فیلتر غلط‌ها (.dam-sub-*) ==================== */
 .dam-sub-filters {
   display: flex;
   gap: 6px;
@@ -13463,7 +13482,7 @@ body.dark .dam-oe-badge-def {
   padding: 5px 9px;
 }
 
-/* === v13.0.39: نمره نهایی قابل ویرایش + پنجره تأیید خروج + چاپ بی‌نقص PDF === */
+/* === v13.0.38: نمره نهایی قابل ویرایش + پنجره تأیید خروج + چاپ بی‌نقص PDF === */
 .dam-sub-final-box {
   display: flex;
   align-items: center;

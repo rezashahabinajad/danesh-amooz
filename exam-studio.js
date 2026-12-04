@@ -1,4 +1,4 @@
-/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.39 - فاز ج) */
+/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.38 - فاز ج) */
 
 
 /* --- Block #37 (id="v1034ExamMakerMasterFix") --- */
@@ -14,8 +14,12 @@
     { type: 'desc', label: 'سؤالات تشریحی' }
   ];
 
-  
-  
+  function toFa(v) {
+    return String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  }
+  function round2(n) {
+    return Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
+  }
   function roundQuarter(n) {
     const x = Number(String(n ?? '').replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٫,]/g, '.'));
     if (!Number.isFinite(x) || x <= 0) return 0.5;
@@ -199,7 +203,7 @@
 
     // ۱. ارتقای پرامپت رسمی آزمون‌ساز با اسکیما دقیق برای هر ۵ نوع سؤال
     
-    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.39 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
+    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.38 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
     function extractQuestionsPayloadV1305(raw) {
       const isQObj = (it) => Boolean(it && typeof it === 'object' && !Array.isArray(it) && (it.text || it.q || it.question || it['صورت'] || it['متن']));
       const pullArr = (node) => {
@@ -658,7 +662,9 @@ ${existingList}
 (function() {
   'use strict';
 
-  
+  function toFa(v) {
+    return String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  }
   function escHtml(s) {
     return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
   }
@@ -1093,8 +1099,12 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
     desc: 'تشریحی'
   };
 
-  
-  
+  function toFa(v) {
+    return String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  }
+  function round2(n) {
+    return Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
+  }
   function parseScoreQuarter(raw) {
     if (raw === null || raw === undefined || String(raw).trim() === '' || String(raw).trim() === 'auto') return null;
     const n = Number(String(raw).replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٫,]/g, '.'));
@@ -1106,7 +1116,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
    * تراز هوشمند بارم با احترام مطلق به قفل بارم صفحاتی که معلم دستی تعیین کرده است
    */
   function balanceScoresWithLocksV1040(qs, targetTotal, customStep = null) {
-    // v13.0.39: بارم‌بندی هوشمند بر اساس نوع و حجم پاسخ + احترام واقعی به گام رُندسازی نمره
+    // v13.0.38: بارم‌بندی هوشمند بر اساس نوع و حجم پاسخ + احترام واقعی به گام رُندسازی نمره
     if (!Array.isArray(qs) || !qs.length) return qs;
     let rawStep = Number(customStep);
     if (!rawStep || rawStep <= 0) {
@@ -1532,7 +1542,9 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
 (function() {
   'use strict';
 
-  
+  function toFa(v) {
+    return String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  }
   function round2(n) {
     return Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
   }
@@ -2016,7 +2028,7 @@ ${sourceBlock}
 ;
 
 // ============================================================================
-// v13.0.39: میان‌بُرهای نوع سؤال، نوار راهنمای زنده و تاریخچه بازه صفحات هر کتاب
+// v13.0.38: میان‌بُرهای نوع سؤال، نوار راهنمای زنده و تاریخچه بازه صفحات هر کتاب
 // ============================================================================
 (function initExamStudioV1307Helpers() {
   const toFa = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
@@ -2148,7 +2160,7 @@ ${sourceBlock}
 })();
 
 
-/* ==================== v13.0.39: نگهبان کیفیت سؤالات (پاک‌سازی غیرفارسی، حذف تکراری، بُر زدن متعادل گزینه‌ها) ==================== */
+/* ==================== v13.0.38: نگهبان کیفیت سؤالات (پاک‌سازی غیرفارسی، حذف تکراری، بُر زدن متعادل گزینه‌ها) ==================== */
 (function initDamExamQualityV1312() {
   const CJK_RE = /[\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]+/g;
   const STOP_WORDS = new Set(['از', 'در', 'به', 'با', 'که', 'این', 'آن', 'است', 'را', 'می', 'برای', 'چه', 'کدام', 'چگونه', 'چرا', 'چیست', 'شود', 'دارد', 'بود', 'های', 'بر', 'اساس', 'متن', 'درس', 'زیر', 'یک', 'دو', 'او', 'وی', 'خود']);
@@ -2267,7 +2279,7 @@ ${sourceBlock}
   };
 })();
 
-/* v13.0.39: کارت هشدار شیک «حفظ کیفیت آزمون» با گزارش شفاف وضعیت کلیدهای جمنای */
+/* v13.0.38: کارت هشدار شیک «حفظ کیفیت آزمون» با گزارش شفاف وضعیت کلیدهای جمنای */
 window.showDamQualityAlertModal = function (errObj, onRetry) {
   try {
     const existing = document.getElementById('damQualityAlertModal');
@@ -2338,7 +2350,7 @@ window.showDamQualityAlertModal = function (errObj, onRetry) {
   }
 };
 
-/* v13.0.39: ذخیره دائمی و لحظه‌ای تنظیمات آزمون‌ساز (مقاوم در برابر رفرش و بروزرسانی PWA) */
+/* v13.0.38: ذخیره دائمی و لحظه‌ای تنظیمات آزمون‌ساز (مقاوم در برابر رفرش و بروزرسانی PWA) */
 (function initDamExamPrefsV1316() {
   const EXAM_PREFS_KEY = 'dam_exam_prefs_v1';
   const VALUE_IDS = [

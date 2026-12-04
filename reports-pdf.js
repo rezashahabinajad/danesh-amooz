@@ -1,11 +1,11 @@
-/* دانش‌آموز من — موتور گزارش‌های PDF، آموزش، هوش مصنوعی و همگام‌سازی ابری (v13.0.39 - فاز ج) */
+/* دانش‌آموز من — موتور گزارش‌های PDF، آموزش، هوش مصنوعی و همگام‌سازی ابری (v13.0.38 - فاز ج) */
 
 
 /* --- Block #23 (id="v950MasterUpgradeSuite") --- */
 (function() {
   'use strict';
 
-  const V950_VER = '13.0.39';
+  const V950_VER = '13.0.38';
   window.DANESH_APP_VERSION = V950_VER;
   window.DAM_AUDIT_VERSION = V950_VER;
 
@@ -244,7 +244,9 @@
   /* ==========================================================================
      REQ 8: Completely Remove Creator Panel
      ========================================================================== */
-  
+  window.openCreatorSuperAdminModal = function() {
+    return false;
+  };
 
   /* ==========================================================================
      REQ 9: Permanently Enable All AI Permissions & Remove Permissions Tab
@@ -743,7 +745,9 @@
     return (s / m) * cap;
   }
 
-  
+  function round2(n) {
+    return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  }
 
   function readRuleNum(key, fallback) {
     const v = Number(localStorage.getItem(key));
@@ -1068,7 +1072,13 @@
   /* ==========================================================================
      REQ 1: Clean Fullscreen Mode for Comprehensive List (#attendance)
      ========================================================================== */
-  
+  window.toggleAttendanceFullscreenV950 = function(forceState) {
+    const next = typeof forceState === 'boolean' ? forceState : !document.body.classList.contains('v950-att-fullscreen');
+    document.body.classList.toggle('v950-att-fullscreen', next);
+    const btn = document.getElementById('v950AttFsEnterBtn');
+    if (btn) btn.textContent = next ? '✕ خروج از تمام‌صفحه' : '⛶ تمام‌صفحه';
+    return next;
+  };
 
   function injectAttendanceFullscreenControls() {
     const attSec = document.getElementById('attendance');
@@ -1455,7 +1465,7 @@
           </svg>
         </div>
         <h2 style="margin:0 0 4px;font-size:20px;font-weight:900;color:#9A3412">ورود به دانش‌آموز من</h2>
-        <p style="margin:0 0 16px;font-size:12.5px;color:#64748B">دفتر هوشمند معلم · نسخه ۱۳.۰.۳۹</p>
+        <p style="margin:0 0 16px;font-size:12.5px;color:#64748B">دفتر هوشمند معلم · نسخه ۱۳.۰.۳۸</p>
         <div style="display:grid;gap:9px">
           <button type="button" class="v950-login-oauth-btn primary-google" onclick="if(typeof signInWithGoogleQuick==='function')signInWithGoogleQuick();document.getElementById('cyberIntroOverlay').classList.add('intro-hidden');">
             <span>🔵</span><span>ورود با حساب گوگل (Google)</span>
@@ -1488,7 +1498,7 @@
     renderModernOrangeLogin();
     // Ensure topVersion always displays ۹.۸.۱
     const tv = document.getElementById('topVersion');
-    if (tv) tv.textContent = 'نسخه ۱۳.۰.۳۹';
+    if (tv) tv.textContent = 'نسخه ۱۳.۰.۳۸';
     if (typeof window.renderInternalVaultUI === 'function') {
       window.renderInternalVaultUI().catch(() => {});
     }
@@ -1506,14 +1516,22 @@
 (function() {
   'use strict';
 
-  const V960_VERSION = '13.0.39';
-  const V960_VERSION_FA = '۱۳.۰.۳۹';
+  const V960_VERSION = '13.0.38';
+  const V960_VERSION_FA = '۱۳.۰.۳۸';
   window.DANESH_APP_VERSION = V960_VERSION;
   window.DAM_AUDIT_VERSION = V960_VERSION;
 
-  
-  
-  
+  function safeFa(n) {
+    if (typeof fa === 'function') return fa(n);
+    return String(n ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  }
+  function safeEsc(s) {
+    if (typeof esc === 'function') return esc(s);
+    return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+  function round2(n) {
+    return Math.round((Number(n) || 0) * 100) / 100;
+  }
   function fmtScoreV960(n) {
     if (n === null || n === undefined || !Number.isFinite(Number(n))) return '—';
     const r = round2(n);
@@ -2724,7 +2742,7 @@
         if (pdfBtn) {
           pdfBtn.style.gridColumn = '1 / -1';
           pdfBtn.style.width = '100%';
-          pdfBtn.innerHTML = '📄 دانلود فایل PDF رنگی (نسخه ۱۳.۰.۳۹)';
+          pdfBtn.innerHTML = '📄 دانلود فایل PDF رنگی (نسخه ۱۳.۰.۳۸)';
         }
       }, 25);
       return r;
@@ -2786,7 +2804,7 @@
         document.body.appendChild(a);
         a.click();
         setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
-        if (typeof toast === 'function') toast('✅ فایل PDF رسمی (نسخه ۱۳.۰.۳۹) با موفقیت ساخته و دانلود شد!');
+        if (typeof toast === 'function') toast('✅ فایل PDF رسمی (نسخه ۱۳.۰.۳۸) با موفقیت ساخته و دانلود شد!');
         return { ok: true, format: 'pdf', size: blob.size, blob };
       }
       return { ok: false, format: 'pdf' };
@@ -2976,7 +2994,14 @@
     if (gov) gov.style.display = 'none';
   };
 
-  
+  window.logoutDaneshAccountV960 = async function() {
+    try {
+      localStorage.removeItem('danesh_auth_persisted_v960');
+      localStorage.removeItem('danesh_onboarding_done_v70');
+    } catch (_) {}
+    await idbSetAuth(null);
+    window.openOnboardingAuthScreen(true);
+  };
 
   async function checkAndSkipLoginIfPersisted() {
     let hasAuth = false;
@@ -3495,7 +3520,7 @@
     const card = document.getElementById('v950ReportStudioMainCard');
     if (card) {
       const p = card.querySelector('p');
-      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی و رنگی با قالب ۱۲ ستونه متقارن، واترمارک شیک و خروجی اختصاصی PDF (نسخه ۱۳.۰.۳۹)';
+      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی و رنگی با قالب ۱۲ ستونه متقارن، واترمارک شیک و خروجی اختصاصی PDF (نسخه ۱۳.۰.۳۸)';
     }
   }
 
@@ -3556,14 +3581,22 @@
 (function() {
   'use strict';
 
-  const V970_VERSION = '13.0.39';
-  const V970_VERSION_FA = '۱۳.۰.۳۹';
+  const V970_VERSION = '13.0.38';
+  const V970_VERSION_FA = '۱۳.۰.۳۸';
   window.DANESH_APP_VERSION = V970_VERSION;
   window.DAM_AUDIT_VERSION = V970_VERSION;
 
-  
-  
-  
+  function safeFa(n) {
+    if (typeof fa === 'function') return fa(n);
+    return String(n ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  }
+  function safeEsc(s) {
+    if (typeof esc === 'function') return esc(s);
+    return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  }
+  function round2(n) {
+    return Math.round((Number(n) || 0) * 100) / 100;
+  }
   function fmtScore(n) {
     if (n === null || n === undefined || !Number.isFinite(Number(n))) return '—';
     const r = round2(n);
@@ -4997,9 +5030,31 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
   window.buildV970StylishReportHTML = buildV970StylishReportHTML;
   window.buildV960StylishReportHTML = buildV970StylishReportHTML;
 
-  
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
 
-  
+  function loadImgSafe(src) {
+    return new Promise((resolve) => {
+      if (!src) return resolve(null);
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => resolve(im);
+      im.onerror = () => resolve(null);
+      im.src = src;
+    });
+  }
 
   if (window.GenuineOfficeExporter) {
     const _origPdfBlobV960 = window.GenuineOfficeExporter.buildGenuinePdfBlob?.bind(window.GenuineOfficeExporter);
@@ -5484,7 +5539,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
     const card = document.getElementById('v950ReportStudioMainCard');
     if (card) {
       const p = card.querySelector('p');
-      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی، گرافیکی و رنگی با نمودار توزیع وضعیت کلاس، آواتار دانش‌آموزان و خروجی اختصاصی PDF (نسخه ۱۳.۰.۳۹)';
+      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی، گرافیکی و رنگی با نمودار توزیع وضعیت کلاس، آواتار دانش‌آموزان و خروجی اختصاصی PDF (نسخه ۱۳.۰.۳۸)';
     }
   }
 
@@ -5501,8 +5556,8 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
 (function() {
   'use strict';
 
-  const V971_VERSION = '13.0.39';
-  const V971_VERSION_FA = '۱۳.۰.۳۹';
+  const V971_VERSION = '13.0.38';
+  const V971_VERSION_FA = '۱۳.۰.۳۸';
   window.DANESH_APP_VERSION = V971_VERSION;
 
   const safeEsc = (s) => typeof esc === 'function' ? esc(s) : String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -5707,7 +5762,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
           pdfBtn.innerHTML = '📄 دانلود فایل PDF رسمی لیست کلاسی (A4)';
         }
 
-        // 5. v13.0.39: حذف کامل فیلتر وضعیت، فیلتر درس و جهت کاغذ (با حفظ مقادیر پیش‌فرض ایمن)
+        // 5. v13.0.38: حذف کامل فیلتر وضعیت، فیلتر درس و جهت کاغذ (با حفظ مقادیر پیش‌فرض ایمن)
         ['repModStatusFilterSel', 'repModSubjectFilterSel', 'repModSubjectSel', 'repModPageOrientSel'].forEach(selId => {
           const sel = document.getElementById(selId);
           if (sel) {
@@ -6604,7 +6659,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
           ctx.textAlign = 'left';
           ctx.fillStyle = '#9A3412';
           ctx.font = 'bold 7.5px Vazirmatn, Tahoma, sans-serif';
-          ctx.fillText(`نسخه ${safeFa(window.APP_VERSION || '13.0.39')} · صفحه ${safeFa(idx + 1)} از ${safeFa(totalPages)}`, marginX + 7, sigBarY + 12.0);
+          ctx.fillText(`نسخه ${safeFa(window.APP_VERSION || '13.0.38')} · صفحه ${safeFa(idx + 1)} از ${safeFa(totalPages)}`, marginX + 7, sigBarY + 12.0);
           ctx.fillStyle = '#64748B';
           ctx.font = '6.6px Vazirmatn, Tahoma, sans-serif';
           ctx.fillText(`${activeTerm} · ${todayFa}`, marginX + 7, sigBarY + 22.4);
@@ -7327,8 +7382,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V980_VERSION = '13.0.39';
-  const V980_VERSION_FA = '۱۳.۰.۳۹';
+  const V980_VERSION = '13.0.38';
+  const V980_VERSION_FA = '۱۳.۰.۳۸';
   const UNIFIED_SOLVE_BTN_LABEL = '✨ حل تمرین‌ها و فعالیت‌های این صفحه';
   const CACHE_MODEL_KEY_V980 = 'v980_cached_gemini_model';
   const CACHE_KEY_SIG_V980 = 'v980_cached_gemini_key_sig';
@@ -7340,9 +7395,20 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     return window.db || null;
   }
 
-  
+  function safeFa(n) {
+    if (typeof window.fa === 'function') return window.fa(n);
+    return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  }
 
-  
+  function safeEsc(s) {
+    if (typeof window.esc === 'function') return window.esc(s);
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 
   // تبدیل هر جدول مارک‌داون احتمالی به سطرهای خوانای راست‌به‌چپ (تضمین عدم نمایش جدول)
   function stripTablesToReadableText(rawText) {
@@ -8586,8 +8652,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V982_VERSION = '13.0.39';
-  const V982_VERSION_FA = '۱۳.۰.۳۹';
+  const V982_VERSION = '13.0.38';
+  const V982_VERSION_FA = '۱۳.۰.۳۸';
   const MULTI_KEY_STORAGE = 'dam_ai_multi_keys_v950';
   const MODEL_CACHE_STORAGE = 'v982_ai_model_cache_map';
   const ENDPOINT_CACHE_STORAGE = 'v982_ai_endpoint_cache_map';
@@ -8597,7 +8663,10 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
   function safeFa(v) {
     try { return typeof fa === 'function' ? fa(v) : String(v); } catch (_) { return String(v); }
   }
-  
+  function safeEsc(v) {
+    try { return typeof esc === 'function' ? esc(v) : String(v ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    catch (_) { return String(v ?? ''); }
+  }
   function notifyToast(msg) {
     try { if (typeof toast === 'function') toast(msg); } catch (_) {}
   }
@@ -9287,7 +9356,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     },
 
     async callDefaultProxy(promptText, imagesArray = [], opts = {}) {
-      // v13.0.39: unified 90s timeout, up to 6 compressed images, isJson passthrough, real AbortSignal cancel
+      // v13.0.38: unified 90s timeout, up to 6 compressed images, isJson passthrough, real AbortSignal cancel
       const externalSignal = opts.signal || null;
       if (externalSignal && externalSignal.aborted) {
         const abortErr = new Error('عملیات توسط کاربر لغو شد.');
@@ -9371,7 +9440,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v13.0.39'
+              'X-Client-App': 'DaneshAmoozMan-v13.0.38'
             },
             body: payloadStr,
             signal: ctrl ? ctrl.signal : undefined
@@ -9479,7 +9548,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v13.0.39'
+              'X-Client-App': 'DaneshAmoozMan-v13.0.38'
             },
             body: bodyStr,
             signal: ctrl ? ctrl.signal : undefined
@@ -9678,7 +9747,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             <div class="dam-alert-shield" style="background:${okCount > 0 ? 'linear-gradient(135deg,#D1FAE5,#A7F3D0);color:#047857' : 'linear-gradient(135deg,#FFE4E6,#FECDD3);color:#BE123C'}">${okCount > 0 ? '✅' : '🔍'}</div>
             <div>
               <h3 class="dam-alert-title">گزارش واقعی سلامت کلیدهای جمنای</h3>
-              <p class="dam-alert-sub">سرور واسط v${esc(diag.version || '13.0.39')} · ${safeFa(okCount)} کلید سالم از ${safeFa(total)} کلید</p>
+              <p class="dam-alert-sub">سرور واسط v${esc(diag.version || '13.0.38')} · ${safeFa(okCount)} کلید سالم از ${safeFa(total)} کلید</p>
             </div>
           </div>
           <div class="dam-alert-body" style="background:${okCount > 0 ? 'rgba(16,185,129,0.09);border-color:rgba(16,185,129,0.28)' : 'rgba(244,63,94,0.08);border-color:rgba(244,63,94,0.25)'}">${esc(diag.summaryFa || '')}</div>
@@ -9704,7 +9773,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
       try {
         const r = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Client-App': 'DaneshAmoozMan-v13.0.39' },
+          headers: { 'Content-Type': 'application/json', 'X-Client-App': 'DaneshAmoozMan-v13.0.38' },
           body: JSON.stringify({ mode: 'diagnose_keys' })
         });
         const d = await r.json().catch(() => null);
@@ -9712,7 +9781,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           const okN = Number(d.workingCount || 0);
           const totN = Number(d.totalKeys || 0);
           const infoTxt = okN > 0
-            ? `✅ ${safeFa(okN)} از ${safeFa(totN)} کلید جمنای سالم و آماده است (v${d.version || '13.0.39'})`
+            ? `✅ ${safeFa(okN)} از ${safeFa(totN)} کلید جمنای سالم و آماده است (v${d.version || '13.0.38'})`
             : `⚠️ هیچ‌یک از ${safeFa(totN)} کلید جمنای الان پاسخ سالم نداد (روی گزارش کلیک کنید)`;
           this.proxyState = {
             ...this.proxyState,
@@ -9735,7 +9804,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           return { ok: false };
         }
         const gN = Number(dg.geminiKeys || 0);
-        const infoTxt = `✅ سرور واسط آنلاین (v${dg.version || '13.0.39'}) · کلیدهای جمنای: ${safeFa(gN)}`;
+        const infoTxt = `✅ سرور واسط آنلاین (v${dg.version || '13.0.38'}) · کلیدهای جمنای: ${safeFa(gN)}`;
         notifyToast(infoTxt, { type: 'success' });
         return { ok: true, data: dg };
       } catch (_) {
@@ -10445,8 +10514,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V987_VERSION = '13.0.39';
-  const V987_VERSION_FA = '۱۳.۰.۳۹';
+  const V987_VERSION = '13.0.38';
+  const V987_VERSION_FA = '۱۳.۰.۳۸';
   const SB_URL = 'https://wazycdrhwlnoylfmsenx.supabase.co';
   const SB_KEY = 'sb_publishable_SjneXL0bzHA-mXFfdQwklw_0x9fwo0N';
   const SESSION_STORAGE_KEY = 'dam_sb_session_v983';
@@ -10542,7 +10611,10 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     try { sessionStorage.removeItem(k); } catch (_) {}
   }
 
-  
+  function safeEsc(v) {
+    try { return typeof esc === 'function' ? esc(v) : String(v ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    catch (_) { return String(v ?? ''); }
+  }
   function notify(msg) {
     try { if (typeof toast === 'function') toast(msg); } catch (_) {}
   }
@@ -12068,7 +12140,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 
       this._isRestoring = true;
       try {
-        // v13.0.39: ادغام غیرمخرب آرشیو آزمون‌های تاییدشده معلم (حفظ کامل آرشیوهای محلی + ابری بدون پاک شدن هیچ موردی)
+        // v13.0.38: ادغام غیرمخرب آرشیو آزمون‌های تاییدشده معلم (حفظ کامل آرشیوهای محلی + ابری بدون پاک شدن هیچ موردی)
         if (cloudArchive.length > 0) {
           try {
             const localArch = (window.ExamApp && window.ExamApp.state && Array.isArray(window.ExamApp.state.approvedExamsArchive))
@@ -12103,7 +12175,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           const prevBookLibrary = (typeof db !== 'undefined' && db && Array.isArray(db.bookLibrary)) ? db.bookLibrary : [];
           const clean = typeof sanitizeDb === 'function' ? sanitizeDb(cloudDb) : cloudDb;
 
-          // v13.0.39: حفظ کامل فهرست کتاب‌ها و متن صفحات محلی هنگام همگام‌سازی ابری یا بروزرسانی
+          // v13.0.38: حفظ کامل فهرست کتاب‌ها و متن صفحات محلی هنگام همگام‌سازی ابری یا بروزرسانی
           const hasRealBookData = (b) => Boolean(
             b && typeof b === 'object' && (
               (b.name && String(b.name).trim().length > 0) ||
@@ -12920,7 +12992,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           }
         });
         setTimeout(() => {
-          // v13.0.39: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
+          // v13.0.38: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
         }, 2500);
 
         if (!cbResult?.handled && this.isLoggedIn() && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
@@ -12969,9 +13041,26 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     }
   };
 
-  
+  window.openMovedPracticalTool = function() {
+    const { s, c } = resolveActiveSchoolAndClass();
+    if (!s || !c) {
+      if (typeof toast === 'function') toast('ابتدا یک مدرسه و کلاس ایجاد کنید.');
+      return;
+    }
+    if (window.PracticalWorkManager && typeof window.PracticalWorkManager.openClassPracticalModal === 'function') {
+      window.PracticalWorkManager.openClassPracticalModal(s.id, c.id);
+    }
+  };
 
-  
+  window.scrollToEmbeddedGradingDashboard = function() {
+    const el = document.getElementById('v988EmbeddedGradingDashboard');
+    if (window.GradingSettingsDashboard && typeof window.GradingSettingsDashboard.renderInline === 'function') {
+      window.GradingSettingsDashboard.renderInline();
+    }
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   window.openMovedPhotoSwapTool = function() {
     const { s, c } = resolveActiveSchoolAndClass();
@@ -13018,8 +13107,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V10_VERSION = '13.0.39';
-  const V10_VERSION_FA = '۱۳.۰.۳۹';
+  const V10_VERSION = '13.0.38';
+  const V10_VERSION_FA = '۱۳.۰.۳۸';
   const TEACH_RETURN_KEY = 'dam_v10_teach_return_state';
   const TODAY_LAST_CLASS_KEY = 'dam_v10_today_last_class';
   const BACKUP_TARGET_BYTES = 15 * 1024 * 1024; // 15 MB target guidance
@@ -13028,7 +13117,10 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
   window.DANESH_APP_VERSION = V10_VERSION;
   window.DAM_AUDIT_VERSION = V10_VERSION;
 
-  
+  function toFa(val) {
+    const s = String(val == null ? '' : val);
+    return s.replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+  }
 
   /* ==========================================================================
      ۱. نرمال‌ساز جامع فارسی/عربی و اصلاح قطعی جستجوی سریع لیست امروز
@@ -13760,9 +13852,18 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
   const FULL_EXAM_BANK_KEY = 'danesh_amooz_man_full_exam_bank_v101';
   const DUMMY_Q_IDS = new Set(['qb_101', 'qb_102', 'qb_103', 'qb_104', 'qb_105']);
 
-  
-  
-  
+  function toFa(v) {
+    return String(v == null ? '' : v).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+  }
+  function toEnDigits(s) {
+    return String(s == null ? '' : s)
+      .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+      .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+  }
+  function safeEsc(s) {
+    if (typeof esc === 'function') return esc(s);
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
 
   /* ==========================================================================
      ۱. پاک‌سازی قطعی ۵ سؤال آزمایشی پیش‌فرض از حافظه کاربر (بدون حذف سؤالات واقعی)
@@ -14124,7 +14225,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
   }
 
   function injectFullSampleExamBankUI() {
-    /* v13.0.39: باکس تکراری بانک نمونه سؤالات کامل از تب آرشیو حذف شد تا صفحه آرشیو خلوت و یکپارچه بماند */
+    /* v13.0.38: باکس تکراری بانک نمونه سؤالات کامل از تب آرشیو حذف شد تا صفحه آرشیو خلوت و یکپارچه بماند */
     const existing = document.getElementById('v101FullSampleBankCard');
     if (existing) existing.remove();
   }
@@ -14385,18 +14486,34 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
   const PAPERS_LS_FALLBACK_KEY = 'danesh_amooz_man_graded_papers_v102';
   const PAPER_IMG_PREFIX = 'v102_paper_img_';
 
-  
+  function toFa(v) {
+    return String(v == null ? '' : v).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+  }
   function toEnDigits(s) {
     return String(s == null ? '' : s)
       .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
       .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
   }
-  
+  function normName(s) {
+    if (typeof window.v10NormSearchText === 'function') return window.v10NormSearchText(s);
+    return toEnDigits(String(s || ''))
+      .replace(/[يیئى]/g, 'ی')
+      .replace(/[كک]/g, 'ک')
+      .replace(/[ةۀ]/g, 'ه')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/\u200c/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
   function safeEsc(s) {
     if (typeof esc === 'function') return esc(s);
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
-  
+  function round2(n) {
+    const x = Number(toEnDigits(n));
+    return Number.isFinite(x) ? Math.round(x * 100) / 100 : 0;
+  }
   function todayJalali() {
     if (typeof formatJalaliDate === 'function' && typeof localISODate === 'function') {
       return formatJalaliDate(localISODate());
@@ -15690,7 +15807,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       };
     }
 
-    // v13.0.39: دکمه برگه‌های تصحیح‌شده و پاسخ به اعتراض به داخل خود مودال مصحح منتقل شد
+    // v13.0.38: دکمه برگه‌های تصحیح‌شده و پاسخ به اعتراض به داخل خود مودال مصحح منتقل شد
     const oldGradedBtn = document.getElementById('v102ExamToGradedBtn');
     if (oldGradedBtn) oldGradedBtn.remove();
 
@@ -15726,11 +15843,22 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
 (function() {
   'use strict';
 
-  
+  function toFa(v) {
+    return String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  }
   function esc(s) {
     return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
   }
-  
+  function normName(s) {
+    return String(s || '')
+      .normalize('NFKC')
+      .replace(/[يى]/g, 'ی')
+      .replace(/ك/g, 'ک')
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .replace(/[\s\u0640]+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
   function getFullName(st) {
     return `${st?.firstName || st?.name || ''} ${st?.lastName || st?.family || ''}`.trim();
   }
@@ -16382,7 +16510,9 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
     return false;
   }
 
-  
+  function toFa(v) {
+    return String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  }
 
   window.V1033IsNewerVersion = isNewerVersion;
   window.V1313UpdateHelpers = { fetchLiveServerVersion, clearStaticCachesOnlyAndReload, isNewerVersion };
@@ -16446,7 +16576,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       const settingsBtn = document.getElementById('btnSettingsCheckUpdate');
       const localVer = (typeof APP_VERSION !== 'undefined' && APP_VERSION)
         ? String(APP_VERSION)
-        : (document.querySelector('meta[name="version"]')?.content || '13.0.39');
+        : (document.querySelector('meta[name="version"]')?.content || '13.0.38');
 
       if (btn) { btn.disabled = true; btn.textContent = '⏳ بررسی...'; }
       if (settingsBtn) { settingsBtn.disabled = true; settingsBtn.textContent = '⏳ در حال بررسی سرور...'; }
