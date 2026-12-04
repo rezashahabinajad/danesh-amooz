@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.45 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.46 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v13.0.45: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v13.0.46: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -878,7 +878,7 @@
           }
         }
 
-        // v13.0.45: تفکیک دقیق امتحانات مجازی (آنلاین) از حضوری و افزودن جزئیات کامل آزمون‌های آنلاین به کارنامه
+        // v13.0.46: تفکیک دقیق امتحانات مجازی (آنلاین) از حضوری و افزودن جزئیات کامل آزمون‌های آنلاین به کارنامه
         const normTxtCmp = (x) => String(x ?? '').normalize('NFKC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim().toLowerCase();
         const stFullNorm = normTxtCmp(formatLastFirstNameV1090(st));
         const stAltNorm = normTxtCmp(`${st.name || ''} ${st.lastName || ''}`);
@@ -4662,7 +4662,7 @@ ${JSON.stringify(items)}`;
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v13.0.45: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v13.0.46: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -4721,7 +4721,7 @@ ${JSON.stringify(items)}`;
 
 
 /* === Module: v1100FrozenTermsEngine === */
-/* ==================== v13.0.45: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v13.0.46: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -5070,7 +5070,7 @@ ${JSON.stringify(items)}`;
   window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
   window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
 
-  // v13.0.45: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
+  // v13.0.46: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
   if (typeof window.savePersistent === 'function' && !window.__v1230AutoReportSyncHooked) {
     window.__v1230AutoReportSyncHooked = true;
     const _origSavePersV1230 = window.savePersistent;
@@ -5087,7 +5087,7 @@ ${JSON.stringify(items)}`;
   }
 
 
-  // ==================== v13.0.45: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  // ==================== v13.0.46: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
   window.buildRealClassGradingGuideV1150 = function(cls) {
     const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)
@@ -5242,7 +5242,7 @@ ${JSON.stringify(items)}`;
 })();
 
 
-/* v13.0.45 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
+/* v13.0.46 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
 window.DamClassPicker = (function () {
   const RECENT_KEY = 'dam_recent_classes_v1312';
   let _state = null;
@@ -5466,34 +5466,106 @@ window.DamClassPicker = (function () {
   function applyGradingRulesToClasses() {
     open({
       title: '⚖️ اعمال ضرایب و قوانین روی کلاس‌ها',
-      subtitle: 'کلاس‌هایی را که می‌خواهید ضرایب و فرمول نمره‌دهی فعلی روی آن‌ها اعمال شود انتخاب کنید',
+      subtitle: 'کلاس‌هایی را که می‌خواهید ضرایب، کار عملی و فرمول نمره‌دهی فعلی روی آن‌ها اعمال شود انتخاب کنید',
       mode: 'multi',
       confirmLabel: '✅ اعمال ضرایب روی کلاس‌ها',
       onConfirm: (selectedVals) => {
-        if (typeof saveRules === 'function') saveRules();
-        const ruleSnap = {
-          weightClass: Number(document.getElementById('weightClassScore')?.value) || 40,
-          weightCont: Number(document.getElementById('weightContExam')?.value) || 60,
-          weightTerm: Number(document.getElementById('weightTermExam')?.value) || 100,
-          weightGroup: Number(document.getElementById('weightGroupScore')?.value) || 0,
-          lowScoreAttn: Number(document.getElementById('ruleLowScoreAttn')?.value) || 12,
-          bonusNoNeg: Number(document.getElementById('ruleBonusNoNeg')?.value) || 0,
-          maxNegAllowed: Number(document.getElementById('ruleMaxNegAllowed')?.value) || 0,
-          penaltyPerNeg: Number(document.getElementById('rulePenaltyPerNeg')?.value) || 0,
-          updatedAt: new Date().toISOString()
-        };
-        let applied = 0;
-        for (const v of selectedVals) {
-          const [sid, cid] = v.split(':::');
+        const targets = [];
+        for (const v of (selectedVals || [])) {
+          const [sid, cid] = String(v).split(':::');
           const s = (window.db?.schools || []).find(x => String(x.id) === String(sid));
           const c = s ? (s.classes || []).find(x => String(x.id) === String(cid)) : null;
-          if (c) {
-            c.customGradingRules = { ...ruleSnap };
-            applied++;
-          }
+          if (c) targets.push(c);
         }
-        if (typeof save === 'function') save();
-        if (typeof toast === 'function') toast(`✅ ضرایب و قوانین نمره‌دهی روی ${faNum(applied)} کلاس انتخاب‌شده اعمال و ذخیره شد!`);
+        if (!targets.length) {
+          if (typeof toast === 'function') toast('⚠️ حداقل یک کلاس را انتخاب کنید.');
+          return;
+        }
+
+        const baseCls = targets[0];
+        let cfg = null;
+        if (window.GradingSettingsDashboard && typeof window.GradingSettingsDashboard.collectConfigFromUI === 'function') {
+          cfg = window.GradingSettingsDashboard.collectConfigFromUI(baseCls);
+        } else if (window.FlexibleGradingEngine && typeof window.FlexibleGradingEngine.ensureClassConfig === 'function') {
+          cfg = JSON.parse(JSON.stringify(window.FlexibleGradingEngine.ensureClassConfig(baseCls)));
+        }
+
+        const includeZeroEl = document.getElementById('ruleIncludeZeroScore');
+        const includeZero = includeZeroEl ? Boolean(includeZeroEl.checked) : true;
+        try {
+          if (window.db) {
+            window.db.rules = window.db.rules || {};
+            window.db.rules.includeZeroScore = includeZero;
+            if (cfg) {
+              window.db.rules.weightClassScore = cfg.classScoreWeight ?? window.db.rules.weightClassScore ?? 1;
+              window.db.rules.weightContExam = cfg.writtenContWeight ?? window.db.rules.weightContExam ?? 2;
+              window.db.rules.weightGroupScore = cfg.groupActivityWeight ?? window.db.rules.weightGroupScore ?? 1.5;
+              window.db.rules.lowScoreAttn = cfg.lowScoreAttn ?? window.db.rules.lowScoreAttn ?? 12;
+              window.db.rules.bonusNoNeg = cfg.behaviorConfig?.bonusNoNegative ?? window.db.rules.bonusNoNeg ?? 0.5;
+              window.db.rules.maxNegAllowed = cfg.behaviorConfig?.maxNegativesAllowed ?? window.db.rules.maxNegAllowed ?? 2;
+              window.db.rules.penaltyPerNeg = cfg.behaviorConfig?.negativeValue ?? window.db.rules.penaltyPerNeg ?? 0.5;
+            }
+          }
+          localStorage.setItem('rule_include_zero_score', includeZero ? '1' : '0');
+          if (cfg) {
+            localStorage.setItem('behavior_positive_value', String(cfg.behaviorConfig?.positiveValue ?? 0.25));
+            localStorage.setItem('rule_penalty_per_neg', String(cfg.behaviorConfig?.negativeValue ?? 0.5));
+            localStorage.setItem('rule_bonus_no_neg', String(cfg.behaviorConfig?.bonusNoNegative ?? 0.5));
+            localStorage.setItem('rule_max_neg_allowed', String(cfg.behaviorConfig?.maxNegativesAllowed ?? 2));
+            localStorage.setItem('rule_low_score_attn', String(cfg.lowScoreAttn ?? 12));
+            localStorage.setItem('weight_class_score', String(cfg.classScoreWeight ?? 1));
+            localStorage.setItem('weight_cont_exam', String(cfg.writtenContWeight ?? 2));
+            localStorage.setItem('weight_group_score', String(cfg.groupActivityWeight ?? 1.5));
+          }
+        } catch (_) {}
+
+        if (cfg && window.FlexibleGradingEngine && typeof window.FlexibleGradingEngine.applyTemplateToClasses === 'function') {
+          window.FlexibleGradingEngine.applyTemplateToClasses(cfg, targets);
+        } else if (cfg) {
+          targets.forEach(c => {
+            c.gradingConfig = JSON.parse(JSON.stringify(cfg));
+          });
+        }
+
+        const ruleSnap = {
+          weightClass: cfg?.classScoreWeight ?? (Number(document.getElementById('weightClassScore')?.value) || 1),
+          weightCont: cfg?.writtenContWeight ?? (Number(document.getElementById('weightContExam')?.value) || 2),
+          weightTerm: Number(document.getElementById('weightTermExam')?.value) || 3,
+          weightGroup: cfg?.groupActivityWeight ?? (Number(document.getElementById('weightGroupScore')?.value) || 1.5),
+          lowScoreAttn: cfg?.lowScoreAttn ?? (Number(document.getElementById('ruleLowScoreAttn')?.value) || 12),
+          bonusNoNeg: cfg?.behaviorConfig?.bonusNoNegative ?? (Number(document.getElementById('ruleBonusNoNeg')?.value) || 0.5),
+          maxNegAllowed: cfg?.behaviorConfig?.maxNegativesAllowed ?? (Number(document.getElementById('ruleMaxNegAllowed')?.value) || 2),
+          penaltyPerNeg: cfg?.behaviorConfig?.negativeValue ?? (Number(document.getElementById('rulePenaltyPerNeg')?.value) || 0.5),
+          includeZeroScore: includeZero,
+          updatedAt: new Date().toISOString()
+        };
+
+        targets.forEach(c => {
+          c.customGradingRules = { ...ruleSnap };
+          c.includeZeroScore = includeZero;
+          if (c.gradingConfig) {
+            c.gradingConfig._customSectionOverride = true;
+            c.gradingConfig._customBehaviorOverride = true;
+            c.gradingConfig.includeZeroScore = includeZero;
+          }
+          (c.students || []).forEach(st => {
+            try {
+              if (window.SmartBehaviorEngine && typeof window.SmartBehaviorEngine.recalculateStudentAutoNoNegRewards === 'function') {
+                window.SmartBehaviorEngine.recalculateStudentAutoNoNegRewards(c, st);
+              }
+            } catch (_) {}
+          });
+        });
+
+        if (typeof updateLiveFormulaPreview === 'function') {
+          try { updateLiveFormulaPreview(); } catch (_) {}
+        }
+        if (typeof savePersistent === 'function') savePersistent();
+        else if (typeof save === 'function') save();
+        if (window.V1050VirtualAttendance && typeof window.V1050VirtualAttendance.syncOpenReportsNow === 'function') {
+          try { window.V1050VirtualAttendance.syncOpenReportsNow(); } catch (_) {}
+        }
+        if (typeof toast === 'function') toast(`✅ ضرایب، کار عملی و فرمول نمره‌دهی روی ${faNum(targets.length)} کلاس انتخاب‌شده اعمال و محاسبه شد!`);
       }
     });
   }

@@ -1,11 +1,11 @@
-/* دانش‌آموز من — موتور گزارش‌های PDF، آموزش، هوش مصنوعی و همگام‌سازی ابری (v13.0.45 - فاز ج) */
+/* دانش‌آموز من — موتور گزارش‌های PDF، آموزش، هوش مصنوعی و همگام‌سازی ابری (v13.0.46 - فاز ج) */
 
 
 /* --- Block #23 (id="v950MasterUpgradeSuite") --- */
 (function() {
   'use strict';
 
-  const V950_VER = '13.0.45';
+  const V950_VER = '13.0.46';
   window.DANESH_APP_VERSION = V950_VER;
   window.DAM_AUDIT_VERSION = V950_VER;
 
@@ -1464,7 +1464,7 @@
           </svg>
         </div>
         <h2 style="margin:0 0 4px;font-size:20px;font-weight:900;color:#9A3412">ورود به دانش‌آموز من</h2>
-        <p style="margin:0 0 16px;font-size:12.5px;color:#64748B">دفتر هوشمند معلم · نسخه ۱۳.۰.۴۵</p>
+        <p style="margin:0 0 16px;font-size:12.5px;color:#64748B">دفتر هوشمند معلم · نسخه ۱۳.۰.۴۶</p>
         <div style="display:grid;gap:9px">
           <button type="button" class="v950-login-oauth-btn primary-google" onclick="if(typeof signInWithGoogleQuick==='function')signInWithGoogleQuick();document.getElementById('cyberIntroOverlay').classList.add('intro-hidden');">
             <span>🔵</span><span>ورود با حساب گوگل (Google)</span>
@@ -1497,7 +1497,7 @@
     renderModernOrangeLogin();
     // Ensure topVersion always displays ۹.۸.۱
     const tv = document.getElementById('topVersion');
-    if (tv) tv.textContent = 'نسخه ۱۳.۰.۴۵';
+    if (tv) tv.textContent = 'نسخه ۱۳.۰.۴۶';
     if (typeof window.renderInternalVaultUI === 'function') {
       window.renderInternalVaultUI().catch(() => {});
     }
@@ -1515,8 +1515,8 @@
 (function() {
   'use strict';
 
-  const V960_VERSION = '13.0.45';
-  const V960_VERSION_FA = '۱۳.۰.۴۵';
+  const V960_VERSION = '13.0.46';
+  const V960_VERSION_FA = '۱۳.۰.۴۶';
   window.DANESH_APP_VERSION = V960_VERSION;
   window.DAM_AUDIT_VERSION = V960_VERSION;
 
@@ -2741,7 +2741,7 @@
         if (pdfBtn) {
           pdfBtn.style.gridColumn = '1 / -1';
           pdfBtn.style.width = '100%';
-          pdfBtn.innerHTML = '📄 دانلود فایل PDF رنگی (نسخه ۱۳.۰.۴۵)';
+          pdfBtn.innerHTML = '📄 دانلود فایل PDF رنگی (نسخه ۱۳.۰.۴۶)';
         }
       }, 25);
       return r;
@@ -2803,7 +2803,7 @@
         document.body.appendChild(a);
         a.click();
         setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
-        if (typeof toast === 'function') toast('✅ فایل PDF رسمی (نسخه ۱۳.۰.۴۵) با موفقیت ساخته و دانلود شد!');
+        if (typeof toast === 'function') toast('✅ فایل PDF رسمی (نسخه ۱۳.۰.۴۶) با موفقیت ساخته و دانلود شد!');
         return { ok: true, format: 'pdf', size: blob.size, blob };
       }
       return { ok: false, format: 'pdf' };
@@ -3464,7 +3464,7 @@
   }
 
   function injectSmartAssistantInStatuses() {
-    return; // v13.0.45: removed offline smart assistant from #statuses per Rule 14
+    return; // v13.0.46: removed offline smart assistant from #statuses per Rule 14
     const host = document.getElementById('statuses');
     if (!host || document.getElementById('v960SmartQaCard')) return;
     const card = document.createElement('div');
@@ -3535,7 +3535,7 @@
     const card = document.getElementById('v950ReportStudioMainCard');
     if (card) {
       const p = card.querySelector('p');
-      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی و رنگی با قالب ۱۲ ستونه متقارن، واترمارک شیک و خروجی اختصاصی PDF (نسخه ۱۳.۰.۴۵)';
+      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی و رنگی با قالب ۱۲ ستونه متقارن، واترمارک شیک و خروجی اختصاصی PDF (نسخه ۱۳.۰.۴۶)';
     }
   }
 
@@ -3596,8 +3596,8 @@
 (function() {
   'use strict';
 
-  const V970_VERSION = '13.0.45';
-  const V970_VERSION_FA = '۱۳.۰.۴۵';
+  const V970_VERSION = '13.0.46';
+  const V970_VERSION_FA = '۱۳.۰.۴۶';
   window.DANESH_APP_VERSION = V970_VERSION;
   window.DAM_AUDIT_VERSION = V970_VERSION;
 
@@ -5554,7 +5554,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
     const card = document.getElementById('v950ReportStudioMainCard');
     if (card) {
       const p = card.querySelector('p');
-      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی، گرافیکی و رنگی با نمودار توزیع وضعیت کلاس، آواتار دانش‌آموزان و خروجی اختصاصی PDF (نسخه ۱۳.۰.۴۵)';
+      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی، گرافیکی و رنگی با نمودار توزیع وضعیت کلاس، آواتار دانش‌آموزان و خروجی اختصاصی PDF (نسخه ۱۳.۰.۴۶)';
     }
   }
 
@@ -5571,8 +5571,8 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
 (function() {
   'use strict';
 
-  const V971_VERSION = '13.0.45';
-  const V971_VERSION_FA = '۱۳.۰.۴۵';
+  const V971_VERSION = '13.0.46';
+  const V971_VERSION_FA = '۱۳.۰.۴۶';
   window.DANESH_APP_VERSION = V971_VERSION;
 
   const safeEsc = (s) => typeof esc === 'function' ? esc(s) : String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -5777,7 +5777,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
           pdfBtn.innerHTML = '📄 دانلود فایل PDF رسمی لیست کلاسی (A4)';
         }
 
-        // 5. v13.0.45: حذف کامل فیلتر وضعیت، فیلتر درس و جهت کاغذ (با حفظ مقادیر پیش‌فرض ایمن)
+        // 5. v13.0.46: حذف کامل فیلتر وضعیت، فیلتر درس و جهت کاغذ (با حفظ مقادیر پیش‌فرض ایمن)
         ['repModStatusFilterSel', 'repModSubjectFilterSel', 'repModSubjectSel', 'repModPageOrientSel'].forEach(selId => {
           const sel = document.getElementById(selId);
           if (sel) {
@@ -6674,7 +6674,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
           ctx.textAlign = 'left';
           ctx.fillStyle = '#9A3412';
           ctx.font = 'bold 7.5px Vazirmatn, Tahoma, sans-serif';
-          ctx.fillText(`نسخه ${safeFa(window.APP_VERSION || '13.0.45')} · صفحه ${safeFa(idx + 1)} از ${safeFa(totalPages)}`, marginX + 7, sigBarY + 12.0);
+          ctx.fillText(`نسخه ${safeFa(window.APP_VERSION || '13.0.46')} · صفحه ${safeFa(idx + 1)} از ${safeFa(totalPages)}`, marginX + 7, sigBarY + 12.0);
           ctx.fillStyle = '#64748B';
           ctx.font = '6.6px Vazirmatn, Tahoma, sans-serif';
           ctx.fillText(`${activeTerm} · ${todayFa}`, marginX + 7, sigBarY + 22.4);
@@ -7415,8 +7415,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V980_VERSION = '13.0.45';
-  const V980_VERSION_FA = '۱۳.۰.۴۵';
+  const V980_VERSION = '13.0.46';
+  const V980_VERSION_FA = '۱۳.۰.۴۶';
   const UNIFIED_SOLVE_BTN_LABEL = '✨ حل تمرین‌ها و فعالیت‌های این صفحه';
   const CACHE_MODEL_KEY_V980 = 'v980_cached_gemini_model';
   const CACHE_KEY_SIG_V980 = 'v980_cached_gemini_key_sig';
@@ -8711,8 +8711,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V982_VERSION = '13.0.45';
-  const V982_VERSION_FA = '۱۳.۰.۴۵';
+  const V982_VERSION = '13.0.46';
+  const V982_VERSION_FA = '۱۳.۰.۴۶';
   const MULTI_KEY_STORAGE = 'dam_ai_multi_keys_v950';
   const MODEL_CACHE_STORAGE = 'v982_ai_model_cache_map';
   const ENDPOINT_CACHE_STORAGE = 'v982_ai_endpoint_cache_map';
@@ -9415,7 +9415,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     },
 
     async callDefaultProxy(promptText, imagesArray = [], opts = {}) {
-      // v13.0.45: unified 90s timeout, up to 6 compressed images, isJson passthrough, real AbortSignal cancel
+      // v13.0.46: unified 90s timeout, up to 6 compressed images, isJson passthrough, real AbortSignal cancel
       const externalSignal = opts.signal || null;
       if (externalSignal && externalSignal.aborted) {
         const abortErr = new Error('عملیات توسط کاربر لغو شد.');
@@ -9499,7 +9499,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v13.0.45'
+              'X-Client-App': 'DaneshAmoozMan-v13.0.46'
             },
             body: payloadStr,
             signal: ctrl ? ctrl.signal : undefined
@@ -9607,7 +9607,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v13.0.45'
+              'X-Client-App': 'DaneshAmoozMan-v13.0.46'
             },
             body: bodyStr,
             signal: ctrl ? ctrl.signal : undefined
@@ -9806,7 +9806,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             <div class="dam-alert-shield" style="background:${okCount > 0 ? 'linear-gradient(135deg,#D1FAE5,#A7F3D0);color:#047857' : 'linear-gradient(135deg,#FFE4E6,#FECDD3);color:#BE123C'}">${okCount > 0 ? '✅' : '🔍'}</div>
             <div>
               <h3 class="dam-alert-title">گزارش واقعی سلامت کلیدهای جمنای</h3>
-              <p class="dam-alert-sub">سرور واسط v${esc(diag.version || '13.0.45')} · ${safeFa(okCount)} کلید سالم از ${safeFa(total)} کلید</p>
+              <p class="dam-alert-sub">سرور واسط v${esc(diag.version || '13.0.46')} · ${safeFa(okCount)} کلید سالم از ${safeFa(total)} کلید</p>
             </div>
           </div>
           <div class="dam-alert-body" style="background:${okCount > 0 ? 'rgba(16,185,129,0.09);border-color:rgba(16,185,129,0.28)' : 'rgba(244,63,94,0.08);border-color:rgba(244,63,94,0.25)'}">${esc(diag.summaryFa || '')}</div>
@@ -9832,7 +9832,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
       try {
         const r = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Client-App': 'DaneshAmoozMan-v13.0.45' },
+          headers: { 'Content-Type': 'application/json', 'X-Client-App': 'DaneshAmoozMan-v13.0.46' },
           body: JSON.stringify({ mode: 'diagnose_keys' })
         });
         const d = await r.json().catch(() => null);
@@ -9840,7 +9840,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           const okN = Number(d.workingCount || 0);
           const totN = Number(d.totalKeys || 0);
           const infoTxt = okN > 0
-            ? `✅ ${safeFa(okN)} از ${safeFa(totN)} کلید جمنای سالم و آماده است (v${d.version || '13.0.45'})`
+            ? `✅ ${safeFa(okN)} از ${safeFa(totN)} کلید جمنای سالم و آماده است (v${d.version || '13.0.46'})`
             : `⚠️ هیچ‌یک از ${safeFa(totN)} کلید جمنای الان پاسخ سالم نداد (روی گزارش کلیک کنید)`;
           this.proxyState = {
             ...this.proxyState,
@@ -9863,7 +9863,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           return { ok: false };
         }
         const gN = Number(dg.geminiKeys || 0);
-        const infoTxt = `✅ سرور واسط آنلاین (v${dg.version || '13.0.45'}) · کلیدهای جمنای: ${safeFa(gN)}`;
+        const infoTxt = `✅ سرور واسط آنلاین (v${dg.version || '13.0.46'}) · کلیدهای جمنای: ${safeFa(gN)}`;
         notifyToast(infoTxt, { type: 'success' });
         return { ok: true, data: dg };
       } catch (_) {
@@ -10573,8 +10573,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V987_VERSION = '13.0.45';
-  const V987_VERSION_FA = '۱۳.۰.۴۵';
+  const V987_VERSION = '13.0.46';
+  const V987_VERSION_FA = '۱۳.۰.۴۶';
   const SB_URL = 'https://wazycdrhwlnoylfmsenx.supabase.co';
   const SB_KEY = 'sb_publishable_SjneXL0bzHA-mXFfdQwklw_0x9fwo0N';
   const SESSION_STORAGE_KEY = 'dam_sb_session_v983';
@@ -12229,7 +12229,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 
       this._isRestoring = true;
       try {
-        // v13.0.45: ادغام غیرمخرب آرشیو آزمون‌های تاییدشده معلم (حفظ کامل آرشیوهای محلی + ابری بدون پاک شدن هیچ موردی)
+        // v13.0.46: ادغام غیرمخرب آرشیو آزمون‌های تاییدشده معلم (حفظ کامل آرشیوهای محلی + ابری بدون پاک شدن هیچ موردی)
         if (cloudArchive.length > 0) {
           try {
             const localArch = (window.ExamApp && window.ExamApp.state && Array.isArray(window.ExamApp.state.approvedExamsArchive))
@@ -12264,7 +12264,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           const prevBookLibrary = (typeof db !== 'undefined' && db && Array.isArray(db.bookLibrary)) ? db.bookLibrary : [];
           const clean = typeof sanitizeDb === 'function' ? sanitizeDb(cloudDb) : cloudDb;
 
-          // v13.0.45: حفظ کامل فهرست کتاب‌ها و متن صفحات محلی هنگام همگام‌سازی ابری یا بروزرسانی
+          // v13.0.46: حفظ کامل فهرست کتاب‌ها و متن صفحات محلی هنگام همگام‌سازی ابری یا بروزرسانی
           const hasRealBookData = (b) => Boolean(
             b && typeof b === 'object' && (
               (b.name && String(b.name).trim().length > 0) ||
@@ -13085,7 +13085,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           }
         });
         setTimeout(() => {
-          // v13.0.45: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
+          // v13.0.46: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
         }, 2500);
 
         if (!cbResult?.handled && this.isLoggedIn() && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
@@ -13200,8 +13200,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V10_VERSION = '13.0.45';
-  const V10_VERSION_FA = '۱۳.۰.۴۵';
+  const V10_VERSION = '13.0.46';
+  const V10_VERSION_FA = '۱۳.۰.۴۶';
   const TEACH_RETURN_KEY = 'dam_v10_teach_return_state';
   const TODAY_LAST_CLASS_KEY = 'dam_v10_today_last_class';
   const BACKUP_TARGET_BYTES = 15 * 1024 * 1024; // 15 MB target guidance
@@ -14332,7 +14332,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
   }
 
   function injectFullSampleExamBankUI() {
-    /* v13.0.45: باکس تکراری بانک نمونه سؤالات کامل از تب آرشیو حذف شد تا صفحه آرشیو خلوت و یکپارچه بماند */
+    /* v13.0.46: باکس تکراری بانک نمونه سؤالات کامل از تب آرشیو حذف شد تا صفحه آرشیو خلوت و یکپارچه بماند */
     const existing = document.getElementById('v101FullSampleBankCard');
     if (existing) existing.remove();
   }
@@ -16004,7 +16004,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       };
     }
 
-    // v13.0.45: دکمه برگه‌های تصحیح‌شده و پاسخ به اعتراض به داخل خود مودال مصحح منتقل شد
+    // v13.0.46: دکمه برگه‌های تصحیح‌شده و پاسخ به اعتراض به داخل خود مودال مصحح منتقل شد
     const oldGradedBtn = document.getElementById('v102ExamToGradedBtn');
     if (oldGradedBtn) oldGradedBtn.remove();
 
@@ -16785,7 +16785,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       const settingsBtn = document.getElementById('btnSettingsCheckUpdate');
       const localVer = (typeof APP_VERSION !== 'undefined' && APP_VERSION)
         ? String(APP_VERSION)
-        : (document.querySelector('meta[name="version"]')?.content || '13.0.45');
+        : (document.querySelector('meta[name="version"]')?.content || '13.0.46');
 
       if (btn) { btn.disabled = true; btn.textContent = '⏳ بررسی...'; }
       if (settingsBtn) { settingsBtn.disabled = true; settingsBtn.textContent = '⏳ در حال بررسی سرور...'; }
@@ -16874,7 +16874,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
 
 
 /* ============================================================================
-   v13.0.45: داشبورد آمار و رتبه‌بندی هوشمند در تب «وضعیت‌ها» (#statuses)
+   v13.0.46: داشبورد آمار و رتبه‌بندی هوشمند در تب «وضعیت‌ها» (#statuses)
    ============================================================================ */
 (function () {
   'use strict';
@@ -16948,7 +16948,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
     return rows;
   }
 
-  function renderRankDrawer(icon, title, items, metricFn, accentColor) {
+  function renderRankDrawer(icon, title, items, metricFn, accentColor, drawerId, isOpen) {
     const top1 = items[0] ? `${escH(items[0].name)} (${metricFn(items[0])})` : 'موردی ثبت نشده';
     const bodyHtml = items.length
       ? items.map((r, idx) => `<div onclick="if(typeof openStudent==='function')openStudent('${escH(r.sid)}','${escH(r.cid)}','${escH(r.stId)}')" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--border);margin-top:6px;cursor:pointer">
@@ -16963,7 +16963,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
         </div>`).join('')
       : '<div class="muted" style="font-size:12px;text-align:center;padding:10px">در این دامنه موردی ثبت نشده است.</div>';
 
-    return `<details class="card" style="margin-bottom:8px;padding:0;overflow:hidden">
+    return `<details class="card" data-st-drawer="${escH(drawerId || title)}"${isOpen ? ' open' : ''} style="margin-bottom:8px;padding:0;overflow:hidden">
       <summary style="list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none">
         <div style="min-width:0;flex:1">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -17075,35 +17075,66 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       g.pres += r.presCnt;
       g.abs += r.absCnt;
     });
+    const _openDrawers = new Set();
+    try {
+      listHost.querySelectorAll('details[data-st-drawer][open]').forEach(d => {
+        const k = d.getAttribute('data-st-drawer');
+        if (k) _openDrawers.add(k);
+      });
+    } catch (_) {}
+
     const compRows = Array.from(groupMap.values()).sort((a, b) => (b.scCnt ? b.scSum / b.scCnt : 0) - (a.scCnt ? a.scSum / a.scCnt : 0));
-    const compDrawer = compRows.length > 1 ? `<details class="card" style="margin-bottom:8px;padding:0;overflow:hidden">
+    const compDrawer = compRows.length > 1 ? `<details class="card" data-st-drawer="comp"${_openDrawers.has('comp') ? ' open' : ''} style="margin-bottom:8px;padding:0;overflow:hidden">
       <summary style="list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none">
         <div>
-          <b style="font-size:13.5px;color:#0284C7">📊 مقایسه میانگین ${activeSch ? 'کلاس‌ها' : 'مدارس'}</b>
+          <b style="font-size:13.5px;color:#0284C7">📊 مقایسه گرافیکی میانگین ${activeSch ? 'کلاس‌ها' : 'مدارس'}</b>
           <div class="muted" style="font-size:11px;margin-top:2px">برتر: ${escH(compRows[0].lbl)} (${toFa(compRows[0].scCnt ? (compRows[0].scSum / compRows[0].scCnt).toFixed(2) : '—')})</div>
         </div>
         <span style="font-size:12px;color:var(--muted);font-weight:900">▼</span>
       </summary>
-      <div style="padding:4px 12px 12px;border-top:1px solid var(--border)">
+      <div style="padding:8px 12px 12px;border-top:1px solid var(--border)">
+        <div class="v1346-comp-legend">
+          <span><i class="v1346-dot-score"></i>میانگین نمره (از ۲۰)</span>
+          <span><i class="v1346-dot-att"></i>نرخ حضور (٪)</span>
+        </div>
         ${compRows.map((g, i) => {
-          const avg = g.scCnt ? (g.scSum / g.scCnt).toFixed(2) : '—';
-          const rate = (g.pres + g.abs) > 0 ? Math.round((g.pres / (g.pres + g.abs)) * 100) + '٪' : '—';
-          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border-radius:10px;background:var(--panel);border:1px solid var(--border);margin-top:6px;gap:6px">
-            <b style="font-size:12.5px">${toFa(i + 1)}. ${escH(g.lbl)} <span class="muted" style="font-weight:600">(${toFa(g.n)} نفر)</span></b>
-            <span style="font-size:11.5px;font-weight:900;color:#0284C7;white-space:nowrap">⭐ ${toFa(avg)} · حضور ${toFa(rate)}</span>
+          const avgNum = g.scCnt ? (g.scSum / g.scCnt) : null;
+          const avg = avgNum !== null ? avgNum.toFixed(2) : '—';
+          const scorePct = avgNum !== null ? Math.min(100, Math.max(4, Math.round((avgNum / 20) * 100))) : 0;
+          const rateNum = (g.pres + g.abs) > 0 ? Math.round((g.pres / (g.pres + g.abs)) * 100) : null;
+          const rate = rateNum !== null ? rateNum + '٪' : '—';
+          const attPct = rateNum !== null ? Math.min(100, Math.max(4, rateNum)) : 0;
+          return `<div class="v1346-comp-item">
+            <div class="v1346-comp-head">
+              <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1">
+                <span class="v1346-comp-rank">${toFa(i + 1)}</span>
+                <b style="font-size:12.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(g.lbl)}</b>
+              </div>
+              <span class="muted" style="font-size:11px;white-space:nowrap">${toFa(g.n)} نفر</span>
+            </div>
+            <div class="v1346-bar-row">
+              <span class="v1346-bar-lbl">⭐ نمره</span>
+              <div class="v1346-bar-track"><div class="v1346-bar-fill score" style="width:${scorePct}%"></div></div>
+              <b class="v1346-bar-val score">${toFa(avg)}</b>
+            </div>
+            <div class="v1346-bar-row">
+              <span class="v1346-bar-lbl">✅ حضور</span>
+              <div class="v1346-bar-track"><div class="v1346-bar-fill att" style="width:${attPct}%"></div></div>
+              <b class="v1346-bar-val att">${toFa(rate)}</b>
+            </div>
           </div>`;
         }).join('')}
       </div>
     </details>` : '';
 
     listHost.innerHTML = summaryBar
-      + renderRankDrawer('🏆', 'نفرات برتر از لحاظ نمره', topScores, r => `نمره ${toFa(r.finalSc)}`, '#16A34A')
-      + renderRankDrawer('⭐', 'بیشترین امتیازهای مثبت', mostPos, r => `${toFa(r.posCnt)} مثبت`, '#0284C7')
-      + renderRankDrawer('📉', 'کمترین نمره / نیازمند توجه درسی', lowScores, r => `نمره ${toFa(r.finalSc)}`, '#EA580C')
-      + renderRankDrawer('⚠️', 'بیشترین امتیازهای منفی (انضباطی)', mostNeg, r => `${toFa(r.negCnt)} منفی`, '#DC2626')
-      + renderRankDrawer('📅', 'بیشترین غیبت‌ها و تأخیرها', mostAbs, r => `${toFa(r.absCnt)} غیبت${r.lateCnt ? ' · ' + toFa(r.lateCnt) + ' تأخیر' : ''}`, '#D97706')
-      + renderRankDrawer('🏥', 'موارد بیماری و پزشکی', medList, r => r.medNote ? escH(r.medNote.slice(0, 18)) : 'ثبت‌شده', '#9333EA')
-      + renderRankDrawer('💜', 'مشاوره، خانوادگی و پیگیری ویژه', counselList, () => 'پیگیری ویژه', '#7C3AED')
+      + renderRankDrawer('🏆', 'نفرات برتر از لحاظ نمره', topScores, r => `نمره ${toFa(r.finalSc)}`, '#16A34A', 'top', _openDrawers.has('top'))
+      + renderRankDrawer('⭐', 'بیشترین امتیازهای مثبت', mostPos, r => `${toFa(r.posCnt)} مثبت`, '#0284C7', 'pos', _openDrawers.has('pos'))
+      + renderRankDrawer('📉', 'کمترین نمره / نیازمند توجه درسی', lowScores, r => `نمره ${toFa(r.finalSc)}`, '#EA580C', 'low', _openDrawers.has('low'))
+      + renderRankDrawer('⚠️', 'بیشترین امتیازهای منفی (انضباطی)', mostNeg, r => `${toFa(r.negCnt)} منفی`, '#DC2626', 'neg', _openDrawers.has('neg'))
+      + renderRankDrawer('📅', 'بیشترین غیبت‌ها و تأخیرها', mostAbs, r => `${toFa(r.absCnt)} غیبت${r.lateCnt ? ' · ' + toFa(r.lateCnt) + ' تأخیر' : ''}`, '#D97706', 'abs', _openDrawers.has('abs'))
+      + renderRankDrawer('🏥', 'موارد بیماری و پزشکی', medList, r => r.medNote ? escH(r.medNote.slice(0, 18)) : 'ثبت‌شده', '#9333EA', 'med', _openDrawers.has('med'))
+      + renderRankDrawer('💜', 'مشاوره، خانوادگی و پیگیری ویژه', counselList, () => 'پیگیری ویژه', '#7C3AED', 'counsel', _openDrawers.has('counsel'))
       + compDrawer;
   }
 

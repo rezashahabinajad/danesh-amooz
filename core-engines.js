@@ -1,4 +1,4 @@
-/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.45 - فاز ج) */
+/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.46 - فاز ج) */
 
 
 /* --- Block #4 (inline) --- */
@@ -78,7 +78,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '13.0.45';
+const APP_VERSION = '13.0.46';
 window.damSafeBlobUrl = function(blob, ttlMs = 15000) {
   const url = URL.createObjectURL(blob);
   setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, ttlMs);
@@ -2875,7 +2875,7 @@ const ExamApp = {
   },
   syncDurationToHeader(v) { this.state.header.time = this.toFa(parseInt(enDigits(v)) || 20) + ' دقیقه'; this.syncHeaderToInputs(); this.save(); this.renderAll(); },
   suggestQuestionCountsByTime() {
-    // v13.0.45: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
+    // v13.0.46: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
     const m = Math.max(5, Math.min(180, parseInt(enDigits(document.getElementById('aiExamDuration')?.value)) || 20));
     const fields = [
       { id: 'aiCountMcq', minPerQ: 1.0, maxQ: 30, defRatio: 0.35 },
@@ -6776,25 +6776,14 @@ window.exportEachClassAsSeparateFiles = function() {
 };
 
 /* افزودن دکمه‌های خروجی مستقیم در صفحه مدرسه، کلاس و پرونده فردی دانش‌آموز */
-const _origOpenSchoolV54 = openSchool;
-openSchool = function(id) {
-  _origOpenSchoolV54(id);
-  const box = document.querySelector('#schoolDetailContent .detailhead .actions');
-  if (box && !box.querySelector('.btn-exp-school')) {
-    const btn = document.createElement('button');
-    btn.className = 'btn soft btn-exp-school';
-    btn.innerHTML = '📤 خروجی این مدرسه';
-    btn.onclick = () => window.openQuickExportForTarget('school', id, null, null);
-    box.appendChild(btn);
-  }
-};
+// v13.0.46: دکمه اضافی استودیو گزارش در صفحه جزئیات مدرسه حذف شد (استودیو گزارش اصلی در دسترس است)
 
 const _origOpenClassV54 = openClass;
 openClass = function(sid, cid) {
   _origOpenClassV54(sid, cid);
   const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
   if (box && !box.querySelector('.btn-quick-export-cls')) {
-    // v13.0.45: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
+    // v13.0.46: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
     const btnExp = document.createElement('button');
     btnExp.className = 'btn soft btn-quick-export-cls';
@@ -9688,7 +9677,7 @@ openClass = function(sid, cid) {
     btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
     actionsRow.appendChild(btnGrp);
 
-    // v13.0.45: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+    // v13.0.46: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
   }
 
   // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
@@ -11823,7 +11812,7 @@ if (window.ExamApp) {
         }
       }
       // نمایش نوار وضعیت انتقال خودکار در بالای آزمون‌ساز
-      // v13.0.45: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
+      // v13.0.46: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
       const oldBanner = document.getElementById('autoOnlineExamSyncBanner');
       if (oldBanner) oldBanner.remove();
     } catch (_) {}
@@ -19183,7 +19172,10 @@ renderTodayListInner = function(sid, cid) {
             ${showPracBtn ? `<button type="button" id="tdHwBtn_${st.id}" class="hw-status-pill ${hwMeta.cls} v988-hw-mini" onclick="inlToggleHomeworkStatus('${sid}','${cid}','${st.id}','${dateISO}')">${hwMeta.html}</button>` : ''}
           </div>
           <div class="v988-td-actions">
-            <input id="tdScore_${st.id}" type="number" step="0.25" min="0" max="20" class="td-score-inp v988-score-inp ${getScoreColorClass(sc)}" value="${sc === null ? '' : sc}" placeholder="نمره" onchange="saveAttendanceGrade('${sid}','${cid}','${st.id}','${dateISO}',this.value,this)">
+            <div class="v1346-td-score-stack">
+              <button type="button" class="v1346-td-attn-btn ${autoAttn ? 'is-active' : ''}" onclick="window.openQuickStudentAttentionModal && openQuickStudentAttentionModal('${sid}','${cid}','${st.id}')" title="ثبت یا ویرایش علت نیازمند توجه">${autoAttn ? '🔴 توجه' : '⚠️ توجه'}</button>
+              <input id="tdScore_${st.id}" type="number" step="0.25" min="0" max="20" class="td-score-inp v988-score-inp ${getScoreColorClass(sc)}" value="${sc === null ? '' : sc}" placeholder="نمره" onchange="saveAttendanceGrade('${sid}','${cid}','${st.id}','${dateISO}',this.value,this)">
+            </div>
             <button type="button" class="td-btn-plus v988-pm-btn" onclick="inlScore('${sid}','${cid}','${st.id}','positive')" title="امتیاز مثبت">＋</button>
             <button type="button" class="td-btn-minus v988-pm-btn" onclick="inlScore('${sid}','${cid}','${st.id}','negative')" title="امتیاز منفی">－</button>
           </div>
@@ -19847,7 +19839,7 @@ openSchool = function(id) {
     btn.className = 'btn soft btn-keepsake-school';
     btn.style.borderColor = '#F59E0B';
     btn.style.fontWeight = '900';
-    // v13.0.45: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
+    // v13.0.46: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
   }
 };
 
@@ -21656,7 +21648,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.45: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
+            // v13.0.46: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
           }
           await this.renderPdfGallery();
           return true;
@@ -21673,7 +21665,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.45: عدم انتخاب خودکار ۳ صفحه
+            // v13.0.46: عدم انتخاب خودکار ۳ صفحه
           }
           await this.renderPdfGallery();
           return true;
@@ -23429,7 +23421,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
         const tEl = document.getElementById('pdfRangeTo');
         if (fEl) fEl.value = 1;
         if (tEl) tEl.value = 1;
-        // v13.0.45: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
+        // v13.0.46: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
         try {
           const bookName = String(f.name || 'کتاب درسی').replace(/\.pdf$/i, '').trim() || 'کتاب درسی';
           if (typeof db !== 'undefined' && db) {
@@ -23467,7 +23459,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             }
           }
         } catch (_) {}
-        // v13.0.45+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
+        // v13.0.46+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
         await this.renderPdfGallery();
         toast(`کتاب «${String(f.name || '').replace(/\.pdf$/i, '')}» (${this.toFa(this.pdfDoc.numPages)} صفحه) در کتابخانه ذخیره شد و آماده انتخاب است 📚`);
       } catch (err) {
@@ -24045,7 +24037,10 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             ${hwBtnHtml}
           </div>
           <div class="v988-td-actions">
-            <input id="tdScore_${st.id}" type="number" step="0.25" min="0" max="20" class="td-score-inp v988-score-inp ${getScoreColorClass(sc)}" value="${sc === null ? '' : sc}" placeholder="نمره" onchange="saveAttendanceGrade('${sid}','${cid}','${st.id}','${dateISO}',this.value,this)">
+            <div class="v1346-td-score-stack">
+              <button type="button" class="v1346-td-attn-btn ${autoAttn ? 'is-active' : ''}" onclick="window.openQuickStudentAttentionModal && openQuickStudentAttentionModal('${sid}','${cid}','${st.id}')" title="ثبت یا ویرایش علت نیازمند توجه">${autoAttn ? '🔴 توجه' : '⚠️ توجه'}</button>
+              <input id="tdScore_${st.id}" type="number" step="0.25" min="0" max="20" class="td-score-inp v988-score-inp ${getScoreColorClass(sc)}" value="${sc === null ? '' : sc}" placeholder="نمره" onchange="saveAttendanceGrade('${sid}','${cid}','${st.id}','${dateISO}',this.value,this)">
+            </div>
             <button type="button" class="td-btn-plus v988-pm-btn" onclick="inlScore('${sid}','${cid}','${st.id}','positive')" title="امتیاز مثبت">＋</button>
             <button type="button" class="td-btn-minus v988-pm-btn" onclick="inlScore('${sid}','${cid}','${st.id}','negative')" title="امتیاز منفی">－</button>
           </div>
@@ -26568,7 +26563,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
         }
       }
 
-      // v13.0.45: statusesDignityBanner removed from #statuses (classroom guidance stays in each class header)
+      // v13.0.46: statusesDignityBanner removed from #statuses (classroom guidance stays in each class header)
 
       const subnav = document.querySelector('#examView .exam-subnav');
       if (subnav) {
@@ -27110,8 +27105,14 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       const sf = document.getElementById('repModSchoolField');
       const cf = document.getElementById('repModClassField');
       const stf = document.getElementById('repModStudentField');
-      if (sf) sf.style.display = scope === 'all' ? 'none' : 'block';
+      if (sf) sf.style.display = scope === 'school' ? 'block' : 'none';
       if (cf) cf.style.display = (scope === 'class' || scope === 'student') ? 'block' : 'none';
+      try {
+        const schSel = document.getElementById('repModSchoolSel');
+        if (schSel && scope === 'school' && window.DamSelect && typeof window.DamSelect.enhanceSelect === 'function') {
+          window.DamSelect.enhanceSelect(schSel);
+        }
+      } catch (_) {}
       if (stf) stf.style.display = scope === 'student' ? 'block' : 'none';
       this.saveState();
       this.refreshPreview();
@@ -28084,16 +28085,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
             <span class="dam-settings-row-left">باز کردن ‹</span>
           </div>
 
-          <div class="dam-settings-row" onclick="closeModal();openKeepsakeSchoolsGalleryModal()">
-            <div class="dam-settings-row-right">
-              <span class="dam-3d-orb">🏛️</span>
-              <div class="dam-settings-row-texts">
-                <b>گنجینه یادگاری مدارس و سال‌های تحصیلی</b>
-                <span>آرشیو خاطرات و کلاس‌های سال‌های گذشته</span>
-              </div>
-            </div>
-            <span class="dam-settings-row-left">مشاهده ‹</span>
-          </div>
+
         </div>
         <div class="formactions"><button type="button" class="btn gray" onclick="closeModal()">بستن</button></div>
       `);
@@ -28102,7 +28094,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
 
     if (sectionId === 'teach') {
       const curKey = window.ExamApp?.state?.apiKey || '';
-      openModal(formHeader('📖 تنظیمات بخش آموزش، کتاب‌خوان و تخته هوشمند') + `
+      openModal(formHeader('📖 تنظیمات بخش آموزش و کتاب‌خوان') + `
         <div class="dam-settings-island">
           <div class="dam-settings-row" onclick="toggleSectionPref('teach_lock_swipe_on_zoom', this.querySelector('.dam-capsule-switch'))">
             <div class="dam-settings-row-right">
@@ -28138,13 +28130,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
           </div>
         </div>
 
-        <div class="card" style="padding:12px">
-          <b style="color:var(--primary);font-size:13px;display:block;margin-bottom:6px">🔑 کلید هوش‌واره مشترک آموزش و آزمون‌ساز:</b>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <input type="text" dir="ltr" id="secTeachApiKeyInp" value="${esc(curKey)}" placeholder="کلید اختصاصی هوش‌واره (اختیاری)..." style="flex:1;font-family:monospace;font-size:12px">
-            <button type="button" class="btn primary btn-sm" onclick="if(window.TeachAssistant)TeachAssistant.saveInlineApiKey(document.getElementById('secTeachApiKeyInp').value);toast('کلید هوش‌واره ذخیره شد ✅')">ذخیره</button>
-          </div>
-        </div>
+
         <div class="formactions"><button type="button" class="btn gray" onclick="closeModal()">بستن</button></div>
       `);
       return;
@@ -28261,7 +28247,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.45</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.46</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -28301,7 +28287,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
               <span class="dam-3d-orb">🏫</span>
               <div class="dam-settings-row-texts">
                 <b>مدارس، کلاس‌ها و صفحه خانه</b>
-                <span>عکس‌های لیست کلاسی، ورود دسته‌جمعی اسامی و گنجینه مدارس</span>
+                <span>عکس‌های لیست کلاسی و ورود دسته‌جمعی اسامی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>تنظیم ‹</span></div>
@@ -28329,27 +28315,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
             <div class="dam-settings-row-left"><span>تنظیم ‹</span></div>
           </button>
 
-          <button type="button" class="dam-settings-row" onclick="openSectionSettingsModal('exam')">
-            <div class="dam-settings-row-right">
-              <span class="dam-3d-orb orb-purple">💎</span>
-              <div class="dam-settings-row-texts">
-                <b>آزمون‌ساز، چیدمان ستون‌ها و تصحیح</b>
-                <span>تنظیم ۱/۲/۳ ستونه، بارم پیش‌فرض و لینک نتایج آزمون</span>
-              </div>
-            </div>
-            <div class="dam-settings-row-left"><span>تنظیم ‹</span></div>
-          </button>
 
-          <button type="button" class="dam-settings-row" onclick="openSectionSettingsModal('statuses')">
-            <div class="dam-settings-row-right">
-              <span class="dam-3d-orb orb-rose">🚨</span>
-              <div class="dam-settings-row-texts">
-                <b>وضعیت‌ها و آمار تفکیکی دانش‌آموزان</b>
-                <span>رتبه‌بندی نمرات، مثبت/منفی، غیبت‌ها و پیگیری‌ها</span>
-              </div>
-            </div>
-            <div class="dam-settings-row-left"><span>تنظیم ‹</span></div>
-          </button>
 
           <button type="button" class="dam-settings-row" onclick="ReportApp.openModal('class')">
             <div class="dam-settings-row-right">
@@ -28404,7 +28370,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 13.0.45 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 13.0.46 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -29214,7 +29180,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
         row.setAttribute('onclick', "openCloudSettingsSubpage('export')");
         const bEl = row.querySelector('.dam-settings-row-texts b');
         const sEl = row.querySelector('.dam-settings-row-texts span');
-        if (bEl) bEl.textContent = 'گزارشات ۴سطحی و خروجی‌ها (PDF / اکسل / Word)';
+        if (bEl) bEl.textContent = 'گزارشات ۴سطحی و خروجی‌ها (PDF / اکسل)';
         if (sEl) sEl.textContent = 'گزارش تک‌کلاس، دانش‌آموز، مدرسه و انتخاب ستون‌های کارنامه';
       }
     });
@@ -31535,8 +31501,14 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
       const stf = document.getElementById('repModStudentField');
       const sepPanel = document.getElementById('repSeparateFolderDownloadPanel');
 
-      if (sf) sf.style.display = scope === 'all' ? 'none' : 'block';
+      if (sf) sf.style.display = scope === 'school' ? 'block' : 'none';
       if (cf) cf.style.display = (scope === 'class' || scope === 'student') ? 'block' : 'none';
+      try {
+        const schSel = document.getElementById('repModSchoolSel');
+        if (schSel && scope === 'school' && window.DamSelect && typeof window.DamSelect.enhanceSelect === 'function') {
+          window.DamSelect.enhanceSelect(schSel);
+        }
+      } catch (_) {}
       if (mcf) mcf.style.display = scope === 'class' ? 'block' : 'none';
       if (stf) stf.style.display = scope === 'student' ? 'block' : 'none';
       if (sepPanel) sepPanel.style.display = scope === 'student' ? 'none' : 'block';
@@ -31742,7 +31714,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '13.0.45';
+  window.DAM_AUDIT_VERSION = '13.0.46';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -32124,7 +32096,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.45';
+  window.DANESH_APP_VERSION = '13.0.46';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -37487,7 +37459,7 @@ ${JSON.stringify(batch, null, 2)}
 
       if (rawScore === null) {
         
-      // v13.0.45: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
+      // v13.0.46: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
       const includeVirtTicks = c?.includeVirtualInGrade !== false;
       const rawTicks = Array.isArray(st?.practicalTicks) ? st.practicalTicks : [];
       const activeTicks = rawTicks.filter(t => includeVirtTicks || t?.source !== 'virtual_homework');
@@ -38448,153 +38420,138 @@ ${JSON.stringify(batch, null, 2)}
         ? `const [sId,cId]=this.value.split('|');GradingSettingsDashboard.renderInline(sId,cId)`
         : `const [sId,cId]=this.value.split('|');GradingSettingsDashboard.openModal(sId,cId)`;
 
+      const _gsOpen = this._openDrawers || new Set();
       return `
-
-
-        <div class="dam-grade-schema-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-            <b style="font-size:13px;color:var(--primary)">۱. بخش‌های نمره‌دهی، سقف نمره، ضریب و روشن/خاموش هر بخش:</b>
-            <button type="button" class="btn soft btn-sm" onclick="GradingSettingsDashboard.promptAddCustomSection('${s.id}','${c.id}')">＋ افزودن بخش نمره‌دهی جدید (پروژه، فعالیت...)</button>
-          </div>
-          <div class="muted" style="font-size:11px;margin-bottom:8px">
-            💡 بخش «کار عملی» تا زمانی که روشن نکنید خاموش می‌ماند و هیچ تأثیری در نمره نهایی ندارد. با خاموش کردن هر بخش، دکمه‌های مزاحم آن نیز در لیست امروز مخفی می‌شوند.
-          </div>
-          ${sectionsHtml}
-
-          <div class="formgrid" style="margin-top:10px">
-            <div class="field">
-              <label>🎯 سقف نمره نهایی کل (مجموع سالانه/ترم):</label>
-              <input type="number" id="gsTotalMaxInp" step="0.5" min="1" max="1000" value="${cfg.totalMaxScore || 20}" style="font-weight:900;text-align:center">
+        <details class="card v1343-drawer dam-grade-schema-card" data-gs-drawer="sec1"${_gsOpen.has('sec1') ? ' open' : ''} style="margin-bottom:10px;padding:0;overflow:hidden">
+          <summary class="v1343-drawer-sum"><span>۱. بخش‌های نمره‌دهی، کار عملی و سقف نمره</span><span class="v1343-chev">▼</span></summary>
+          <div class="v1343-drawer-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+              <span class="muted" style="font-size:11px">💡 بخش «کار عملی» تا زمانی که روشن نکنید خاموش می‌ماند و هیچ تأثیری در نمره نهایی ندارد.</span>
+              <button type="button" class="btn soft btn-sm" onclick="GradingSettingsDashboard.promptAddCustomSection('${s.id}','${c.id}')">＋ افزودن بخش نمره‌دهی جدید</button>
             </div>
-            <div class="field">
-              <label>🧮 روش محاسبه نمره نهایی:</label>
-              <select id="gsCalcModeSel">
-                <option value="direct_sum" ${cfg.calculationMode === 'direct_sum' ? 'selected' : ''}>جمع مستقیم نمرات بخش‌ها (مثلاً ۴ از ۵ + ۱۲ از ۱۵ = ۱۶ از ۲۰)</option>
-                <option value="weighted_average" ${cfg.calculationMode === 'weighted_average' ? 'selected' : ''}>میانگین وزنی با ضریب هر بخش</option>
-                <option value="proportional_share" ${cfg.calculationMode === 'proportional_share' ? 'selected' : ''}>تبدیل هر بخش به سهم مشخص از نمره نهایی</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="dam-grade-schema-card">
-          <b style="font-size:13px;color:var(--primary);display:block;margin-bottom:8px">۲. تنظیمات خنثی‌سازی مثبت و منفی:</b>
-          <div class="formgrid">
-            <div class="field">
-              <label>➕ مقدار هر امتیاز مثبت:</label>
-              <input type="number" id="gsPosValInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.05" min="0" max="20" value="${behCfg.positiveValue ?? 0.25}">
-            </div>
-            <div class="field">
-              <label>➖ مقدار/کسر هر امتیاز منفی:</label>
-              <input type="number" id="gsNegValInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.05" min="0" max="20" value="${behCfg.negativeValue ?? 0.5}">
-            </div>
-            <div class="field">
-              <label>🎁 پاداش نداشتن هیچ منفی در طول ترم:</label>
-              <input type="number" id="gsBonusNoNegInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.25" min="0" max="10" value="${behCfg.bonusNoNegative ?? Number(localStorage.getItem('rule_bonus_no_neg') ?? 0.5)}">
-            </div>
-            <div class="field">
-              <label>⚠️ سقف مجاز منفی (بیشتر از این = کسر نمره):</label>
-              <input type="number" id="gsMaxNegAllowedInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="1" min="0" max="50" value="${behCfg.maxNegativesAllowed ?? Number(localStorage.getItem('rule_max_neg_allowed') ?? 2)}">
-            </div>
-            <div class="field">
-              <label>🚨 آستانه افت نمره «نیازمند توجه»:</label>
-              <input type="number" id="gsLowScoreAttnInp" step="0.5" min="0" max="20" value="${cfg.lowScoreAttn ?? Number(localStorage.getItem('rule_low_score_attn') ?? 12)}">
-            </div>
-            <div class="field">
-              <label>🗣️ ضریب نمرات کلاسی (زیرمجموعه مستمر):</label>
-              <input type="number" id="gsWeightClassInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.5" min="0" max="20" value="${cfg.classScoreWeight ?? 1}">
-            </div>
-            <div class="field">
-              <label>📝 ضریب امتحانات کتبی مستمر:</label>
-              <input type="number" id="gsWeightContExamInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.5" min="0" max="20" value="${cfg.writtenContWeight ?? 2}">
-            </div>
-            <div class="field">
-              <label>👥 ضریب نمرات گروهی و پروژه‌ها:</label>
-              <input type="number" id="gsWeightGroupInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.5" min="0" max="20" value="${cfg.groupActivityWeight ?? 1.5}">
-            </div>
-            <div class="field full">
-              <label>⚖️ ملاک محاسبه وضعیت و خنثی‌سازی امتیازات رفتاری:</label>
-              <select id="gsBehBasisSel">
-                <option value="net_count" ${behCfg.evaluationBasis === 'net_count' ? 'selected' : ''}>مثبت و منفی خالص ملاک باشد (خنثی‌سازی تعدادی: مثلاً ۲ مثبت و ۲ منفی = صفر، با حفظ سابقه منفی)</option>
-                <option value="net_value" ${behCfg.evaluationBasis === 'net_value' ? 'selected' : ''}>مقدار واقعی امتیازات ملاک باشد (مجموع ارزش مثبت منهای مجموع ارزش منفی)</option>
-                <option value="raw_neg_count" ${behCfg.evaluationBasis === 'raw_neg_count' ? 'selected' : ''}>فقط تعداد منفی‌ها ملاک باشد (بدون خنثی شدن توسط مثبت‌ها)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="dam-grade-schema-card" style="background:#ECFDF5;border-color:#6EE7B7">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-            <b style="font-size:13px;color:#047857">۳. قابلیت هوشمند «🌟 امتیاز عدم منفی» (تشویق جلسات متوالی بدون منفی):</b>
-            <label style="display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:12px;color:#065F46;cursor:pointer">
-              <input type="checkbox" id="gsNoNegEnabledChk" ${streakCfg.enabled ? 'checked' : ''} style="width:18px;height:18px;accent-color:#059669">
-              <span>فعال بودن «امتیاز عدم منفی»</span>
-            </label>
-          </div>
-          <div class="formgrid">
-            <div class="field">
-              <label>🔢 به ازای هر چند جلسه متوالی بدون منفی؟</label>
-              <input type="number" id="gsNoNegSessionsReqInp" min="1" max="50" value="${streakCfg.sessionsRequired || 2}" title="مثلاً ۱ = هر جلسه بدون منفی، ۲ = هر دو جلسه متوالی بدون منفی">
-            </div>
-            <div class="field">
-              <label>🎁 چند امتیاز مثبت تعلق بگیرد؟</label>
-              <input type="number" id="gsNoNegRewardCntInp" min="1" max="10" value="${streakCfg.rewardCount || 1}">
-            </div>
-            <div class="field">
-              <label>💎 مقدار هر امتیاز مثبت خودکار:</label>
-              <input type="number" id="gsNoNegRewardValInp" step="0.05" min="0.05" max="10" value="${streakCfg.rewardValue ?? 0.25}">
-            </div>
-            <div class="field">
-              <label>🏷️ کد اختصاصی این امتیاز:</label>
-              <input type="text" id="gsNoNegCodeInp" value="${esc(streakCfg.rewardCode || 'ع.م')}">
-            </div>
-            <div class="field">
-              <label>📝 دلیل ثبت خودکار در سوابق:</label>
-              <input type="text" id="gsNoNegReasonInp" value="${esc(streakCfg.rewardReason || 'عدم دریافت امتیاز منفی')}">
-            </div>
-            <div class="field">
-              <label>🎯 اثر مثبت خودکار در نمره نهایی:</label>
-              <select id="gsNoNegAffectGradeSel">
-                <option value="1" ${streakCfg.affectFinalGrade !== false ? 'selected' : ''}>در امتیاز رفتاری نهایی و نمره مستمر/نهایی اثر داشته باشد</option>
-                <option value="0" ${streakCfg.affectFinalGrade === false ? 'selected' : ''}>فقط به عنوان تشویق در پرونده و کارنامه ثبت شود (بدون تغییر نمره)</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="dam-grade-schema-card">
-          <b style="font-size:12.5px;color:var(--primary);display:block;margin-bottom:6px">۴. ذخیره الگوی نمره‌دهی و استفاده برای کلاس‌های دیگر:</b>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-            <input type="text" id="gsTemplateNameInp" placeholder="نام الگو (مثلاً: الگوی پیام‌های آسمان ۵+۱۵)" style="flex:1;min-width:160px;height:34px;font-size:12px">
-            <button type="button" class="btn soft btn-sm" onclick="GradingSettingsDashboard.saveAsTemplateFromModal('${s.id}','${c.id}')">💾 ذخیره به عنوان الگوی نمره‌دهی</button>
-          </div>
-          ${otherClassesCheckboxes ? `
-            <details class="v950-vault-accordion" id="gsTargetClassesDrawer" style="margin-top:6px;border:1.5px solid var(--primary-border,#FDBA74);border-radius:12px;background:var(--bg-card,#fff);overflow:hidden">
-              <summary style="list-style:none;cursor:pointer;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none">
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                  <b style="font-size:12px;color:var(--primary)">🏫 انتخاب کلاس‌های هدف برای اعمال تنظیمات</b>
-                  <span class="chip" id="gsSelectedClsBadge" style="font-size:10.5px;background:#FFF7ED;color:#C2410C;border-color:#FDBA74">کشو را باز کنید</span>
-                </div>
-                <span style="font-size:12px;color:var(--muted);font-weight:900">▼</span>
-              </summary>
-              <div style="padding:10px;border-top:1px solid var(--border)">
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-                  <span class="muted" style="font-size:11px">💡 مانند بخش آزمون آنلاین، یک یا چند کلاس را انتخاب کنید:</span>
-                  <div style="display:flex;gap:5px">
-                    <button type="button" class="btn soft btn-sm" style="padding:2px 8px;font-size:10.5px" onclick="GradingSettingsDashboard.toggleAllTargetClasses(true)">انتخاب همه</button>
-                    <button type="button" class="btn gray btn-sm" style="padding:2px 8px;font-size:10.5px" onclick="GradingSettingsDashboard.toggleAllTargetClasses(false)">هیچ‌کدام</button>
-                  </div>
-                </div>
-                <div class="v1340-gs-cls-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${otherClassesCheckboxes}</div>
+            ${sectionsHtml}
+            <div class="formgrid" style="margin-top:10px">
+              <div class="field">
+                <label>🎯 سقف نمره نهایی کل (مجموع سالانه/ترم):</label>
+                <input type="number" id="gsTotalMaxInp" step="0.5" min="1" max="1000" value="${cfg.totalMaxScore || 20}" style="font-weight:900;text-align:center">
               </div>
-            </details>
-          ` : ''}
-        </div>
+              <div class="field">
+                <label>🧮 روش محاسبه نمره نهایی:</label>
+                <select id="gsCalcModeSel">
+                  <option value="direct_sum" ${cfg.calculationMode === 'direct_sum' ? 'selected' : ''}>جمع مستقیم نمرات بخش‌ها (مثلاً ۴ از ۵ + ۱۲ از ۱۵ = ۱۶ از ۲۰)</option>
+                  <option value="weighted_average" ${cfg.calculationMode === 'weighted_average' ? 'selected' : ''}>میانگین وزنی با ضریب هر بخش</option>
+                  <option value="proportional_share" ${cfg.calculationMode === 'proportional_share' ? 'selected' : ''}>تبدیل هر بخش به سهم مشخص از نمره نهایی</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </details>
 
-        <div class="formactions" style="margin-top:12px">
-          <button type="button" id="gsApplySelectedBtn" class="btn primary ${isInline ? 'block' : ''}" onclick="GradingSettingsDashboard.saveFromModal('${s.id}','${c.id}')">✅ ذخیره و اعمال روی کلاس‌های انتخاب‌شده</button>
-          ${isInline ? '' : `<button type="button" class="btn gray" onclick="closeModal()">انصراف</button>`}
-        </div>
+        <details class="card v1343-drawer dam-grade-schema-card" data-gs-drawer="sec2"${_gsOpen.has('sec2') ? ' open' : ''} style="margin-bottom:10px;padding:0;overflow:hidden">
+          <summary class="v1343-drawer-sum"><span>۲. تنظیمات خنثی‌سازی مثبت و منفی و ضرایب</span><span class="v1343-chev">▼</span></summary>
+          <div class="v1343-drawer-body">
+            <div class="formgrid">
+              <div class="field">
+                <label>➕ مقدار هر امتیاز مثبت:</label>
+                <input type="number" id="gsPosValInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.05" min="0" max="20" value="${behCfg.positiveValue ?? 0.25}">
+              </div>
+              <div class="field">
+                <label>➖ مقدار/کسر هر امتیاز منفی:</label>
+                <input type="number" id="gsNegValInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.05" min="0" max="20" value="${behCfg.negativeValue ?? 0.5}">
+              </div>
+              <div class="field">
+                <label>🎁 پاداش نداشتن هیچ منفی در طول ترم:</label>
+                <input type="number" id="gsBonusNoNegInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.25" min="0" max="10" value="${behCfg.bonusNoNegative ?? Number(localStorage.getItem('rule_bonus_no_neg') ?? 0.5)}">
+              </div>
+              <div class="field">
+                <label>⚠️ سقف مجاز منفی (بیشتر از این = کسر نمره):</label>
+                <input type="number" id="gsMaxNegAllowedInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="1" min="0" max="50" value="${behCfg.maxNegativesAllowed ?? Number(localStorage.getItem('rule_max_neg_allowed') ?? 2)}">
+              </div>
+              <div class="field">
+                <label>🚨 آستانه افت نمره «نیازمند توجه»:</label>
+                <input type="number" id="gsLowScoreAttnInp" step="0.5" min="0" max="20" value="${cfg.lowScoreAttn ?? Number(localStorage.getItem('rule_low_score_attn') ?? 12)}">
+              </div>
+              <div class="field">
+                <label>🗣️ ضریب نمرات کلاسی (زیرمجموعه مستمر):</label>
+                <input type="number" id="gsWeightClassInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.5" min="0" max="20" value="${cfg.classScoreWeight ?? 1}">
+              </div>
+              <div class="field">
+                <label>📝 ضریب امتحانات کتبی مستمر:</label>
+                <input type="number" id="gsWeightContExamInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.5" min="0" max="20" value="${cfg.writtenContWeight ?? 2}">
+              </div>
+              <div class="field">
+                <label>👥 ضریب نمرات گروهی و پروژه‌ها:</label>
+                <input type="number" id="gsWeightGroupInp" oninput="window.updateLiveFormulaPreview && window.updateLiveFormulaPreview()" step="0.5" min="0" max="20" value="${cfg.groupActivityWeight ?? 1.5}">
+              </div>
+              <div class="field full">
+                <label>⚖️ ملاک محاسبه وضعیت و خنثی‌سازی امتیازات رفتاری:</label>
+                <select id="gsBehBasisSel">
+                  <option value="net_count" ${behCfg.evaluationBasis === 'net_count' ? 'selected' : ''}>مثبت و منفی خالص ملاک باشد (خنثی‌سازی تعدادی: مثلاً ۲ مثبت و ۲ منفی = صفر، با حفظ سابقه منفی)</option>
+                  <option value="net_value" ${behCfg.evaluationBasis === 'net_value' ? 'selected' : ''}>مقدار واقعی امتیازات ملاک باشد (مجموع ارزش مثبت منهای مجموع ارزش منفی)</option>
+                  <option value="raw_neg_count" ${behCfg.evaluationBasis === 'raw_neg_count' ? 'selected' : ''}>فقط تعداد منفی‌ها ملاک باشد (بدون خنثی شدن توسط مثبت‌ها)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="card v1343-drawer dam-grade-schema-card v1346-noneg-card" data-gs-drawer="sec3"${_gsOpen.has('sec3') ? ' open' : ''} style="margin-bottom:10px;padding:0;overflow:hidden">
+          <summary class="v1343-drawer-sum"><span class="v1346-noneg-title">۳. قابلیت هوشمند «🌟 امتیاز عدم منفی»</span><span class="v1343-chev">▼</span></summary>
+          <div class="v1343-drawer-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:12px;cursor:pointer">
+                <input type="checkbox" id="gsNoNegEnabledChk" ${streakCfg.enabled ? 'checked' : ''} style="width:18px;height:18px;accent-color:#059669">
+                <span>فعال بودن «امتیاز عدم منفی» (تشویق جلسات متوالی بدون منفی)</span>
+              </label>
+            </div>
+            <div class="formgrid">
+              <div class="field">
+                <label>🔢 به ازای هر چند جلسه متوالی بدون منفی؟</label>
+                <input type="number" id="gsNoNegSessionsReqInp" min="1" max="50" value="${streakCfg.sessionsRequired || 2}" title="مثلاً ۱ = هر جلسه بدون منفی، ۲ = هر دو جلسه متوالی بدون منفی">
+              </div>
+              <div class="field">
+                <label>🎁 چند امتیاز مثبت تعلق بگیرد؟</label>
+                <input type="number" id="gsNoNegRewardCntInp" min="1" max="10" value="${streakCfg.rewardCount || 1}">
+              </div>
+              <div class="field">
+                <label>💎 مقدار هر امتیاز مثبت خودکار:</label>
+                <input type="number" id="gsNoNegRewardValInp" step="0.05" min="0.05" max="10" value="${streakCfg.rewardValue ?? 0.25}">
+              </div>
+              <div class="field">
+                <label>🏷️ کد اختصاصی این امتیاز:</label>
+                <input type="text" id="gsNoNegCodeInp" value="${esc(streakCfg.rewardCode || 'ع.م')}">
+              </div>
+              <div class="field">
+                <label>📝 دلیل ثبت خودکار در سوابق:</label>
+                <input type="text" id="gsNoNegReasonInp" value="${esc(streakCfg.rewardReason || 'عدم دریافت امتیاز منفی')}">
+              </div>
+              <div class="field">
+                <label>🎯 اثر مثبت خودکار در نمره نهایی:</label>
+                <select id="gsNoNegAffectGradeSel">
+                  <option value="1" ${streakCfg.affectFinalGrade !== false ? 'selected' : ''}>در امتیاز رفتاری نهایی و نمره مستمر/نهایی اثر داشته باشد</option>
+                  <option value="0" ${streakCfg.affectFinalGrade === false ? 'selected' : ''}>فقط به عنوان تشویق در پرونده و کارنامه ثبت شود (بدون تغییر نمره)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="card v1343-drawer dam-grade-schema-card" data-gs-drawer="sec4"${_gsOpen.has('sec4') ? ' open' : ''} style="margin-bottom:6px;padding:0;overflow:hidden">
+          <summary class="v1343-drawer-sum"><span>۴. ذخیره الگوی نمره‌دهی</span><span class="v1343-chev">▼</span></summary>
+          <div class="v1343-drawer-body">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <input type="text" id="gsTemplateNameInp" placeholder="نام الگو (مثلاً: الگوی پیام‌های آسمان ۵+۱۵)" style="flex:1;min-width:160px;height:34px;font-size:12px">
+              <button type="button" class="btn soft btn-sm" onclick="GradingSettingsDashboard.saveAsTemplateFromModal('${s.id}','${c.id}')">💾 ذخیره به عنوان الگوی نمره‌دهی</button>
+            </div>
+          </div>
+        </details>
+
+        ${isInline ? '' : `
+          <div class="formactions" style="margin-top:12px">
+            <button type="button" id="gsApplySelectedBtn" class="btn primary" onclick="GradingSettingsDashboard.saveFromModal('${s.id}','${c.id}')">✅ ذخیره تنظیمات این کلاس</button>
+            <button type="button" class="btn gray" onclick="closeModal()">انصراف</button>
+          </div>
+        `}
       `;
     },
 
@@ -38639,6 +38596,12 @@ ${JSON.stringify(batch, null, 2)}
     renderInline(sid = null, cid = null) {
       const host = document.getElementById('v988EmbeddedGradingDashboard');
       if (!host) return;
+      const prevOpen = new Set();
+      host.querySelectorAll('details[data-gs-drawer][open]').forEach(d => {
+        const k = d.getAttribute('data-gs-drawer');
+        if (k) prevOpen.add(k);
+      });
+      this._openDrawers = prevOpen;
       const s = findSchool(sid || this._activeSid || currentSchoolId) || db.schools?.[0];
       const c = s ? (findClass(s.id, cid || this._activeCid || currentClassId) || s.classes?.[0]) : null;
       if (!s || !c) {
@@ -38649,6 +38612,89 @@ ${JSON.stringify(batch, null, 2)}
       this._activeSid = s.id;
       this._activeCid = c.id;
       host.innerHTML = this._buildBodyHtml(s, c, true);
+    },
+
+    collectConfigFromUI(baseCls) {
+      const cfg = JSON.parse(JSON.stringify(window.FlexibleGradingEngine.ensureClassConfig(baseCls)));
+      const _num = (v, fb) => {
+        const raw = typeof enDigits === 'function' ? enDigits(String(v ?? '')) : String(v ?? '');
+        const n = Number(raw);
+        return Number.isFinite(n) ? n : fb;
+      };
+      document.querySelectorAll('.gs-sec-enabled').forEach(chk => {
+        const idx = Number(chk.getAttribute('data-idx'));
+        if (cfg.sections[idx]) cfg.sections[idx].enabled = chk.checked;
+      });
+      document.querySelectorAll('.gs-sec-title').forEach(inp => {
+        const idx = Number(inp.getAttribute('data-idx'));
+        if (cfg.sections[idx] && inp.value.trim()) cfg.sections[idx].title = inp.value.trim();
+      });
+      document.querySelectorAll('.gs-sec-max').forEach(inp => {
+        const idx = Number(inp.getAttribute('data-idx'));
+        const val = _num(inp.value, NaN);
+        if (cfg.sections[idx] && Number.isFinite(val) && val > 0) cfg.sections[idx].maxScore = val;
+      });
+      document.querySelectorAll('.gs-sec-weight').forEach(inp => {
+        const idx = Number(inp.getAttribute('data-idx'));
+        const val = _num(inp.value, NaN);
+        if (cfg.sections[idx] && Number.isFinite(val) && val >= 0) cfg.sections[idx].weight = val;
+      });
+      document.querySelectorAll('.gs-sec-share').forEach(inp => {
+        const idx = Number(inp.getAttribute('data-idx'));
+        const val = _num(inp.value, NaN);
+        if (cfg.sections[idx] && Number.isFinite(val) && val >= 0) cfg.sections[idx].shareOfTotal = val;
+      });
+
+      const elTotalMax = document.getElementById('gsTotalMaxInp');
+      if (elTotalMax) cfg.totalMaxScore = Math.max(1, _num(elTotalMax.value, cfg.totalMaxScore || 20));
+      const elCalcMode = document.getElementById('gsCalcModeSel');
+      if (elCalcMode) cfg.calculationMode = elCalcMode.value || 'direct_sum';
+
+      cfg.behaviorConfig = cfg.behaviorConfig || {};
+      const elPos = document.getElementById('gsPosValInp');
+      if (elPos) cfg.behaviorConfig.positiveValue = Math.max(0, _num(elPos.value, 0.25));
+      const elNeg = document.getElementById('gsNegValInp');
+      if (elNeg) cfg.behaviorConfig.negativeValue = Math.max(0, _num(elNeg.value, 0.5));
+      const elBasis = document.getElementById('gsBehBasisSel');
+      if (elBasis) cfg.behaviorConfig.evaluationBasis = elBasis.value || 'net_count';
+      const elBonus = document.getElementById('gsBonusNoNegInp');
+      if (elBonus) {
+        cfg.behaviorConfig.bonusNoNegative = Math.max(0, _num(elBonus.value, 0.5));
+        cfg.behaviorConfig.bonusNoNeg = cfg.behaviorConfig.bonusNoNegative;
+      }
+      const elMaxNeg = document.getElementById('gsMaxNegAllowedInp');
+      if (elMaxNeg) {
+        cfg.behaviorConfig.maxNegativesAllowed = Math.max(0, _num(elMaxNeg.value, 2));
+        cfg.behaviorConfig.maxNegAllowed = cfg.behaviorConfig.maxNegativesAllowed;
+      }
+      const elLow = document.getElementById('gsLowScoreAttnInp');
+      if (elLow) cfg.lowScoreAttn = Math.max(0, _num(elLow.value, 12));
+      const elWCls = document.getElementById('gsWeightClassInp');
+      if (elWCls) cfg.classScoreWeight = Math.max(0, _num(elWCls.value, 1));
+      const elWCont = document.getElementById('gsWeightContExamInp');
+      if (elWCont) cfg.writtenContWeight = Math.max(0, _num(elWCont.value, 2));
+      const elWGrp = document.getElementById('gsWeightGroupInp');
+      if (elWGrp) cfg.groupActivityWeight = Math.max(0, _num(elWGrp.value, 1.5));
+
+      cfg.noNegStreakConfig = cfg.noNegStreakConfig || {};
+      const elNnEn = document.getElementById('gsNoNegEnabledChk');
+      if (elNnEn) cfg.noNegStreakConfig.enabled = Boolean(elNnEn.checked);
+      const elNnReq = document.getElementById('gsNoNegSessionsReqInp');
+      if (elNnReq) cfg.noNegStreakConfig.sessionsRequired = Math.max(1, _num(elNnReq.value, 2));
+      const elNnCnt = document.getElementById('gsNoNegRewardCntInp');
+      if (elNnCnt) cfg.noNegStreakConfig.rewardCount = Math.max(1, _num(elNnCnt.value, 1));
+      const elNnVal = document.getElementById('gsNoNegRewardValInp');
+      if (elNnVal) cfg.noNegStreakConfig.rewardValue = Math.max(0.05, _num(elNnVal.value, 0.25));
+      const elNnCode = document.getElementById('gsNoNegCodeInp');
+      if (elNnCode) cfg.noNegStreakConfig.rewardCode = (elNnCode.value || 'ع.م').trim();
+      const elNnRsn = document.getElementById('gsNoNegReasonInp');
+      if (elNnRsn) cfg.noNegStreakConfig.rewardReason = (elNnRsn.value || 'عدم دریافت امتیاز منفی').trim() || 'عدم دریافت امتیاز منفی';
+      const elNnAff = document.getElementById('gsNoNegAffectGradeSel');
+      if (elNnAff) cfg.noNegStreakConfig.affectFinalGrade = elNnAff.value !== '0';
+
+      cfg._customSectionOverride = true;
+      cfg._customBehaviorOverride = true;
+      return cfg;
     },
 
     openModal(sid = null, cid = null) {
@@ -38724,15 +38770,18 @@ ${JSON.stringify(batch, null, 2)}
 
     saveFromModal(sid, cid) {
       const checkedCbs = [...document.querySelectorAll('.gs-copy-target-cls:checked')];
-      if (!checkedCbs.length) {
-        if (typeof toast === 'function') toast('⚠️ لطفاً ابتدا حداقل یک کلاس را از فهرست تیک بزنید.');
-        return;
-      }
-      const targetClasses = checkedCbs.map(cb => {
+      let targetClasses = checkedCbs.map(cb => {
         const [sId, cId] = cb.value.split('|');
         return { sId, cId, cls: findClass(sId, cId) };
       }).filter(x => x.cls);
-      if (!targetClasses.length) return;
+      if (!targetClasses.length) {
+        const singleCls = findClass(sid, cid);
+        if (singleCls) targetClasses = [{ sId: sid, cId: cid, cls: singleCls }];
+      }
+      if (!targetClasses.length) {
+        if (typeof toast === 'function') toast('⚠️ کلاسی برای ذخیره تنظیمات یافت نشد.');
+        return;
+      }
 
       const baseCls = findClass(sid, cid) || targetClasses[0].cls;
       const cfg = JSON.parse(JSON.stringify(window.FlexibleGradingEngine.ensureClassConfig(baseCls)));
@@ -38988,13 +39037,13 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.45';
-  window.DAM_AUDIT_VERSION = '13.0.45';
+  window.DANESH_APP_VERSION = '13.0.46';
+  window.DAM_AUDIT_VERSION = '13.0.46';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۴۵';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۴۶';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '13.0.45');
+    if (metaVer) metaVer.setAttribute('content', '13.0.46');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -43294,7 +43343,7 @@ ${JSON.stringify(batch, null, 2)}
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '13.0.45';
+      payload.appVersion = '13.0.46';
     }
     return payload;
   };
@@ -43813,14 +43862,14 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '13.0.45';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.45-orange';
+  const V921_VERSION = '13.0.46';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.46-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۴۵';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۴۶';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -46311,8 +46360,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '13.0.45';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.45-orange';
+  const UNIFIED_VERSION = '13.0.46';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.46-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -50090,8 +50139,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '13.0.45';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.45-orange';
+  const V930_VERSION = '13.0.46';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.46-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -50101,7 +50150,7 @@ ${JSON.stringify(batch, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۴۵';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۴۶';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -51206,7 +51255,7 @@ ${JSON.stringify(batch, null, 2)}
         hdrOutro.after(c3);
       }
 
-      /* v13.0.45: باکس قدیمی بانک سؤالات محلی از تب آرشیو حذف و با کارت «بانک سؤالات اشتراکی معلمان — به‌زودی» جایگزین شد */
+      /* v13.0.46: باکس قدیمی بانک سؤالات محلی از تب آرشیو حذف و با کارت «بانک سؤالات اشتراکی معلمان — به‌زودی» جایگزین شد */
       const oldBankCard = document.getElementById('examQuestionBankCardV930');
       if (oldBankCard) oldBankCard.remove();
     };
@@ -51223,9 +51272,9 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '13.0.45';
-  const V940_VERSION_FA = '۱۳.۰.۴۵';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.45-orange';
+  const V940_VERSION = '13.0.46';
+  const V940_VERSION_FA = '۱۳.۰.۴۶';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.46-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
@@ -52504,7 +52553,7 @@ ${JSON.stringify(batch, null, 2)}
 })();
 ;
 
-/* ==================== v13.0.45: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
+/* ==================== v13.0.46: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
 window.DamProgress = (function() {
   let _el = null, _timer = null, _pct = 0, _startedAt = 0, _estMs = 15000, _onCancel = null, _active = false;
   let _steps = [], _activeStep = 0;
@@ -52826,7 +52875,7 @@ window.DamBackManager = (function() {
   return api;
 })();
 
-/* v13.0.45: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
+/* v13.0.46: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
 (function initAutoSaveGeneralSettingsV1316() {
   const MAP = [
     ['weightClassScore', 'weight_class_score'],
@@ -52867,7 +52916,7 @@ window.DamBackManager = (function() {
 })();
 
 
-/* ==================== v13.0.45: Surgical UI Helpers (Report Class Picker + Section Defaults + Clean Toggles) ==================== */
+/* ==================== v13.0.46: Surgical UI Helpers (Report Class Picker + Section Defaults + Clean Toggles) ==================== */
 (function initV1340SurgicalHelpers() {
   window.syncReportClassPrettyLabelV1340 = function() {
     const sel = document.getElementById('repModClassSel');
@@ -52975,7 +53024,7 @@ window.DamBackManager = (function() {
 
 
 /* ============================================================================
-   v13.0.45: درجه سخت‌گیری تصحیح هوشمند + حالت شب خودکار بر اساس غروب آفتاب ایران
+   v13.0.46: درجه سخت‌گیری تصحیح هوشمند + حالت شب خودکار بر اساس غروب آفتاب ایران
    ============================================================================ */
 (function () {
   'use strict';
@@ -53301,7 +53350,7 @@ window.DamBackManager = (function() {
 })();
 
 
-/* ==================== انتخاب‌گر شیک و هم‌تم یکپارچه (DamSelect — v13.0.45، بدون MutationObserver) ==================== */
+/* ==================== انتخاب‌گر شیک و هم‌تم یکپارچه (DamSelect — v13.0.46، بدون MutationObserver) ==================== */
 (function() {
   if (window.DamSelect) return;
   let _overlay = null;
@@ -53471,4 +53520,205 @@ window.DamBackManager = (function() {
   } else {
     setTimeout(initOnce, 300);
   }
+})();
+
+
+/* v13.0.46 Phase 2: پنجره شیک و هم‌تم ثبت سریع «نیازمند توجه» از لیست امروز */
+(function initQuickStudentAttentionV1346() {
+  const CATS = [
+    { id: 'academic', icon: '📉', label: 'افت درسی / نیاز به تمرین' },
+    { id: 'discipline', icon: '⚠️', label: 'انضباطی و رفتاری' },
+    { id: 'absence', icon: '📅', label: 'غیبت یا تأخیر مکرر' },
+    { id: 'medical', icon: '🏥', label: 'بیماری و ملاحظات پزشکی' },
+    { id: 'counseling', icon: '💜', label: 'مشاوره و مسائل خانوادگی' },
+    { id: 'special', icon: '🎯', label: 'پیگیری ویژه معلم' }
+  ];
+
+  window.openQuickStudentAttentionModal = function(sid, cid, stId) {
+    const c = typeof findClass === 'function' ? findClass(sid, cid) : null;
+    const st = c ? (c.students || []).find(x => String(x.id) === String(stId)) : null;
+    if (!c || !st) {
+      if (typeof toast === 'function') toast('دانش‌آموز یافت نشد.');
+      return;
+    }
+    const existingCats = new Set(Array.isArray(st.attnCategories) ? st.attnCategories : []);
+    const fullName = typeof formatStudentName === 'function' ? formatStudentName(st) : `${st.name || ''} ${st.lastName || ''}`.trim();
+    const noteVal = st.attnNote || '';
+
+    const chipsHtml = CATS.map(cat => {
+      const checked = existingCats.has(cat.id);
+      return `<label class="v1346-attn-opt ${checked ? 'is-selected' : ''}" onclick="this.classList.toggle('is-selected', this.querySelector('input').checked)">
+        <input type="checkbox" class="v1346-attn-chk" value="${cat.id}" ${checked ? 'checked' : ''} onchange="this.closest('label').classList.toggle('is-selected', this.checked)">
+        <span>${cat.icon} ${cat.label}</span>
+      </label>`;
+    }).join('');
+
+    const html = (typeof formHeader === 'function' ? formHeader(`⚠️ ثبت علت نیازمند توجه — ${esc(fullName)}`) : `<h3>⚠️ ${esc(fullName)}</h3>`) + `
+      <div style="display:grid;gap:10px">
+        <div class="muted" style="font-size:11.5px">یک یا چند علت را انتخاب کنید و در صورت نیاز توضیح کوتاه بنویسید:</div>
+        <div class="v1346-attn-grid">${chipsHtml}</div>
+        <div class="field" style="margin:0">
+          <label style="font-size:11.5px;font-weight:800">📝 توضیح تکمیلی معلم (اختیاری):</label>
+          <textarea id="v1346QuickAttnNote" rows="2" placeholder="مثلاً: نیاز به تمرین بیشتر در فصل ۳ یا گفت‌وگو با ولی...">${esc(noteVal)}</textarea>
+        </div>
+        <div class="formactions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+          <button type="button" class="btn primary" style="flex:1" onclick="window.saveQuickStudentAttentionV1346('${esc(sid)}','${esc(cid)}','${esc(stId)}')">✅ ثبت وضعیت توجه</button>
+          ${existingCats.size || noteVal ? `<button type="button" class="btn danger btn-sm" onclick="window.clearQuickStudentAttentionV1346('${esc(sid)}','${esc(cid)}','${esc(stId)}')">🧹 رفع وضعیت</button>` : ''}
+          <button type="button" class="btn gray btn-sm" onclick="closeModal()">انصراف</button>
+        </div>
+      </div>
+    `;
+    if (typeof openModal === 'function') openModal(html);
+  };
+
+  window.saveQuickStudentAttentionV1346 = function(sid, cid, stId) {
+    const c = typeof findClass === 'function' ? findClass(sid, cid) : null;
+    const st = c ? (c.students || []).find(x => String(x.id) === String(stId)) : null;
+    if (!c || !st) return;
+    const picked = [...document.querySelectorAll('.v1346-attn-chk:checked')].map(el => el.value);
+    const note = (document.getElementById('v1346QuickAttnNote')?.value || '').trim();
+    if (!picked.length && !note) {
+      if (typeof toast === 'function') toast('⚠️ حداقل یک علت انتخاب کنید یا توضیحی بنویسید.');
+      return;
+    }
+    st.attnCategories = picked;
+    st.attnNote = note;
+    st.status = 'attention';
+    if (typeof closeModal === 'function') closeModal();
+    if (typeof savePersistent === 'function') savePersistent();
+    else if (typeof save === 'function') save();
+    if (typeof renderTodayListInner === 'function') renderTodayListInner(sid, cid);
+    if (typeof toast === 'function') toast('✅ وضعیت نیازمند توجه با موفقیت ثبت شد.');
+  };
+
+  window.clearQuickStudentAttentionV1346 = function(sid, cid, stId) {
+    const c = typeof findClass === 'function' ? findClass(sid, cid) : null;
+    const st = c ? (c.students || []).find(x => String(x.id) === String(stId)) : null;
+    if (!c || !st) return;
+    st.attnCategories = [];
+    st.attnNote = '';
+    if (st.status === 'attention') st.status = 'none';
+    if (typeof closeModal === 'function') closeModal();
+    if (typeof savePersistent === 'function') savePersistent();
+    else if (typeof save === 'function') save();
+    if (typeof renderTodayListInner === 'function') renderTodayListInner(sid, cid);
+    if (typeof toast === 'function') toast('🧹 وضعیت دستی نیازمند توجه پاک شد.');
+  };
+})();
+
+
+/* v13.0.46 Phase 3: گاوصندوق خودکار فایل JSON خارج از مرورگر (بازنویسی فایل ثابت هر ۱۰ دقیقه) + اتصال DamSelect آزمون‌ساز */
+(function initPhase3V1346() {
+  const FILE_NAME = 'DaneshAmoozMan_AutoBackup.json';
+  const INTERVAL_MS = 10 * 60 * 1000;
+  let _dirHandle = null;
+  let _lastHash = '';
+  let _timer = null;
+
+  function _setStatus(msg) {
+    const el = document.getElementById('v1346ExternalVaultStatus');
+    if (el) el.innerHTML = msg;
+    const wBtn = document.getElementById('v1346WriteVaultNowBtn');
+    const dBtn = document.getElementById('v1346DisconnectVaultBtn');
+    if (wBtn) wBtn.style.display = _dirHandle ? 'inline-flex' : 'none';
+    if (dBtn) dBtn.style.display = _dirHandle ? 'inline-flex' : 'none';
+  }
+
+  function _buildPayload() {
+    if (typeof buildFullExportPayload === 'function') return buildFullExportPayload();
+    if (typeof window.buildFullBackupPayload === 'function') return window.buildFullBackupPayload();
+    return {
+      app: 'DaneshAmoozMan',
+      version: '13.0.46',
+      exportedAt: new Date().toISOString(),
+      db: window.db || {}
+    };
+  }
+
+  function _quickHash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i += Math.max(1, Math.floor(str.length / 4096))) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return str.length + '_' + (h >>> 0).toString(16);
+  }
+
+  async function writeNow(force = false) {
+    if (!_dirHandle) return false;
+    try {
+      const payload = _buildPayload();
+      const jsonStr = JSON.stringify(payload);
+      const h = _quickHash(jsonStr);
+      if (!force && h === _lastHash) return false;
+      const fileHandle = await _dirHandle.getFileHandle(FILE_NAME, { create: true });
+      const writable = await fileHandle.createWritable({ keepExistingData: false });
+      await writable.write(jsonStr);
+      await writable.close();
+      _lastHash = h;
+      const nowFa = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+      _setStatus(`🟢 متصل به پوشه <b>${typeof esc === 'function' ? esc(_dirHandle.name) : _dirHandle.name}</b> — آخرین بازنویسی خودکار روی <code>${FILE_NAME}</code> ساعت <b>${nowFa}</b> (بدون تکثیر فایل)`);
+      if (force && typeof toast === 'function') toast('✅ فایل گاوصندوق JSON با موفقیت بازنویسی و ذخیره شد.');
+      return true;
+    } catch (err) {
+      if (force && typeof toast === 'function') toast('⚠️ دسترسی نوشتن در پوشه ممکن نشد؛ دوباره پوشه را انتخاب کنید.');
+      return false;
+    }
+  }
+
+  async function pickFolder() {
+    if (typeof window.showDirectoryPicker !== 'function') {
+      _setStatus('ℹ️ مرورگر موبایل شما به دلایل امنیتی اجازه بازنویسی خودکار فایل خارج از مرورگر را نمی‌دهد. پشتیبان‌گیری خودکار داخلی (۱ اسلات بدون اشغال حافظه) و همگام‌سازی ابری همچنان فعال است؛ برای ذخیره فایل روی گوشی از دکمه «دانلود پشتیبان کامل» پایین استفاده کنید.');
+      if (typeof toast === 'function') toast('مرورگر این دستگاه از پوشه خودکار پشتیبانی نمی‌کند؛ پشتیبان داخلی و ابری فعال است.');
+      return;
+    }
+    try {
+      _dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+      _lastHash = '';
+      if (_timer) clearInterval(_timer);
+      await writeNow(true);
+      _timer = setInterval(() => { writeNow(false); }, INTERVAL_MS);
+    } catch (err) {
+      if (err && err.name !== 'AbortError' && typeof toast === 'function') {
+        toast('اتصال پوشه لغو شد.');
+      }
+    }
+  }
+
+  function disconnect() {
+    if (_timer) { clearInterval(_timer); _timer = null; }
+    _dirHandle = null;
+    _lastHash = '';
+    _setStatus('اتصال پوشه قطع شد. هر زمان خواستید دوباره پوشه را انتخاب کنید.');
+  }
+
+  window.DamExternalAutoVault = { pickFolder, writeNow, disconnect, FILE_NAME, INTERVAL_MS };
+
+  // اتصال امن منوهای انتخابی آزمون‌ساز به DamSelect (بدون MutationObserver)
+  function _enhanceExamSelects() {
+    if (!window.DamSelect || typeof window.DamSelect.enhanceSelect !== 'function') return;
+    ['aiScoreRoundStep', 'aiTargetPages', 'aiLevel', 'pdfLevelSelect', 'pdfRoundStepSelect', 'hdrFontFamily'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        try { window.DamSelect.enhanceSelect(el); } catch (_) {}
+      }
+    });
+  }
+
+  if (typeof window.showView === 'function') {
+    const _origShowViewV1346 = window.showView;
+    window.showView = function(viewId) {
+      const res = _origShowViewV1346.apply(this, arguments);
+      if (viewId === 'exam') {
+        setTimeout(_enhanceExamSelects, 40);
+      }
+      if (viewId === 'backup' && typeof window.showDirectoryPicker !== 'function') {
+        _setStatus('ℹ️ در مرورگر موبایل، بازنویسی خودکار فایل خارج از مرورگر محدود است؛ پشتیبان داخلی ۱اسلاتی و همگام‌سازی ابری فعال هستند (در مرورگر دسکتاپ کروم/اج می‌توانید پوشه خودکار JSON را متصل کنید).');
+      }
+      return res;
+    };
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(_enhanceExamSelects, 150);
+  });
 })();

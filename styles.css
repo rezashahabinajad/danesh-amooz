@@ -897,7 +897,8 @@ textarea { min-height: 75px; resize: vertical; }
 }
 .att-wrap {
   overflow: auto;
-  max-height: calc(100vh - 235px);
+  max-height: calc(100dvh - 115px);
+  min-height: calc(100dvh - 175px);
   overscroll-behavior: contain;
   border: 1px solid var(--border);
   border-radius: 15px;
@@ -1641,14 +1642,18 @@ body.theme-classic-orange .teach-canvas-stage {
 .term-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  border: 1px solid var(--neon-cyan);
-  background: rgba(34, 211, 238, 0.12);
-  border-radius: 999px;
-  padding: 5px 12px;
-  font-size: 12px;
+  gap: 4px;
+  border: 1px solid var(--primary-border, rgba(234, 88, 12, 0.35));
+  background: rgba(234, 88, 12, 0.09);
+  border-radius: 10px;
+  padding: 4px 9px;
+  font-size: 11px;
   font-weight: 800;
-  color: var(--neon-cyan);
+  color: var(--primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.3;
+  align-self: flex-start;
 }
 .archive-readonly-banner {
   background: linear-gradient(90deg, rgba(167, 139, 250, 0.18), rgba(34, 211, 238, 0.14));
@@ -3494,7 +3499,7 @@ body.theme-classic-orange .toast.toast-info { border-right-color: #EA580C !impor
 body.theme-classic-orange .toast.toast-info .toast-ico { background: #FFEDD5 !important; }
 body.theme-classic-orange .toast.toast-info .toast-bar { background: #EA580C !important; }
 
-/* v13.0.45: کارت هشدار شیک حفظ کیفیت آزمون و مودال سلامت کلیدها */
+/* v13.0.46: کارت هشدار شیک حفظ کیفیت آزمون و مودال سلامت کلیدها */
 .dam-alert-backdrop {
   position: fixed;
   inset: 0;
@@ -12243,7 +12248,7 @@ body.theme-copper-chronograph .sheethead .close {
   content-visibility: auto;
 }
 
-/* ==================== Phase 1 (v13.0.45): Safe Mobile Smooth UX & Stable Wheel ==================== */
+/* ==================== Phase 1 (v13.0.46): Safe Mobile Smooth UX & Stable Wheel ==================== */
 button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -12296,7 +12301,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   }
 }
 
-/* ==================== v13.0.45: Sleek Accurate Percentage Progress Overlay ==================== */
+/* ==================== v13.0.46: Sleek Accurate Percentage Progress Overlay ==================== */
 #damProgOverlay {
   display: none;
   position: fixed;
@@ -12434,7 +12439,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   background: rgba(239, 68, 68, 0.28);
 }
 
-/* ==================== v13.0.45: DamProgress Live Step-by-Step Checklist ==================== */
+/* ==================== v13.0.46: DamProgress Live Step-by-Step Checklist ==================== */
 .dam-prog-steps {
   display: flex;
   flex-direction: column;
@@ -12475,7 +12480,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
 }
 
 
-/* ==================== v13.0.45: نوار وضعیت منظم و شیک بالای صفحه (نسخه، آپدیت و سینک) ==================== */
+/* ==================== v13.0.46: نوار وضعیت منظم و شیک بالای صفحه (نسخه، آپدیت و سینک) ==================== */
 .topbar-status-strip {
   max-width: 1120px;
   margin: 7px auto 0;
@@ -12577,7 +12582,7 @@ body.theme-cyber-dark #topbarSyncSlot .top-ver-pill {
 }
 
 
-/* v13.0.45: هدر شیک، خوانا و مینیمال آزمون‌ساز و مصحح هوشمند (سازگار با هر ۳ تم) */
+/* v13.0.46: هدر شیک، خوانا و مینیمال آزمون‌ساز و مصحح هوشمند (سازگار با هر ۳ تم) */
 .exam-top-actions.exam-studio-hero-v1311 {
   background: var(--card) !important;
   color: var(--text) !important;
@@ -12681,7 +12686,7 @@ body.theme-cyber-orange .exam-studio-hero-v1311 #topStatsText.exam-hero-stats {
 }
 
 
-/* v13.0.45: پنجره انتخاب کلاس شیک و دسته‌بندی‌شده بر اساس مدرسه */
+/* v13.0.46: پنجره انتخاب کلاس شیک و دسته‌بندی‌شده بر اساس مدرسه */
 .dam-cls-top-info {
   display: flex;
   align-items: center;
@@ -12861,7 +12866,7 @@ body.theme-cyber-orange .exam-studio-hero-v1311 #topStatsText.exam-hero-stats {
   font-weight: 700;
 }
 
-/* v13.0.45: تکمیل جزئیات پایه و انتخاب چندکلاسه در انتخابگر شیک کلاس */
+/* v13.0.46: تکمیل جزئیات پایه و انتخاب چندکلاسه در انتخابگر شیک کلاس */
 .dam-cls-school-hdr-actions {
   display: flex;
   align-items: center;
@@ -12916,7 +12921,7 @@ body.dark .dam-cls-selcount-chip {
   color: #6EE7B7 !important;
 }
 
-/* v13.0.45: طراحی شیک و منظم کارت‌های تنظیمات آزمون آنلاین معلم */
+/* v13.0.46: طراحی شیک و منظم کارت‌های تنظیمات آزمون آنلاین معلم */
 .dam-oe-card {
   background: var(--bg-card, #ffffff);
   border: 1px solid var(--border, rgba(148, 163, 184, 0.28));
@@ -13068,7 +13073,7 @@ body.dark .dam-oe-badge-def {
   transform: translateX(-18px);
 }
 
-/* ==================== v13.0.45: آرشیو تمیز و کارت بانک سؤالات اشتراکی معلمان (به‌زودی) ==================== */
+/* ==================== v13.0.46: آرشیو تمیز و کارت بانک سؤالات اشتراکی معلمان (به‌زودی) ==================== */
 .dam-archive-search {
   width: 100%;
   font-size: 12.5px;
@@ -13138,7 +13143,7 @@ body.dark .dam-oe-badge-def {
   color: var(--muted, #475569);
 }
 
-/* ==================== v13.0.45: کنترل فیلدهای هویتی دانش‌آموز (خاموش / اختیاری / اجباری) ==================== */
+/* ==================== v13.0.46: کنترل فیلدهای هویتی دانش‌آموز (خاموش / اختیاری / اجباری) ==================== */
 .dam-gf-list {
   display: flex;
   flex-direction: column;
@@ -13183,7 +13188,7 @@ body.dark .dam-oe-badge-def {
   color: #fff;
 }
 
-/* ==================== v13.0.45: رابط شیک و یکپارچه کلید سریع سؤالات (.dam-bk-*) ==================== */
+/* ==================== v13.0.46: رابط شیک و یکپارچه کلید سریع سؤالات (.dam-bk-*) ==================== */
 .dam-bk-shell {
   display: flex;
   flex-direction: column;
@@ -13360,7 +13365,7 @@ body.dark .dam-oe-badge-def {
   padding-top: 4px;
 }
 
-/* ==================== v13.0.45: بررسی رنگ‌بندی‌شده برگه دانش‌آموز و فیلتر غلط‌ها (.dam-sub-*) ==================== */
+/* ==================== v13.0.46: بررسی رنگ‌بندی‌شده برگه دانش‌آموز و فیلتر غلط‌ها (.dam-sub-*) ==================== */
 .dam-sub-filters {
   display: flex;
   gap: 6px;
@@ -13482,7 +13487,7 @@ body.dark .dam-oe-badge-def {
   padding: 5px 9px;
 }
 
-/* === v13.0.45: نمره نهایی قابل ویرایش + پنجره تأیید خروج + چاپ بی‌نقص PDF === */
+/* === v13.0.46: نمره نهایی قابل ویرایش + پنجره تأیید خروج + چاپ بی‌نقص PDF === */
 .dam-sub-final-box {
   display: flex;
   align-items: center;
@@ -13562,7 +13567,7 @@ body.dark .dam-oe-badge-def {
 }
 
 
-/* ==================== v13.0.45: کنتراست حالت شب، کشوهای شیک، انتخاب‌گر هم‌تم DamSelect و تراز موبایل ==================== */
+/* ==================== v13.0.46: کنتراست حالت شب، کشوهای شیک، انتخاب‌گر هم‌تم DamSelect و تراز موبایل ==================== */
 .v1343-drawer > summary,
 .v1343-oe-drawer > summary {
   list-style: none;
@@ -13756,4 +13761,254 @@ select.dam-sel-native-hidden {
 [data-theme-mode="amoled-black"] #setPane-rules label,
 [data-theme-mode="amoled-black"] #setPane-rules .muted {
   color: #E2E8F0 !important;
+}
+
+
+/* v13.0.46 Phase 1: نمودار گرافیکی مقایسه مدارس/کلاس‌ها + رفع کامل کنتراست حالت شب */
+.v1346-comp-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.v1346-comp-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.v1346-dot-score { width: 9px; height: 9px; border-radius: 99px; background: linear-gradient(90deg, #0284C7, #38BDF8); display: inline-block; }
+.v1346-dot-att { width: 9px; height: 9px; border-radius: 99px; background: linear-gradient(90deg, #16A34A, #4ADE80); display: inline-block; }
+.v1346-comp-item {
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  margin-top: 7px;
+  display: grid;
+  gap: 6px;
+}
+.v1346-comp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.v1346-comp-rank {
+  min-width: 21px;
+  height: 21px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.v1346-bar-row {
+  display: grid;
+  grid-template-columns: 54px 1fr 44px;
+  align-items: center;
+  gap: 7px;
+}
+.v1346-bar-lbl {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.v1346-bar-track {
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+}
+.v1346-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+.v1346-bar-fill.score { background: linear-gradient(90deg, #0284C7, #38BDF8); }
+.v1346-bar-fill.att { background: linear-gradient(90deg, #16A34A, #4ADE80); }
+.v1346-bar-val {
+  font-size: 11.5px;
+  font-weight: 900;
+  text-align: left;
+  white-space: nowrap;
+}
+.v1346-bar-val.score { color: #0284C7; }
+.v1346-bar-val.att { color: #16A34A; }
+
+/* کارت امتیاز عدم منفی (حالت روز و شب خوانا) */
+.v1346-noneg-card {
+  background: #ECFDF5 !important;
+  border-color: #6EE7B7 !important;
+}
+.v1346-noneg-card > summary span:first-child,
+.v1346-noneg-card .v1346-noneg-title {
+  color: #047857 !important;
+}
+
+/* رفع کامل کنتراست حالت شب (AMOLED و Copper) برای هوش‌واره، نمره صفر، داشبورد نمره‌دهی و عدم منفی */
+[data-theme="amoled-black"] .v988-zero-score-toggle-card,
+[data-theme="copper-chronograph"] .v988-zero-score-toggle-card {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(249, 115, 22, 0.42) !important;
+  color: var(--text) !important;
+}
+[data-theme="amoled-black"] .v988-zero-score-toggle-card b,
+[data-theme="copper-chronograph"] .v988-zero-score-toggle-card b {
+  color: #F8FAFC !important;
+}
+[data-theme="amoled-black"] #v988RulesClassToolsCard,
+[data-theme="copper-chronograph"] #v988RulesClassToolsCard {
+  background: var(--bg-card) !important;
+  border-color: rgba(249, 115, 22, 0.35) !important;
+}
+[data-theme="amoled-black"] .v1346-noneg-card,
+[data-theme="copper-chronograph"] .v1346-noneg-card {
+  background: #06281E !important;
+  border-color: rgba(52, 211, 153, 0.45) !important;
+  color: #ECFDF5 !important;
+}
+[data-theme="amoled-black"] .v1346-noneg-card > summary span:first-child,
+[data-theme="copper-chronograph"] .v1346-noneg-card > summary span:first-child,
+[data-theme="amoled-black"] .v1346-noneg-card .v1346-noneg-title,
+[data-theme="copper-chronograph"] .v1346-noneg-card .v1346-noneg-title,
+[data-theme="amoled-black"] .v1346-noneg-card label,
+[data-theme="copper-chronograph"] .v1346-noneg-card label {
+  color: #A7F3D0 !important;
+}
+[data-theme="amoled-black"] #v982AiGlobalStatusBar,
+[data-theme="copper-chronograph"] #v982AiGlobalStatusBar {
+  background: #072A1C !important;
+  border-color: rgba(52, 211, 153, 0.48) !important;
+  color: #A7F3D0 !important;
+}
+[data-theme="amoled-black"] .v991-default-ai-card,
+[data-theme="copper-chronograph"] .v991-default-ai-card {
+  background: #111827 !important;
+  border-color: rgba(52, 211, 153, 0.38) !important;
+  color: #F1F5F9 !important;
+}
+[data-theme="amoled-black"] .v991-default-ai-card b,
+[data-theme="copper-chronograph"] .v991-default-ai-card b {
+  color: #F8FAFC !important;
+}
+[data-theme="amoled-black"] .v982-guide-box,
+[data-theme="copper-chronograph"] .v982-guide-box {
+  background: #11141B !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+  color: #E2E8F0 !important;
+}
+[data-theme="amoled-black"] .v982-guide-box b,
+[data-theme="copper-chronograph"] .v982-guide-box b {
+  color: #F8FAFC !important;
+}
+[data-theme="amoled-black"] .v982-guide-box code,
+[data-theme="copper-chronograph"] .v982-guide-box code {
+  background: rgba(255, 255, 255, 0.10) !important;
+  color: #FDBA74 !important;
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+[data-theme="amoled-black"] .v1346-bar-val.score,
+[data-theme="copper-chronograph"] .v1346-bar-val.score { color: #38BDF8 !important; }
+[data-theme="amoled-black"] .v1346-bar-val.att,
+[data-theme="copper-chronograph"] .v1346-bar-val.att { color: #4ADE80 !important; }
+
+
+/* v13.0.46 Phase 2: دکمه میانبر نیازمند توجه بالای نمره لیست امروز + پنجره شیک انتخاب علت */
+.v1346-td-score-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.v1346-td-attn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 8px;
+  border: 1px solid var(--primary-border, rgba(234, 88, 12, 0.32));
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.v1346-td-attn-btn.is-active {
+  background: rgba(220, 38, 38, 0.12);
+  border-color: rgba(220, 38, 38, 0.45);
+  color: #DC2626;
+}
+[data-theme="amoled-black"] .v1346-td-attn-btn,
+[data-theme="copper-chronograph"] .v1346-td-attn-btn {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(249, 115, 22, 0.35);
+  color: #E2E8F0;
+}
+[data-theme="amoled-black"] .v1346-td-attn-btn.is-active,
+[data-theme="copper-chronograph"] .v1346-td-attn-btn.is-active {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #FCA5A5;
+}
+.v1346-attn-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.v1346-attn-opt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.v1346-attn-opt input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+  flex-shrink: 0;
+  margin: 0;
+}
+.v1346-attn-opt.is-selected {
+  border-color: var(--primary);
+  background: rgba(234, 88, 12, 0.10);
+  color: var(--primary);
+}
+[data-theme="amoled-black"] .v1346-attn-opt,
+[data-theme="copper-chronograph"] .v1346-attn-opt {
+  background: #141821;
+  border-color: rgba(148, 163, 184, 0.25);
+  color: #F1F5F9;
+}
+[data-theme="amoled-black"] .v1346-attn-opt.is-selected,
+[data-theme="copper-chronograph"] .v1346-attn-opt.is-selected {
+  background: rgba(249, 115, 22, 0.18);
+  border-color: #FB923C;
+  color: #FDBA74;
+}
+[data-theme="amoled-black"] .term-badge,
+[data-theme="copper-chronograph"] .term-badge {
+  background: rgba(249, 115, 22, 0.16);
+  border-color: rgba(251, 146, 60, 0.45);
+  color: #FDBA74;
 }

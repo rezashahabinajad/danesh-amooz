@@ -12,8 +12,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="دانش‌آموز من">
-<meta name="version" content="13.0.45">
-<meta name="danesh-app-version" content="13.0.45">
+<meta name="version" content="13.0.46">
+<meta name="danesh-app-version" content="13.0.46">
 <title>دانش‌آموز من</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" media="print" onload="this.media='all'" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -41,7 +41,7 @@
       } catch(e){}
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=13.0.45">
+  <link rel="stylesheet" href="./styles.css?v=13.0.46">
 </head>
 <body class="theme-classic-orange" data-theme-mode="classic-orange">
 <!-- انیمیشن شماره ۳: بوم شبکه سایبری زنده -->
@@ -157,7 +157,7 @@
 <!-- اعلان به‌روزرسانی نسخه PWA (مدیریت مرکزی نسخه 9.3.0) -->
 <div id="swUpdateBanner" class="sw-update-banner" role="region" aria-label="اعلان به‌روزرسانی نسخه جدید">
   <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:200px">
-    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۳.۰.۴۵) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
+    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۳.۰.۴۶) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
     <div id="swUpdateBannerError" style="display:none;font-size:11.5px;color:#FEE2E2;background:rgba(153,27,27,0.88);padding:5px 8px;border-radius:8px;border:1px solid #FCA5A5;line-height:1.6"></div>
   </div>
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -211,7 +211,7 @@
   </div>
   <div class="topbar-status-strip" id="topbarStatusStrip">
     <div class="topbar-status-right">
-      <span id="topVersion" class="tb-chip tb-chip-ver" dir="rtl">نسخه ۱۳.۰.۴۵</span>
+      <span id="topVersion" class="tb-chip tb-chip-ver" dir="rtl">نسخه ۱۳.۰.۴۶</span>
       <button type="button" id="btnTopCheckUpdate" class="tb-chip tb-chip-upd" onclick="if(window.CentralUpdateManager)CentralUpdateManager.checkForUpdatesManual()" title="بررسی به‌روزرسانی">🔄 بررسی آپدیت</button>
     </div>
     <div class="topbar-status-left" id="topbarSyncSlot"></div>
@@ -312,10 +312,8 @@
 
 <section id="schools" class="view">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
-    <div><h1 class="title">🏫 مدارس و گنجینه یادگاری</h1><p class="subtitle" style="margin:0">مدارس فعال و بایگانی همیشگی خاطرات سال‌های تحصیلی</p></div>
+    <div><h1 class="title">🏫 مدارس</h1><p class="subtitle" style="margin:0">مدیریت مدارس، کلاس‌ها و ترم‌های تحصیلی</p></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <button class="btn soft" style="border-color:#F59E0B;font-weight:900" onclick="openKeepsakeSchoolsGalleryModal()">🏛️ گنجینه یادگاری مدارس <span id="keepsakeSchoolsCountBadge"></span></button>
-      
       <button class="btn primary" onclick="addSchool()">＋ مدرسه جدید</button>
     </div>
   </div>
@@ -551,8 +549,8 @@
   </div>
 
   <div id="examPane-ai" class="exam-pane active">
-    <!-- v13.0.45: کارت تکراری کلید هوش مصنوعی در آزمون‌ساز حذف شد (اتصال مستقیم به کلید تنظیمات و سرور واسط برقرار است) -->
-    <!-- v13.0.45: کارت مبحث آزمون حذف شد (دکمه پیشنهاد طبق زمان و فیلد زمان کافی است) -->
+    <!-- v13.0.46: کارت تکراری کلید هوش مصنوعی در آزمون‌ساز حذف شد (اتصال مستقیم به کلید تنظیمات و سرور واسط برقرار است) -->
+    <!-- v13.0.46: کارت مبحث آزمون حذف شد (دکمه پیشنهاد طبق زمان و فیلد زمان کافی است) -->
 <div class="box-card">
       <div class="box-header">
         <span>⏱️ زمان امتحان، گام رُندسازی نمره (۰.۲۵ / ۰.۵ / ۰.۷۵ / ۱) و تراز صفحه</span>
@@ -593,7 +591,7 @@
       <div class="grid-2">
         <div>
           <label style="font-size:11px;font-weight:bold">سطح دشواری آزمون</label>
-          <select id="aiLevel"><option value="ساده">ساده (۵ از ۱۰ — درک پایه)</option><option value="استاندارد" selected>متوسط / استاندارد (۸ از ۱۰ — مفهومی و جدی)</option><option value="سخت">سخت (۱۰ از ۱۰ — چالشی و ترکیبی)</option></select>
+          <select id="aiLevel"><option value="ساده">ساده</option><option value="استاندارد" selected>متوسط</option><option value="سخت">سخت</option></select>
         </div>
         <div style="display:flex;align-items:flex-end">
           <label class="switch-card" style="width:100%;background:var(--panel);border-color:var(--border)"><span>🧹 پاک شدن سوالات قبلی</span><input type="checkbox" id="swClearBeforeAi" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
@@ -639,9 +637,9 @@
             <div class="field" style="margin:0">
               <label style="font-size:10.5px">سطح دشواری:</label>
               <select id="pdfLevelSelect" onchange="ExamApp.syncPdfInlineSettings('level', this.value)">
-          <option value="آسان">آسان</option>
-          <option value="استاندارد" selected>استاندارد (هماهنگ امتحانی)</option>
-          <option value="سخت">سخت (مفهومی و تحلیلی)</option>
+          <option value="ساده">ساده</option>
+          <option value="استاندارد" selected>متوسط</option>
+          <option value="سخت">سخت</option>
         </select>
             </div>
             <div class="field" style="margin:0">
@@ -661,7 +659,7 @@
   </div>
 
   <div id="examPane-manual" class="exam-pane">
-    <!-- v13.0.45: کارت نارنجی تبدیل خودکار متن حذف شد و استودیوی طراحی دستی حفظ گردید -->
+    <!-- v13.0.46: کارت نارنجی تبدیل خودکار متن حذف شد و استودیوی طراحی دستی حفظ گردید -->
     <div class="box-card">
       <div class="box-header"><span>🎨 استودیوی طراحی دستی (با نمرات رُند مضرب ۰.۲۵)</span></div>
       <input type="hidden" id="editQId" value=""><input type="hidden" id="mQType" value="mcq">
@@ -753,6 +751,16 @@
   </div>
 
   <div id="examPane-settings" class="exam-pane">
+    <details class="card v1343-drawer" id="aiGradingStrictnessCard" style="margin-bottom:12px;padding:0;overflow:hidden"><summary class="v1343-drawer-sum"><span>🎯 درجه سخت‌گیری تصحیح هوش مصنوعی</span><span class="v1343-chev">▼</span></summary><div class="v1343-drawer-body">
+      <b style="color:var(--primary);font-size:14px;display:block">🎯 درجه سخت‌گیری در تصحیح هوشمند سؤالات</b>
+      <p class="muted" style="margin:4px 0 10px;font-size:11.5px">این سطح به‌صورت خودکار در تصحیح هوشمند برگه‌های امتحانی (داخلی و پرامپت بیرونی) و ارزیابی آزمون‌های آنلاین اعمال می‌شود:</p>
+      <div id="aiGradingStrictnessBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+        <button type="button" class="btn gray btn-sm" data-strict="lenient" onclick="window.setAiGradingStrictnessV1341 && setAiGradingStrictnessV1341('lenient')">🟢 آسان‌گیر</button>
+        <button type="button" class="btn primary btn-sm" data-strict="balanced" onclick="window.setAiGradingStrictnessV1341 && setAiGradingStrictnessV1341('balanced')">🟡 متعادل</button>
+        <button type="button" class="btn gray btn-sm" data-strict="strict" onclick="window.setAiGradingStrictnessV1341 && setAiGradingStrictnessV1341('strict')">🔴 سخت‌گیر</button>
+      </div>
+      <div id="aiGradingStrictnessDesc" class="muted" style="margin-top:8px;font-size:11.5px;padding:7px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--border)">🟡 متعادل و استاندارد: تصحیح منصفانه بر اساس کلید و مفهوم اصلی پاسخ دانش‌آموز.</div>
+    </div></details>
     <div class="box-card highlight">
       <div class="box-header"><span>🖋️ تنظیمات خطاطی و فونت آزمون (Arial، نستعلیق، وزیرمتن)</span></div>
       <div class="grid-2">
@@ -787,7 +795,7 @@
         <label class="switch-card"><span>💧 نمایش واترمارک کمرنگ پس‌زمینه</span><input type="checkbox" id="swShowWatermark" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
       </div>
     </div>
-    <!-- v13.0.45: کارت بودجه‌بندی رسمی سال تحصیلی حذف شد -->
+    <!-- v13.0.46: کارت بودجه‌بندی رسمی سال تحصیلی حذف شد -->
     <div class="box-card">
       <div class="box-header"><span>🏫 مشخصات جدول سربرگ</span></div>
       <div class="grid-2"><div><label>سرلوحه</label><input type="text" id="hdrGod" oninput="ExamApp.updateHeaderState()"></div><div><label>عنوان سربرگ</label><input type="text" id="hdrMainTitle" oninput="ExamApp.updateHeaderState()"></div></div>
@@ -1082,51 +1090,25 @@
 
   <!-- تب ۲: ضرایب نمرات و فرمول انضباطی + شبیه‌ساز زنده -->
   <div id="setPane-rules" class="settings-pane">
-    <div class="card" id="v1230LegacyGlobalRulesCard" style="margin-bottom:12px">
-      <div style="display:none">
-      <b style="color:var(--primary);font-size:14.5px">⚖️ ضرایب نمرات طول سال و فرمول تأثیر مثبت/منفی</b>
-      <p class="muted" style="margin:4px 0 10px">نمره نهایی هر دانش‌آموز به صورت خودکار بر اساس ضرایب زیر محاسبه می‌شود:</p>
-      <div class="formgrid">
-        <div class="field"><label>🗣️ ضریب نمرات کلاسی و جلسات روزانه</label><input id="weightClassScore" type="number" step="0.5" min="0" value="1" oninput="updateLiveFormulaPreview()"></div>
-        <div class="field"><label>👥 ضریب نمرات گروهی و پروژه‌های کلاسی</label><input id="weightGroupScore" type="number" step="0.5" min="0" value="1.5" oninput="updateLiveFormulaPreview()"></div>
-        <div class="field"><label>📝 ضریب امتحانات کتبی مستمر (مهم‌تر)</label><input id="weightContExam" type="number" step="0.5" min="0" value="2" oninput="updateLiveFormulaPreview()"></div>
-        <div class="field"><label>🎓 ضریب آزمون پایانی ترم</label><input id="weightTermExam" type="number" step="0.5" min="0" value="3" oninput="updateLiveFormulaPreview()"></div>
-        <div class="field"><label>🚨 آستانه افت نمره برای وضعیت «نیازمند توجه»</label><input id="ruleLowScoreAttn" type="number" step="0.5" min="0" max="20" value="12"></div>
-        <div class="field"><label>🎁 پاداش نداشتن هیچ منفی در طول ترم</label><input id="ruleBonusNoNeg" type="number" step="0.25" value="1" oninput="updateLiveFormulaPreview()"></div>
-        <div class="field"><label>⚠️ سقف مجاز منفی (بیشتر از این = کسر نمره و نیازمند توجه)</label><input id="ruleMaxNegAllowed" type="number" step="1" value="2" oninput="updateLiveFormulaPreview()"></div>
-        <div class="field"><label>➖ کسر نمره به ازای هر منفی مازاد بر سقف</label><input id="rulePenaltyPerNeg" type="number" step="0.25" value="0.5" oninput="updateLiveFormulaPreview()"></div>
-        <div class="field"><label>➕ امتیاز پیش‌فرض هر مثبت عادی</label><input id="behaviorPositiveDefault" type="number" step="0.05" value="0.25" oninput="updateLiveFormulaPreview()"></div>
-      </div>
-
-      </div>
-      <div class="v988-zero-score-toggle-card">
-        <label class="v988-switch-row" for="ruleIncludeZeroScore">
-          <div style="flex:1;min-width:0">
-            <b style="font-size:13px;color:var(--text-main);display:block">🔢 لحاظ کردن نمره صفر (۰) در محاسبه میانگین و نمره نهایی</b>
-            <span class="muted" style="font-size:11.2px;display:block;margin-top:2px">در صورت خاموش بودن، نمرات صفر (۰) در میانگین مستمر، پایانی و نمره نهایی محاسبه نمی‌شوند.</span>
-          </div>
-          <span class="v988-toggle-wrap">
-            <input type="checkbox" id="ruleIncludeZeroScore" checked onchange="window.onToggleIncludeZeroScore && window.onToggleIncludeZeroScore(this.checked)">
-            <span class="v988-toggle-slider"></span>
-          </span>
-        </label>
-      </div>
-
+    <!-- ورودی‌های مخفی سازگاری با فرمول کلاسیک -->
+    <div id="v1230LegacyGlobalRulesCard" style="display:none">
+      <input id="weightClassScore" type="number" step="0.5" min="0" value="1">
+      <input id="weightGroupScore" type="number" step="0.5" min="0" value="1.5">
+      <input id="weightContExam" type="number" step="0.5" min="0" value="2">
+      <input id="weightTermExam" type="number" step="0.5" min="0" value="3">
+      <input id="ruleLowScoreAttn" type="number" step="0.5" min="0" max="20" value="12">
+      <input id="ruleBonusNoNeg" type="number" step="0.25" value="1">
+      <input id="ruleMaxNegAllowed" type="number" step="1" value="2">
+      <input id="rulePenaltyPerNeg" type="number" step="0.25" value="0.5">
+      <input id="behaviorPositiveDefault" type="number" step="0.05" value="0.25">
       <button class="btn primary block" style="display:none" onclick="saveRules()">💾 ذخیره ضرایب نمرات و فرمول انضباطی</button>
-      <button type="button" class="btn soft block" style="margin-top:8px;font-weight:900" onclick="window.DamClassPicker && DamClassPicker.applyGradingRulesToClasses()">🏫 اعمال این ضرایب روی چند کلاس انتخابی</button>
     </div>
 
-    <!-- v9.9.9: ابزارهای منتقل‌شده از صفحه کلاس (کار عملی + سقف نمره و عدم منفی) و داشبورد یکپارچه تنظیمات نمره‌دهی -->
-    <div class="card" id="v988RulesClassToolsCard" style="margin-bottom:12px;border-color:#FDBA74;background:linear-gradient(180deg,#FFFBF7 0%,#FFF7ED 100%)">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
-        <div>
-          <b style="color:var(--primary);font-size:14px;display:block">🛠️ مدیریت کار عملی و داشبورد تنظیمات نمره‌دهی هر کلاس</b>
-          <span class="muted" style="font-size:11.5px">هر بخش نمره‌دهی را می‌توانید مستقل روشن یا خاموش کنید؛ بخش‌های خاموش هیچ اثری در نمره نهایی ندارند.</span>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-
-
-        </div>
+    <!-- داشبورد یکپارچه و کشویی تنظیمات نمره‌دهی و کار عملی -->
+    <div class="card" id="v988RulesClassToolsCard" style="margin-bottom:12px;border-color:var(--primary-border,#FDBA74)">
+      <div style="margin-bottom:10px">
+        <b style="color:var(--primary);font-size:14px;display:block">🛠️ مدیریت کار عملی و داشبورد تنظیمات نمره‌دهی</b>
+        <span class="muted" style="font-size:11.5px">هر بخش را باز کنید، ضرایب را تنظیم کنید و در پایین صفحه روی کلاس‌های دلخواه اعمال نمایید.</span>
       </div>
       <div id="v988EmbeddedGradingDashboard"></div>
     </div>
@@ -1143,19 +1125,26 @@
       <div id="liveFormulaResultBox" style="padding:10px 12px;border-radius:11px;background:var(--panel);border:1px solid var(--border);font-weight:800;text-align:center;color:var(--primary)"></div>
     </div></details>
 
-    <details class="card v1343-drawer" id="aiGradingStrictnessCard" style="margin-bottom:12px;padding:0;overflow:hidden"><summary class="v1343-drawer-sum"><span>🎯 درجه سخت‌گیری تصحیح هوش مصنوعی</span><span class="v1343-chev">▼</span></summary><div class="v1343-drawer-body">
-      <b style="color:var(--primary);font-size:14px;display:block">🎯 درجه سخت‌گیری در تصحیح هوشمند سؤالات</b>
-      <p class="muted" style="margin:4px 0 10px;font-size:11.5px">این سطح به‌صورت خودکار در تصحیح هوشمند برگه‌های امتحانی (داخلی و پرامپت بیرونی) و ارزیابی آزمون‌های آنلاین اعمال می‌شود:</p>
-      <div id="aiGradingStrictnessBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
-        <button type="button" class="btn gray btn-sm" data-strict="lenient" onclick="window.setAiGradingStrictnessV1341 && setAiGradingStrictnessV1341('lenient')">🟢 آسان‌گیر</button>
-        <button type="button" class="btn primary btn-sm" data-strict="balanced" onclick="window.setAiGradingStrictnessV1341 && setAiGradingStrictnessV1341('balanced')">🟡 متعادل</button>
-        <button type="button" class="btn gray btn-sm" data-strict="strict" onclick="window.setAiGradingStrictnessV1341 && setAiGradingStrictnessV1341('strict')">🔴 سخت‌گیر</button>
-      </div>
-      <div id="aiGradingStrictnessDesc" class="muted" style="margin-top:8px;font-size:11.5px;padding:7px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--border)">🟡 متعادل و استاندارد: تصحیح منصفانه بر اساس کلید و مفهوم اصلی پاسخ دانش‌آموز.</div>
-    </div></details>
 
-    <div style="margin-top:12px;text-align:center">
-      <button type="button" class="btn gray btn-sm" onclick="resetGradingRulesDefaultsV1340()">↩️ بازگشت تنظیمات نمره‌دهی به حالت پیش‌فرض</button>
+
+    <!-- بخش پایین صفحه: نمره صفر + اعمال واقعی ضرایب روی کلاس‌ها + بازگشت به پیش‌فرض -->
+    <div class="card" id="v1346RulesBottomActionsCard" style="margin-bottom:12px">
+      <div class="v988-zero-score-toggle-card" style="margin-top:0">
+        <label class="v988-switch-row" for="ruleIncludeZeroScore">
+          <div style="flex:1;min-width:0">
+            <b style="font-size:13px;color:var(--text-main);display:block">🔢 لحاظ کردن نمره صفر (۰) در محاسبه میانگین و نمره نهایی</b>
+            <span class="muted" style="font-size:11.2px;display:block;margin-top:2px">در صورت خاموش بودن، نمرات صفر (۰) در میانگین مستمر، پایانی و نمره نهایی محاسبه نمی‌شوند.</span>
+          </div>
+          <span class="v988-toggle-wrap">
+            <input type="checkbox" id="ruleIncludeZeroScore" checked onchange="window.onToggleIncludeZeroScore && window.onToggleIncludeZeroScore(this.checked)">
+            <span class="v988-toggle-slider"></span>
+          </span>
+        </label>
+      </div>
+      <button type="button" class="btn primary block" style="margin-top:10px;font-weight:900" onclick="window.DamClassPicker && DamClassPicker.applyGradingRulesToClasses()">🏫 اعمال این ضرایب روی کلاس‌های انتخابی</button>
+      <div style="margin-top:10px;text-align:center">
+        <button type="button" class="btn gray btn-sm" onclick="resetGradingRulesDefaultsV1340()">↩️ بازگشت تنظیمات نمره‌دهی به حالت پیش‌فرض</button>
+      </div>
     </div>
   </div>
 
@@ -1306,9 +1295,17 @@
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <div>
           <b style="color:var(--neon-green);font-size:14.5px">♻️ گاوصندوق خودکار عکس‌ها و اطلاعات</b>
-          <p class="muted" style="margin:3px 0 0;font-size:11.5px">ذخیره خودکار تغییرات و عکس‌ها در حافظه داخلی مرورگر (IndexedDB)</p>
+          <p class="muted" style="margin:3px 0 0;font-size:11.5px">ذخیره خودکار تغییرات در حافظه داخلی مرورگر + امکان ذخیره خودکار فایل JSON روی یک فایل ثابت خارج از مرورگر</p>
         </div>
         <span class="chip" id="dataAutoRecoveryBadge">🟢 آماده و محافظت‌شده</span>
+      </div>
+      <div id="v1346ExternalVaultBox" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);display:grid;gap:7px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn soft btn-sm" id="v1346PickVaultFolderBtn" onclick="window.DamExternalAutoVault && DamExternalAutoVault.pickFolder()">📂 اتصال پوشه گاوصندوق خودکار (JSON ثابت)</button>
+          <button type="button" class="btn green btn-sm" id="v1346WriteVaultNowBtn" style="display:none" onclick="window.DamExternalAutoVault && DamExternalAutoVault.writeNow(true)">💾 ذخیره فوری در پوشه</button>
+          <button type="button" class="btn gray btn-sm" id="v1346DisconnectVaultBtn" style="display:none" onclick="window.DamExternalAutoVault && DamExternalAutoVault.disconnect()">✖️ قطع اتصال</button>
+        </div>
+        <div id="v1346ExternalVaultStatus" class="muted" style="font-size:11px;line-height:1.6">هر ۱۰ دقیقه (در صورت تغییر اطلاعات)، فایل واحد <code>DaneshAmoozMan_AutoBackup.json</code> روی نسخه قبلی بازنویسی می‌شود تا حافظه اشغال نشود.</div>
       </div>
     </div>
 
@@ -1332,13 +1329,10 @@
         <span class="v950-vault-chevron" style="font-size:13px;color:var(--muted);font-weight:900">▼</span>
       </summary>
       <div style="padding:0 14px 14px;border-top:1px solid var(--border)">
-        <div style="margin:10px 0 8px;padding:9px 11px;border-radius:10px;background:#FFFBEB;border:1.5px solid #F59E0B;color:#92400E;font-size:11.5px;line-height:1.7">
-          <b>⚠️ هشدار مهم:</b> نسخه‌های گاوصندوق فقط در حافظه‌ی داخلی همین مرورگر ذخیره می‌شوند. در صورت <b>پاک‌کردن برنامه یا حذف حافظه‌ی مرورگر</b>، این نسخه‌ها هم پاک می‌شوند و دیگر بالا نمی‌آیند. برای اطمینان دائمی، از <b>ذخیره در ابر</b> یا <b>فایل پشتیبان JSON</b> استفاده کنید.
+        <div style="margin:10px 0 8px;padding:9px 11px;border-radius:10px;background:rgba(245,158,11,0.12);border:1.5px solid rgba(245,158,11,0.45);color:var(--text);font-size:11.5px;line-height:1.7">
+          <b>⚠️ هشدار مهم:</b> نسخه‌های گاوصندوق داخلی فقط در حافظه‌ی مرورگر ذخیره می‌شوند. در صورت <b>پاک‌کردن برنامه یا حذف حافظه‌ی مرورگر</b>، این نسخه پاک می‌شود. برای اطمینان دائمی، از <b>ذخیره در ابر</b> یا <b>گاوصندوق خودکار JSON خارج از مرورگر</b> استفاده کنید.
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0">
-          <p class="muted" style="margin:0;font-size:11.5px">فقط آخرین نسخه تأییدشده نگهداری می‌شود تا حافظه اشغال نشود.</p>
-          <button type="button" class="btn green btn-sm" onclick="createInternalVaultSnapshot('پشتیبان دستی معلم')">＋ ثبت نسخه جدید در گاوصندوق</button>
-        </div>
+        <p class="muted" style="margin:6px 0 8px;font-size:11.5px">ذخیره‌سازی به‌صورت خودکار انجام می‌شود و همیشه فقط آخرین نسخه نگهداری می‌شود تا حافظه اشغال نشود.</p>
         <div id="internalBackupVaultList" style="display:grid;gap:6px;margin-top:8px"></div>
       </div>
     </details>
@@ -1374,7 +1368,7 @@
           <path d="M10.5 53C17 49.8 25 49.8 32 53.5C39 49.8 47 49.8 53.5 53" stroke="#EA580C" stroke-width="3.8" stroke-linecap="round"/>
         </svg>
       </div>
-      <h2 style="margin:0 0 6px;color:var(--primary);font-size:16.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center"><span>دانش‌آموز من</span><span class="chip" style="font-size:11px;padding:2px 8px">نسخه ۱۳.۰.۴۵</span></h2>
+      <h2 style="margin:0 0 6px;color:var(--primary);font-size:16.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center"><span>دانش‌آموز من</span><span class="chip" style="font-size:11px;padding:2px 8px">نسخه ۱۳.۰.۴۶</span></h2>
       <div class="muted" style="font-size:12.5px;font-weight:700">دفتر هوشمند معلم، کلاس آنلاین، کتاب‌خوان هوش مصنوعی و آزمون‌ساز هوشمند</div>
       <div style="margin:14px auto;max-width:460px;padding:12px;border-radius:14px;background:var(--bg-panel);border:1px solid var(--border);font-size:12px;line-height:1.75;text-align:right">
         <div>👨‍🏫 <b>طراح و صاحب امتیاز:</b> استاد رضا شهابی‌نژاد</div>
@@ -1457,9 +1451,9 @@
 </section>
 
 <!-- بخش دوازدهم-ب: صفحه مستقل و متمرکز «🌐 کلاس آنلاین و لینک اختصاصی» -->
-<!-- v13.0.45: onlineClassView removed -->
+<!-- v13.0.46: onlineClassView removed -->
 
-<!-- v13.0.45: subtleAppBrandBar removed -->
+<!-- v13.0.46: subtleAppBrandBar removed -->
 
 <section id="v102GradedPapersView" class="view">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
@@ -2142,7 +2136,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.45 — فاز اول (تم کرنوگراف مسی لوکس، جستجوی لیست امروز،
+     دانش‌آموز من · نسخه 13.0.46 — فاز اول (تم کرنوگراف مسی لوکس، جستجوی لیست امروز،
      کیفیت تصاویر و بکاپ هوشمند، دکمه رفت‌وبرگشت آموزش ↔ لیست امروز)
      ========================================================================== -->
 
@@ -2151,7 +2145,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.45 — فاز دوم (پاکسازی آزمون‌ساز، ارتقای حالت بدون API
+     دانش‌آموز من · نسخه 13.0.46 — فاز دوم (پاکسازی آزمون‌ساز، ارتقای حالت بدون API
      با پارسر هوشمند و پیش‌نمایش قابل ویرایش، بانک نمونه سؤالات کامل)
      ========================================================================== -->
 
@@ -2160,7 +2154,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.45 — فاز سوم:
+     دانش‌آموز من · نسخه 13.0.46 — فاز سوم:
      ۱. جادوگر ورود کلاس از عکس دفتر میانه سال
      ۲. تصحیح هوشمند برگه‌های امتحانی با راستی‌آزمایی جمع نمرات و ثبت مستقیم در دفتر
      ۳. بخش مستقل «برگه‌های تصحیح‌شده» + نمایش در پروفایل دانش‌آموز
@@ -2173,7 +2167,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.45 — بازیابی انتخابی از فایل پشتیبان آفلاین
+     دانش‌آموز من · نسخه 13.0.46 — بازیابی انتخابی از فایل پشتیبان آفلاین
      (استخراج جداگانه عکس‌ها، نمرات، آزمون‌ها و انتخاب/دانلود تکی هر عکس)
      ========================================================================== -->
 
@@ -2182,14 +2176,14 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.45 — نسخه هنری «کرنوگراف مسی لوکس» (Atelier Copper)
+     دانش‌آموز من · نسخه 13.0.46 — نسخه هنری «کرنوگراف مسی لوکس» (Atelier Copper)
      ۱۰۰٪ ایزوله روی body.theme-copper-chronograph بدون کوچک‌ترین تغییر در سایر تم‌ها
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.45 — شبیه‌ساز دقیق نمره + هماهنگی قرص‌های سریع تم مسی
+     دانش‌آموز من · نسخه 13.0.46 — شبیه‌ساز دقیق نمره + هماهنگی قرص‌های سریع تم مسی
      ========================================================================== -->
 
 
@@ -2197,13 +2191,13 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.45 — موتور ضدکش بررسی و نصب قطعی به‌روزرسانی PWA
+     دانش‌آموز من · نسخه 13.0.46 — موتور ضدکش بررسی و نصب قطعی به‌روزرسانی PWA
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.45 — اصلاح ریشه‌ای و جامع موتور آزمون‌ساز
+     دانش‌آموز من · نسخه 13.0.46 — اصلاح ریشه‌ای و جامع موتور آزمون‌ساز
      ۱. تشخیص ۱۰۰٪ دقیق نوع سؤالات (تستی، ص/غ، جاخالی، وصل‌کردنی، تشریحی) بدون افتادن در تشریحی
      ۲. پرامپت استاندارد با اسکیما و مثال دقیق برای هر ۵ نوع سؤال (بدون لو دادن شماره صفحه در hint)
      ۳. شماره‌گذاری پویا و پیوسته بخش‌ها (بخش اول، دوم، سوم... بدون پرش به بخش پنجم)
@@ -2217,7 +2211,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.45 — ارتقای هوشمند آزمون‌ساز به استاندارد آزمون‌های هماهنگ
+     دانش‌آموز من · نسخه 13.0.46 — ارتقای هوشمند آزمون‌ساز به استاندارد آزمون‌های هماهنگ
      ۱. سطوح استاندارد سه‌گانه: آسان، استاندارد (هماهنگ)، سخت
      ۲. پالایش هوشمند صفحات زیاد (حذف شناسنامه/جلد/فهرست و نمونه‌برداری متوازن از همه صفحات انتخاب‌شده)
      ۳. الگوی تخصصی آزمون‌های هماهنگ هر درس + مسدودسازی خودکار سؤالات نامربوط و بی‌ربط
@@ -2227,14 +2221,14 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.45 — توزیع متوازن سؤالات بین همه صفحات انتخابی +
+     دانش‌آموز من · نسخه 13.0.46 — توزیع متوازن سؤالات بین همه صفحات انتخابی +
      جلوگیری از سؤالات تکراری + جایگزینی زنده سؤال از هوش مصنوعی
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.45 — ابزارهای حرفه‌ای معلم در آزمون‌ساز:
+     دانش‌آموز من · نسخه 13.0.46 — ابزارهای حرفه‌ای معلم در آزمون‌ساز:
      ۱. دکمه‌های تک‌لمسی «⬆️سخت‌تر» و «⬇️ساده‌تر» برای تغییر زنده سطح هر سؤال
      ۲. کلید پاسخنامه تشریحی آماده چاپ A4 با ریزبارم هر قسمت (برای تصحیح و پاسخ به اعتراض)
      ۳. برچسب غیرقابل‌چاپ «📄 منبع: صفحه ...» در پیش‌نمایش معلم (خودکار مخفی در چاپ و PDF)
@@ -2245,7 +2239,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.45 — تشخیص خودکار صفحات آموزشی + نمونه‌برداری تصادفی هوشمند
+     دانش‌آموز من · نسخه 13.0.46 — تشخیص خودکار صفحات آموزشی + نمونه‌برداری تصادفی هوشمند
      (در بازه‌های بزرگ مثل ۸۰ صفحه: انتخاب تصادفی لایه‌ای بدون اسکن همه صفحات + جایگزینی خودکار صفحات غیرآموزشی؛
       در بازه‌های کوچک مثل ۱ درس: پوشش متوازن همه صفحات آموزشی)
      ========================================================================== -->
@@ -2255,7 +2249,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.45 — حذف کادر بازه صفحات + تنظیم سریع نوع و بارم هر صفحه
+     دانش‌آموز من · نسخه 13.0.46 — حذف کادر بازه صفحات + تنظیم سریع نوع و بارم هر صفحه
      + قفل بارم واقعی + جبران خودکار سؤال حذف‌شده + نوار آمار پوشش صفحات معلم
      ========================================================================== -->
 
@@ -2264,16 +2258,16 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.45 — موتور واحد، شفاف و تصویرمحور آزمون‌ساز
+     دانش‌آموز من · نسخه 13.0.46 — موتور واحد، شفاف و تصویرمحور آزمون‌ساز
      الهام‌گرفته از سادگی و دقت gemini-code + حفظ کامل بارم صفحه‌به‌صفحه، قفل بارم و فیلتر صفحات آموزشی
      ========================================================================== -->
-<script src="./core-engines.js?v=13.0.45"></script>
-<script src="./reports-pdf.js?v=13.0.45"></script>
-<script src="./exam-studio.js?v=13.0.45"></script>
+<script src="./core-engines.js?v=13.0.46"></script>
+<script src="./reports-pdf.js?v=13.0.46"></script>
+<script src="./exam-studio.js?v=13.0.46"></script>
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.45 — پنل اختصاصی «📡 حضور و غیاب مجازی» داخل هر کلاس
+     دانش‌آموز من · نسخه 13.0.46 — پنل اختصاصی «📡 حضور و غیاب مجازی» داخل هر کلاس
      الهام‌گرفته از سادگی دیجی‌فرم + لینک ثابت کلاس + جدول روزمحور با ساعت دقیق تا ثانیه
      + «اطلاعات روزهای قبل» + اتصال مستقیم به «لیست امروز» و «جدول جامع»
      ========================================================================== -->
@@ -2290,7 +2284,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 
-<script src="./virtual-class.js?v=13.0.45"></script>
+<script src="./virtual-class.js?v=13.0.46"></script>
 
 
 
