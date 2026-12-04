@@ -1,5 +1,5 @@
-const APP_VERSION = '13.0.40';
-const CACHE_NAME = 'danesh-amooz-man-v13.0.40-orange';
+const APP_VERSION = '13.0.42';
+const CACHE_NAME = 'danesh-amooz-man-v13.0.42-orange';
 const ASSETS = [
   './',
   './index.html',
@@ -187,7 +187,7 @@ self.addEventListener('message', event => {
 
 // ۴. پاسخ‌دهی آفلاین/آنلاین استاندارد با تضمین ثبات نسخه فعال و عدم تحویل فایل خراب
 self.addEventListener('fetch', event => {
-  // v13.0.40: کش دائمی pdf.min.js و pdf.worker.min.js تا صفحات کتاب همیشه تصویری و بدون وابستگی به اینترنت نمایش داده شوند
+  // v13.0.42: کش دائمی pdf.min.js و pdf.worker.min.js تا صفحات کتاب همیشه تصویری و بدون وابستگی به اینترنت نمایش داده شوند
   if (/pdf(?:\.worker)?\.min\.js/i.test(event.request.url)) {
     event.respondWith(
       caches.open('dam-pdfjs-runtime-v1').then(async (pdfCache) => {

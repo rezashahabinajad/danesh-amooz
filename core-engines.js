@@ -1,4 +1,4 @@
-/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.40 - فاز ج) */
+/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.42 - فاز ج) */
 
 
 /* --- Block #4 (inline) --- */
@@ -78,7 +78,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '13.0.40';
+const APP_VERSION = '13.0.42';
 window.damSafeBlobUrl = function(blob, ttlMs = 15000) {
   const url = URL.createObjectURL(blob);
   setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, ttlMs);
@@ -487,7 +487,22 @@ function renderDashboard() {
   if (_elStCls) _elStCls.textContent = fa(c.classes);
   if (_elStStu) _elStStu.textContent = fa(c.students);
   const sBox = document.getElementById('dashboardSchools');
-  if (sBox) sBox.innerHTML = db.schools.length ? db.schools.map(schoolCard).join('') : empty('🏫', 'هنوز مدرسه‌ای ثبت نشده', 'با زدن دکمه + اولین مدرسه را اضافه کنید.');
+  if (sBox) {
+    if (!db.schools.length) {
+      sBox.innerHTML = empty('🏫', 'هنوز مدرسه‌ای ثبت نشده', 'با زدن دکمه + اولین مدرسه را اضافه کنید.');
+    } else {
+      const totalCls = db.schools.reduce((acc, sc) => acc + (sc.classes || []).length, 0);
+      sBox.innerHTML = `<details class="card v1341-home-drawer" style="margin-bottom:10px;padding:0;overflow:hidden">
+        <summary style="list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none">
+          <div style="display:flex;align-items:center;gap:8px">
+            <b style="color:var(--primary);font-size:14px">🏫 مدارس من (${fa(db.schools.length)} مدرسه · ${fa(totalCls)} کلاس)</b>
+          </div>
+          <span style="font-size:12px;color:var(--muted);font-weight:900">▼</span>
+        </summary>
+        <div style="padding:4px 10px 10px;border-top:1px solid var(--border)">${db.schools.map(schoolCard).join('')}</div>
+      </details>`;
+    }
+  }
   renderDashBirthdays(); renderTodayClasses(); renderTodayAbsences(); renderSchoolProgressChart();
   setTimeout(() => ScrollFX.refresh(), 40);
 }
@@ -1406,7 +1421,7 @@ function collectPersistentSettingsSnapshot() {
     'weight_class_score', 'weight_cont_exam', 'weight_term_exam', 'weight_group_score',
     'rule_low_score_attn', 'rule_bonus_no_neg', 'rule_max_neg_allowed', 'rule_penalty_per_neg',
     'behavior_positive_value', 'rule_include_zero_score', 'teacher_name', 'birthday_template',
-    'danesh_theme', 'danesh_theme_v5', 'danesh_subtle_brand', 'feat_animations', 'feat_dash_birthdays',
+    'danesh_theme', 'danesh_theme_v5', 'danesh_subtle_brand', 'feat_animations', 'feat_dash_birthdays', 'danesh_ai_grading_strictness', 'danesh_auto_night_iran', 'danesh_auto_night_city', 'danesh_auto_night_day_theme',
     'behavior_shortcuts_v2', 'dam_exam_prefs_v1'
   ];
   const out = {};
@@ -2860,7 +2875,7 @@ const ExamApp = {
   },
   syncDurationToHeader(v) { this.state.header.time = this.toFa(parseInt(enDigits(v)) || 20) + ' دقیقه'; this.syncHeaderToInputs(); this.save(); this.renderAll(); },
   suggestQuestionCountsByTime() {
-    // v13.0.40: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
+    // v13.0.42: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
     const m = Math.max(5, Math.min(180, parseInt(enDigits(document.getElementById('aiExamDuration')?.value)) || 20));
     const fields = [
       { id: 'aiCountMcq', minPerQ: 1.0, maxQ: 30, defRatio: 0.35 },
@@ -6779,7 +6794,7 @@ openClass = function(sid, cid) {
   _origOpenClassV54(sid, cid);
   const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
   if (box && !box.querySelector('.btn-quick-export-cls')) {
-    // v13.0.40: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
+    // v13.0.42: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
     const btnExp = document.createElement('button');
     btnExp.className = 'btn soft btn-quick-export-cls';
@@ -9673,7 +9688,7 @@ openClass = function(sid, cid) {
     btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
     actionsRow.appendChild(btnGrp);
 
-    // v13.0.40: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+    // v13.0.42: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
   }
 
   // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
@@ -11808,7 +11823,7 @@ if (window.ExamApp) {
         }
       }
       // نمایش نوار وضعیت انتقال خودکار در بالای آزمون‌ساز
-      // v13.0.40: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
+      // v13.0.42: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
       const oldBanner = document.getElementById('autoOnlineExamSyncBanner');
       if (oldBanner) oldBanner.remove();
     } catch (_) {}
@@ -19817,7 +19832,7 @@ openSchool = function(id) {
     btn.className = 'btn soft btn-keepsake-school';
     btn.style.borderColor = '#F59E0B';
     btn.style.fontWeight = '900';
-    // v13.0.40: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
+    // v13.0.42: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
   }
 };
 
@@ -21626,7 +21641,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.40: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
+            // v13.0.42: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
           }
           await this.renderPdfGallery();
           return true;
@@ -21643,7 +21658,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.40: عدم انتخاب خودکار ۳ صفحه
+            // v13.0.42: عدم انتخاب خودکار ۳ صفحه
           }
           await this.renderPdfGallery();
           return true;
@@ -23399,7 +23414,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
         const tEl = document.getElementById('pdfRangeTo');
         if (fEl) fEl.value = 1;
         if (tEl) tEl.value = 1;
-        // v13.0.40: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
+        // v13.0.42: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
         try {
           const bookName = String(f.name || 'کتاب درسی').replace(/\.pdf$/i, '').trim() || 'کتاب درسی';
           if (typeof db !== 'undefined' && db) {
@@ -23437,7 +23452,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             }
           }
         } catch (_) {}
-        // v13.0.40+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
+        // v13.0.42+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
         await this.renderPdfGallery();
         toast(`کتاب «${String(f.name || '').replace(/\.pdf$/i, '')}» (${this.toFa(this.pdfDoc.numPages)} صفحه) در کتابخانه ذخیره شد و آماده انتخاب است 📚`);
       } catch (err) {
@@ -26538,21 +26553,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
         }
       }
 
-      const stSec = document.getElementById('statuses');
-      if (stSec && !stSec.querySelector('#statusesDignityBanner')) {
-        const banner = document.createElement('div');
-        banner.id = 'statusesDignityBanner';
-        banner.className = 'dignity-charter-banner';
-        banner.innerHTML = `
-          <div>
-            <b style="color:#9A3412;font-size:12.5px">🌿 پایش وضعیت و مشاوره تربیتی بر پایه کرامت انسانی</b>
-            <div style="font-size:11px;color:#475569;margin-top:2px">برای هر دانش‌آموز، راهکار اختصاصی ۲ تا ۳ خطی علمی و روانشناختی (مبتنی بر احترام، توجه، خوب گوش دادن، امنیت و آرامش) زیر کارت او درج شده است.</div>
-          </div>
-          ${window.getBeaconButtonHTML(null, null, true)}
-        `;
-        const statsEl = stSec.querySelector('.stats');
-        if (statsEl) stSec.insertBefore(banner, statsEl);
-      }
+      // v13.0.42: statusesDignityBanner removed from #statuses (classroom guidance stays in each class header)
 
       const subnav = document.querySelector('#examView .exam-subnav');
       if (subnav) {
@@ -28245,7 +28246,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.40</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.42</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -28387,7 +28388,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 13.0.40 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 13.0.42 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -31725,7 +31726,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '13.0.40';
+  window.DAM_AUDIT_VERSION = '13.0.42';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -32107,7 +32108,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.40';
+  window.DANESH_APP_VERSION = '13.0.42';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -37469,7 +37470,7 @@ ${JSON.stringify(batch, null, 2)}
 
       if (rawScore === null) {
         
-      // v13.0.40: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
+      // v13.0.42: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
       const includeVirtTicks = c?.includeVirtualInGrade !== false;
       const rawTicks = Array.isArray(st?.practicalTicks) ? st.practicalTicks : [];
       const activeTicks = rawTicks.filter(t => includeVirtTicks || t?.source !== 'virtual_homework');
@@ -38970,13 +38971,13 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.40';
-  window.DAM_AUDIT_VERSION = '13.0.40';
+  window.DANESH_APP_VERSION = '13.0.42';
+  window.DAM_AUDIT_VERSION = '13.0.42';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۴۰';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۴۲';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '13.0.40');
+    if (metaVer) metaVer.setAttribute('content', '13.0.42');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -43276,7 +43277,7 @@ ${JSON.stringify(batch, null, 2)}
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '13.0.40';
+      payload.appVersion = '13.0.42';
     }
     return payload;
   };
@@ -43795,14 +43796,14 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '13.0.40';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.40-orange';
+  const V921_VERSION = '13.0.42';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.42-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۴۰';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۴۲';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -43996,7 +43997,7 @@ ${JSON.stringify(batch, null, 2)}
 
         let reg = await this.getRegistration();
         if (!reg) {
-          reg = await navigator.serviceWorker.register('./sw.js');
+          reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
           this.registration = reg;
         } else {
           await reg.update();
@@ -44291,7 +44292,7 @@ ${JSON.stringify(batch, null, 2)}
       });
 
       try {
-        const reg = await navigator.serviceWorker.register('./sw.js');
+        const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
         this.attachRegistrationListeners(reg);
         await this.verifyPostUpdateAfterLoad();
       } catch (err) {
@@ -46293,8 +46294,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '13.0.40';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.40-orange';
+  const UNIFIED_VERSION = '13.0.42';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.42-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -50072,8 +50073,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '13.0.40';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.40-orange';
+  const V930_VERSION = '13.0.42';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.42-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -50083,7 +50084,7 @@ ${JSON.stringify(batch, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۴۰';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۴۲';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -51188,7 +51189,7 @@ ${JSON.stringify(batch, null, 2)}
         hdrOutro.after(c3);
       }
 
-      /* v13.0.40: باکس قدیمی بانک سؤالات محلی از تب آرشیو حذف و با کارت «بانک سؤالات اشتراکی معلمان — به‌زودی» جایگزین شد */
+      /* v13.0.42: باکس قدیمی بانک سؤالات محلی از تب آرشیو حذف و با کارت «بانک سؤالات اشتراکی معلمان — به‌زودی» جایگزین شد */
       const oldBankCard = document.getElementById('examQuestionBankCardV930');
       if (oldBankCard) oldBankCard.remove();
     };
@@ -51205,9 +51206,9 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '13.0.40';
-  const V940_VERSION_FA = '۱۳.۰.۴۰';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.40-orange';
+  const V940_VERSION = '13.0.42';
+  const V940_VERSION_FA = '۱۳.۰.۴۲';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.42-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
@@ -52486,7 +52487,7 @@ ${JSON.stringify(batch, null, 2)}
 })();
 ;
 
-/* ==================== v13.0.40: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
+/* ==================== v13.0.42: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
 window.DamProgress = (function() {
   let _el = null, _timer = null, _pct = 0, _startedAt = 0, _estMs = 15000, _onCancel = null, _active = false;
   let _steps = [], _activeStep = 0;
@@ -52808,7 +52809,7 @@ window.DamBackManager = (function() {
   return api;
 })();
 
-/* v13.0.40: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
+/* v13.0.42: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
 (function initAutoSaveGeneralSettingsV1316() {
   const MAP = [
     ['weightClassScore', 'weight_class_score'],
@@ -52849,7 +52850,7 @@ window.DamBackManager = (function() {
 })();
 
 
-/* ==================== v13.0.40: Surgical UI Helpers (Report Class Picker + Section Defaults + Clean Toggles) ==================== */
+/* ==================== v13.0.42: Surgical UI Helpers (Report Class Picker + Section Defaults + Clean Toggles) ==================== */
 (function initV1340SurgicalHelpers() {
   window.syncReportClassPrettyLabelV1340 = function() {
     const sel = document.getElementById('repModClassSel');
@@ -52953,4 +52954,325 @@ window.DamBackManager = (function() {
     setTimeout(tidySettingsTogglesV1340, 60);
     if (typeof toast === 'function') toast('↩️ ویجت‌های داشبورد به حالت پیش‌فرض بازگشتند.');
   };
+})();
+
+
+/* ============================================================================
+   v13.0.42: درجه سخت‌گیری تصحیح هوشمند + حالت شب خودکار بر اساس غروب آفتاب ایران
+   ============================================================================ */
+(function () {
+  'use strict';
+
+  const STRICT_KEY = 'danesh_ai_grading_strictness';
+  const STRICT_META = {
+    lenient: {
+      label: '🟢 آسان‌گیر و همراه',
+      desc: '🟢 آسان‌گیر و همراه: ارفاق در جزئیات نگارشی و پذیرش پاسخ‌های مفهومی نزدیک به هدف سؤال.',
+      promptRule: 'درجه سخت‌گیری تصحیح: آسان‌گیر و همراه — اگر دانش‌آموز مفهوم اصلی پاسخ را رسانده باشد حتی با نقص جزئی نگارشی یا املایی، نمره کامل یا با حداکثر ارفاق بده و بازخورد تشویقی بنویس.'
+    },
+    balanced: {
+      label: '🟡 متعادل و استاندارد',
+      desc: '🟡 متعادل و استاندارد: تصحیح منصفانه بر اساس کلید و مفهوم اصلی پاسخ دانش‌آموز.',
+      promptRule: 'درجه سخت‌گیری تصحیح: متعادل و استاندارد — بر اساس کلید، مفهوم علمی و بارم‌بندی منصفانه نمره بده و علت هر کسر نمره را دقیق و محترمانه بنویس.'
+    },
+    strict: {
+      label: '🔴 سخت‌گیر و دقیق',
+      desc: '🔴 سخت‌گیر و دقیق: تطابق دقیق با کلیدواژه‌ها، جزئیات علمی، واحدها و بارم‌بندی بدون ارفاق.',
+      promptRule: 'درجه سخت‌گیری تصحیح: سخت‌گیر و دقیق — بر اساس کلیدواژه‌های علمی، کامل بودن مراحل حل، واحدهای اندازه‌گیری و جزئیات دقیق بارم‌بندی نمره بده و در صورت نقص، کسر نمره متناسب اعمال کن.'
+    }
+  };
+
+  window.getAiGradingStrictnessV1341 = function () {
+    try {
+      const v = localStorage.getItem(STRICT_KEY);
+      if (v && STRICT_META[v]) return v;
+    } catch (_) {}
+    return 'balanced';
+  };
+
+  window.getAiGradingStrictnessInfoV1341 = function () {
+    return STRICT_META[window.getAiGradingStrictnessV1341()] || STRICT_META.balanced;
+  };
+
+  window.getAiGradingStrictnessPromptRule = function () {
+    return window.getAiGradingStrictnessInfoV1341().promptRule;
+  };
+
+  window.syncAiGradingStrictnessUI = function () {
+    const level = window.getAiGradingStrictnessV1341();
+    const wrap = document.getElementById('aiGradingStrictnessBtns');
+    if (wrap) {
+      wrap.querySelectorAll('button[data-strict]').forEach(btn => {
+        const active = btn.getAttribute('data-strict') === level;
+        btn.classList.toggle('primary', active);
+        btn.classList.toggle('gray', !active);
+      });
+    }
+    const desc = document.getElementById('aiGradingStrictnessDesc');
+    if (desc) desc.textContent = (STRICT_META[level] || STRICT_META.balanced).desc;
+  };
+
+  window.setAiGradingStrictnessV1341 = function (level) {
+    if (!STRICT_META[level]) level = 'balanced';
+    try { localStorage.setItem(STRICT_KEY, level); } catch (_) {}
+    window.syncAiGradingStrictnessUI();
+    if (typeof window.toast === 'function') {
+      window.toast('🎯 درجه سخت‌گیری تصحیح روی «' + STRICT_META[level].label + '» تنظیم شد.');
+    }
+    if (window.SupabaseCloudSync && typeof window.SupabaseCloudSync.markDirty === 'function') {
+      try { window.SupabaseCloudSync.markDirty(); } catch (_) {}
+    }
+  };
+
+  const AUTO_KEY = 'danesh_auto_night_iran';
+  const CITY_KEY = 'danesh_auto_night_city';
+  const DAY_THEME_KEY = 'danesh_auto_night_day_theme';
+  const CACHE_KEY = 'danesh_auto_night_sun_cache_v1';
+
+  const IRAN_CITIES = [
+    { id: 'tehran', name: 'تهران (مرکز ایران)', lat: 35.6892, lng: 51.3890 },
+    { id: 'mashhad', name: 'مشهد (خراسان رضوی)', lat: 36.2605, lng: 59.6168 },
+    { id: 'isfahan', name: 'اصفهان', lat: 32.6546, lng: 51.6680 },
+    { id: 'shiraz', name: 'شیراز (فارس)', lat: 29.5918, lng: 52.5837 },
+    { id: 'tabriz', name: 'تبریز (آذربایجان شرقی)', lat: 38.0962, lng: 46.2738 },
+    { id: 'karaj', name: 'کرج (البرز)', lat: 35.8400, lng: 50.9391 },
+    { id: 'ahvaz', name: 'اهواز (خوزستان)', lat: 31.3183, lng: 48.6706 },
+    { id: 'qom', name: 'قم', lat: 34.6416, lng: 50.8746 },
+    { id: 'kermanshah', name: 'کرمانشاه', lat: 34.3142, lng: 47.0650 },
+    { id: 'urmia', name: 'ارومیه (آذربایجان غربی)', lat: 37.5527, lng: 45.0761 },
+    { id: 'rasht', name: 'رشت (گیلان)', lat: 37.2808, lng: 49.5832 },
+    { id: 'zahedan', name: 'زاهدان (سیستان و بلوچستان)', lat: 29.4963, lng: 60.8629 },
+    { id: 'kerman', name: 'کرمان', lat: 30.2839, lng: 57.0834 },
+    { id: 'hamadan', name: 'همدان', lat: 34.7989, lng: 48.5150 },
+    { id: 'yazd', name: 'یزد', lat: 31.8974, lng: 54.3569 },
+    { id: 'ardabil', name: 'اردبیل', lat: 38.2498, lng: 48.2933 },
+    { id: 'bandarabbas', name: 'بندرعباس (هرمزگان)', lat: 27.1832, lng: 56.2666 },
+    { id: 'arak', name: 'اراک (مرکزی)', lat: 34.0954, lng: 49.7013 },
+    { id: 'zanjan', name: 'زنجان', lat: 36.6736, lng: 48.4787 },
+    { id: 'sanandaj', name: 'سنندج (کردستان)', lat: 35.3219, lng: 46.9862 },
+    { id: 'qazvin', name: 'قزوین', lat: 36.2688, lng: 50.0041 },
+    { id: 'khorramabad', name: 'خرم‌آباد (لرستان)', lat: 33.4878, lng: 48.3558 },
+    { id: 'gorgan', name: 'گرگان (گلستان)', lat: 36.8427, lng: 54.4439 },
+    { id: 'sari', name: 'ساری (مازندران)', lat: 36.5633, lng: 53.0601 },
+    { id: 'bushehr', name: 'بوشهر', lat: 28.9234, lng: 50.8203 },
+    { id: 'birjand', name: 'بیرجند (خراسان جنوبی)', lat: 32.8663, lng: 59.2211 },
+    { id: 'bojnurd', name: 'بجنورد (خراسان شمالی)', lat: 37.4747, lng: 57.3290 },
+    { id: 'ilam', name: 'ایلام', lat: 33.6374, lng: 46.4227 },
+    { id: 'semnan', name: 'سمنان', lat: 35.5769, lng: 53.3953 },
+    { id: 'shahrekord', name: 'شهرکرد (چهارمحال و بختیاری)', lat: 32.3256, lng: 50.8644 },
+    { id: 'yasuj', name: 'یاسوج (کهگیلویه و بویراحمد)', lat: 30.6684, lng: 51.5880 }
+  ];
+
+  const toFaD = s => String(s ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+  function getTehranNowParts() {
+    const now = new Date();
+    const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+    const tehran = new Date(utcMs + 3.5 * 3600000);
+    const y = tehran.getFullYear(), m = tehran.getMonth() + 1, d = tehran.getDate();
+    const mins = tehran.getHours() * 60 + tehran.getMinutes();
+    const dateKey = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const startOfYear = new Date(y, 0, 0);
+    const doy = Math.floor((new Date(y, m - 1, d) - startOfYear) / 86400000);
+    return { y, m, d, mins, dateKey, doy };
+  }
+
+  function computeOfflineSunTimes(lat, lng, doy) {
+    const rad = Math.PI / 180;
+    const gamma = (2 * Math.PI / 365) * (doy - 1);
+    const eqTime = 229.18 * (0.000075 + 0.001868 * Math.cos(gamma) - 0.032077 * Math.sin(gamma)
+      - 0.014615 * Math.cos(2 * gamma) - 0.040849 * Math.sin(2 * gamma));
+    const decl = 0.006918 - 0.399912 * Math.cos(gamma) + 0.070257 * Math.sin(gamma)
+      - 0.006758 * Math.cos(2 * gamma) + 0.000907 * Math.sin(2 * gamma)
+      - 0.002697 * Math.cos(3 * gamma) + 0.00148 * Math.sin(3 * gamma);
+    const zenith = 90.833 * rad;
+    const cosH = (Math.cos(zenith) / (Math.cos(lat * rad) * Math.cos(decl))) - Math.tan(lat * rad) * Math.tan(decl);
+    const clamped = Math.max(-1, Math.min(1, cosH));
+    const haDeg = Math.acos(clamped) / rad;
+    const tzOffsetMin = 210;
+    const solarNoonMin = 720 - 4 * lng - eqTime + tzOffsetMin;
+    const sunriseMin = Math.round(solarNoonMin - 4 * haDeg);
+    const sunsetMin = Math.round(solarNoonMin + 4 * haDeg);
+    return { sunriseMin, sunsetMin, source: 'offline' };
+  }
+
+  function fmtMin(totalMin) {
+    const m = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+    const hh = String(Math.floor(m / 60)).padStart(2, '0');
+    const mm = String(m % 60).padStart(2, '0');
+    return toFaD(`${hh}:${mm}`);
+  }
+
+  function isoUtcToTehranMin(isoStr) {
+    const dt = new Date(isoStr);
+    if (isNaN(dt.getTime())) return null;
+    const utcMin = dt.getUTCHours() * 60 + dt.getUTCMinutes();
+    return (utcMin + 210) % 1440;
+  }
+
+  window.IranAutoNightManager = {
+    _timer: null,
+    _lastSunInfo: null,
+
+    isEnabled() {
+      try { return localStorage.getItem(AUTO_KEY) === '1'; } catch (_) { return false; }
+    },
+
+    getCity() {
+      let id = 'tehran';
+      try { id = localStorage.getItem(CITY_KEY) || 'tehran'; } catch (_) {}
+      return IRAN_CITIES.find(c => c.id === id) || IRAN_CITIES[0];
+    },
+
+    getDayTheme() {
+      try {
+        const saved = localStorage.getItem(DAY_THEME_KEY);
+        if (saved === 'light' || saved === 'classic-orange') return saved;
+        const cur = localStorage.getItem('danesh_theme_v5') || '';
+        if (cur === 'light' || cur === 'classic-orange') return cur;
+      } catch (_) {}
+      return 'classic-orange';
+    },
+
+    populateCitySelect() {
+      const sel = document.getElementById('autoNightIranCity');
+      if (!sel) return;
+      const cur = this.getCity().id;
+      if (!sel.options.length) {
+        sel.innerHTML = IRAN_CITIES.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      }
+      sel.value = cur;
+    },
+
+    syncUI() {
+      this.populateCitySelect();
+      const on = this.isEnabled();
+      const cb = document.getElementById('autoNightIranToggle');
+      if (cb) cb.checked = on;
+      const statusEl = document.getElementById('autoNightIranStatus');
+      if (!statusEl) return;
+      if (!on) {
+        statusEl.textContent = 'خاموش است — با روشن کردن، برنامه از غروب تا طلوع آفتاب خودکار به حالت شب می‌رود.';
+        return;
+      }
+      const city = this.getCity();
+      const info = this._lastSunInfo || computeOfflineSunTimes(city.lat, city.lng, getTehranNowParts().doy);
+      const srcLabel = info.source === 'online' ? '🌐 استعلام آنلاین' : '📴 محاسبه نجومی آفلاین';
+      const nowMin = getTehranNowParts().mins;
+      const isNight = nowMin >= info.sunsetMin || nowMin < info.sunriseMin;
+      statusEl.innerHTML = `📍 <b>${city.name}</b> · 🌅 طلوع: <b>${fmtMin(info.sunriseMin)}</b> · 🌇 غروب: <b>${fmtMin(info.sunsetMin)}</b> <span style="opacity:.85">(${srcLabel} · اکنون: ${isNight ? '🌙 شب' : '☀️ روز'})</span>`;
+    },
+
+    async getSunTimesForToday() {
+      const city = this.getCity();
+      const parts = getTehranNowParts();
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (raw) {
+          const cached = JSON.parse(raw);
+          if (cached && cached.cityId === city.id && cached.dateKey === parts.dateKey && Number.isFinite(cached.sunsetMin)) {
+            this._lastSunInfo = cached;
+            return cached;
+          }
+        }
+      } catch (_) {}
+
+      if (navigator.onLine) {
+        try {
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), 4500);
+          const url = `https://api.sunrise-sunset.org/json?lat=${city.lat}&lng=${city.lng}&date=${parts.dateKey}&formatted=0`;
+          const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+          clearTimeout(tid);
+          if (res.ok) {
+            const j = await res.json();
+            if (j && j.status === 'OK' && j.results) {
+              const sr = isoUtcToTehranMin(j.results.sunrise);
+              const ss = isoUtcToTehranMin(j.results.sunset);
+              if (sr !== null && ss !== null) {
+                const info = { cityId: city.id, dateKey: parts.dateKey, sunriseMin: sr, sunsetMin: ss, source: 'online' };
+                this._lastSunInfo = info;
+                try { localStorage.setItem(CACHE_KEY, JSON.stringify(info)); } catch (_) {}
+                return info;
+              }
+            }
+          }
+        } catch (_) {}
+      }
+
+      const offline = { cityId: city.id, dateKey: parts.dateKey, ...computeOfflineSunTimes(city.lat, city.lng, parts.doy) };
+      this._lastSunInfo = offline;
+      return offline;
+    },
+
+    async evaluateAndApply() {
+      if (!this.isEnabled()) {
+        this.syncUI();
+        return;
+      }
+      const info = await this.getSunTimesForToday();
+      const nowMin = getTehranNowParts().mins;
+      const isNight = nowMin >= info.sunsetMin || nowMin < info.sunriseMin;
+      const targetTheme = isNight ? 'copper-chronograph' : this.getDayTheme();
+      const curTheme = (document.body.getAttribute('data-theme-mode') || localStorage.getItem('danesh_theme_v5') || '').trim();
+      if (typeof window.setCyberThemeMode === 'function' && curTheme !== targetTheme) {
+        window._v1341AutoNightApplying = true;
+        try { window.setCyberThemeMode(targetTheme); } finally { window._v1341AutoNightApplying = false; }
+      }
+      this.syncUI();
+    },
+
+    setEnabled(flag) {
+      const on = !!flag;
+      try {
+        localStorage.setItem(AUTO_KEY, on ? '1' : '0');
+        if (on) {
+          const cur = localStorage.getItem('danesh_theme_v5') || 'classic-orange';
+          if (cur === 'classic-orange' || cur === 'light') localStorage.setItem(DAY_THEME_KEY, cur);
+        }
+      } catch (_) {}
+      this.evaluateAndApply();
+      if (typeof window.toast === 'function') {
+        window.toast(on ? '🌙 حالت شب خودکار (طبق غروب آفتاب ایران) فعال شد.' : '☀️ حالت شب خودکار خاموش شد.');
+      }
+      if (window.SupabaseCloudSync && typeof window.SupabaseCloudSync.markDirty === 'function') {
+        try { window.SupabaseCloudSync.markDirty(); } catch (_) {}
+      }
+    },
+
+    setCity(cityId) {
+      if (!IRAN_CITIES.some(c => c.id === cityId)) cityId = 'tehran';
+      try {
+        localStorage.setItem(CITY_KEY, cityId);
+        localStorage.removeItem(CACHE_KEY);
+      } catch (_) {}
+      this.evaluateAndApply();
+      if (window.SupabaseCloudSync && typeof window.SupabaseCloudSync.markDirty === 'function') {
+        try { window.SupabaseCloudSync.markDirty(); } catch (_) {}
+      }
+    },
+
+    init() {
+      this.syncUI();
+      window.syncAiGradingStrictnessUI();
+      if (this.isEnabled()) this.evaluateAndApply();
+      if (!this._timer) {
+        this._timer = setInterval(() => {
+          if (this.isEnabled()) this.evaluateAndApply();
+        }, 60000);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && this.isEnabled()) this.evaluateAndApply();
+      });
+      window.addEventListener('online', () => {
+        if (this.isEnabled()) this.evaluateAndApply();
+      });
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => setTimeout(() => window.IranAutoNightManager.init(), 260));
+  } else {
+    setTimeout(() => window.IranAutoNightManager.init(), 260);
+  }
 })();

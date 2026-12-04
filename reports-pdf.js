@@ -1,11 +1,11 @@
-/* دانش‌آموز من — موتور گزارش‌های PDF، آموزش، هوش مصنوعی و همگام‌سازی ابری (v13.0.40 - فاز ج) */
+/* دانش‌آموز من — موتور گزارش‌های PDF، آموزش، هوش مصنوعی و همگام‌سازی ابری (v13.0.42 - فاز ج) */
 
 
 /* --- Block #23 (id="v950MasterUpgradeSuite") --- */
 (function() {
   'use strict';
 
-  const V950_VER = '13.0.40';
+  const V950_VER = '13.0.42';
   window.DANESH_APP_VERSION = V950_VER;
   window.DAM_AUDIT_VERSION = V950_VER;
 
@@ -1463,7 +1463,7 @@
           </svg>
         </div>
         <h2 style="margin:0 0 4px;font-size:20px;font-weight:900;color:#9A3412">ورود به دانش‌آموز من</h2>
-        <p style="margin:0 0 16px;font-size:12.5px;color:#64748B">دفتر هوشمند معلم · نسخه ۱۳.۰.۴۰</p>
+        <p style="margin:0 0 16px;font-size:12.5px;color:#64748B">دفتر هوشمند معلم · نسخه ۱۳.۰.۴۲</p>
         <div style="display:grid;gap:9px">
           <button type="button" class="v950-login-oauth-btn primary-google" onclick="if(typeof signInWithGoogleQuick==='function')signInWithGoogleQuick();document.getElementById('cyberIntroOverlay').classList.add('intro-hidden');">
             <span>🔵</span><span>ورود با حساب گوگل (Google)</span>
@@ -1496,7 +1496,7 @@
     renderModernOrangeLogin();
     // Ensure topVersion always displays ۹.۸.۱
     const tv = document.getElementById('topVersion');
-    if (tv) tv.textContent = 'نسخه ۱۳.۰.۴۰';
+    if (tv) tv.textContent = 'نسخه ۱۳.۰.۴۲';
     if (typeof window.renderInternalVaultUI === 'function') {
       window.renderInternalVaultUI().catch(() => {});
     }
@@ -1514,8 +1514,8 @@
 (function() {
   'use strict';
 
-  const V960_VERSION = '13.0.40';
-  const V960_VERSION_FA = '۱۳.۰.۴۰';
+  const V960_VERSION = '13.0.42';
+  const V960_VERSION_FA = '۱۳.۰.۴۲';
   window.DANESH_APP_VERSION = V960_VERSION;
   window.DAM_AUDIT_VERSION = V960_VERSION;
 
@@ -2740,7 +2740,7 @@
         if (pdfBtn) {
           pdfBtn.style.gridColumn = '1 / -1';
           pdfBtn.style.width = '100%';
-          pdfBtn.innerHTML = '📄 دانلود فایل PDF رنگی (نسخه ۱۳.۰.۴۰)';
+          pdfBtn.innerHTML = '📄 دانلود فایل PDF رنگی (نسخه ۱۳.۰.۴۲)';
         }
       }, 25);
       return r;
@@ -2802,7 +2802,7 @@
         document.body.appendChild(a);
         a.click();
         setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
-        if (typeof toast === 'function') toast('✅ فایل PDF رسمی (نسخه ۱۳.۰.۴۰) با موفقیت ساخته و دانلود شد!');
+        if (typeof toast === 'function') toast('✅ فایل PDF رسمی (نسخه ۱۳.۰.۴۲) با موفقیت ساخته و دانلود شد!');
         return { ok: true, format: 'pdf', size: blob.size, blob };
       }
       return { ok: false, format: 'pdf' };
@@ -2885,16 +2885,31 @@
     upcomings.sort((a, b) => a.diff - b.diff || (a.st.lastName || '').localeCompare(b.st.lastName || '', 'fa'));
     const top3 = upcomings.slice(0, 3);
     box.innerHTML = top3.length
-      ? `<div class="dash-b-card">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      ? `<details class="dash-b-card v1341-home-drawer" style="padding:0;overflow:hidden">
+          <summary style="list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none">
             <b style="color:var(--primary);font-size:14px">🎂 تولدهای نزدیک (${safeFa(top3.length)} از ${safeFa(upcomings.length)} نفر)</b>
-            <button class="link" style="font-size:11.5px" onclick="showView('birthdays')">همه تولدها ←</button>
+            <span style="font-size:12px;color:var(--muted);font-weight:900">▼</span>
+          </summary>
+          <div style="padding:4px 12px 12px;border-top:1px solid var(--border)">
+            <div style="display:flex;justify-content:flex-end;margin-bottom:6px">
+              <button class="link" style="font-size:11.5px" onclick="showView('birthdays')">همه تولدها ←</button>
+            </div>
+            ${top3.map(x => {
+              const clsFull = typeof window.formatFullClassDotTitle === 'function' ? window.formatFullClassDotTitle(x.c) : (x.c?.name || '');
+              const datePill = x.diff === 0 ? '🎉 امروز!' : `${safeFa(x.bMonth)}/${safeFa(x.bDay)}`;
+              return `<div class="dash-b-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <div style="min-width:0;flex:1">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    <b style="color:var(--primary-dark);font-size:13.5px">${safeEsc(formatStudentName(x.st))}</b>
+                    <span class="chip" style="font-size:10.5px;padding:1px 7px;color:var(--primary);font-weight:900;white-space:nowrap;direction:ltr;unicode-bidi:isolate">${datePill}</span>
+                  </div>
+                  <span class="muted" style="font-size:11.5px;display:block;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${safeEsc(clsFull)} · ${safeEsc(x.s?.name || '')}</span>
+                </div>
+                <button class="btn soft btn-sm" style="flex-shrink:0" onclick="openBirthdaySender('${x.st.id}','${x.c.id}','${x.s.id}')">💌 پیام تبریک</button>
+              </div>`;
+            }).join('')}
           </div>
-          ${top3.map(x => {
-            const clsFull = typeof window.formatFullClassDotTitle === 'function' ? window.formatFullClassDotTitle(x.c) : (x.c?.name || '');
-            return `<div class="dash-b-item"><div style="min-width:0;flex:1"><b style="color:var(--primary-dark);font-size:13.5px;display:block">${safeEsc(formatStudentName(x.st))}</b><span class="muted" style="font-size:11.5px;display:block;margin-top:2px">${safeEsc(clsFull)} · ${safeEsc(x.s?.name || '')} · <b style="color:var(--primary);white-space:nowrap;display:inline-block;direction:ltr;unicode-bidi:isolate">${x.diff === 0 ? '🎉 امروز!' : `${safeFa(x.bMonth)}/${safeFa(x.bDay)}`}</b></span></div><button class="btn soft btn-sm" style="flex-shrink:0" onclick="openBirthdaySender('${x.st.id}','${x.c.id}','${x.s.id}')">💌 پیام تبریک</button></div>`;
-          }).join('')}
-        </div>`
+        </details>`
       : '';
   };
 
@@ -3448,6 +3463,7 @@
   }
 
   function injectSmartAssistantInStatuses() {
+    return; // v13.0.42: removed offline smart assistant from #statuses per Rule 14
     const host = document.getElementById('statuses');
     if (!host || document.getElementById('v960SmartQaCard')) return;
     const card = document.createElement('div');
@@ -3518,7 +3534,7 @@
     const card = document.getElementById('v950ReportStudioMainCard');
     if (card) {
       const p = card.querySelector('p');
-      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی و رنگی با قالب ۱۲ ستونه متقارن، واترمارک شیک و خروجی اختصاصی PDF (نسخه ۱۳.۰.۴۰)';
+      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی و رنگی با قالب ۱۲ ستونه متقارن، واترمارک شیک و خروجی اختصاصی PDF (نسخه ۱۳.۰.۴۲)';
     }
   }
 
@@ -3579,8 +3595,8 @@
 (function() {
   'use strict';
 
-  const V970_VERSION = '13.0.40';
-  const V970_VERSION_FA = '۱۳.۰.۴۰';
+  const V970_VERSION = '13.0.42';
+  const V970_VERSION_FA = '۱۳.۰.۴۲';
   window.DANESH_APP_VERSION = V970_VERSION;
   window.DAM_AUDIT_VERSION = V970_VERSION;
 
@@ -5537,7 +5553,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
     const card = document.getElementById('v950ReportStudioMainCard');
     if (card) {
       const p = card.querySelector('p');
-      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی، گرافیکی و رنگی با نمودار توزیع وضعیت کلاس، آواتار دانش‌آموزان و خروجی اختصاصی PDF (نسخه ۱۳.۰.۴۰)';
+      if (p) p.textContent = 'ساخت کارنامه و گزارش‌های رسمی، گرافیکی و رنگی با نمودار توزیع وضعیت کلاس، آواتار دانش‌آموزان و خروجی اختصاصی PDF (نسخه ۱۳.۰.۴۲)';
     }
   }
 
@@ -5554,8 +5570,8 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
 (function() {
   'use strict';
 
-  const V971_VERSION = '13.0.40';
-  const V971_VERSION_FA = '۱۳.۰.۴۰';
+  const V971_VERSION = '13.0.42';
+  const V971_VERSION_FA = '۱۳.۰.۴۲';
   window.DANESH_APP_VERSION = V971_VERSION;
 
   const safeEsc = (s) => typeof esc === 'function' ? esc(s) : String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -5760,7 +5776,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
           pdfBtn.innerHTML = '📄 دانلود فایل PDF رسمی لیست کلاسی (A4)';
         }
 
-        // 5. v13.0.40: حذف کامل فیلتر وضعیت، فیلتر درس و جهت کاغذ (با حفظ مقادیر پیش‌فرض ایمن)
+        // 5. v13.0.42: حذف کامل فیلتر وضعیت، فیلتر درس و جهت کاغذ (با حفظ مقادیر پیش‌فرض ایمن)
         ['repModStatusFilterSel', 'repModSubjectFilterSel', 'repModSubjectSel', 'repModPageOrientSel'].forEach(selId => {
           const sel = document.getElementById(selId);
           if (sel) {
@@ -6657,7 +6673,7 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
           ctx.textAlign = 'left';
           ctx.fillStyle = '#9A3412';
           ctx.font = 'bold 7.5px Vazirmatn, Tahoma, sans-serif';
-          ctx.fillText(`نسخه ${safeFa(window.APP_VERSION || '13.0.40')} · صفحه ${safeFa(idx + 1)} از ${safeFa(totalPages)}`, marginX + 7, sigBarY + 12.0);
+          ctx.fillText(`نسخه ${safeFa(window.APP_VERSION || '13.0.42')} · صفحه ${safeFa(idx + 1)} از ${safeFa(totalPages)}`, marginX + 7, sigBarY + 12.0);
           ctx.fillStyle = '#64748B';
           ctx.font = '6.6px Vazirmatn, Tahoma, sans-serif';
           ctx.fillText(`${activeTerm} · ${todayFa}`, marginX + 7, sigBarY + 22.4);
@@ -7111,11 +7127,9 @@ ${customPrompt ? `\nسؤال اختصاصی دبیر: ${customPrompt}` : ''}
       if (btnBatch) btnBatch.textContent = '📚 حل کل درس (چندصفحه‌ای)';
 
       const t1 = document.getElementById('wbTabBtn-solve');
-      const t2 = document.getElementById('wbTabBtn-extract');
       const t3 = document.getElementById('wbTabBtn-impromptu');
       if (t1) t1.textContent = '💡 حل فعالیت و تمرین';
-      if (t2) t2.textContent = '❓ پرسش و پاسخ تشریحی';
-      if (t3) t3.textContent = '💬 سؤال آزاد از درس';
+      if (t3) t3.textContent = '⚡ پاسخ‌گوی فوری سر کلاس';
 
       const customInp = document.getElementById('customExerciseText');
       if (customInp) customInp.placeholder = '✍️ صورت فعالیت، تمرین، «خودت را امتحان کن» یا هر پرسش درسی را بنویسید (پاسخ کامل و بدون محدودیت)...';
@@ -7400,8 +7414,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V980_VERSION = '13.0.40';
-  const V980_VERSION_FA = '۱۳.۰.۴۰';
+  const V980_VERSION = '13.0.42';
+  const V980_VERSION_FA = '۱۳.۰.۴۲';
   const UNIFIED_SOLVE_BTN_LABEL = '✨ حل تمرین‌ها و فعالیت‌های این صفحه';
   const CACHE_MODEL_KEY_V980 = 'v980_cached_gemini_model';
   const CACHE_KEY_SIG_V980 = 'v980_cached_gemini_key_sig';
@@ -8390,6 +8404,15 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
         progBox.style.display = 'block';
         progBox.textContent = `📖 در حال آماده‌سازی ${pageRef} و بررسی صفحات قبلی درس...`;
       }
+      if (!silent && window.DamProgress) {
+        window.DamProgress.start({
+          title: `حل تمرین‌ها و فعالیت‌های ${pageRef}`,
+          stage: 'در حال آماده‌سازی تصویر و متن درس...',
+          estimatedSec: 18,
+          steps: ['بررسی تصویر و متن صفحه', 'تحلیل و پاسخ‌گویی هوش مصنوعی', 'چیدمان کارت‌های پاسخ'],
+          cancellable: false
+        });
+      }
 
       const ctx = await captureHighQualityPageAndContext(this, pageNo, {
         includeFullLesson: true,
@@ -8401,6 +8424,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
         }
       });
       if (!ctx.pageImg && !ctx.currentText && !customQ) {
+        if (!silent && window.DamProgress) window.DamProgress.hide();
         if (btn) {
           btn.disabled = false;
           btn.textContent = UNIFIED_SOLVE_BTN_LABEL;
@@ -8418,6 +8442,9 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
       if (progBox) {
         progBox.style.display = 'block';
         progBox.textContent = `🧠 در حال حل دقیق تمرین‌های ${pageRef}${lessonRangeNote}...`;
+      }
+      if (!silent && window.DamProgress) {
+        window.DamProgress.update(45, `در حال حل دقیق تمرین‌های ${pageRef}...`, 1);
       }
 
       try {
@@ -8516,11 +8543,13 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             progBox.textContent = `✅ ${safeFa(enrichedActs.length)} تمرین و فعالیت در ${pageRef} با مدل ${aiRes.model || 'AI'} (${aiRes.usedVision ? 'دیداری Vision' : 'متنی'}) به‌طور کامل حل شد.`;
           }
         }
+        if (!silent && window.DamProgress) window.DamProgress.done('پاسخ‌ها آماده شد ✅');
         if (!silent && typeof window.toast === 'function') {
           window.toast(parsed.hasExercises ? `✅ تمرین‌های ${pageRef} با موفقیت حل شد.` : `ℹ️ در ${pageRef} تمرینی یافت نشد.`);
         }
         return parsed;
       } catch (err) {
+        if (!silent && window.DamProgress) window.DamProgress.hide();
         if (box) box.innerHTML = buildGuidanceCardHtml(err);
         if (progBox) {
           progBox.style.display = 'block';
@@ -8614,33 +8643,44 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
       const pageRef = window.V970TextNormalizer ? window.V970TextNormalizer.cleanPageRef(pNo) : `صفحه ${safeFa(pNo)}`;
       if (box) {
         box.style.display = 'block';
-        box.textContent = `⏳ در حال بررسی تصویر و بافت درس (${pageRef}) و نگارش پاسخ کامل...`;
+        box.textContent = '⏳ در حال آماده‌سازی پاسخ فوری برای سر کلاس...';
+      }
+      if (window.DamProgress) {
+        window.DamProgress.start({
+          title: '⚡ پاسخ‌گوی فوری سر کلاس',
+          stage: 'در حال پردازش سؤال با هوش مصنوعی...',
+          estimatedSec: 10,
+          cancellable: false
+        });
       }
 
       try {
-        const ctx = await captureHighQualityPageAndContext(this, pNo);
-        const adjText = ctx.adjacentBlocks.map(b => `[صفحه ${safeFa(b.pageNo)}]: ${b.text}`).join('\n\n');
+        let ctx = { bookName: '', currentText: '', adjacentBlocks: [], pageImg: null };
+        try { ctx = await captureHighQualityPageAndContext(this, pNo); } catch (_) {}
+        const adjText = (ctx.adjacentBlocks || []).map(b => `[صفحه ${safeFa(b.pageNo)}]: ${b.text}`).join('\n\n');
         const prompt = [
-          `کتاب: ${ctx.bookName} (${pageRef})`,
-          ctx.currentText ? `متن صفحه فعلی:\n${ctx.currentText.slice(0, 3000)}` : '',
-          adjText ? `متن صفحات مجاور:\n${adjText}` : '',
-          `پرسش دبیر:\n${qRaw}`,
-          'پاسخ علمی، دقیق، کاملاً کامل و بدون محدودیت طول به فارسی روان و بدون جدول بنویس. مجاز هستی از دانش کتاب‌های درسی ایران (پایه اول تا دوازدهم) نیز استفاده کنی.'
+          ctx.bookName ? `کتاب بازشده در کلاس: ${ctx.bookName} (${pageRef})` : '',
+          ctx.currentText ? `متن صفحه فعلی (در صورت ارتباط با سؤال):\n${ctx.currentText.slice(0, 2200)}` : '',
+          adjText ? `متن صفحات مجاور:\n${adjText.slice(0, 1800)}` : '',
+          `سؤال فوری دانش‌آموز سر کلاس:\n${qRaw}`,
+          'به‌عنوان دستیار علمی معلم سر کلاس، پاسخ مستقیم، دقیق، روشن و قابل ارائه برای دانش‌آموز به فارسی روان بنویس (بدون مقدمه‌چینی اضافی و بدون جدول). اگر سؤال خارج از متن کتاب است نیز مستقیماً و علمی پاسخ بده.'
         ].filter(Boolean).join('\n\n');
 
         const aiRes = await V980TeachAiEngine.callVisionAI(prompt, ctx.pageImg ? [ctx.pageImg] : []);
         const answer = cleanDisplayText(aiRes.text);
+        if (window.DamProgress) window.DamProgress.done('پاسخ آماده شد ✅');
         if (box) {
           box.style.display = 'block';
           box.innerHTML = `
             <div style="font-weight:900;color:#9A3412;margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
-              <span>💡 پاسخ کامل (${safeEsc(pageRef)})</span>
+              <span>⚡ پاسخ فوری معلم</span>
               ${aiRes.model ? `<span class="v980-sol-badge model">🤖 ${safeEsc(aiRes.model)}</span>` : ''}
             </div>
             <div dir="rtl" style="white-space:pre-wrap;line-height:2;word-break:break-word">${safeEsc(answer)}</div>
           `;
         }
       } catch (err) {
+        if (window.DamProgress) window.DamProgress.hide();
         if (box) {
           box.style.display = 'block';
           box.innerHTML = buildGuidanceCardHtml(err);
@@ -8670,8 +8710,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V982_VERSION = '13.0.40';
-  const V982_VERSION_FA = '۱۳.۰.۴۰';
+  const V982_VERSION = '13.0.42';
+  const V982_VERSION_FA = '۱۳.۰.۴۲';
   const MULTI_KEY_STORAGE = 'dam_ai_multi_keys_v950';
   const MODEL_CACHE_STORAGE = 'v982_ai_model_cache_map';
   const ENDPOINT_CACHE_STORAGE = 'v982_ai_endpoint_cache_map';
@@ -9374,7 +9414,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     },
 
     async callDefaultProxy(promptText, imagesArray = [], opts = {}) {
-      // v13.0.40: unified 90s timeout, up to 6 compressed images, isJson passthrough, real AbortSignal cancel
+      // v13.0.42: unified 90s timeout, up to 6 compressed images, isJson passthrough, real AbortSignal cancel
       const externalSignal = opts.signal || null;
       if (externalSignal && externalSignal.aborted) {
         const abortErr = new Error('عملیات توسط کاربر لغو شد.');
@@ -9458,7 +9498,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v13.0.40'
+              'X-Client-App': 'DaneshAmoozMan-v13.0.42'
             },
             body: payloadStr,
             signal: ctrl ? ctrl.signal : undefined
@@ -9566,7 +9606,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'X-Client-App': 'DaneshAmoozMan-v13.0.40'
+              'X-Client-App': 'DaneshAmoozMan-v13.0.42'
             },
             body: bodyStr,
             signal: ctrl ? ctrl.signal : undefined
@@ -9765,7 +9805,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
             <div class="dam-alert-shield" style="background:${okCount > 0 ? 'linear-gradient(135deg,#D1FAE5,#A7F3D0);color:#047857' : 'linear-gradient(135deg,#FFE4E6,#FECDD3);color:#BE123C'}">${okCount > 0 ? '✅' : '🔍'}</div>
             <div>
               <h3 class="dam-alert-title">گزارش واقعی سلامت کلیدهای جمنای</h3>
-              <p class="dam-alert-sub">سرور واسط v${esc(diag.version || '13.0.40')} · ${safeFa(okCount)} کلید سالم از ${safeFa(total)} کلید</p>
+              <p class="dam-alert-sub">سرور واسط v${esc(diag.version || '13.0.42')} · ${safeFa(okCount)} کلید سالم از ${safeFa(total)} کلید</p>
             </div>
           </div>
           <div class="dam-alert-body" style="background:${okCount > 0 ? 'rgba(16,185,129,0.09);border-color:rgba(16,185,129,0.28)' : 'rgba(244,63,94,0.08);border-color:rgba(244,63,94,0.25)'}">${esc(diag.summaryFa || '')}</div>
@@ -9791,7 +9831,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
       try {
         const r = await fetch(endpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-Client-App': 'DaneshAmoozMan-v13.0.40' },
+          headers: { 'Content-Type': 'application/json', 'X-Client-App': 'DaneshAmoozMan-v13.0.42' },
           body: JSON.stringify({ mode: 'diagnose_keys' })
         });
         const d = await r.json().catch(() => null);
@@ -9799,7 +9839,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           const okN = Number(d.workingCount || 0);
           const totN = Number(d.totalKeys || 0);
           const infoTxt = okN > 0
-            ? `✅ ${safeFa(okN)} از ${safeFa(totN)} کلید جمنای سالم و آماده است (v${d.version || '13.0.40'})`
+            ? `✅ ${safeFa(okN)} از ${safeFa(totN)} کلید جمنای سالم و آماده است (v${d.version || '13.0.42'})`
             : `⚠️ هیچ‌یک از ${safeFa(totN)} کلید جمنای الان پاسخ سالم نداد (روی گزارش کلیک کنید)`;
           this.proxyState = {
             ...this.proxyState,
@@ -9822,7 +9862,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           return { ok: false };
         }
         const gN = Number(dg.geminiKeys || 0);
-        const infoTxt = `✅ سرور واسط آنلاین (v${dg.version || '13.0.40'}) · کلیدهای جمنای: ${safeFa(gN)}`;
+        const infoTxt = `✅ سرور واسط آنلاین (v${dg.version || '13.0.42'}) · کلیدهای جمنای: ${safeFa(gN)}`;
         notifyToast(infoTxt, { type: 'success' });
         return { ok: true, data: dg };
       } catch (_) {
@@ -10532,8 +10572,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V987_VERSION = '13.0.40';
-  const V987_VERSION_FA = '۱۳.۰.۴۰';
+  const V987_VERSION = '13.0.42';
+  const V987_VERSION_FA = '۱۳.۰.۴۲';
   const SB_URL = 'https://wazycdrhwlnoylfmsenx.supabase.co';
   const SB_KEY = 'sb_publishable_SjneXL0bzHA-mXFfdQwklw_0x9fwo0N';
   const SESSION_STORAGE_KEY = 'dam_sb_session_v983';
@@ -10568,7 +10608,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
     'danesh_teacher_account_v59',
     'danesh_teacher_desk_scratchpad',
     'danesh_subtle_brand',
-    'danesh_theme_v5',
+    'danesh_theme_v5', 'danesh_ai_grading_strictness', 'danesh_auto_night_iran', 'danesh_auto_night_city', 'danesh_auto_night_day_theme',
     'danesh_theme',
     'cyber_anim_settings_v1',
     'danesh_cyber_anims_v3',
@@ -12086,6 +12126,15 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
         return false;
       }
       if (!this.isLoggedIn()) return false;
+      const _useProgUp = !silent && !!window.DamProgress && !(typeof navigator !== 'undefined' && navigator.onLine === false);
+      if (_useProgUp) {
+        window.DamProgress.start({
+          title: '☁️ ذخیره اطلاعات در ابر',
+          stage: 'در حال بسته‌بندی و ارسال اطلاعات به سرور ابری...',
+          estimatedSec: 12,
+          cancellable: false
+        });
+      }
       if (typeof navigator !== 'undefined' && navigator.onLine === false) {
         this.pendingDirty = true;
         this.syncState = 'offline';
@@ -12148,6 +12197,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
         if (!silent) notify('❌ ' + this.lastError);
         return false;
       } finally {
+        if (_useProgUp && window.DamProgress) window.DamProgress.done('همگام‌سازی ابری کامل شد ✅');
         this._isSyncingUp = false;
         if (this._resyncQueued) {
           this._resyncQueued = false;
@@ -12178,7 +12228,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 
       this._isRestoring = true;
       try {
-        // v13.0.40: ادغام غیرمخرب آرشیو آزمون‌های تاییدشده معلم (حفظ کامل آرشیوهای محلی + ابری بدون پاک شدن هیچ موردی)
+        // v13.0.42: ادغام غیرمخرب آرشیو آزمون‌های تاییدشده معلم (حفظ کامل آرشیوهای محلی + ابری بدون پاک شدن هیچ موردی)
         if (cloudArchive.length > 0) {
           try {
             const localArch = (window.ExamApp && window.ExamApp.state && Array.isArray(window.ExamApp.state.approvedExamsArchive))
@@ -12213,7 +12263,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           const prevBookLibrary = (typeof db !== 'undefined' && db && Array.isArray(db.bookLibrary)) ? db.bookLibrary : [];
           const clean = typeof sanitizeDb === 'function' ? sanitizeDb(cloudDb) : cloudDb;
 
-          // v13.0.40: حفظ کامل فهرست کتاب‌ها و متن صفحات محلی هنگام همگام‌سازی ابری یا بروزرسانی
+          // v13.0.42: حفظ کامل فهرست کتاب‌ها و متن صفحات محلی هنگام همگام‌سازی ابری یا بروزرسانی
           const hasRealBookData = (b) => Boolean(
             b && typeof b === 'object' && (
               (b.name && String(b.name).trim().length > 0) ||
@@ -12303,6 +12353,15 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 
     async syncDown(silent = false) {
       if (!this.isLoggedIn()) return false;
+      const _useProgDown = !silent && !!window.DamProgress;
+      if (_useProgDown) {
+        window.DamProgress.start({
+          title: '⬇️ بازیابی اطلاعات از ابر',
+          stage: 'در حال دریافت آخرین نسخه اطلاعات از سرور ابری...',
+          estimatedSec: 12,
+          cancellable: false
+        });
+      }
       this.syncState = 'syncing';
       this.lastError = '';
       this.updateAllUI();
@@ -12333,6 +12392,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
         this.updateAllUI();
         if (!silent) notify('❌ ' + this.lastError);
         return false;
+      } finally {
+        if (_useProgDown && window.DamProgress) window.DamProgress.done('بازیابی ابری انجام شد ✅');
       }
     },
 
@@ -13023,7 +13084,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
           }
         });
         setTimeout(() => {
-          // v13.0.40: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
+          // v13.0.42: غیرفعال‌سازی کاهش کیفیت خودکار عکس‌ها هنگام باز شدن برنامه برای حفظ کیفیت اصلی تصاویر
         }, 2500);
 
         if (!cbResult?.handled && this.isLoggedIn() && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
@@ -13138,8 +13199,8 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 (function() {
   'use strict';
 
-  const V10_VERSION = '13.0.40';
-  const V10_VERSION_FA = '۱۳.۰.۴۰';
+  const V10_VERSION = '13.0.42';
+  const V10_VERSION_FA = '۱۳.۰.۴۲';
   const TEACH_RETURN_KEY = 'dam_v10_teach_return_state';
   const TODAY_LAST_CLASS_KEY = 'dam_v10_today_last_class';
   const BACKUP_TARGET_BYTES = 15 * 1024 * 1024; // 15 MB target guidance
@@ -13590,6 +13651,15 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
   };
 
   window.exportFullData = async function() {
+    if (window.DamProgress) {
+      window.DamProgress.start({
+        title: '📦 آماده‌سازی فایل پشتیبان کامل',
+        stage: 'در حال جمع‌آوری مدارس، نمرات، تصاویر و تنظیمات...',
+        estimatedSec: 8,
+        cancellable: false
+      });
+    }
+    try {
     if (!window._cachedBookPdfBase64 && typeof loadBookPdfAsset === 'function') {
       try {
         const buf = await loadBookPdfAsset();
@@ -13611,6 +13681,11 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
 
     const isOverTarget = bytes > BACKUP_TARGET_BYTES;
     const sizeLabel = formatBytesFa(bytes);
+    if (window.DamProgress) window.DamProgress.done('پشتیبان آماده دانلود است ✅');
+    } catch (_expErr) {
+      if (window.DamProgress) window.DamProgress.hide();
+      throw _expErr;
+    }
 
     if (typeof openModal === 'function') {
       const hdr = (typeof formHeader === 'function')
@@ -14256,7 +14331,7 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
   }
 
   function injectFullSampleExamBankUI() {
-    /* v13.0.40: باکس تکراری بانک نمونه سؤالات کامل از تب آرشیو حذف شد تا صفحه آرشیو خلوت و یکپارچه بماند */
+    /* v13.0.42: باکس تکراری بانک نمونه سؤالات کامل از تب آرشیو حذف شد تا صفحه آرشیو خلوت و یکپارچه بماند */
     const existing = document.getElementById('v101FullSampleBankCard');
     if (existing) existing.remove();
   }
@@ -15128,8 +15203,12 @@ ${customPrompt ? `\nتمرین یا سؤال اختصاصی دبیر برای ح
       const s = (root.schools || []).find(x => x.id === sid);
       const c = (s?.classes || []).find(x => x.id === cid);
       const roster = (c?.students || []).map(st => `${st.name || ''} ${st.lastName || ''}`.trim()).filter(Boolean);
+      const strictRule = typeof window.getAiGradingStrictnessPromptRule === 'function'
+        ? window.getAiGradingStrictnessPromptRule()
+        : 'درجه سخت‌گیری تصحیح: متعادل و استاندارد.';
       return `به‌عنوان مصحح دقیق و منصف آموزش‌وپرورش، برگه(های) امتحانی پیوست‌شده را تصحیح کن.
 مشخصات آزمون: درس «${subject || 'نامشخص'}» | عنوان «${examTitle || 'آزمون کلاسی'}» | نمره کل: ${maxScore || 20}
+${strictRule}
 ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (نام هر برگه را با نزدیک‌ترین نام این فهرست تطبیق بده):\n${roster.join('، ')}` : ''}
 
 قوانین بسیار مهم:
@@ -15159,19 +15238,25 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       const defC = defS ? ((defS.classes || []).find(x => x.id === (preCid || window.currentClassId)) || defS.classes?.[0]) : null;
       const hdr = typeof formHeader === 'function' ? formHeader('📸 تصحیح هوشمند برگه‌های امتحانی') : '<h3>📸 تصحیح هوشمند برگه</h3>';
 
+      const strictInfo = typeof window.getAiGradingStrictnessInfoV1341 === 'function'
+        ? window.getAiGradingStrictnessInfoV1341()
+        : { label: '🟡 متعادل و استاندارد' };
+      this._selectedSid = defS?.id || '';
+      this._selectedCid = defC?.id || '';
+      this._filterSchoolId = '';
+
       openModal(hdr + `
         <div class="v102-card" style="background:var(--panel)">
+          <input type="hidden" id="v102GrSchoolSel" value="${safeEsc(this._selectedSid)}">
+          <input type="hidden" id="v102GrClassSel" value="${safeEsc(this._selectedCid)}">
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+            <b style="font-size:12px;color:var(--primary)">🏫 انتخاب مدرسه و کلاس</b>
+            <span class="chip" id="v102GrStrictChip" style="font-size:10.5px;cursor:pointer" onclick="closeModal();if(typeof showView==='function')showView('settings');if(typeof openCloudSettingsSubpage==='function')openCloudSettingsSubpage('rules')" title="تغییر درجه سخت‌گیری در تنظیمات">🎯 سخت‌گیری: ${safeEsc(strictInfo.label)} ✎</span>
+          </div>
+          <div id="v102GrClassPickerHost" style="margin-bottom:10px"></div>
+
           <div class="grid-2" style="gap:6px">
-            <div>
-              <label style="font-size:10.5px;font-weight:800">مدرسه:</label>
-              <select id="v102GrSchoolSel" onchange="V102PaperGrader.syncClasses()">
-                ${schools.map(s => `<option value="${safeEsc(s.id)}" ${defS && s.id === defS.id ? 'selected' : ''}>${safeEsc(s.name)}</option>`).join('') || '<option value="">مدرسه‌ای ثبت نشده</option>'}
-              </select>
-            </div>
-            <div>
-              <label style="font-size:10.5px;font-weight:800">کلاس:</label>
-              <select id="v102GrClassSel"></select>
-            </div>
             <div>
               <label style="font-size:10.5px;font-weight:800">نام درس:</label>
               <input type="text" id="v102GrSubject" value="${safeEsc(defC?.subject || '')}" placeholder="مثلاً پیام‌های آسمان">
@@ -15189,10 +15274,17 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
               <input type="number" id="v102GrMaxScore" value="20" min="1" max="100" step="0.5">
             </div>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-            <label class="btn soft btn-sm" style="margin:0;cursor:pointer">🖼️ انتخاب عکس برگه(ها) (تصحیح + بایگانی ۱۸۰روزه)<input type="file" accept="image/*" multiple hidden onchange="V102PaperGrader.onAttachPhotos(event)"></label>
-            <button type="button" class="btn primary btn-sm" id="v102GrDirectAiBtn" onclick="V102PaperGrader.runDirectAi()">🤖 تصحیح مستقیم با هوش مصنوعی داخلی</button>
-            <button type="button" class="btn soft btn-sm" onclick="V102PaperGrader.copyPrompt()">📋 کپی پرامپت عمومی (DeepSeek/Gemini/ChatGPT)</button>
+
+          <div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#FFF7ED,#FEF3C7);border:1px solid #FDBA74;font-size:11.5px;line-height:1.75;color:#7C2D12">
+            <b style="display:block;font-size:12px;margin-bottom:2px">💡 راهنمای انتخاب بهترین روش تصحیح:</b>
+            <span>• <b>هوش مصنوعی بیرونی (Gemini / ChatGPT / DeepSeek — پیشنهادی):</b> کیفیت و دقت بسیار بالاتر در خواندن دست‌خط و تصحیح تعداد زیاد برگه. کافی است پرامپت را کپی کرده همراه عکس‌ها بفرستید و خروجی JSON را پایین پیست کنید.</span><br>
+            <span>• <b>هوش مصنوعی داخلی:</b> ظرفیت محدود دارد و فقط برای تست سریع یا ۱ تا ۲ برگه مناسب است.</span>
+          </div>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:9px">
+            <label class="btn soft btn-sm" style="margin:0;cursor:pointer;flex:1;justify-content:center">🖼️ انتخاب عکس برگه(ها) (بایگانی ۱۸۰روزه)<input type="file" accept="image/*" multiple hidden onchange="V102PaperGrader.onAttachPhotos(event)"></label>
+            <button type="button" class="btn primary btn-sm" style="flex:1;justify-content:center" onclick="V102PaperGrader.copyPrompt()">✨ کپی پرامپت حرفه‌ای (پیشنهادی)</button>
+            <button type="button" class="btn gray btn-sm" style="width:100%;justify-content:center" id="v102GrDirectAiBtn" onclick="V102PaperGrader.runDirectAi()">⚡ تصحیح سریع با هوش مصنوعی داخلی (ظرفیت محدود)</button>
           </div>
           <div id="v102GrPhotosBadge" style="font-size:11px;margin-top:5px;color:var(--green);font-weight:800"></div>
         </div>
@@ -15216,16 +15308,73 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       this.syncClasses(defC?.id);
     },
 
-    syncClasses(preferredCid) {
+    selectClassCard(sid, cid) {
+      this._selectedSid = sid;
+      this._selectedCid = cid;
+      const sInp = document.getElementById('v102GrSchoolSel');
+      const cInp = document.getElementById('v102GrClassSel');
+      if (sInp) sInp.value = sid;
+      if (cInp) cInp.value = cid;
       const root = getDbRoot();
-      const sid = document.getElementById('v102GrSchoolSel')?.value;
       const s = (root.schools || []).find(x => x.id === sid);
-      const sel = document.getElementById('v102GrClassSel');
-      if (!sel) return;
-      const clsList = s?.classes || [];
-      sel.innerHTML = clsList.length
-        ? clsList.map(c => `<option value="${safeEsc(c.id)}" ${preferredCid && c.id === preferredCid ? 'selected' : ''}>${safeEsc(c.name)}</option>`).join('')
-        : '<option value="">کلاسی وجود ندارد</option>';
+      const c = (s?.classes || []).find(x => x.id === cid);
+      const subjInp = document.getElementById('v102GrSubject');
+      if (subjInp && c?.subject) subjInp.value = c.subject;
+      this.renderClassPicker();
+    },
+
+    filterPickerSchool(sid) {
+      this._filterSchoolId = sid || '';
+      this.renderClassPicker();
+    },
+
+    renderClassPicker() {
+      const host = document.getElementById('v102GrClassPickerHost');
+      if (!host) return;
+      const root = getDbRoot();
+      const schools = root.schools || [];
+      if (!schools.length) {
+        host.innerHTML = '<div class="muted" style="font-size:11.5px;text-align:center;padding:8px">هنوز مدرسه‌ای ثبت نشده است.</div>';
+        return;
+      }
+      const totalClasses = schools.reduce((a, s) => a + (s.classes || []).length, 0);
+      const activeSch = this._filterSchoolId || '';
+      const pills = `<div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px">
+        <button type="button" class="btn ${!activeSch ? 'primary' : 'soft'} btn-sm" style="white-space:nowrap;border-radius:999px" onclick="V102PaperGrader.filterPickerSchool('')">همه مدارس (${toFa(totalClasses)})</button>
+        ${schools.map(s => `<button type="button" class="btn ${activeSch === s.id ? 'primary' : 'soft'} btn-sm" style="white-space:nowrap;border-radius:999px" onclick="V102PaperGrader.filterPickerSchool('${safeEsc(s.id)}')">🏫 ${safeEsc(s.name)}</button>`).join('')}
+      </div>`;
+      const visibleSchools = activeSch ? schools.filter(s => s.id === activeSch) : schools;
+      const cardsHtml = visibleSchools.map(s => {
+        const cls = s.classes || [];
+        if (!cls.length) return '';
+        return `<div style="margin-bottom:8px;padding:8px;border-radius:12px;border:1px solid var(--border);background:var(--bg-card)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <b style="font-size:12px;color:var(--primary-dark)">🏫 ${safeEsc(s.name)}</b>
+            <span class="muted" style="font-size:10.5px">${toFa(cls.length)} کلاس</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+            ${cls.map(c => {
+              const isSel = this._selectedSid === s.id && this._selectedCid === c.id;
+              return `<button type="button" onclick="V102PaperGrader.selectClassCard('${safeEsc(s.id)}','${safeEsc(c.id)}')" style="text-align:right;padding:8px;border-radius:11px;border:${isSel ? '2px solid var(--primary)' : '1px solid var(--border)'};background:${isSel ? 'rgba(234,88,12,.10)' : 'var(--panel)'};cursor:pointer">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+                  <b style="font-size:12px;color:var(--text)">${safeEsc(c.name)}</b>
+                  ${c.grade ? `<span class="chip" style="font-size:9.5px;padding:1px 5px">${safeEsc(c.grade)}</span>` : ''}
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:4px;font-size:10.5px">
+                  <span style="color:var(--primary);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${safeEsc(c.subject || 'بدون درس')}</span>
+                  <span class="muted" style="white-space:nowrap">👥 ${toFa((c.students || []).length)} نفر</span>
+                </div>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('');
+      host.innerHTML = pills + `<div style="max-height:210px;overflow-y:auto;padding-left:2px">${cardsHtml}</div>`;
+    },
+
+    syncClasses(preferredCid) {
+      if (preferredCid) this._selectedCid = preferredCid;
+      this.renderClassPicker();
     },
 
     async runDirectAi() {
@@ -15238,26 +15387,42 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       const oldTxt = btn ? btn.textContent : '';
       if (btn) { btn.disabled = true; btn.textContent = '⏳ در حال تصحیح با هوش مصنوعی داخلی...'; }
       if (badge) badge.textContent = `⏳ ارسال ${toFa(this.attachedPhotos.length)} برگه به هوش مصنوعی داخلی...`;
+      if (window.DamProgress) {
+        window.DamProgress.start({
+          title: '📸 تصحیح هوشمند برگه‌های امتحانی',
+          stage: `در حال بررسی ${toFa(this.attachedPhotos.length)} تصویر برگه با هوش مصنوعی داخلی...`,
+          estimatedSec: 20,
+          cancellable: false
+        });
+      }
       try {
+        const sid = document.getElementById('v102GrSchoolSel')?.value || this._selectedSid || '';
+        const cid = document.getElementById('v102GrClassSel')?.value || this._selectedCid || '';
+        const examTitle = document.getElementById('v102GrExamTitle')?.value || '';
+        const subject = document.getElementById('v102GrSubject')?.value || '';
+        const maxScore = document.getElementById('v102GrMaxScore')?.value || 20;
+        const gradingPrompt = this.buildGradingPrompt(sid, cid, examTitle, subject, maxScore);
         const imgs = this.attachedPhotos.map(x => x.dataUrl).filter(Boolean);
         let raw = null;
         if (window.ExamApp && typeof window.ExamApp.callArgonAI === 'function') {
-          raw = await window.ExamApp.callArgonAI(this.buildUniversalPrompt(), imgs);
+          raw = await window.ExamApp.callArgonAI(gradingPrompt, imgs);
         } else if (window.UnifiedAiEngine && typeof window.UnifiedAiEngine.callWithPoolRotation === 'function') {
-          const r = await window.UnifiedAiEngine.callWithPoolRotation(this.buildUniversalPrompt(), imgs, { isJson: true });
+          const r = await window.UnifiedAiEngine.callWithPoolRotation(gradingPrompt, imgs, { isJson: true });
           raw = r?.text || r;
         } else {
-          throw new Error('موتور هوش مصنوعی داخلی در دسترس نیست. از دکمه «کپی پرامپت عمومی» استفاده کنید.');
+          throw new Error('موتور هوش مصنوعی داخلی در دسترس نیست. از دکمه «✨ کپی پرامپت حرفه‌ای» استفاده کنید.');
         }
         const inp = document.getElementById('v102GrJsonInp');
         if (inp) inp.value = typeof raw === 'string' ? raw : JSON.stringify(raw);
+        if (window.DamProgress) window.DamProgress.done('تصحیح برگه‌ها کامل شد ✅');
         if (badge) badge.textContent = `✅ ${toFa(this.attachedPhotos.length)} برگه با هوش مصنوعی داخلی تصحیح شد؛ لطفاً پیش‌نمایش را بررسی و امضا کنید.`;
         this.preview();
       } catch (err) {
-        if (badge) badge.textContent = '⚠️ خطا در هوش مصنوعی داخلی: ' + (err?.message || 'اتصال برقرار نشد') + ' — می‌توانید از پرامپت عمومی استفاده کنید.';
+        if (window.DamProgress) window.DamProgress.hide();
+        if (badge) badge.textContent = '⚠️ خطا در هوش مصنوعی داخلی: ' + (err?.message || 'اتصال برقرار نشد') + ' — از پرامپت حرفه‌ای (Gemini/ChatGPT) استفاده کنید.';
         if (typeof toast === 'function') toast('⚠️ ' + (err?.message || 'خطا در اتصال به هوش مصنوعی داخلی'));
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = oldTxt || '🤖 تصحیح مستقیم با هوش مصنوعی داخلی'; }
+        if (btn) { btn.disabled = false; btn.textContent = oldTxt || '⚡ تصحیح سریع با هوش مصنوعی داخلی (ظرفیت محدود)'; }
       }
     },
 
@@ -15838,7 +16003,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       };
     }
 
-    // v13.0.40: دکمه برگه‌های تصحیح‌شده و پاسخ به اعتراض به داخل خود مودال مصحح منتقل شد
+    // v13.0.42: دکمه برگه‌های تصحیح‌شده و پاسخ به اعتراض به داخل خود مودال مصحح منتقل شد
     const oldGradedBtn = document.getElementById('v102ExamToGradedBtn');
     if (oldGradedBtn) oldGradedBtn.remove();
 
@@ -16591,7 +16756,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       }
     } catch (_) {}
     const nextUrl = new URL(window.location.href);
-    nextUrl.searchParams.set('v', String(remoteVer || Date.now()));
+    nextUrl.searchParams.delete('v');
     window.location.replace(nextUrl.toString());
   }
 
@@ -16607,7 +16772,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       const settingsBtn = document.getElementById('btnSettingsCheckUpdate');
       const localVer = (typeof APP_VERSION !== 'undefined' && APP_VERSION)
         ? String(APP_VERSION)
-        : (document.querySelector('meta[name="version"]')?.content || '13.0.40');
+        : (document.querySelector('meta[name="version"]')?.content || '13.0.42');
 
       if (btn) { btn.disabled = true; btn.textContent = '⏳ بررسی...'; }
       if (settingsBtn) { settingsBtn.disabled = true; settingsBtn.textContent = '⏳ در حال بررسی سرور...'; }
@@ -16624,28 +16789,53 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
           remoteVer = await fetchLiveServerVersion();
         } catch (_) {}
 
-        if (remoteVer && isNewerVersion(remoteVer, localVer)) {
-          if (typeof toast === 'function') {
-            toast(`🚀 نسخه جدید (${toFa(remoteVer)}) روی سرور پیدا شد! در حال به‌روزرسانی ایمن...`);
-          }
-          // تلاش برای آپدیت سرویس‌ورکر و پاکسازی کش استاتیک بدون آسیب به داده‌ها
-          setTimeout(() => clearStaticCachesOnlyAndReload(remoteVer), 650);
-          return { ok: true, updateAvailable: true, waitingVersion: remoteVer };
-        }
-
-        // ۲. اگر نسخه سرور برابر بود، بررسی استاندارد سرویس‌ورکر را انجام بده (و اگر ورکر منتظر بود مستقیم نصب کن)
+        let reg = null;
         if ('serviceWorker' in navigator) {
           try {
-            const reg = await navigator.serviceWorker.getRegistration();
+            reg = await navigator.serviceWorker.getRegistration();
             if (reg) {
               await reg.update().catch(() => {});
-              if (reg.waiting && reg.waiting.state === 'installed') {
-                if (typeof toast === 'function') toast('🚀 نسخه جدید آماده است! در حال نصب ایمن...');
-                setTimeout(() => clearStaticCachesOnlyAndReload(remoteVer || Date.now()), 550);
-                return { ok: true, updateAvailable: true, waitingVersion: remoteVer || 'new' };
+              if (reg.installing) {
+                const inst = reg.installing;
+                await new Promise(resolve => {
+                  const t = setTimeout(resolve, 4500);
+                  inst.addEventListener('statechange', () => {
+                    if (inst.state === 'installed' || inst.state === 'redundant') { clearTimeout(t); resolve(); }
+                  });
+                });
               }
             }
           } catch (_) {}
+        }
+
+        const hasRemoteNewer = !!(remoteVer && isNewerVersion(remoteVer, localVer));
+        const hasWaitingSw = !!(reg && reg.waiting && reg.waiting.state === 'installed');
+        if (hasRemoteNewer || hasWaitingSw) {
+          const targetVer = remoteVer || 'جدید';
+          if (hasWaitingSw && window.CentralUpdateManager && typeof window.CentralUpdateManager.evaluateAndShowBannerIfReady === 'function') {
+            window.CentralUpdateManager.waitingWorker = reg.waiting;
+            await window.CentralUpdateManager.evaluateAndShowBannerIfReady(reg, targetVer);
+          } else {
+            let b = document.getElementById('swUpdateBanner');
+            if (!b) {
+              b = document.createElement('div');
+              b.id = 'swUpdateBanner';
+              b.style.cssText = 'position:fixed;bottom:76px;left:12px;right:12px;z-index:99999;background:linear-gradient(135deg,#EA580C,#C2410C);color:#fff;padding:12px 14px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:inherit';
+              document.body.appendChild(b);
+            }
+            b.innerHTML = `<div style="font-size:12.5px;font-weight:800">🚀 نسخه جدید (${toFa(targetVer)}) آماده نصب است!</div>
+              <div style="display:flex;gap:6px">
+                <button type="button" id="v1341ConfirmUpdateBtn" style="background:#fff;color:#C2410C;border:none;border-radius:10px;padding:6px 12px;font-weight:900;cursor:pointer;font-family:inherit">نصب و بروزرسانی</button>
+                <button type="button" onclick="this.closest('#swUpdateBanner')?.remove()" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:10px;padding:6px 10px;font-weight:800;cursor:pointer;font-family:inherit">بعداً</button>
+              </div>`;
+            b.style.display = 'flex';
+            const cBtn = document.getElementById('v1341ConfirmUpdateBtn');
+            if (cBtn) cBtn.onclick = () => clearStaticCachesOnlyAndReload(targetVer);
+          }
+          if (typeof toast === 'function') {
+            toast(`🚀 نسخه جدید (${toFa(targetVer)}) پیدا شد — از دکمه نصب پایین صفحه بروزرسانی کنید.`);
+          }
+          return { ok: true, updateAvailable: true, waitingVersion: targetVer };
         }
         if (origManual) {
           return await origManual();
@@ -16668,3 +16858,227 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
   }
 })();
 ;
+
+
+/* ============================================================================
+   v13.0.42: داشبورد آمار و رتبه‌بندی هوشمند در تب «وضعیت‌ها» (#statuses)
+   ============================================================================ */
+(function () {
+  'use strict';
+  const toFa = s => String(s ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  const escH = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+  window._v1341StatusSid = '';
+  window._v1341StatusCid = '';
+
+  window.v1341SelectStatusScope = function (sid, cid) {
+    window._v1341StatusSid = sid || '';
+    window._v1341StatusCid = cid || '';
+    window._statusFilterSid = window._v1341StatusSid;
+    window._statusFilterCid = window._v1341StatusCid;
+    if (typeof window.renderStatuses === 'function') window.renderStatuses();
+  };
+
+  function collectScopeStudents() {
+    const schools = (typeof db !== 'undefined' && Array.isArray(db.schools)) ? db.schools : [];
+    const sid = window._v1341StatusSid || '';
+    const cid = window._v1341StatusCid || '';
+    const rows = [];
+    schools.forEach(s => {
+      if (sid && s.id !== sid) return;
+      (s.classes || []).forEach(c => {
+        if (cid && c.id !== cid) return;
+        (c.students || []).forEach(st => {
+          const finalSc = (typeof calcStudentFinal === 'function') ? Number(calcStudentFinal(st, c)) : NaN;
+          const posCnt = Array.isArray(st.behavior?.positives) ? st.behavior.positives.length : 0;
+          const negCnt = Array.isArray(st.behavior?.negatives) ? st.behavior.negatives.length : 0;
+          let absCnt = 0, lateCnt = 0, presCnt = 0;
+          const attObj = st.attendance || {};
+          Object.values(attObj).forEach(v => {
+            const val = typeof v === 'object' && v ? v.status : v;
+            if (val === 'absent' || val === 'غایب' || val === 'A') absCnt++;
+            else if (val === 'late' || val === 'تأخیر' || val === 'L') lateCnt++;
+            else if (val === 'present' || val === 'حاضر' || val === 'P') presCnt++;
+          });
+          const det = (typeof getStudentAttentionDetails === 'function') ? getStudentAttentionDetails(st, c) : { cats: [], isAttn: false };
+          const cats = Array.isArray(det?.cats) ? det.cats : [];
+          const hasMedical = cats.includes('medical') || !!(st.medicalNote || st.healthNote);
+          const hasCounsel = cats.includes('counsel') || cats.includes('special') || !!st.specialFollowUp;
+          const statusType = (typeof getStudentStatus === 'function') ? getStudentStatus(st, c) : (det?.isAttn ? 'attn' : 'none');
+          const fullName = (typeof formatStudentName === 'function') ? formatStudentName(st) : `${st.name || ''} ${st.lastName || ''}`.trim();
+          rows.push({
+            sid: s.id, sName: s.name, cid: c.id, cName: c.name, cGrade: c.grade || '', cSubj: c.subject || '',
+            stId: st.id, name: fullName,
+            finalSc: Number.isFinite(finalSc) ? Math.round(finalSc * 100) / 100 : null,
+            posCnt, negCnt, absCnt, lateCnt, presCnt,
+            hasMedical, hasCounsel, statusType, cats,
+            medNote: st.medicalNote || st.healthNote || ''
+          });
+        });
+      });
+    });
+    return rows;
+  }
+
+  function renderRankDrawer(icon, title, items, metricFn, accentColor) {
+    const top1 = items[0] ? `${escH(items[0].name)} (${metricFn(items[0])})` : 'موردی ثبت نشده';
+    const bodyHtml = items.length
+      ? items.map((r, idx) => `<div onclick="if(typeof openStudent==='function')openStudent('${escH(r.sid)}','${escH(r.cid)}','${escH(r.stId)}')" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--border);margin-top:6px;cursor:pointer">
+          <div style="min-width:0;flex:1">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span style="min-width:22px;height:22px;border-radius:999px;background:${accentColor};color:#fff;font-size:11px;font-weight:900;display:inline-flex;align-items:center;justify-content:center">${toFa(idx + 1)}</span>
+              <b style="font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(r.name)}</b>
+            </div>
+            <div class="muted" style="font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${escH(r.cName)} · ${escH(r.sName)}</div>
+          </div>
+          <span class="chip" style="font-size:11.5px;font-weight:900;color:${accentColor};white-space:nowrap">${metricFn(r)}</span>
+        </div>`).join('')
+      : '<div class="muted" style="font-size:12px;text-align:center;padding:10px">در این دامنه موردی ثبت نشده است.</div>';
+
+    return `<details class="card" style="margin-bottom:8px;padding:0;overflow:hidden">
+      <summary style="list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none">
+        <div style="min-width:0;flex:1">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <b style="font-size:13.5px;color:${accentColor}">${icon} ${title}</b>
+            <span class="chip" style="font-size:10.5px;font-weight:900">${toFa(items.length)} نفر</span>
+          </div>
+          <div class="muted" style="font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${items.length ? 'نفر اول: ' + top1 : 'بدون مورد ثبت‌شده'}</div>
+        </div>
+        <span style="font-size:12px;color:var(--muted);font-weight:900">▼</span>
+      </summary>
+      <div style="padding:2px 12px 12px;border-top:1px solid var(--border);max-height:340px;overflow-y:auto">${bodyHtml}</div>
+    </details>`;
+  }
+
+  function renderStatusesV1341() {
+    const filterHost = document.getElementById('attnCategoriesFilterBox');
+    const listHost = document.getElementById('statusesList');
+    if (!filterHost || !listHost) return;
+
+    document.getElementById('statusesDignityBanner')?.remove();
+    document.getElementById('v960SmartQaCard')?.remove();
+
+    const schools = (typeof db !== 'undefined' && Array.isArray(db.schools)) ? db.schools : [];
+    const sid = window._v1341StatusSid || '';
+    const cid = window._v1341StatusCid || '';
+    const activeSch = schools.find(s => s.id === sid) || null;
+    const activeCls = activeSch ? (activeSch.classes || []).find(c => c.id === cid) || null : null;
+
+    const scopeChip = document.getElementById('v1341StatusScopeChip');
+    if (scopeChip) {
+      scopeChip.textContent = activeCls
+        ? `🚪 ${activeCls.name} · ${activeSch.name}`
+        : (activeSch ? `🏫 ${activeSch.name}` : `🏫 همه مدارس (${toFa(schools.length)})`);
+    }
+
+    const schoolPills = `<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:6px">
+      <button type="button" class="btn ${!sid ? 'primary' : 'soft'} btn-sm" style="white-space:nowrap;border-radius:999px" onclick="v1341SelectStatusScope('','')">🏫 همه مدارس (${toFa(schools.length)})</button>
+      ${schools.map(s => `<button type="button" class="btn ${sid === s.id ? 'primary' : 'soft'} btn-sm" style="white-space:nowrap;border-radius:999px" onclick="v1341SelectStatusScope('${escH(s.id)}','')">🏫 ${escH(s.name)}</button>`).join('')}
+    </div>`;
+
+    let classGrid = '';
+    if (activeSch && (activeSch.classes || []).length) {
+      classGrid = `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span class="muted" style="font-size:11px;font-weight:800">تفکیک کلاس‌های ${escH(activeSch.name)}:</span>
+          <button type="button" class="btn ${!cid ? 'primary' : 'soft'} btn-sm" style="padding:3px 9px;font-size:10.5px;border-radius:999px" onclick="v1341SelectStatusScope('${escH(activeSch.id)}','')">همه کلاس‌ها</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          ${(activeSch.classes || []).map(c => {
+            const isSel = cid === c.id;
+            return `<button type="button" onclick="v1341SelectStatusScope('${escH(activeSch.id)}','${escH(c.id)}')" style="text-align:right;padding:8px 9px;border-radius:11px;border:${isSel ? '2px solid var(--primary)' : '1px solid var(--border)'};background:${isSel ? 'rgba(234,88,12,.10)' : 'var(--panel)'};cursor:pointer">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px">
+                <b style="font-size:12px;color:var(--text)">${escH(c.name)}</b>
+                ${c.grade ? `<span class="chip" style="font-size:9.5px;padding:1px 5px">${escH(c.grade)}</span>` : ''}
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:4px;font-size:10.5px">
+                <span style="color:var(--primary);font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escH(c.subject || 'کلاس')}</span>
+                <span class="muted" style="white-space:nowrap">👥 ${toFa((c.students || []).length)} نفر</span>
+              </div>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+
+    filterHost.innerHTML = `<div class="card" style="margin-bottom:10px;padding:10px 12px">${schoolPills}${classGrid}</div>`;
+
+    const rows = collectScopeStudents();
+    const goodCnt = rows.filter(r => r.statusType === 'good').length;
+    const attnCnt = rows.filter(r => r.statusType === 'attn').length;
+    const noneCnt = rows.length - goodCnt - attnCnt;
+
+    const elG = document.getElementById('goodCount');
+    const elA = document.getElementById('attentionCount');
+    const elN = document.getElementById('noneCount');
+    if (elG) elG.textContent = toFa(goodCnt);
+    if (elA) elA.textContent = toFa(attnCnt);
+    if (elN) elN.textContent = toFa(noneCnt);
+
+    const scored = rows.filter(r => r.finalSc !== null);
+    const avgScore = scored.length ? (scored.reduce((a, r) => a + r.finalSc, 0) / scored.length).toFixed(2) : '—';
+    const totalPres = rows.reduce((a, r) => a + r.presCnt, 0);
+    const totalAbs = rows.reduce((a, r) => a + r.absCnt, 0);
+    const attRate = (totalPres + totalAbs) > 0 ? Math.round((totalPres / (totalPres + totalAbs)) * 100) + '٪' : '—';
+
+    const summaryBar = `<div class="card" style="margin-bottom:10px;padding:10px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">
+      <div><div class="muted" style="font-size:10.5px">کل دانش‌آموزان</div><b style="font-size:16px;color:var(--primary)">${toFa(rows.length)}</b></div>
+      <div><div class="muted" style="font-size:10.5px">میانگین نمره</div><b style="font-size:16px;color:#0284C7">${toFa(avgScore)}</b></div>
+      <div><div class="muted" style="font-size:10.5px">نرخ حضور</div><b style="font-size:16px;color:#16A34A">${toFa(attRate)}</b></div>
+    </div>`;
+
+    const topScores = [...scored].sort((a, b) => b.finalSc - a.finalSc || b.posCnt - a.posCnt).slice(0, 30);
+    const lowThreshold = Number(db?.rules?.lowScoreAttn ?? document.getElementById('ruleLowScoreAttn')?.value ?? 12) || 12;
+    const lowScores = [...scored].sort((a, b) => a.finalSc - b.finalSc).filter(r => r.finalSc < lowThreshold || r.cats.includes('academic')).slice(0, 30);
+    const mostPos = rows.filter(r => r.posCnt > 0).sort((a, b) => b.posCnt - a.posCnt).slice(0, 30);
+    const mostNeg = rows.filter(r => r.negCnt > 0).sort((a, b) => b.negCnt - a.negCnt).slice(0, 30);
+    const mostAbs = rows.filter(r => r.absCnt > 0 || r.lateCnt > 0).sort((a, b) => (b.absCnt * 2 + b.lateCnt) - (a.absCnt * 2 + a.lateCnt)).slice(0, 30);
+    const medList = rows.filter(r => r.hasMedical);
+    const counselList = rows.filter(r => r.hasCounsel);
+
+    const groupMap = new Map();
+    rows.forEach(r => {
+      const k = activeSch ? r.cid : r.sid;
+      const lbl = activeSch ? `${r.cName}${r.cSubj ? ' · ' + r.cSubj : ''}` : r.sName;
+      if (!groupMap.has(k)) groupMap.set(k, { lbl, n: 0, scSum: 0, scCnt: 0, pres: 0, abs: 0 });
+      const g = groupMap.get(k);
+      g.n++;
+      if (r.finalSc !== null) { g.scSum += r.finalSc; g.scCnt++; }
+      g.pres += r.presCnt;
+      g.abs += r.absCnt;
+    });
+    const compRows = Array.from(groupMap.values()).sort((a, b) => (b.scCnt ? b.scSum / b.scCnt : 0) - (a.scCnt ? a.scSum / a.scCnt : 0));
+    const compDrawer = compRows.length > 1 ? `<details class="card" style="margin-bottom:8px;padding:0;overflow:hidden">
+      <summary style="list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;user-select:none">
+        <div>
+          <b style="font-size:13.5px;color:#0284C7">📊 مقایسه میانگین ${activeSch ? 'کلاس‌ها' : 'مدارس'}</b>
+          <div class="muted" style="font-size:11px;margin-top:2px">برتر: ${escH(compRows[0].lbl)} (${toFa(compRows[0].scCnt ? (compRows[0].scSum / compRows[0].scCnt).toFixed(2) : '—')})</div>
+        </div>
+        <span style="font-size:12px;color:var(--muted);font-weight:900">▼</span>
+      </summary>
+      <div style="padding:4px 12px 12px;border-top:1px solid var(--border)">
+        ${compRows.map((g, i) => {
+          const avg = g.scCnt ? (g.scSum / g.scCnt).toFixed(2) : '—';
+          const rate = (g.pres + g.abs) > 0 ? Math.round((g.pres / (g.pres + g.abs)) * 100) + '٪' : '—';
+          return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border-radius:10px;background:var(--panel);border:1px solid var(--border);margin-top:6px;gap:6px">
+            <b style="font-size:12.5px">${toFa(i + 1)}. ${escH(g.lbl)} <span class="muted" style="font-weight:600">(${toFa(g.n)} نفر)</span></b>
+            <span style="font-size:11.5px;font-weight:900;color:#0284C7;white-space:nowrap">⭐ ${toFa(avg)} · حضور ${toFa(rate)}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </details>` : '';
+
+    listHost.innerHTML = summaryBar
+      + renderRankDrawer('🏆', 'نفرات برتر از لحاظ نمره', topScores, r => `نمره ${toFa(r.finalSc)}`, '#16A34A')
+      + renderRankDrawer('⭐', 'بیشترین امتیازهای مثبت', mostPos, r => `${toFa(r.posCnt)} مثبت`, '#0284C7')
+      + renderRankDrawer('📉', 'کمترین نمره / نیازمند توجه درسی', lowScores, r => `نمره ${toFa(r.finalSc)}`, '#EA580C')
+      + renderRankDrawer('⚠️', 'بیشترین امتیازهای منفی (انضباطی)', mostNeg, r => `${toFa(r.negCnt)} منفی`, '#DC2626')
+      + renderRankDrawer('📅', 'بیشترین غیبت‌ها و تأخیرها', mostAbs, r => `${toFa(r.absCnt)} غیبت${r.lateCnt ? ' · ' + toFa(r.lateCnt) + ' تأخیر' : ''}`, '#D97706')
+      + renderRankDrawer('🏥', 'موارد بیماری و پزشکی', medList, r => r.medNote ? escH(r.medNote.slice(0, 18)) : 'ثبت‌شده', '#9333EA')
+      + renderRankDrawer('💜', 'مشاوره، خانوادگی و پیگیری ویژه', counselList, () => 'پیگیری ویژه', '#7C3AED')
+      + compDrawer;
+  }
+
+  window.renderStatuses = renderStatusesV1341;
+  try { renderStatuses = renderStatusesV1341; } catch (_) {}
+})();

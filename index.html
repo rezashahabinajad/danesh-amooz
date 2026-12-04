@@ -12,8 +12,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="دانش‌آموز من">
-<meta name="version" content="13.0.40">
-<meta name="danesh-app-version" content="13.0.40">
+<meta name="version" content="13.0.42">
+<meta name="danesh-app-version" content="13.0.42">
 <title>دانش‌آموز من</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" media="print" onload="this.media='all'" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -41,7 +41,7 @@
       } catch(e){}
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=13.0.40">
+  <link rel="stylesheet" href="./styles.css?v=13.0.42">
 </head>
 <body class="theme-classic-orange" data-theme-mode="classic-orange">
 <!-- انیمیشن شماره ۳: بوم شبکه سایبری زنده -->
@@ -157,7 +157,7 @@
 <!-- اعلان به‌روزرسانی نسخه PWA (مدیریت مرکزی نسخه 9.3.0) -->
 <div id="swUpdateBanner" class="sw-update-banner" role="region" aria-label="اعلان به‌روزرسانی نسخه جدید">
   <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:200px">
-    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۳.۰.۴۰) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
+    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۳.۰.۴۲) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
     <div id="swUpdateBannerError" style="display:none;font-size:11.5px;color:#FEE2E2;background:rgba(153,27,27,0.88);padding:5px 8px;border-radius:8px;border:1px solid #FCA5A5;line-height:1.6"></div>
   </div>
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -211,7 +211,7 @@
   </div>
   <div class="topbar-status-strip" id="topbarStatusStrip">
     <div class="topbar-status-right">
-      <span id="topVersion" class="tb-chip tb-chip-ver" dir="rtl">نسخه ۱۳.۰.۴۰</span>
+      <span id="topVersion" class="tb-chip tb-chip-ver" dir="rtl">نسخه ۱۳.۰.۴۲</span>
       <button type="button" id="btnTopCheckUpdate" class="tb-chip tb-chip-upd" onclick="if(window.CentralUpdateManager)CentralUpdateManager.checkForUpdatesManual()" title="بررسی به‌روزرسانی">🔄 بررسی آپدیت</button>
     </div>
     <div class="topbar-status-left" id="topbarSyncSlot"></div>
@@ -269,15 +269,8 @@
     </div>
     <div class="jarvis-hud-info">
       <div class="jarvis-status-strip">
-        <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;flex-wrap:wrap">
-          <div>
-            <h1 class="title" style="margin:0;font-size:17px">سلام استاد 👋 · اتاق فرمان آموزشی</h1>
-            <p class="subtitle jarvis-collapsible-sub" style="margin:2px 0 0">مدیریت هوشمند مدارس، حضور و غیاب، نمرات ضریب‌دار و آزمون‌ساز</p>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px">
-            <span class="jarvis-live-pill"><span class="jarvis-live-dot"></span><span id="jarvisActiveTermBadge">ترم جاری</span></span>
-            <button type="button" class="jarvis-collapse-btn" id="jarvisCollapseBtn" onclick="toggleJarvisDeckCollapse()" title="جمع‌کردن یا بازکردن پنل فرماندهی">🔼</button>
-          </div>
+        <div style="display:flex;align-items:center;justify-content:center;width:100%;gap:8px;flex-wrap:wrap">
+          <span class="jarvis-live-pill"><span class="jarvis-live-dot"></span><span id="jarvisActiveTermBadge">ترم جاری</span></span>
         </div>
       </div>
       <div class="jarvis-metric-pills" id="jarvisMetricPills">
@@ -369,30 +362,18 @@
 </section>
 
 <section id="statuses" class="view">
-  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
-    <div>
-      <h1 class="title" style="margin:0">🚨 مرکز پایش وضعیت و تفکیک «نیازمند توجه‌ها»</h1>
-      <p class="subtitle" style="margin:3px 0 0">تفکیک هوشمند و دستی بر اساس: 📉 درسی، ⚠️ انضباطی، 🏥 بیماری و سلامت، 📅 غیبت مکرر و 💜 مشاوره</p>
-    </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <button type="button" class="btn primary btn-sm" onclick="openQuickAssignAttentionModal()">➕ ثبت سریع مورد نیازمند توجه / بیماری</button>
-      <button type="button" class="btn soft btn-sm" onclick="printCategorizedAttentionReport()">🖨️ چاپ گزارش تفکیکی</button>
-    </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+    <h1 class="title" style="margin:0;font-size:19px;font-weight:900">📊 آمار و وضعیت‌ها</h1>
+    <span class="chip" id="v1341StatusScopeChip" style="font-size:11px;font-weight:800">🏫 همه مدارس</span>
   </div>
 
-  <div class="stats">
-    <div class="stat" onclick="renderStatuses('good')" style="cursor:pointer"><span>🟢 وضعیت خوب</span><strong id="goodCount" style="color:var(--neon-green)">۰</strong></div>
-    <div class="stat" onclick="renderStatuses('attn')" style="cursor:pointer"><span>🔴 کل نیازمند توجه</span><strong id="attentionCount" style="color:var(--neon-red)">۰</strong></div>
-    <div class="stat" onclick="renderStatuses('none')" style="cursor:pointer"><span>⚪ وضعیت عادی</span><strong id="noneCount">۰</strong></div>
-  </div>
-
-  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
-    <button id="statusAttnBtn" class="btn primary" style="flex:1" onclick="renderStatuses('attn')">🔴 نیازمند توجه (تفکیک‌شده)</button>
-    <button id="statusGoodBtn" class="btn gray" style="flex:1" onclick="renderStatuses('good')">🟢 دانش‌آموزان خوب و برتر</button>
-  </div>
-
-  <!-- نوار دسته‌بندی‌های تفکیک‌شده نیازمند توجه -->
   <div id="attnCategoriesFilterBox"></div>
+
+  <div class="stats" style="margin-bottom:10px">
+    <div class="stat"><span>🟢 وضعیت خوب</span><strong id="goodCount" style="color:var(--neon-green)">۰</strong></div>
+    <div class="stat"><span>🔴 نیازمند توجه</span><strong id="attentionCount" style="color:var(--neon-red)">۰</strong></div>
+    <div class="stat"><span>⚪ وضعیت عادی</span><strong id="noneCount">۰</strong></div>
+  </div>
 
   <div id="statusesList"></div>
 </section>
@@ -447,115 +428,29 @@
     </div>
 
     <!-- نوار ابزار اصلی صفحه و فعال‌سازی حالت تخته هوشمند -->
-    <div class="teach-action-strip">
-      <div class="teach-zoom-group">
+    <div class="teach-action-strip" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+      <div class="teach-zoom-group" style="display:flex;align-items:center;gap:5px">
         <button type="button" class="teach-icon-btn" onclick="TeachAssistant.zoomStudyPdf(-0.15)" title="کوچک‌تر">➖</button>
-        <button type="button" class="teach-icon-btn" id="teacherPdfZoomLabel" onclick="TeachAssistant.resetStudyZoom()" title="اندازه متناسب با صفحه">📐 متناسب</button>
         <button type="button" class="teach-icon-btn" onclick="TeachAssistant.zoomStudyPdf(0.15)" title="بزرگ‌تر">➕</button>
-        <button type="button" class="teach-icon-btn" id="btnToggleCrispPdf" style="padding:0 8px" onclick="TeachAssistant.togglePdfCrispMode()" title="افزایش وضوح متون کتاب">🔆 وضوح</button>
       </div>
-      <div class="teach-tool-group">
-        <button type="button" class="teach-icon-btn smartboard-main-toggle" id="btnToggleAnnotate" onclick="TeachAssistant.toggleSmartBoardDock()" style="background:linear-gradient(135deg,#EA580C,#D97706);color:#fff;border:none;padding:0 11px;font-weight:900">🖍️ تخته هوشمند</button>
-        <button type="button" class="teach-icon-btn" id="btnSwitchBoardSurface" onclick="TeachAssistant.cycleSmartBoardSurface()" title="تغییر زمینه: کتاب / تخته سفید / تخته سبز / شطرنجی">📋 بوم تخته</button>
-        <button type="button" class="teach-icon-btn" onclick="openTeacherProToolkitModal()" title="ماشین‌حساب، تایمر، قرعه‌کشی و ابزارهای سر کلاس" style="border-color:var(--primary-border);color:var(--primary);font-weight:900">🧰 ابزار معلم</button>
-        <button type="button" class="teach-icon-btn" id="btnToggleBookmark" onclick="TeachAssistant.togglePageBookmark()">🔖 نشانک</button>
+      <div class="teach-tool-group" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
         <button type="button" class="teach-icon-btn" id="btnPinClassProgress" onclick="TeachAssistant.pinClassProgressHere()" title="ثبت اینکه تا این صفحه تدریس شده">📍 تا اینجا</button>
-        <button type="button" class="teach-icon-btn" id="btnFullscreenBoard" style="padding:0 8px" onclick="TeachAssistant.toggleFullscreenBoard()">⛶ تمام‌صفحه</button>
+        <button type="button" class="teach-icon-btn" id="btnFullscreenBoard" style="padding:0 9px" onclick="TeachAssistant.toggleFullscreenBoard()">⛶ تمام‌صفحه</button>
       </div>
     </div>
 
-    <!-- نوار نشانک‌ها و پین کلاس‌ها -->
+    <!-- نوار پین کلاس‌ها (تا اینجا تدریس شده) -->
     <div id="teacherBookmarksStrip" class="teach-bookmarks-strip" style="display:none"></div>
 
-    <!-- قاب نمایش صفحه کتاب و بوم تخته هوشمند (همراه با کشوی کرکره‌ای از بالا به پایین بدون تکان خوردن صفحه + ورق‌زدن با دست) -->
+    <!-- قاب نمایش صفحه کتاب درسی -->
     <div class="teach-canvas-stage" id="teacherPdfStage" style="position:relative;overflow:hidden">
-      <!-- زبانه کشویی بالای صفحه (با لمس یا کشیدن به پایین، جعبه ابزار تخته هوشمند مثل پرده از بالا باز می‌شود بدون اینکه صفحه پایین برود) -->
-      <div id="sbTopPullTab" class="sb-top-pull-tab" onclick="TeachAssistant.toggleSmartBoardPullDrawer()" title="برای باز و بسته شدن کشوی ابزار تخته هوشمند لمس کنید یا به پایین بکشید">
-        <span id="sbTopPullTabLabel">🖍️ کشوی ابزار تخته هوشمند ▾</span>
-      </div>
-
-      <!-- کشوی کرکره‌ای ابزارهای تخته هوشمند (از بالا به پایین، شناور روی بالای قاب بدون هل دادن صفحه به پایین) -->
-      <div class="teach-annot-bar smartboard-dock sb-top-overlay-drawer" id="teacherAnnotToolbar" dir="rtl">
-        <!-- ردیف ۱: ابزارهای کاربردی تخته هوشمند -->
-        <div class="sb-dock-row">
-          <div class="sb-tool-pills">
-            <button type="button" class="sb-tool-btn active" data-sbtool="pen" onclick="TeachAssistant.setSmartBoardTool('pen', this)" title="قلم روان تدریس">🖊️ قلم</button>
-            <button type="button" class="sb-tool-btn" data-sbtool="highlight" onclick="TeachAssistant.setSmartBoardTool('highlight', this)" title="ماژیک هایلایت روی متن">🖍️ هایلایت</button>
-            <button type="button" class="sb-tool-btn" data-sbtool="laser" onclick="TeachAssistant.setSmartBoardTool('laser', this)" title="نشانگر لیزری موقت">🔴 لیزر</button>
-            <button type="button" class="sb-tool-btn" data-sbtool="line" onclick="TeachAssistant.setSmartBoardTool('line', this)" title="خط‌کش و پیکان صاف">📏 خط/فلش</button>
-            <button type="button" class="sb-tool-btn" data-sbtool="rect" onclick="TeachAssistant.setSmartBoardTool('rect', this)" title="کادر مستطیلی دور نکات مهم">⬜ کادر</button>
-            <button type="button" class="sb-tool-btn" data-sbtool="circle" onclick="TeachAssistant.setSmartBoardTool('circle', this)" title="دایره دور کلیدواژه‌ها">⭕ دایره</button>
-            <button type="button" class="sb-tool-btn" data-sbtool="text" onclick="TeachAssistant.setSmartBoardTool('text', this)" title="درج متن تایپی روی تخته">🔤 متن</button>
-            <button type="button" class="sb-tool-btn" data-sbtool="stamp" onclick="TeachAssistant.setSmartBoardTool('stamp', this)" title="مهر آماده معلم (⭐ مهم امتحانی / ✅ آفرین / ❓ سوال)">📌 مهر معلم</button>
-            <button type="button" class="sb-tool-btn" data-sbtool="ruler" onclick="TeachAssistant.toggleSmartReadingRuler()" title="خط‌بر نورانی روخوانی و تمرکز سطر">🔦 خط‌بر</button>
-            <button type="button" class="sb-tool-btn" data-sbtool="eraser" onclick="TeachAssistant.setSmartBoardTool('eraser', this)" title="پاک‌کن موضعی">🧽 پاک‌کن</button>
-          </div>
-        </div>
-
-        <!-- نوار انتخاب نوع مهر معلم (فقط وقتی ابزار مهر انتخاب شود نمایش داده می‌شود) -->
-        <div id="sbStampPickerRow" style="display:none;gap:5px;flex-wrap:wrap;padding-top:4px;border-top:1px dashed var(--border)">
-          <span class="muted" style="font-size:10.5px;font-weight:800">انتخاب مهر (روی صفحه بزنید):</span>
-          <button type="button" class="chip" onclick="TeachAssistant.selectSmartStamp('⭐ مهم امتحانی!')">⭐ مهم امتحانی!</button>
-          <button type="button" class="chip" onclick="TeachAssistant.selectSmartStamp('✅ آفرین عالی')">✅ آفرین عالی</button>
-          <button type="button" class="chip" onclick="TeachAssistant.selectSmartStamp('❓ سوال پرتکرار')">❓ سوال پرتکرار</button>
-          <button type="button" class="chip" onclick="TeachAssistant.selectSmartStamp('⚠️ دقت کنید!')">⚠️ دقت کنید!</button>
-          <button type="button" class="chip" onclick="TeachAssistant.selectSmartStamp('📌 حفظ شود')">📌 حفظ شود</button>
-        </div>
-
-        <!-- ردیف ۲: پالت رنگ، ضخامت قلم، نوع بوم تخته و دکمه‌های عملیاتی -->
-        <div class="sb-dock-row sb-dock-subrow">
-          <div class="sb-color-dots" id="sbColorDotsWrap">
-            <button type="button" class="sb-color-dot active" data-color="#EA580C" style="background:#EA580C" onclick="TeachAssistant.setSmartBoardColor('#EA580C', this)" title="نارنجی"></button>
-            <button type="button" class="sb-color-dot" data-color="#DC2626" style="background:#DC2626" onclick="TeachAssistant.setSmartBoardColor('#DC2626', this)" title="قرمز"></button>
-            <button type="button" class="sb-color-dot" data-color="#0284C7" style="background:#0284C7" onclick="TeachAssistant.setSmartBoardColor('#0284C7', this)" title="آبی"></button>
-            <button type="button" class="sb-color-dot" data-color="#16A34A" style="background:#16A34A" onclick="TeachAssistant.setSmartBoardColor('#16A34A', this)" title="سبز"></button>
-            <button type="button" class="sb-color-dot" data-color="#7C3AED" style="background:#7C3AED" onclick="TeachAssistant.setSmartBoardColor('#7C3AED', this)" title="بنفش"></button>
-            <button type="button" class="sb-color-dot" data-color="#0F172A" style="background:#0F172A" onclick="TeachAssistant.setSmartBoardColor('#0F172A', this)" title="مشکی"></button>
-            <button type="button" class="sb-color-dot" data-color="#FFFFFF" style="background:#FFFFFF;border:1.5px solid #94A3B8" onclick="TeachAssistant.setSmartBoardColor('#FFFFFF', this)" title="سفید (مناسب تخته سبز/تیره)"></button>
-          </div>
-
-          <div class="sb-size-pills" id="sbSizePillsWrap">
-            <button type="button" class="sb-size-btn" onclick="TeachAssistant.setSmartBoardWidth(2.5, this)">ظریف</button>
-            <button type="button" class="sb-size-btn active" onclick="TeachAssistant.setSmartBoardWidth(4.5, this)">متوسط</button>
-            <button type="button" class="sb-size-btn" onclick="TeachAssistant.setSmartBoardWidth(8, this)">درشت</button>
-          </div>
-
-          <select id="sbSurfaceSelect" onchange="TeachAssistant.setSmartBoardSurface(this.value)" style="width:auto;height:28px;font-size:11px;font-weight:800;padding:0 6px;border-radius:8px">
-            <option value="book">📖 روی صفحه کتاب</option>
-            <option value="white">⬜ تخته سفید کلاسی</option>
-            <option value="chalk">🟩 تخته سبز گچی</option>
-            <option value="grid">📐 تخته شطرنجی ریاضی</option>
-            <option value="lined">📝 دفتر خط‌دار آموزشی</option>
-          </select>
-
-          <div style="display:flex;align-items:center;gap:4px;margin-right:auto">
-            <button type="button" class="btn gray btn-sm" style="height:28px;padding:0 8px" onclick="TeachAssistant.undoAnnotation()" title="واگرد آخرین خط">↩️</button>
-            <button type="button" class="btn gray btn-sm" style="height:28px;padding:0 8px" onclick="TeachAssistant.redoAnnotation()" title="بازگردانی خط">↪️</button>
-            <button type="button" class="btn soft btn-sm" style="height:28px;padding:0 8px" onclick="TeachAssistant.downloadSmartBoardSnapshot()" title="ذخیره تصویر تخته">📸 عکس</button>
-            <button type="button" class="btn danger btn-sm" style="height:28px;padding:0 8px" onclick="TeachAssistant.clearPageAnnotations()" title="پاک کردن صفحه">🧹 پاک</button>
-            <button type="button" class="btn primary btn-sm" style="height:28px;padding:0 8px" onclick="TeachAssistant.collapseSmartBoardDrawerOnly()" title="جمع‌کردن کشو به بالا (قلم روشن می‌ماند)">▴ جمع</button>
-            <button type="button" class="btn gray btn-sm" style="height:28px;padding:0 7px" onclick="TeachAssistant.toggleSmartBoardDock(false)" title="خاموش کردن قلم و ورق‌زدن با دست">✋ ورق‌زدن</button>
-          </div>
-        </div>
-      </div>
-
       <div class="teach-canvas-inner" id="teacherCanvasInner" dir="ltr" style="direction:ltr">
         <canvas id="teacherPdfCanvas" dir="ltr" style="direction:ltr" aria-label="صفحه کتاب"></canvas>
-        <div id="smartBoardSurfaceOverlay" class="sb-surface-overlay" style="display:none"></div>
-        <div id="readingSpotlightRuler" class="reading-spotlight-ruler" title="خط‌بر نورانی روخوانی (با انگشت بالا و پایین بکشید)"></div>
-        <!-- کارت شناور نمایش سوال/فعالیت حل‌شده روی تخته هوشمند -->
         <div id="smartBoardPinnedCard" class="sb-pinned-solution-card" style="display:none" dir="rtl"></div>
-        <canvas id="teacherAnnotCanvas" dir="ltr" style="direction:ltr" aria-label="لایه قلم تخته هوشمند"></canvas>
       </div>
       <div id="teacherPdfEmpty" class="muted" style="padding:20px 14px;text-align:center">
-        <div style="font-size:28px;margin-bottom:4px">🖥️📘</div>
-        <b>فایل PDF کتاب درسی را انتخاب کنید یا مستقیماً از «🖍️ تخته هوشمند» استفاده نمایید.</b>
-        <div style="font-size:11px;margin-top:4px">می‌توانید بدون کتاب هم روی دکمه <b>«📋 بوم تخته»</b> بزنید تا تخته سفید، سبز یا شطرنجی باز شود.</div>
-        <div style="display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap">
-          <button type="button" class="btn primary btn-sm" onclick="TeachAssistant.openStandaloneSmartBoard('white')">⬜ باز کردن تخته سفید هوشمند</button>
-          <button type="button" class="btn green btn-sm" onclick="TeachAssistant.openStandaloneSmartBoard('chalk')">🟩 باز کردن تخته سبز کلاسی</button>
-          <button type="button" class="btn soft btn-sm" onclick="TeachAssistant.openStandaloneSmartBoard('grid')">📐 تخته شطرنجی</button>
-        </div>
+        <div style="font-size:28px;margin-bottom:4px">📘</div>
+        <b>فایل PDF کتاب درسی را از دکمه بالای صفحه انتخاب کنید.</b>
       </div>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;flex-wrap:wrap">
@@ -577,14 +472,13 @@
     <div id="autoSolveLiveProgressBox" style="display:none;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg-card);border:1px solid var(--primary-border);font-size:12px;font-weight:800;color:var(--primary)"></div>
     <span id="teachAiStatusBadge" style="display:none"></span>
 
-    <!-- ۳ تب ساده و کاربردی نسخه ۹.۸.۱ -->
-    <div class="teach-workbench-tabs v970-three-tabs" role="tablist" style="margin-top:10px">
-      <button type="button" class="teach-wb-tab active" id="wbTabBtn-solve" role="tab" aria-selected="true" onclick="TeachAssistant.openWorkbenchTab('solve')">💡 پاسخ و نکات</button>
-      <button type="button" class="teach-wb-tab" id="wbTabBtn-extract" role="tab" aria-selected="false" onclick="TeachAssistant.openWorkbenchTab('extract')">🎯 سؤالات خط‌به‌خط</button>
-      <button type="button" class="teach-wb-tab" id="wbTabBtn-impromptu" role="tab" aria-selected="false" onclick="TeachAssistant.openWorkbenchTab('impromptu')">💬 پرسش و یادداشت</button>
+    <!-- ۲ تب ساده و کاربردی آموزش -->
+    <div class="teach-workbench-tabs" role="tablist" style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      <button type="button" class="teach-wb-tab active" id="wbTabBtn-solve" role="tab" aria-selected="true" onclick="TeachAssistant.openWorkbenchTab('solve')">💡 حل فعالیت و تمرین</button>
+      <button type="button" class="teach-wb-tab" id="wbTabBtn-impromptu" role="tab" aria-selected="false" onclick="TeachAssistant.openWorkbenchTab('impromptu')">⚡ پاسخ‌گوی فوری سر کلاس</button>
     </div>
 
-    <!-- تب ۱: پاسخ و نکات (فعالیت‌ها و خودت را امتحان کن + نکات کلیدی — بدون جدول) -->
+    <!-- تب ۱: حل فعالیت و تمرین صفحه -->
     <div class="teach-wb-pane active" id="wbPane-solve">
       <div style="margin-bottom:8px">
         <input type="text" id="customExerciseText" placeholder="✍️ اگر فعالیت، تمرین یا سؤال خاصی از این صفحه مدنظر است بنویسید (اختیاری)..." style="font-size:12px;padding:8px 11px">
@@ -592,47 +486,21 @@
       <div id="activitiesSolutionBox" class="v970-cards-stack"></div>
     </div>
 
-    <!-- تب ۲: سؤالات خط‌به‌خط (مفهومی، جای خالی، چهارگزینه‌ای، ترجمه/قواعد عربی و انگلیسی با پاسخ مستند) -->
-    <div class="teach-wb-pane" id="wbPane-extract">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-          <span class="muted" style="font-size:11.5px;font-weight:800">سطح سؤالات:</span>
-          <select id="extractDiffSelect" style="width:auto;height:31px;font-size:11.5px;font-weight:800;padding:0 8px">
-            <option value="استاندارد خط‌به‌خط امتحانی" selected>استاندارد خط‌به‌خط</option>
-            <option value="مفهومی و تحلیلی">مفهومی و تحلیلی</option>
-            <option value="ساده و مروری">ساده و مروری</option>
-          </select>
-        </div>
-        <button type="button" class="btn soft btn-sm" onclick="TeachAssistant.toggleClassroomFlashcardMode()">🃏 پرسش کلاسی</button>
-      </div>
-      <input type="hidden" id="extractScopeModeInp" value="all">
-      <input type="hidden" id="extractCountInp" value="8">
-      <div id="classroomFlashcardBox" class="teach-flashcard-box" style="display:none"></div>
-      <div id="extractedQuestionsBox" class="v970-cards-stack" style="margin-top:8px"></div>
-    
-    <div style="margin-top:12px;text-align:center"><button type="button" class="btn gray btn-sm" onclick="resetGradingRulesDefaultsV1340()">↩️ بازگشت تنظیمات نمره‌دهی به حالت پیش‌فرض</button></div>
-  </div>
-
-    <!-- تب ۳: پرسش و یادداشت (پرسش آزاد از همان صفحه + یادداشت شخصی دبیر) -->
+    <!-- تب ۲: پاسخ‌گوی فوری سر کلاس (برای هر سؤال ناگهانی دانش‌آموز) -->
     <div class="teach-wb-pane" id="wbPane-impromptu">
-      <div class="v970-edu-card" style="margin-bottom:10px">
+      <div class="v970-edu-card" style="margin-bottom:0">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
-          <b style="color:var(--primary);font-size:13px">💬 پرسش آزاد از همین صفحه</b>
+          <div>
+            <b style="color:var(--primary);font-size:13.5px;display:block">⚡ پاسخ‌گوی فوری سر کلاس</b>
+            <span class="muted" style="font-size:11px">هر سؤال ناگهانی که دانش‌آموز سر کلاس پرسید (از درس یا آزاد) بپرسید تا فوری پاسخ دقیق بگیرید</span>
+          </div>
           <button type="button" class="btn soft btn-sm" onclick="TeachAssistant.voiceImpromptu()" id="btnVoiceImp">🎙️ صوتی</button>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <input id="impromptuInp" placeholder="سؤال خود را از همین صفحه بنویسید..." style="flex:1;min-width:180px">
-          <button type="button" class="btn primary" id="btnRunImpromptu" onclick="TeachAssistant.askImpromptu()">ارسال پرسش</button>
+          <input id="impromptuInp" placeholder="سؤال دانش‌آموز را بنویسید یا صوتی بگویید..." style="flex:1;min-width:180px">
+          <button type="button" class="btn primary" id="btnRunImpromptu" onclick="TeachAssistant.askImpromptu()">⚡ پاسخ فوری</button>
         </div>
         <div id="impromptuResultBox" style="display:none;margin-top:10px;padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;line-height:1.85;font-size:13px"></div>
-      </div>
-
-      <div class="v970-edu-card">
-        <div class="field" style="margin:0">
-          <label for="teacherPageNote" style="font-weight:800;color:var(--primary);font-size:13px;display:block;margin-bottom:6px">📝 یادداشت شخصی دبیر برای این صفحه</label>
-          <textarea id="teacherPageNote" rows="3" placeholder="نکته‌های مهم تدریس یا تکلیف این صفحه را یادداشت کنید..."></textarea>
-          <button type="button" class="btn primary block" style="margin-top:6px" onclick="TeachAssistant.savePageNote()">💾 ذخیره یادداشت</button>
-        </div>
         <input type="hidden" id="cachedPageText" value="">
       </div>
     </div>
@@ -683,8 +551,8 @@
   </div>
 
   <div id="examPane-ai" class="exam-pane active">
-    <!-- v13.0.40: کارت تکراری کلید هوش مصنوعی در آزمون‌ساز حذف شد (اتصال مستقیم به کلید تنظیمات و سرور واسط برقرار است) -->
-    <!-- v13.0.40: کارت مبحث آزمون حذف شد (دکمه پیشنهاد طبق زمان و فیلد زمان کافی است) -->
+    <!-- v13.0.42: کارت تکراری کلید هوش مصنوعی در آزمون‌ساز حذف شد (اتصال مستقیم به کلید تنظیمات و سرور واسط برقرار است) -->
+    <!-- v13.0.42: کارت مبحث آزمون حذف شد (دکمه پیشنهاد طبق زمان و فیلد زمان کافی است) -->
 <div class="box-card">
       <div class="box-header">
         <span>⏱️ زمان امتحان، گام رُندسازی نمره (۰.۲۵ / ۰.۵ / ۰.۷۵ / ۱) و تراز صفحه</span>
@@ -793,7 +661,7 @@
   </div>
 
   <div id="examPane-manual" class="exam-pane">
-    <!-- v13.0.40: کارت نارنجی تبدیل خودکار متن حذف شد و استودیوی طراحی دستی حفظ گردید -->
+    <!-- v13.0.42: کارت نارنجی تبدیل خودکار متن حذف شد و استودیوی طراحی دستی حفظ گردید -->
     <div class="box-card">
       <div class="box-header"><span>🎨 استودیوی طراحی دستی (با نمرات رُند مضرب ۰.۲۵)</span></div>
       <input type="hidden" id="editQId" value=""><input type="hidden" id="mQType" value="mcq">
@@ -919,7 +787,7 @@
         <label class="switch-card"><span>💧 نمایش واترمارک کمرنگ پس‌زمینه</span><input type="checkbox" id="swShowWatermark" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
       </div>
     </div>
-    <!-- v13.0.40: کارت بودجه‌بندی رسمی سال تحصیلی حذف شد -->
+    <!-- v13.0.42: کارت بودجه‌بندی رسمی سال تحصیلی حذف شد -->
     <div class="box-card">
       <div class="box-header"><span>🏫 مشخصات جدول سربرگ</span></div>
       <div class="grid-2"><div><label>سرلوحه</label><input type="text" id="hdrGod" oninput="ExamApp.updateHeaderState()"></div><div><label>عنوان سربرگ</label><input type="text" id="hdrMainTitle" oninput="ExamApp.updateHeaderState()"></div></div>
@@ -1184,6 +1052,24 @@
       </div>
     </div>
 
+    <div class="card" id="autoNightIranCard" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div style="flex:1;min-width:190px">
+          <b style="color:var(--primary);font-size:14px;display:block">🌙 حالت شب خودکار (طبق غروب آفتاب ایران)</b>
+          <span class="muted" style="font-size:11.5px">با اینترنت از سرور نجومی استعلام می‌گیرد و در حالت آفلاین با فرمول دقیق خورشیدی ساعت غروب را تشخیص می‌دهد.</span>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:900;font-size:12.5px">
+          <input type="checkbox" id="autoNightIranToggle" onchange="window.IranAutoNightManager && IranAutoNightManager.setEnabled(this.checked)" style="width:20px;height:20px;accent-color:var(--primary)">
+          <span>فعال</span>
+        </label>
+      </div>
+      <div id="autoNightIranControls" style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <label for="autoNightIranCity" style="font-size:12px;font-weight:800;white-space:nowrap">📍 شهر / مرکز استان:</label>
+        <select id="autoNightIranCity" onchange="window.IranAutoNightManager && IranAutoNightManager.setCity(this.value)" style="flex:1;min-width:160px;height:36px;font-size:12.5px;font-weight:800"></select>
+      </div>
+      <div id="autoNightIranStatus" class="muted" style="margin-top:8px;font-size:11.5px;font-weight:700;padding:7px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--border)">برای فعال‌سازی، کلید بالا را روشن کنید.</div>
+    </div>
+
     <details class="card v950-vault-accordion" style="margin-bottom:12px;padding:0;overflow:hidden">
       <summary style="list-style:none;cursor:pointer;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none">
         <div>
@@ -1267,6 +1153,21 @@
         <div><label style="font-size:11px">تعداد منفی</label><input id="simNegCnt" type="text" inputmode="numeric" value="0" oninput="updateLiveFormulaPreview()"></div>
       </div>
       <div id="liveFormulaResultBox" style="padding:10px 12px;border-radius:11px;background:var(--panel);border:1px solid var(--border);font-weight:800;text-align:center;color:var(--primary)"></div>
+    </div>
+
+    <div class="card" id="aiGradingStrictnessCard" style="margin-top:12px">
+      <b style="color:var(--primary);font-size:14px;display:block">🎯 درجه سخت‌گیری در تصحیح هوشمند سؤالات</b>
+      <p class="muted" style="margin:4px 0 10px;font-size:11.5px">این سطح به‌صورت خودکار در تصحیح هوشمند برگه‌های امتحانی (داخلی و پرامپت بیرونی) و ارزیابی آزمون‌های آنلاین اعمال می‌شود:</p>
+      <div id="aiGradingStrictnessBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+        <button type="button" class="btn gray btn-sm" data-strict="lenient" onclick="window.setAiGradingStrictnessV1341 && setAiGradingStrictnessV1341('lenient')">🟢 آسان‌گیر</button>
+        <button type="button" class="btn primary btn-sm" data-strict="balanced" onclick="window.setAiGradingStrictnessV1341 && setAiGradingStrictnessV1341('balanced')">🟡 متعادل</button>
+        <button type="button" class="btn gray btn-sm" data-strict="strict" onclick="window.setAiGradingStrictnessV1341 && setAiGradingStrictnessV1341('strict')">🔴 سخت‌گیر</button>
+      </div>
+      <div id="aiGradingStrictnessDesc" class="muted" style="margin-top:8px;font-size:11.5px;padding:7px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--border)">🟡 متعادل و استاندارد: تصحیح منصفانه بر اساس کلید و مفهوم اصلی پاسخ دانش‌آموز.</div>
+    </div>
+
+    <div style="margin-top:12px;text-align:center">
+      <button type="button" class="btn gray btn-sm" onclick="resetGradingRulesDefaultsV1340()">↩️ بازگشت تنظیمات نمره‌دهی به حالت پیش‌فرض</button>
     </div>
   </div>
 
@@ -1491,7 +1392,7 @@
           <path d="M10.5 53C17 49.8 25 49.8 32 53.5C39 49.8 47 49.8 53.5 53" stroke="#EA580C" stroke-width="3.8" stroke-linecap="round"/>
         </svg>
       </div>
-      <h2 style="margin:0 0 4px;color:var(--primary);font-size:19px;font-weight:900">دانش‌آموز من · نسخه v13.0.40 Pro (پوسته اختصاصی Pro)</h2>
+      <h2 style="margin:0 0 4px;color:var(--primary);font-size:19px;font-weight:900">دانش‌آموز من · نسخه v13.0.42 Pro (پوسته اختصاصی Pro)</h2>
       <div class="muted" style="font-size:12.5px;font-weight:700">دفتر هوشمند معلم، کلاس آنلاین، کتاب‌خوان هوش مصنوعی و آزمون‌ساز هوشمند</div>
       <div style="margin:14px auto;max-width:460px;padding:12px;border-radius:14px;background:var(--bg-panel);border:1px solid var(--border);font-size:12px;line-height:1.75;text-align:right">
         <div>👨‍🏫 <b>طراح و صاحب امتیاز:</b> استاد رضا شهابی‌نژاد</div>
@@ -1574,19 +1475,9 @@
 </section>
 
 <!-- بخش دوازدهم-ب: صفحه مستقل و متمرکز «🌐 کلاس آنلاین و لینک اختصاصی» -->
-<!-- v13.0.40: onlineClassView removed -->
+<!-- v13.0.42: onlineClassView removed -->
 
-<!-- تبلیغ و امضای هایلایت ظریف و غیرمزاحم در انتهای صفحات -->
-<footer class="subtle-app-brand-bar" id="subtleAppBrandBar">
-  <div class="subtle-brand-inner">
-    <span class="subtle-highlight-pill">✨ دانش‌آموز من · v13.0.40 Pro</span>
-    <span class="subtle-brand-text">دستیار هوشمند معلم، کلاس آنلاین و آزمون‌ساز</span>
-  </div>
-  <div style="display:flex;gap:6px;align-items:center">
-    <button type="button" class="subtle-brand-share-btn" onclick="shareAppPromoWithColleagues()" title="معرفی ظریف برنامه به همکاران فرهنگی">📤 معرفی به همکاران</button>
-    
-  </div>
-</footer>
+<!-- v13.0.42: subtleAppBrandBar removed -->
 
 <section id="v102GradedPapersView" class="view">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
@@ -2269,7 +2160,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.40 — فاز اول (تم کرنوگراف مسی لوکس، جستجوی لیست امروز،
+     دانش‌آموز من · نسخه 13.0.42 — فاز اول (تم کرنوگراف مسی لوکس، جستجوی لیست امروز،
      کیفیت تصاویر و بکاپ هوشمند، دکمه رفت‌وبرگشت آموزش ↔ لیست امروز)
      ========================================================================== -->
 
@@ -2278,7 +2169,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.40 — فاز دوم (پاکسازی آزمون‌ساز، ارتقای حالت بدون API
+     دانش‌آموز من · نسخه 13.0.42 — فاز دوم (پاکسازی آزمون‌ساز، ارتقای حالت بدون API
      با پارسر هوشمند و پیش‌نمایش قابل ویرایش، بانک نمونه سؤالات کامل)
      ========================================================================== -->
 
@@ -2287,7 +2178,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.40 — فاز سوم:
+     دانش‌آموز من · نسخه 13.0.42 — فاز سوم:
      ۱. جادوگر ورود کلاس از عکس دفتر میانه سال
      ۲. تصحیح هوشمند برگه‌های امتحانی با راستی‌آزمایی جمع نمرات و ثبت مستقیم در دفتر
      ۳. بخش مستقل «برگه‌های تصحیح‌شده» + نمایش در پروفایل دانش‌آموز
@@ -2300,7 +2191,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.40 — بازیابی انتخابی از فایل پشتیبان آفلاین
+     دانش‌آموز من · نسخه 13.0.42 — بازیابی انتخابی از فایل پشتیبان آفلاین
      (استخراج جداگانه عکس‌ها، نمرات، آزمون‌ها و انتخاب/دانلود تکی هر عکس)
      ========================================================================== -->
 
@@ -2309,14 +2200,14 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.40 — نسخه هنری «کرنوگراف مسی لوکس» (Atelier Copper)
+     دانش‌آموز من · نسخه 13.0.42 — نسخه هنری «کرنوگراف مسی لوکس» (Atelier Copper)
      ۱۰۰٪ ایزوله روی body.theme-copper-chronograph بدون کوچک‌ترین تغییر در سایر تم‌ها
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.40 — شبیه‌ساز دقیق نمره + هماهنگی قرص‌های سریع تم مسی
+     دانش‌آموز من · نسخه 13.0.42 — شبیه‌ساز دقیق نمره + هماهنگی قرص‌های سریع تم مسی
      ========================================================================== -->
 
 
@@ -2324,13 +2215,13 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.40 — موتور ضدکش بررسی و نصب قطعی به‌روزرسانی PWA
+     دانش‌آموز من · نسخه 13.0.42 — موتور ضدکش بررسی و نصب قطعی به‌روزرسانی PWA
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.40 — اصلاح ریشه‌ای و جامع موتور آزمون‌ساز
+     دانش‌آموز من · نسخه 13.0.42 — اصلاح ریشه‌ای و جامع موتور آزمون‌ساز
      ۱. تشخیص ۱۰۰٪ دقیق نوع سؤالات (تستی، ص/غ، جاخالی، وصل‌کردنی، تشریحی) بدون افتادن در تشریحی
      ۲. پرامپت استاندارد با اسکیما و مثال دقیق برای هر ۵ نوع سؤال (بدون لو دادن شماره صفحه در hint)
      ۳. شماره‌گذاری پویا و پیوسته بخش‌ها (بخش اول، دوم، سوم... بدون پرش به بخش پنجم)
@@ -2344,7 +2235,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.40 — ارتقای هوشمند آزمون‌ساز به استاندارد آزمون‌های هماهنگ
+     دانش‌آموز من · نسخه 13.0.42 — ارتقای هوشمند آزمون‌ساز به استاندارد آزمون‌های هماهنگ
      ۱. سطوح استاندارد سه‌گانه: آسان، استاندارد (هماهنگ)، سخت
      ۲. پالایش هوشمند صفحات زیاد (حذف شناسنامه/جلد/فهرست و نمونه‌برداری متوازن از همه صفحات انتخاب‌شده)
      ۳. الگوی تخصصی آزمون‌های هماهنگ هر درس + مسدودسازی خودکار سؤالات نامربوط و بی‌ربط
@@ -2354,14 +2245,14 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.40 — توزیع متوازن سؤالات بین همه صفحات انتخابی +
+     دانش‌آموز من · نسخه 13.0.42 — توزیع متوازن سؤالات بین همه صفحات انتخابی +
      جلوگیری از سؤالات تکراری + جایگزینی زنده سؤال از هوش مصنوعی
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.40 — ابزارهای حرفه‌ای معلم در آزمون‌ساز:
+     دانش‌آموز من · نسخه 13.0.42 — ابزارهای حرفه‌ای معلم در آزمون‌ساز:
      ۱. دکمه‌های تک‌لمسی «⬆️سخت‌تر» و «⬇️ساده‌تر» برای تغییر زنده سطح هر سؤال
      ۲. کلید پاسخنامه تشریحی آماده چاپ A4 با ریزبارم هر قسمت (برای تصحیح و پاسخ به اعتراض)
      ۳. برچسب غیرقابل‌چاپ «📄 منبع: صفحه ...» در پیش‌نمایش معلم (خودکار مخفی در چاپ و PDF)
@@ -2372,7 +2263,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.40 — تشخیص خودکار صفحات آموزشی + نمونه‌برداری تصادفی هوشمند
+     دانش‌آموز من · نسخه 13.0.42 — تشخیص خودکار صفحات آموزشی + نمونه‌برداری تصادفی هوشمند
      (در بازه‌های بزرگ مثل ۸۰ صفحه: انتخاب تصادفی لایه‌ای بدون اسکن همه صفحات + جایگزینی خودکار صفحات غیرآموزشی؛
       در بازه‌های کوچک مثل ۱ درس: پوشش متوازن همه صفحات آموزشی)
      ========================================================================== -->
@@ -2382,7 +2273,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.40 — حذف کادر بازه صفحات + تنظیم سریع نوع و بارم هر صفحه
+     دانش‌آموز من · نسخه 13.0.42 — حذف کادر بازه صفحات + تنظیم سریع نوع و بارم هر صفحه
      + قفل بارم واقعی + جبران خودکار سؤال حذف‌شده + نوار آمار پوشش صفحات معلم
      ========================================================================== -->
 
@@ -2391,16 +2282,16 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.40 — موتور واحد، شفاف و تصویرمحور آزمون‌ساز
+     دانش‌آموز من · نسخه 13.0.42 — موتور واحد، شفاف و تصویرمحور آزمون‌ساز
      الهام‌گرفته از سادگی و دقت gemini-code + حفظ کامل بارم صفحه‌به‌صفحه، قفل بارم و فیلتر صفحات آموزشی
      ========================================================================== -->
-<script src="./core-engines.js?v=13.0.40"></script>
-<script src="./reports-pdf.js?v=13.0.40"></script>
-<script src="./exam-studio.js?v=13.0.40"></script>
+<script src="./core-engines.js?v=13.0.42"></script>
+<script src="./reports-pdf.js?v=13.0.42"></script>
+<script src="./exam-studio.js?v=13.0.42"></script>
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.40 — پنل اختصاصی «📡 حضور و غیاب مجازی» داخل هر کلاس
+     دانش‌آموز من · نسخه 13.0.42 — پنل اختصاصی «📡 حضور و غیاب مجازی» داخل هر کلاس
      الهام‌گرفته از سادگی دیجی‌فرم + لینک ثابت کلاس + جدول روزمحور با ساعت دقیق تا ثانیه
      + «اطلاعات روزهای قبل» + اتصال مستقیم به «لیست امروز» و «جدول جامع»
      ========================================================================== -->
@@ -2417,7 +2308,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 
-<script src="./virtual-class.js?v=13.0.40"></script>
+<script src="./virtual-class.js?v=13.0.42"></script>
 
 
 
