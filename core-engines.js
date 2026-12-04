@@ -1,4 +1,4 @@
-/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.38 - فاز ج) */
+/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.28 - فاز ج) */
 
 
 /* --- Block #4 (inline) --- */
@@ -78,7 +78,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '13.0.38';
+const APP_VERSION = '13.0.28';
 window.damSafeBlobUrl = function(blob, ttlMs = 15000) {
   const url = URL.createObjectURL(blob);
   setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, ttlMs);
@@ -2860,7 +2860,7 @@ const ExamApp = {
   },
   syncDurationToHeader(v) { this.state.header.time = this.toFa(parseInt(enDigits(v)) || 20) + ' دقیقه'; this.syncHeaderToInputs(); this.save(); this.renderAll(); },
   suggestQuestionCountsByTime() {
-    // v13.0.38: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
+    // v13.0.28: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
     const m = Math.max(5, Math.min(180, parseInt(enDigits(document.getElementById('aiExamDuration')?.value)) || 20));
     const fields = [
       { id: 'aiCountMcq', minPerQ: 1.0, maxQ: 30, defRatio: 0.35 },
@@ -6779,7 +6779,7 @@ openClass = function(sid, cid) {
   _origOpenClassV54(sid, cid);
   const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
   if (box && !box.querySelector('.btn-quick-export-cls')) {
-    // v13.0.38: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
+    // v13.0.28: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
     const btnExp = document.createElement('button');
     btnExp.className = 'btn soft btn-quick-export-cls';
@@ -9673,7 +9673,7 @@ openClass = function(sid, cid) {
     btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
     actionsRow.appendChild(btnGrp);
 
-    // v13.0.38: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+    // v13.0.28: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
   }
 
   // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
@@ -11808,7 +11808,7 @@ if (window.ExamApp) {
         }
       }
       // نمایش نوار وضعیت انتقال خودکار در بالای آزمون‌ساز
-      // v13.0.38: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
+      // v13.0.28: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
       const oldBanner = document.getElementById('autoOnlineExamSyncBanner');
       if (oldBanner) oldBanner.remove();
     } catch (_) {}
@@ -14240,7 +14240,34 @@ window.switchActiveTeacherAccount = async function(accountCode) {
   await window.syncAccountNowWithPhotos(false, 'pull_first');
 };
 
+window.openAccountQrShareModal = function() {
+  const acc = window.getTeacherAccount();
+  const code = acc.accountCode || localStorage.getItem('danesh_cloud_sync_key') || 'dam_teacher';
+  openModal(formHeader('⊞ کارت اتصال و QR کد حساب کاربری شما') + `
+    <div style="text-align:center;padding:12px">
+      <div class="qr-canvas-box"><canvas id="tgAccountQrCanvas" width="160" height="160"></canvas></div>
+      <b style="font-size:15px;display:block;margin-top:8px;color:var(--primary)">${esc(acc.name || getTeacherName())}</b>
+      <div class="muted" style="font-family:monospace;margin-top:3px" dir="ltr">${esc(acc.gmail || acc.phone || code)}</div>
+      <p class="muted" style="font-size:11.5px;margin-top:8px">با وارد کردن این ایمیل یا کد در هر دستگاه دیگری، تمام کلاس‌ها، نمرات و عکس‌های شما بلافاصله بالا می‌آید.</p>
+    </div>
+    <div class="formactions">
+      <button type="button" class="btn primary" onclick="copyText('${esc(acc.gmail || code)}')">📋 کپی شناسه اکانت</button>
+      <button type="button" class="btn gray" onclick="closeModal()">بستن</button>
+    </div>
+  `);
+  setTimeout(() => drawRoomVisualCode(document.getElementById('tgAccountQrCanvas'), acc.gmail || code, code.slice(0, 8)), 50);
+};
 
+window.openSettingsMoreMenuModal = function() {
+  openModal(formHeader('⋮ منوی سریع حساب کاربری') + `
+    <div style="display:grid;gap:8px">
+      <button type="button" class="btn primary block" onclick="closeModal();openCloudSettingsSubpage('account')">✎ ویرایش نام، بیوگرافی و مشخصات من</button>
+      <button type="button" class="btn soft block" onclick="closeModal();syncAccountNowWithPhotos(false)">☁️ همگام‌سازی کامل با عکس‌ها همین الان</button>
+      <button type="button" class="btn soft block" onclick="closeModal();saveBackupToDedicatedFolder('full')">💾 دانلود فایل پشتیبان کامل (همراه با عکس‌ها)</button>
+      <button type="button" class="btn gray block" onclick="closeModal();openOnboardingAuthScreen()">🔄 تغییر اکانت / صفحه ورود با حساب ابری</button>
+    </div>
+  `);
+};
 
 // ۶. همگام‌سازی ابری کامل (همراه با عکس‌های پروفایل، مدارس، کلاس‌ها، دانش‌آموزان و سلفی‌ها) استاندارد:
 //    - هنگام ورود یا باز کردن برنامه (On-Login / On-Launch): ابتدا آخرین تغییرات و عکس‌ها را از ابر بالا می‌آورد.
@@ -19790,7 +19817,7 @@ openSchool = function(id) {
     btn.className = 'btn soft btn-keepsake-school';
     btn.style.borderColor = '#F59E0B';
     btn.style.fontWeight = '900';
-    // v13.0.38: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
+    // v13.0.28: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
   }
 };
 
@@ -19802,6 +19829,38 @@ renderSchools = function() {
   if (badge) badge.textContent = ksList.length ? `(${fa(ksList.length)})` : '';
 };
 
+window.openArchiveSchoolForKeepsakeModal = function(sid) {
+  const s = findSchool(sid);
+  if (!s) return;
+  const totalStudents = (s.classes || []).reduce((a, c) => a + (c.students || []).length, 0);
+
+  openModal(formHeader(`🏛️ ثبت «${s.name}» در گنجینه یادگاری همیشگی مدارس`) + `
+    <div class="card keepsake-school-card" style="margin-bottom:10px">
+      <b style="color:#B45309;font-size:13.5px;display:block;margin-bottom:4px">🌟 ثبت خاطرات و آلبوم همیشگی مدرسه و دانش‌آموزان</b>
+      <p class="muted" style="margin:0;font-size:11.5px;line-height:1.65">
+        با ثبت این مدرسه در <b>«گنجینه یادگاری همیشگی»</b>، تمام ${fa((s.classes || []).length)} کلاس، ${fa(totalStudents)} دانش‌آموز، عکس‌های مدرسه، کلاس‌ها، چهره دانش‌آموزان و نمرات این سال تحصیلی (${esc(s.year || 'جاری')}) برای همیشه به عنوان یادگاری محفوظ می‌ماند.
+      </p>
+    </div>
+
+    <div class="field" style="margin-bottom:10px">
+      <label>📝 دل‌نوشته یا خاطره یادگاری شما از این مدرسه و سال تحصیلی:</label>
+      <textarea id="keepsakeMemoryNoteInp" rows="3" placeholder="مثلاً: سال تحصیلی بسیار شیرین در کنار دانش‌آموزان بااخلاق و پرتلاش ${esc(s.name)}..."></textarea>
+    </div>
+
+    <div class="field" style="margin-bottom:12px">
+      <label>📦 نحوه بایگانی در گنجینه یادگاری:</label>
+      <select id="keepsakeArchiveModeSel">
+        <option value="copy" selected>📌 ثبت نسخه یادگاری در گنجینه (مدرسه در لیست فعال هم باقی بماند)</option>
+        <option value="move">🏛️ انتقال کامل به گنجینه یادگاری (بستن پرونده سال تحصیلی این مدرسه)</option>
+      </select>
+    </div>
+
+    <div class="formactions">
+      <button type="button" class="btn primary" onclick="confirmArchiveSchoolForKeepsake('${s.id}')">🏛️ ثبت همیشگی در گنجینه یادگاری</button>
+      <button type="button" class="btn gray" onclick="closeModal()">انصراف</button>
+    </div>
+  `);
+};
 
 window.confirmArchiveSchoolForKeepsake = async function(sid) {
   const s = findSchool(sid);
@@ -21567,7 +21626,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.38: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
+            // v13.0.28: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
           }
           await this.renderPdfGallery();
           return true;
@@ -21584,7 +21643,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.38: عدم انتخاب خودکار ۳ صفحه
+            // v13.0.28: عدم انتخاب خودکار ۳ صفحه
           }
           await this.renderPdfGallery();
           return true;
@@ -22029,7 +22088,69 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
       }
     };
 
+    ExamApp.generateQuestionsByAI = async function(overrideText = null) {
+      const btn = document.getElementById('btnRunAi');
+      const oldHtml = btn ? btn.innerHTML : '✨ طراحی خودکار آزمون طبق تنظیمات بالا';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '⏳ در حال طراحی سوالات استاندارد طبق تنظیمات...';
       }
+
+      try {
+        this.syncPdfInlineSettings();
+        const promptInputVal = document.getElementById('aiPromptSource')?.value.trim() || '';
+        if (promptInputVal) {
+          this.autoDetectHeaderFromText(promptInputVal);
+        }
+
+        // اگر کاربر در تب طراح هوشمند مبحث جدیدی نوشته (مثل «آزمون دینی»)، هرگز متن کش‌شده کتاب قبلی (مثل کار و فناوری) را جایگزین آن نکن!
+        const srcText = overrideText !== null
+          ? overrideText
+          : (promptInputVal || this.state?.header?.subject || '');
+
+        this._lastExamSourceText = srcText;
+        const subj = this.state?.header?.subject || 'درس';
+        const prompt = this.buildExamPrompt(this.currentBranch, `درس: «${subj}».\nمنبع دقیق برای طرح سوال:\n${srcText.slice(0, 3200)}`);
+        let raw = '';
+        try {
+          raw = await this.callArgonAI(prompt, this.tempAiImages);
+        } catch (_) {
+          raw = this.buildSmartOfflineAiFallback(prompt);
+        }
+
+        const ok = this.parseAndAddQuestions(raw, this.currentBranch, this.state.switches.clearBeforeAi, true);
+        if (ok) {
+          const targetScore = Number(document.getElementById('aiTotalTarget')?.value || 10);
+          this.balanceScoresTo(targetScore);
+
+          const targetPagesFit = Number(document.getElementById('aiTargetPages')?.value ?? 1);
+          if (targetPagesFit > 0 && typeof this.fitSheetToPages === 'function') {
+            this.fitSheetToPages(targetPagesFit);
+          }
+
+          if (typeof this.autoSyncToOnlineExam === 'function') {
+            this.autoSyncToOnlineExam(false);
+          }
+
+          const qsCount = this.getQuestions().length;
+          this.openTab('preview', document.getElementById('mobPreviewTabBtn'));
+          toast(`✅ ${this.toFa(qsCount)} سوال استاندارد درس «${this.state.header.subject}» دقیقاً طبق تنظیمات شما طراحی شد!`);
+        }
+      } catch (e) {
+        const fallbackJson = JSON.stringify(this.buildQuestionsFromSourceBySettings(this._lastExamSourceText || ''));
+        if (this.parseAndAddQuestions(fallbackJson, this.currentBranch, this.state.switches.clearBeforeAi, true)) {
+          this.balanceScoresTo(document.getElementById('aiTotalTarget')?.value || 10);
+          this.openTab('preview', document.getElementById('mobPreviewTabBtn'));
+          toast('✅ آزمون استاندارد طبق تنظیمات شما طراحی و آماده شد!');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = oldHtml;
+        }
+      }
+    };
+  }
 
   /* ۱۱. پاک‌سازی خودکار داده‌های قدیمی در حافظه هنگام بارگذاری */
   setTimeout(() => {
@@ -23278,7 +23399,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
         const tEl = document.getElementById('pdfRangeTo');
         if (fEl) fEl.value = 1;
         if (tEl) tEl.value = 1;
-        // v13.0.38: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
+        // v13.0.28: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
         try {
           const bookName = String(f.name || 'کتاب درسی').replace(/\.pdf$/i, '').trim() || 'کتاب درسی';
           if (typeof db !== 'undefined' && db) {
@@ -23316,7 +23437,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             }
           }
         } catch (_) {}
-        // v13.0.38+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
+        // v13.0.28+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
         await this.renderPdfGallery();
         toast(`کتاب «${String(f.name || '').replace(/\.pdf$/i, '')}» (${this.toFa(this.pdfDoc.numPages)} صفحه) در کتابخانه ذخیره شد و آماده انتخاب است 📚`);
       } catch (err) {
@@ -23579,7 +23700,101 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
       };
     };
 
-    
+    ExamApp.generateQuestionsByAI = async function(overrideText = null) {
+      const btn = document.getElementById('btnRunAi');
+      const oldHtml = btn ? btn.innerHTML : '✨ طراحی خودکار آزمون طبق تنظیمات بالا';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '⏳ در حال خواندن دقیق صفحات و طراحی سوالات استاندارد...';
+      }
+
+      try {
+        let srcText = overrideText !== null ? overrideText : '';
+
+        if (!srcText && this.selectedPdfPages && this.selectedPdfPages.size > 0) {
+          const pages = [...this.selectedPdfPages].sort((a, b) => a - b).slice(0, 15);
+          const pageChunks = [];
+          for (const pNum of pages) {
+            let pText = '';
+            if (this.pdfDoc && pNum >= 1 && pNum <= this.pdfDoc.numPages) {
+              try {
+                const page = await this.pdfDoc.getPage(pNum);
+                const tc = await page.getTextContent();
+                pText = window.TeachAssistant
+                  ? TeachAssistant.cleanPersianPdfText(tc.items)
+                  : window.repairSpacedPersianText(tc.items.map(i => i.str).join(' '));
+              } catch (_) {}
+            }
+            if (!pText && db.cachedBook?.pages?.[String(pNum)]) {
+              pText = window.repairSpacedPersianText(db.cachedBook.pages[String(pNum)]);
+            }
+            if (pText && db.cachedBook?.pages) {
+              db.cachedBook.pages[String(pNum)] = pText;
+            }
+            if (pText) {
+              pageChunks.push(`《صفحه ${pNum}》\n${pText}`);
+            }
+          }
+          if (pageChunks.length > 0) {
+            srcText = pageChunks.join('\n\n');
+          }
+        }
+
+        const promptInputVal = document.getElementById('aiPromptSource')?.value.trim() || '';
+        if (promptInputVal) {
+          this.autoDetectHeaderFromText(promptInputVal);
+          if (!srcText) srcText = promptInputVal;
+          else if (!promptInputVal.startsWith('طرح سوال از صفحات')) srcText = promptInputVal + '\n\n' + srcText;
+        }
+
+        if (!srcText) {
+          srcText = this.state?.header?.subject || 'پیام‌های آسمان (دینی)';
+        }
+
+        this._lastExamSourceText = srcText;
+        const subj = this.state?.header?.subject || 'درس';
+        const prompt = this.buildExamPrompt(this.currentBranch, `درس: «${subj}».\nمفاهیم کلیدی و اهداف آموزشی صفحات انتخاب‌شده را استخراج کن و سوالات مفهومی و استاندارد امتحانی (نه جملات بریده‌شده داستانی) طرح کن:\n${srcText.slice(0, 2600)}`);
+
+        let raw = '';
+        try {
+          raw = await this.callArgonAI(prompt, this.tempAiImages);
+        } catch (_) {
+          raw = this.buildSmartOfflineAiFallback(prompt);
+        }
+
+        const ok = this.parseAndAddQuestions(raw, this.currentBranch, this.state.switches.clearBeforeAi, true);
+        if (ok) {
+          const targetScore = Number(document.getElementById('aiTotalTarget')?.value || 10);
+          this.balanceScoresTo(targetScore);
+
+          const targetPagesFit = Number(document.getElementById('aiTargetPages')?.value ?? 1);
+          if (targetPagesFit > 0 && typeof this.fitSheetToPages === 'function') {
+            this.fitSheetToPages(targetPagesFit);
+          }
+
+          if (typeof this.autoSyncToOnlineExam === 'function') {
+            this.autoSyncToOnlineExam(false);
+          }
+
+          const qsCount = this.getQuestions().length;
+          this.openTab('preview', document.getElementById('mobPreviewTabBtn'));
+          toast(`✅ ${this.toFa(qsCount)} سوال استاندارد درس «${this.state.header.subject}» طبق تنظیمات شما در برگه چیده شد!`);
+        }
+      } catch (e) {
+        const fallbackJson = JSON.stringify(this.buildQuestionsFromSourceBySettings(this._lastExamSourceText || ''));
+        if (this.parseAndAddQuestions(fallbackJson, this.currentBranch, this.state.switches.clearBeforeAi, true)) {
+          this.balanceScoresTo(document.getElementById('aiTotalTarget')?.value || 10);
+          this.openTab('preview', document.getElementById('mobPreviewTabBtn'));
+          toast('✅ آزمون استاندارد طبق تنظیمات شما طراحی و آماده شد!');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = oldHtml;
+        }
+      }
+    };
+
     ExamApp.generateExamFromSelectedPdfPages = async function() {
       return this.generateQuestionsByAI();
     };
@@ -24615,7 +24830,71 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
       }
     };
 
-    
+    ExamApp.generateQuestionsByAI = async function() {
+      const btn = document.getElementById('btnRunAi');
+      const old = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '⏳ در حال طراحی سوالات استاندارد آزمون...';
+      }
+      try {
+        if (this.selectedPdfPages && this.selectedPdfPages.size > 0 && (!this.tempAiImages || !this.tempAiImages.length)) {
+          const pages = [...this.selectedPdfPages].sort((a, b) => a - b).slice(0, 8);
+          const imgs = [];
+          let txt = '';
+          for (const p of pages) {
+            if (this.pdfDoc && p >= 1 && p <= this.pdfDoc.numPages) {
+              try {
+                const page = await this.pdfDoc.getPage(p);
+                const vp = page.getViewport({ scale: 1.25 });
+                const c = document.createElement('canvas');
+                c.width = Math.floor(vp.width);
+                c.height = Math.floor(vp.height);
+                await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+                imgs.push({ mimeType: 'image/jpeg', base64: c.toDataURL('image/jpeg', 0.82).split(',')[1] });
+                const tc = await page.getTextContent();
+                const cleanP = window.TeachAssistant
+                  ? TeachAssistant.cleanPersianPdfText(tc.items)
+                  : window.repairSpacedPersianText(tc.items.map(i => i.str).join(' '));
+                txt += `《صفحه ${p}》:\n${cleanP}\n\n`;
+              } catch (_) {}
+            } else if (db.cachedBook?.pages?.[String(p)]) {
+              txt += `《صفحه ${p}》:\n${window.repairSpacedPersianText(db.cachedBook.pages[String(p)])}\n\n`;
+            }
+          }
+          if (imgs.length) this.tempAiImages = imgs;
+          if (txt.trim()) {
+            this._lastExamSourceText = txt;
+            const promptInp = document.getElementById('aiPromptSource');
+            if (promptInp && !promptInp.value.trim()) {
+              promptInp.value = `طرح سوال از صفحات ${pages.map(n => this.toFa(n)).join('، ')} کتاب.\n` + txt.slice(0, 2800);
+            }
+          }
+        }
+
+        const raw = await this.callArgonAI(this.buildExamPrompt(this.currentBranch), this.tempAiImages);
+        if (this.parseAndAddQuestions(raw, this.currentBranch, this.state.switches.clearBeforeAi)) {
+          this.balanceScoresTo();
+          const targetPagesFit = Number(document.getElementById('aiTargetPages')?.value ?? 1);
+          if (targetPagesFit > 0 && typeof this.fitSheetToPages === 'function') {
+            this.fitSheetToPages(targetPagesFit);
+          }
+          if (typeof this.autoSyncToOnlineExam === 'function') {
+            this.autoSyncToOnlineExam(false);
+          }
+          this.openTab('preview', document.getElementById('mobPreviewTabBtn'));
+          toast('آزمون استاندارد طراحی و در برگه A4 چیده شد ✨');
+        }
+      } catch (e) {
+        toast('⚠️ ' + (e?.message || e));
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = old;
+        }
+      }
+    };
+
     ExamApp.replaceQuestionSmart = async function(qId) {
       const list = this.getQuestions();
       const idx = list.findIndex(x => x.id === qId);
@@ -27966,7 +28245,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.38</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.28</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -28108,7 +28387,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 13.0.38 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 13.0.28 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -31446,7 +31725,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '13.0.38';
+  window.DAM_AUDIT_VERSION = '13.0.28';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -31828,7 +32107,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.38';
+  window.DANESH_APP_VERSION = '13.0.28';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -37166,7 +37445,7 @@ ${JSON.stringify(batch, null, 2)}
 
       if (rawScore === null) {
         
-      // v13.0.38: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
+      // v13.0.28: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
       const includeVirtTicks = c?.includeVirtualInGrade !== false;
       const rawTicks = Array.isArray(st?.practicalTicks) ? st.practicalTicks : [];
       const activeTicks = rawTicks.filter(t => includeVirtTicks || t?.source !== 'virtual_homework');
@@ -38656,13 +38935,13 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.38';
-  window.DAM_AUDIT_VERSION = '13.0.38';
+  window.DANESH_APP_VERSION = '13.0.28';
+  window.DAM_AUDIT_VERSION = '13.0.28';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۳۸';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۲۸';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '13.0.38');
+    if (metaVer) metaVer.setAttribute('content', '13.0.28');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -40720,7 +40999,127 @@ ${JSON.stringify(batch, null, 2)}
     },
 
     // ۳. ساخت فایل Word باینری واقعی (.docx — OpenXML WordprocessingML) با جدول راست‌چین، تکرار سرستون و جلوگیری از نصف شدن ردیف دانش‌آموز
-    
+    buildGenuineDocxBlob(title, subtitle, headers, rows) {
+      const escX = (v) => this._xmlEsc(v);
+
+      const headerCellsXml = headers.map(h => `
+        <w:tc>
+          <w:tcPr>
+            <w:shd w:val="clear" w:color="auto" w:fill="EA580C"/>
+          </w:tcPr>
+          <w:p>
+            <w:pPr><w:bidi/><w:jc w:val="center"/></w:pPr>
+            <w:r>
+              <w:rPr><w:rFonts w:ascii="Tahoma" w:hAnsi="Tahoma" w:cs="Tahoma"/><w:b/><w:bCs/><w:color w:val="FFFFFF"/><w:sz w:val="19"/><w:szCs w:val="19"/><w:rtl/></w:rPr>
+              <w:t>${escX(h)}</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>`).join('');
+
+      const bodyRowsXml = rows.map((rowArr, rIdx) => {
+        const bgFill = (rIdx % 2 === 1) ? 'FFF7ED' : 'FFFFFF';
+        const cellsXml = headers.map((_, cIdx) => {
+          const val = String(rowArr[cIdx] ?? '—');
+          return `
+            <w:tc>
+              <w:tcPr>
+                <w:shd w:val="clear" w:color="auto" w:fill="${bgFill}"/>
+              </w:tcPr>
+              <w:p>
+                <w:pPr><w:bidi/><w:jc w:val="center"/></w:pPr>
+                <w:r>
+                  <w:rPr><w:rFonts w:ascii="Tahoma" w:hAnsi="Tahoma" w:cs="Tahoma"/><w:color w:val="0F172A"/><w:sz w:val="18"/><w:szCs w:val="18"/><w:rtl/></w:rPr>
+                  <w:t>${escX(val)}</w:t>
+                </w:r>
+              </w:p>
+            </w:tc>`;
+        }).join('');
+        return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cellsXml}</w:tr>`;
+      }).join('');
+
+      const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p>
+      <w:pPr><w:bidi/><w:jc w:val="center"/></w:pPr>
+      <w:r>
+        <w:rPr><w:rFonts w:ascii="Tahoma" w:hAnsi="Tahoma" w:cs="Tahoma"/><w:b/><w:bCs/><w:color w:val="9A3412"/><w:sz w:val="28"/><w:szCs w:val="28"/><w:rtl/></w:rPr>
+        <w:t>${escX(title)}</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr><w:bidi/><w:jc w:val="center"/></w:pPr>
+      <w:r>
+        <w:rPr><w:rFonts w:ascii="Tahoma" w:hAnsi="Tahoma" w:cs="Tahoma"/><w:color w:val="475569"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:rtl/></w:rPr>
+        <w:t>${escX(subtitle)}</w:t>
+      </w:r>
+    </w:p>
+    <w:tbl>
+      <w:tblPr>
+        <w:bidiVisual/>
+        <w:tblW w:w="5000" w:type="pct"/>
+        <w:tblBorders>
+          <w:top w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+          <w:left w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+          <w:bottom w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+          <w:right w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+          <w:insideH w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+          <w:insideV w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+        </w:tblBorders>
+      </w:tblPr>
+      <w:tr>
+        <w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>
+        ${headerCellsXml}
+      </w:tr>
+      ${bodyRowsXml}
+    </w:tbl>
+    <w:sectPr>
+      <w:pgSz w:w="11906" w:h="16838"/>
+      <w:pgMar w:top="567" w:right="567" w:bottom="567" w:left="567" w:header="450" w:footer="450" w:gutter="0"/>
+      <w:bidi/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault><w:rPr><w:rFonts w:ascii="Tahoma" w:hAnsi="Tahoma" w:cs="Tahoma"/><w:lang w:val="fa-IR" w:bidi="fa-IR"/></w:rPr></w:rPrDefault>
+    <w:pPrDefault><w:pPr><w:bidi/></w:pPr></w:pPrDefault>
+  </w:docDefaults>
+</w:styles>`;
+
+      const docRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+      const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+      const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+</Types>`;
+
+      const zipBytes = this.buildZipBytes({
+        '[Content_Types].xml': contentTypesXml,
+        '_rels/.rels': rootRelsXml,
+        'word/document.xml': documentXml,
+        'word/styles.xml': stylesXml,
+        'word/_rels/document.xml.rels': docRelsXml
+      });
+
+      const blob = new Blob([zipBytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+      window.lastGeneratedOfficeBlobs.docx = { blob, bytes: zipBytes, title, rowsCount: rows.length };
+      return blob;
+    },
+
     // ۴. ساخت فایل PDF باینری واقعی (%PDF-1.4) چندصفحه‌ای A4 با رندر رنگی، فونت فارسی، عکس پروفایل، تکرار سرستون و بدون نصف شدن ردیف دانش‌آموز
     async buildGenuinePdfBlob(title, subtitle, headers, rows, options = {}) {
       // انتظار برای آماده شدن فونت‌ها پیش از رندر روی بوم A4
@@ -41132,7 +41531,13 @@ ${JSON.stringify(batch, null, 2)}
         return { ok: true, format: 'xlsx', blob: xlsxBlob, rowsCount: tabular.rows.length };
       }
 
-      
+      if (kind === 'word' || kind === 'docx') {
+        const docxBlob = window.GenuineOfficeExporter.buildGenuineDocxBlob(reportTitle, reportSub, tabular.headers, tabular.rows);
+        window.GenuineOfficeExporter.triggerBlobDownload(docxBlob, `گزارش-${fileScopeLabel}-${localISODate()}.docx`);
+        if (typeof toast === 'function') toast(`✅ فایل Word واقعی (.docx) «${fileScopeLabel}» دانلود شد!`);
+        return { ok: true, format: 'docx', blob: docxBlob, rowsCount: tabular.rows.length };
+      }
+
       // تولید فایل باینری واقعی PDF (%PDF-1.4) + باز کردن پیش‌نمایش چاپ رنگی در صورت درخواست print
       const pdfBlob = await window.GenuineOfficeExporter.buildGenuinePdfBlob(reportTitle, reportSub, tabular.headers, tabular.rows, {
         orientation: this.state.pageOrientation,
@@ -42836,7 +43241,7 @@ ${JSON.stringify(batch, null, 2)}
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '13.0.38';
+      payload.appVersion = '13.0.28';
     }
     return payload;
   };
@@ -43355,14 +43760,14 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '13.0.38';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.38-orange';
+  const V921_VERSION = '13.0.28';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.28-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۳۸';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۲۸';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -43952,7 +44357,337 @@ ${JSON.stringify(batch, null, 2)}
     }
   ];
 
-  
+  window.AiPermissionsAndPrivacyManager = {
+    definitions: PERMISSION_DEFINITIONS,
+    permissions: {
+      pdf_text_read: true,
+      book_page_image_ai: false,
+      scanned_page_ocr: false,
+      class_photos_ai: false,
+      exam_paper_images_ai: false,
+      device_camera_access: true,
+      gallery_image_select: true,
+      school_and_parental_consent: false
+    },
+    activeAbortControllers: new Set(),
+    transmissionHistory: [],
+    lastTeacherNotice: null,
+
+    init() {
+      try {
+        const raw = localStorage.getItem(AI_PERMISSIONS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            this.permissions = { ...this.permissions, ...parsed };
+          }
+        } else {
+          // همگام‌سازی اولیه با کلید قبلی در صورت وجود
+          const legacyConsent = localStorage.getItem('dam_teacher_image_ai_consent_v9') === '1';
+          if (legacyConsent) {
+            this.permissions.book_page_image_ai = true;
+            this.permissions.scanned_page_ocr = true;
+            this.permissions.exam_paper_images_ai = true;
+          }
+        }
+      } catch (_) {}
+      this.save();
+    },
+
+    save() {
+      try {
+        localStorage.setItem(AI_PERMISSIONS_STORAGE_KEY, JSON.stringify(this.permissions));
+        const anyImgAllowed = Boolean(
+          this.permissions.book_page_image_ai ||
+          this.permissions.scanned_page_ocr ||
+          this.permissions.class_photos_ai ||
+          this.permissions.exam_paper_images_ai
+        );
+        localStorage.setItem('dam_teacher_image_ai_consent_v9', anyImgAllowed ? '1' : '0');
+      } catch (_) {}
+    },
+
+    hasPermission(permKey) {
+      if (permKey === 'class_photos_ai') {
+        return Boolean(this.permissions.class_photos_ai && this.permissions.school_and_parental_consent);
+      }
+      return Boolean(this.permissions[permKey]);
+    },
+
+    setPermission(permKey, granted, options = {}) {
+      const boolVal = Boolean(granted);
+      this.permissions[permKey] = boolVal;
+      this.save();
+
+      // اگر مجوز ارسال تصویر لغو شد، تمام ارسال‌های در حال انجام مرتبط فوراً متوقف شوند!
+      if (!boolVal) {
+        this.abortAllActiveImageTransmissions(`مجوز «${this.getPermissionTitle(permKey)}» توسط معلم لغو شد؛ ارسال تصویر فوراً متوقف گردید.`);
+      }
+
+      this.refreshPrivacySettingsUI();
+      if (!options.silent && typeof toast === 'function') {
+        toast(`${boolVal ? '✅ فعال شد:' : '⛔ لغو شد:'} ${this.getPermissionTitle(permKey)}`);
+      }
+      return this.permissions[permKey];
+    },
+
+    setAllImagePermissions(granted) {
+      const b = Boolean(granted);
+      this.permissions.book_page_image_ai = b;
+      this.permissions.scanned_page_ocr = b;
+      this.permissions.class_photos_ai = b;
+      this.permissions.exam_paper_images_ai = b;
+      this.permissions.school_and_parental_consent = b;
+      this.save();
+      if (!b) {
+        this.abortAllActiveImageTransmissions('تمام مجوزهای ارسال تصویر به هوش مصنوعی توسط معلم لغو شدند؛ ارسال تصویر فوراً متوقف شد.');
+      }
+      this.refreshPrivacySettingsUI();
+      return b;
+    },
+
+    getPermissionTitle(permKey) {
+      if (permKey === 'school_and_parental_consent') {
+        return 'تأیید مجوز مدرسه و رضایت اولیا برای پردازش تصاویر دانش‌آموزان';
+      }
+      const def = PERMISSION_DEFINITIONS.find(d => d.key === permKey);
+      return def ? `${def.code}) ${def.title}` : permKey;
+    },
+
+    registerActiveImageRequest(abortController, meta = {}) {
+      if (!abortController) return;
+      const item = {
+        controller: abortController,
+        feature: meta.feature || 'image_ai',
+        permissionKey: meta.permissionKey || 'book_page_image_ai',
+        startedAt: Date.now()
+      };
+      this.activeAbortControllers.add(item);
+      return () => {
+        this.activeAbortControllers.delete(item);
+      };
+    },
+
+    abortAllActiveImageTransmissions(reason = 'لغو مجوز ارسال تصویر توسط معلم') {
+      let abortedCount = 0;
+      this.activeAbortControllers.forEach(item => {
+        try {
+          if (item.controller && !item.controller.signal.aborted) {
+            item.controller.abort(new Error(reason));
+            abortedCount++;
+          }
+        } catch (_) {}
+      });
+      this.activeAbortControllers.clear();
+      return abortedCount;
+    },
+
+    resolveRequiredPermissionForFeature(feature = '', hasImages = false) {
+      const f = String(feature || '').toLowerCase();
+      if (!hasImages) {
+        if (f.includes('book') || f.includes('pdf')) return 'pdf_text_read';
+        return null;
+      }
+      if (f.includes('ocr') || f.includes('scanned')) return 'scanned_page_ocr';
+      if (f.includes('class_photo') || f.includes('student_photo')) return 'class_photos_ai';
+      if (f.includes('exam_paper') || f.includes('grading') || f.includes('sida') || f.includes('roster')) return 'exam_paper_images_ai';
+      return 'book_page_image_ai';
+    },
+
+    verifyBeforeSendingImages(feature = 'book_page_image_ai', imageCount = 1) {
+      const reqPerm = this.resolveRequiredPermissionForFeature(feature, true) || 'book_page_image_ai';
+
+      // تفکیک صریح مجوز دوربین از رضایت ارسال تصویر به هوش مصنوعی
+      if (reqPerm === 'class_photos_ai') {
+        if (!this.permissions.school_and_parental_consent) {
+          return {
+            allowed: false,
+            status: 'permission_required',
+            requiredPermission: 'school_and_parental_consent',
+            error: '⛔ پردازش تصاویر دانش‌آموزان/کلاس بدون تأیید «مجوز مدرسه و رضایت اولیا» در بخش مجوزها و حریم خصوصی هوش مصنوعی مجاز نیست.'
+          };
+        }
+        if (!this.permissions.class_photos_ai) {
+          return {
+            allowed: false,
+            status: 'permission_required',
+            requiredPermission: 'class_photos_ai',
+            error: '⛔ ارسال عکس‌های کلاس به هوش مصنوعی غیرفعال است. لطفاً در بخش «مجوزها و حریم خصوصی هوش مصنوعی» گزینه (د: مجوز پردازش عکس‌های کلاس) را فعال کنید.'
+          };
+        }
+      } else if (!this.permissions[reqPerm]) {
+        return {
+          allowed: false,
+          status: 'permission_required',
+          requiredPermission: reqPerm,
+          error: `⛔ ارسال تصویر انجام نشد: «${this.getPermissionTitle(reqPerm)}» فعال نیست. (توجه: مجوز دوربین یا گالری به معنای اجازه ارسال تصویر به سرور هوش مصنوعی نیست).`
+        };
+      }
+
+      // ثبت اطلاع‌رسانی شفاف به معلم پیش از ارسال تصویر
+      const notice = {
+        timestamp: new Date().toISOString(),
+        permissionUsed: reqPerm,
+        permissionTitle: this.getPermissionTitle(reqPerm),
+        imageCount,
+        feature,
+        message: `📤 ارسال ${typeof fa === 'function' ? fa(imageCount) : imageCount} تصویر با مجوز «${this.getPermissionTitle(reqPerm)}» به سرور هوش مصنوعی (با اطلاع و رضایت معلم).`
+      };
+      this.lastTeacherNotice = notice;
+      this.transmissionHistory.push(notice);
+      if (this.transmissionHistory.length > 50) this.transmissionHistory.shift();
+
+      return {
+        allowed: true,
+        status: 'allowed',
+        requiredPermission: reqPerm,
+        notice
+      };
+    },
+
+    buildPrivacySectionHTML() {
+      const cardsHtml = PERMISSION_DEFINITIONS.map(def => {
+        const isChecked = Boolean(this.permissions[def.key]);
+        const extClass = def.sentToExternalServer ? 'ext-yes' : 'ext-no';
+        const extLabel = def.sentToExternalServer
+          ? '🌐 ارسال به سرور خارجی: بله (فقط در صورت فعال بودن این مجوز و با اطلاع معلم)'
+          : '🔒 ارسال به سرور خارجی: خیر (پردازش/دسترسی محلی در دستگاه)';
+
+        return `
+          <div class="dam-ai-perm-card ${isChecked ? 'perm-active' : ''}" id="permCard_${def.key}">
+            <label class="dam-ai-perm-header" style="cursor:pointer">
+              <span>${esc(def.code)}) ${esc(def.title)}</span>
+              <input type="checkbox" id="chkAiPerm_${def.key}" ${isChecked ? 'checked' : ''} onchange="AiPermissionsAndPrivacyManager.setPermission('${def.key}', this.checked)">
+            </label>
+            <div class="dam-ai-perm-meta">
+              <div>📋 <b>داده مورد پردازش:</b> ${esc(def.dataProcessed)}</div>
+              <div><span class="dam-ai-perm-badge ${extClass}">${esc(extLabel)}</span></div>
+              <div style="margin-top:3px;font-size:11px">${esc(def.externalServerNote)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const parentalChecked = Boolean(this.permissions.school_and_parental_consent);
+
+      return `
+        <div class="card" style="border:2px solid #F97316;background:#FFF7ED;padding:14px;margin-bottom:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+            <div>
+              <h3 style="margin:0;font-size:15px;color:#9A3412">🛡️ مجوزها و حریم خصوصی هوش مصنوعی</h3>
+              <small style="color:#7C2D12">مدیریت تفکیک‌شده رضایت ارسال تصویر، خواندن PDF، OCR و حفاظت از حریم خصوصی دانش‌آموزان</small>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn danger btn-sm" onclick="AiPermissionsAndPrivacyManager.setAllImagePermissions(false)">⛔ لغو فوری تمام مجوزهای ارسال تصویر</button>
+              <button type="button" class="btn soft btn-sm" onclick="PrivacyAndSecurityGuard.clearProcessedTemporaryImages()">🧹 پاک‌سازی تصاویر موقت</button>
+            </div>
+          </div>
+
+          <div style="background:#FFFFFF;border:1px solid #FDBA74;border-radius:10px;padding:10px;font-size:11.5px;line-height:1.8;color:#334155;margin-bottom:10px">
+            ✅ <b>اصول حریم خصوصی نسخه ۹.۸.۱:</b><br>
+            ۱. <b>تفکیک مجوز دوربین از هوش مصنوعی:</b> مجوز دوربین اندروید/مرورگر (و) یا انتخاب از گالری (ز) صرفاً برای ثبت عکس در دفتر معلم است و هرگز به معنای اجازه ارسال تصویر به سرور هوش مصنوعی نیست.<br>
+            ۲. <b>توقف آنی در حین کار:</b> با برداشتن تیک هر یک از مجوزها، حتی اگر درخواستی در حال ارسال باشد، ارتباط فوراً با <code>AbortController</code> قطع و ارسال تصویر متوقف می‌شود.<br>
+            ۳. <b>اطلاع کامل معلم:</b> هیچ تصویری بدون اطلاع معلم و پیش از اخذ رضایت صریح ارسال نمی‌گردد.
+          </div>
+
+          <div class="dam-ai-perm-card ${parentalChecked ? 'perm-active' : ''}" style="border-width:2px;border-color:${parentalChecked ? '#16A34A' : '#DC2626'}">
+            <label class="dam-ai-perm-header" style="cursor:pointer">
+              <span>👨‍👩‍👧 الزام قانونی: تأیید مجوز مدرسه و رضایت اولیا برای پردازش تصاویر دانش‌آموزان</span>
+              <input type="checkbox" id="chkAiPerm_school_and_parental_consent" ${parentalChecked ? 'checked' : ''} onchange="AiPermissionsAndPrivacyManager.setPermission('school_and_parental_consent', this.checked)">
+            </label>
+            <div class="dam-ai-perm-meta">
+              برای فعال‌سازی و استفاده از «د) مجوز پردازش عکس‌های کلاس»، تأیید دریافت مجوز مدرسه و رضایت اولیا الزامی است.
+            </div>
+          </div>
+
+          <div style="margin-top:10px">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+    },
+
+    refreshPrivacySettingsUI() {
+      const pane = document.getElementById('setPane-ai-privacy');
+      if (pane) {
+        pane.innerHTML = this.buildPrivacySectionHTML();
+      }
+      const inlineBox = document.getElementById('v921InlineAiPrivacyContainer');
+      if (inlineBox) {
+        inlineBox.innerHTML = this.buildPrivacySectionHTML();
+      }
+    },
+
+    openModal() {
+      openModal(
+        formHeader('🛡️ مجوزها و حریم خصوصی هوش مصنوعی') +
+        `<div id="v921InlineAiPrivacyContainer">${this.buildPrivacySectionHTML()}</div>` +
+        `<div class="formactions"><button type="button" class="btn primary" onclick="closeModal()">✅ ثبت و بستن</button></div>`
+      );
+    },
+
+    injectIntoSettingsView() {
+      const backupSec = document.getElementById('backup');
+      if (backupSec && !document.getElementById('setPane-ai-privacy')) {
+        const pane = document.createElement('div');
+        pane.id = 'setPane-ai-privacy';
+        pane.className = 'settings-pane';
+        pane.innerHTML = this.buildPrivacySectionHTML();
+        backupSec.appendChild(pane);
+      }
+
+      const tabsBar = document.getElementById('settingsTabsBar');
+      if (tabsBar && !tabsBar.querySelector('[data-stab="ai-privacy"]')) {
+        const tabBtn = document.createElement('button');
+        tabBtn.type = 'button';
+        tabBtn.className = 'set-tab-btn';
+        tabBtn.setAttribute('data-stab', 'ai-privacy');
+        tabBtn.onclick = () => window.openCloudSettingsSubpage('ai-privacy');
+        tabBtn.innerHTML = '<span>🛡️</span><span>مجوزها و حریم خصوصی هوش مصنوعی</span>';
+        tabsBar.insertBefore(tabBtn, tabsBar.firstElementChild);
+      }
+
+      const firstIsland = document.querySelector('#tgSettingsHomeWrap .dam-settings-island');
+      if (firstIsland && !firstIsland.querySelector('[data-ai-privacy-row="1"]')) {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'dam-settings-row';
+        row.setAttribute('data-ai-privacy-row', '1');
+        row.onclick = () => window.openCloudSettingsSubpage('ai-privacy');
+        row.innerHTML = `
+          <div class="dam-settings-row-right">
+            <span class="dam-3d-orb"><span>🛡️</span></span>
+            <div class="dam-settings-row-texts">
+              <b>مجوزها و حریم خصوصی هوش مصنوعی</b>
+              <span>مدیریت مجوزهای ۷گانه خواندن PDF، ارسال تصویر کتاب، OCR، عکس کلاس و رضایت اولیا</span>
+            </div>
+          </div>
+          <div class="dam-settings-row-left"><span>مدیریت ‹</span></div>
+        `;
+        firstIsland.insertBefore(row, firstIsland.firstElementChild);
+      }
+
+      // افزودن دکمه بررسی به‌روزرسانی به بخش درباره برنامه (#setPane-about)
+      const aboutPane = document.getElementById('setPane-about');
+      if (aboutPane && !document.getElementById('btnSettingsCheckUpdate')) {
+        const upCard = document.createElement('div');
+        upCard.className = 'card';
+        upCard.style.marginTop = '10px';
+        upCard.style.padding = '12px';
+        upCard.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <div>
+              <b>🔄 مدیریت به‌روزرسانی برنامه (نسخه ${fa(V921_VERSION)})</b>
+              <div class="muted" style="font-size:11.5px">بررسی دستی انتشار نسخه جدید بدون حذف اطلاعات</div>
+            </div>
+            <button type="button" id="btnSettingsCheckUpdate" class="btn primary btn-sm" onclick="CentralUpdateManager.checkForUpdatesManual()">🔄 بررسی به‌روزرسانی</button>
+          </div>
+        `;
+        aboutPane.insertBefore(upCard, aboutPane.firstElementChild);
+      }
+    }
+  };
+
   window.AiPermissionsAndPrivacyManager.init();
 
   // اتصال PrivacyAndSecurityGuard به مدیر مجوزهای تفکیک‌شده
@@ -45523,8 +46258,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '13.0.38';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.38-orange';
+  const UNIFIED_VERSION = '13.0.28';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.28-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -47354,7 +48089,155 @@ ${JSON.stringify(batch, null, 2)}
      - رندر و ارسال جداگانه تمام صفحات انتخاب‌شده PDF به مدل
      - حفظ امکان لغو مجوز و توقف آنی ارسال تصویر (AbortController)
      ========================================================================================== */
-  
+  if (window.AiPermissionsAndPrivacyManager) {
+    // ۱. فعال‌سازی مجوزهای تصویر هرگز نباید school_and_parental_consent را خودکار فعال کند!
+    window.AiPermissionsAndPrivacyManager.setAllImagePermissions = function(granted, includeParental = false) {
+      const b = Boolean(granted);
+      this.permissions.book_page_image_ai = b;
+      this.permissions.scanned_page_ocr = b;
+      this.permissions.class_photos_ai = b;
+      this.permissions.exam_paper_images_ai = b;
+      // فقط زمانی که لغو کلی (false) انجام می‌شود یا صریحاً includeParental===true باشد، رضایت اولیا تغییر کند؛
+      // فعال‌سازی مجوزهای تصویر هرگز نباید school_and_parental_consent را خودکار تیک بزند!
+      if (!b) {
+        this.permissions.school_and_parental_consent = false;
+      } else if (includeParental === true) {
+        this.permissions.school_and_parental_consent = true;
+      }
+      this.save();
+      if (!b) {
+        this.abortAllActiveImageTransmissions('تمام مجوزهای ارسال تصویر به هوش مصنوعی توسط معلم لغو شدند؛ ارسال تصویر فوراً متوقف شد.');
+      }
+      this.refreshPrivacySettingsUI();
+      return b;
+    };
+
+    window.PrivacyAndSecurityGuard.setTeacherImageConsent = function(granted) {
+      return window.AiPermissionsAndPrivacyManager.setAllImagePermissions(granted, false);
+    };
+
+    window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight = function(permissionKey = '') {
+      if (typeof switchView === 'function') {
+        switchView('settings');
+      }
+      if (typeof this.injectIntoSettingsView === 'function') {
+        this.injectIntoSettingsView();
+      }
+      setTimeout(() => {
+        if (permissionKey) {
+          const el = document.querySelector(`#permCard_${permissionKey}, #chkAiPerm_${permissionKey}, [data-ai-perm-key="${permissionKey}"]`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.style.outline = '3px solid #EA580C';
+          }
+        }
+      }, 100);
+    };
+
+    // ۲. هماهنگ‌سازی دقیق مجوزهای book_page_image_ai (ب) و scanned_page_ocr (ج) در verifyBeforeSendingImages
+    window.AiPermissionsAndPrivacyManager.verifyBeforeSendingImages = function(feature = 'book_page_image_ai', imageCount = 1) {
+      const f = String(feature || '').toLowerCase();
+      let reqPerm = this.resolveRequiredPermissionForFeature(feature, true) || 'book_page_image_ai';
+
+      // اگر درخواست مربوط به صفحات کتاب یا OCR کتاب است:
+      // - برای OCR صفحات اسکن‌شده (scanned_page_ocr): مجوز اصلی گزینه ج (scanned_page_ocr) است
+      // - برای تحلیل تصویری صفحات کتاب (book_page_image_ai / book_ai_*): مجوز اصلی گزینه ب (book_page_image_ai) است
+      // - اگر معلم دقیقاً گزینه ب را برای تصویر کتاب یا گزینه ج را برای OCR فعال کرده باشد، دقیقاً همان مجوز بررسی و ثبت می‌شود
+      if (reqPerm === 'class_photos_ai') {
+        if (!this.permissions.school_and_parental_consent) {
+          const reqKey = 'school_and_parental_consent';
+          return {
+            allowed: false,
+            status: 'permission_required',
+            requiredPermission: reqKey,
+            error: '⛔ پردازش تصاویر دانش‌آموزان/کلاس بدون تأیید «مجوز مدرسه و رضایت اولیا» در بخش مجوزها و حریم خصوصی هوش مصنوعی مجاز نیست.',
+            settingsJumpAction: () => window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight(reqKey),
+            actionButtonHtml: `<button type="button" class="btn primary btn-sm" onclick="window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight('${reqKey}')">⚙️ رفتن به تنظیمات مجوزهای هوش مصنوعی</button>`
+          };
+        }
+        if (!this.permissions.class_photos_ai) {
+          const reqKey = 'class_photos_ai';
+          return {
+            allowed: false,
+            status: 'permission_required',
+            requiredPermission: reqKey,
+            error: '⛔ ارسال عکس‌های کلاس به هوش مصنوعی غیرفعال است. لطفاً در بخش «مجوزها و حریم خصوصی هوش مصنوعی» گزینه (د: مجوز پردازش عکس‌های کلاس) را فعال کنید.',
+            settingsJumpAction: () => window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight(reqKey),
+            actionButtonHtml: `<button type="button" class="btn primary btn-sm" onclick="window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight('${reqKey}')">⚙️ رفتن به تنظیمات مجوزهای هوش مصنوعی</button>`
+          };
+        }
+      } else if (reqPerm === 'scanned_page_ocr') {
+        if (!this.permissions.scanned_page_ocr) {
+          const reqKey = 'scanned_page_ocr';
+          return {
+            allowed: false,
+            status: 'permission_required',
+            requiredPermission: reqKey,
+            error: `⛔ ارسال تصویر برای OCR انجام نشد: «${this.getPermissionTitle(reqKey)}» فعال نیست. لطفاً گزینه (ج: مجوز OCR تصویری صفحات اسکن‌شده) را فعال کنید.`,
+            settingsJumpAction: () => window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight(reqKey),
+            actionButtonHtml: `<button type="button" class="btn primary btn-sm" onclick="window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight('${reqKey}')">⚙️ رفتن به تنظیمات مجوزهای هوش مصنوعی</button>`
+          };
+        }
+      } else if (reqPerm === 'book_page_image_ai') {
+        if (!this.permissions.book_page_image_ai) {
+          const reqKey = 'book_page_image_ai';
+          return {
+            allowed: false,
+            status: 'permission_required',
+            requiredPermission: reqKey,
+            error: `⛔ ارسال تصویر صفحه کتاب انجام نشد: «${this.getPermissionTitle(reqKey)}» فعال نیست. لطفاً گزینه (ب: مجوز ارسال تصویر صفحات کتاب به هوش مصنوعی) را فعال کنید.`,
+            settingsJumpAction: () => window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight(reqKey),
+            actionButtonHtml: `<button type="button" class="btn primary btn-sm" onclick="window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight('${reqKey}')">⚙️ رفتن به تنظیمات مجوزهای هوش مصنوعی</button>`
+          };
+        }
+      } else if (!this.permissions[reqPerm]) {
+        return {
+          allowed: false,
+          status: 'permission_required',
+          requiredPermission: reqPerm,
+          error: `⛔ ارسال تصویر انجام نشد: «${this.getPermissionTitle(reqPerm)}» فعال نیست.`,
+          settingsJumpAction: () => window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight(reqPerm),
+          actionButtonHtml: `<button type="button" class="btn primary btn-sm" onclick="window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight('${reqPerm}')">⚙️ رفتن به تنظیمات مجوزهای هوش مصنوعی</button>`
+        };
+      }
+
+      const notice = {
+        timestamp: new Date().toISOString(),
+        permissionUsed: reqPerm,
+        permissionTitle: this.getPermissionTitle(reqPerm),
+        imageCount,
+        feature,
+        message: `📤 ارسال ${typeof fa === 'function' ? fa(imageCount) : imageCount} تصویر با مجوز «${this.getPermissionTitle(reqPerm)}» به سرور هوش مصنوعی (با اطلاع و رضایت معلم).`
+      };
+      this.lastTeacherNotice = notice;
+      this.transmissionHistory.push(notice);
+      if (this.transmissionHistory.length > 50) this.transmissionHistory.shift();
+
+      return {
+        allowed: true,
+        status: 'allowed',
+        requiredPermission: reqPerm,
+        notice
+      };
+    };
+
+    window.AiPermissionsAndPrivacyManager.assertPermission = function(key, customFeatureTitle = '') {
+      const allowed = this.hasPermission(key);
+      if (allowed) {
+        return { allowed: true, status: 'allowed', requiredPermission: key };
+      }
+      const title = this.getPermissionTitle(key) || customFeatureTitle || key;
+      return {
+        allowed: false,
+        status: 'permission_required',
+        requiredPermission: key,
+        error: `⛔ مجوز «${title}» غیرفعال است. لطفاً از بخش تنظیمات مجوزهای هوش مصنوعی آن را فعال نمایید.`,
+        settingsJumpAction: () => window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight(key),
+        actionButtonHtml: `<button type="button" class="btn primary btn-sm" onclick="window.AiPermissionsAndPrivacyManager.openPermissionsModalAndHighlight('${key}')">⚙️ رفتن به تنظیمات مجوزهای هوش مصنوعی</button>`
+      };
+    };
+  }
+
   // ۳. هماهنگ‌سازی دقیق TeachAssistant.runPageOcr (منطبق با گزینه ج: scanned_page_ocr) و analyzeBookContentWithAi (منطبق با گزینه ب: book_page_image_ai)
   if (window.TeachAssistant) {
     const _origRunPageOcrV921 = window.TeachAssistant.runPageOcr.bind(window.TeachAssistant);
@@ -47696,7 +48579,128 @@ ${JSON.stringify(batch, null, 2)}
     }
   };
 
-  
+  window.StudentAnalyticalDossier = {
+    analyzeStudent(c, st) {
+      if (!c || !st) return null;
+      const gradeRep = window.CentralGradeEngine.evaluateStudent(c, st);
+      const beh = gradeRep?.behavior || window.SmartBehaviorEngine.computeStudentBehaviorSummary(c, st);
+      const r = window.getRules();
+
+      const chronologicalGrades = (st.grades || [])
+        .filter(g => g && g.score !== undefined && g.score !== null && String(g.score).trim() !== '')
+        .map(g => {
+          const p = window.StrictGradeEngine.parseRawScore(g.score);
+          const m = Math.max(0.01, Number(g.maxScore) || 20);
+          return {
+            date: String(g.date || ''),
+            subject: String(g.subject || c.subject || 'عمومی'),
+            rawScore: p.value,
+            normalized20: p.value !== null ? Math.round((p.value / m) * 2000) / 100 : null
+          };
+        })
+        .filter(x => x.normalized20 !== null);
+
+      let academicTrend = 'stable';
+      let trendDelta = 0;
+      if (chronologicalGrades.length >= 2) {
+        const half = Math.floor(chronologicalGrades.length / 2);
+        const firstHalf = chronologicalGrades.slice(0, half);
+        const secondHalf = chronologicalGrades.slice(half);
+        const avgFirst = firstHalf.reduce((a, b) => a + b.normalized20, 0) / firstHalf.length;
+        const avgSecond = secondHalf.reduce((a, b) => a + b.normalized20, 0) / secondHalf.length;
+        trendDelta = Math.round((avgSecond - avgFirst) * 100) / 100;
+        if (trendDelta >= 1.5) academicTrend = 'progress';
+        else if (trendDelta <= -1.5) academicTrend = 'drop';
+      } else {
+        academicTrend = 'insufficient_data';
+      }
+
+      const att = (c.attendance && typeof c.attendance === 'object') ? c.attendance : {};
+      let absentCount = 0, lateCount = 0, presentCount = 0;
+      Object.values(att).forEach(dayMap => {
+        const rec = dayMap?.[st.id];
+        if (!rec) return;
+        if (rec.status === 'absent') absentCount++;
+        else if (rec.status === 'late') lateCount++;
+        else if (rec.status === 'present') presentCount++;
+      });
+      const hasFrequentAbsences = absentCount >= 3;
+
+      const negList = Array.isArray(st.behavior?.negatives) ? st.behavior.negatives : [];
+      const hasRisingNegatives = negList.length >= Math.max(2, Number(r.maxNegAllowed) || 2);
+
+      const subjectMap = {};
+      chronologicalGrades.forEach(g => {
+        if (!subjectMap[g.subject]) subjectMap[g.subject] = [];
+        subjectMap[g.subject].push(g.normalized20);
+      });
+      const perSubjectPerformance = Object.entries(subjectMap).map(([subj, arr]) => ({
+        subject: subj,
+        count: arr.length,
+        averageFrom20: Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 100) / 100
+      }));
+
+      const lowScoreThreshold = Number(r.lowScoreAttn) || 12;
+      const effectiveAcademic = gradeRep?.scoreAfterBehavior;
+      const hasLowGrade = effectiveAcademic !== null && gradeRep.isCompleteGrade && effectiveAcademic < lowScoreThreshold;
+      const needsAttention = Boolean(academicTrend === 'drop' || hasFrequentAbsences || hasRisingNegatives || hasLowGrade || st.status === 'attn');
+
+      const teacherSuggestions = [];
+      if (academicTrend === 'drop') {
+        teacherSuggestions.push(`📉 پیشنهاد بررسی افت تحصیلی (${fa(Math.abs(trendDelta))} نمره نسبت به ابتدای ترم): جلسه بازخورد فردی یا تمرین تقویتی هدفمند پیشنهاد می‌شود.`);
+      }
+      if (academicTrend === 'progress') {
+        teacherSuggestions.push(`📈 پیشنهاد تشویق پیشرفت تحصیلی (+${fa(trendDelta)} نمره): ثبت امتیاز تشویقی با تأیید معلم پیشنهاد می‌شود.`);
+      }
+      if (hasFrequentAbsences) {
+        teacherSuggestions.push(`📅 پیشنهاد پیگیری غیبت پرتکرار (${fa(absentCount)} جلسه غیبت): هماهنگی با اولیا و جبران مباحث تدریس‌شده پیشنهاد می‌شود.`);
+      }
+      if (hasRisingNegatives) {
+        teacherSuggestions.push(`⚠️ پیشنهاد مشاوره رفتاری (${fa(negList.length)} مورد منفی): گفت‌وگوی فردی و تعریف هدف «جلسات بدون منفی» پیشنهاد می‌شود.`);
+      }
+      if (gradeRep?.isPartialGrade) {
+        teacherSuggestions.push(`📝 یادآوری نمره ناقص: بخش «${gradeRep.unrecordedSectionTitles.join('، ')}» (${fa(gradeRep.unrecordedShareOfTotal)} نمره) هنوز ثبت نشده است.`);
+      }
+      if (teacherSuggestions.length === 0) {
+        teacherSuggestions.push(`✅ وضعیت تحصیلی و انضباطی متعادل است؛ ادامه روند فعلی پیشنهاد می‌شود.`);
+      }
+
+      return {
+        studentId: st.id,
+        studentName: `${st.name || st.firstName || ''} ${st.lastName || ''}`.trim(),
+        classId: c.id,
+        className: c.name,
+        academicTrend,
+        trendDelta,
+        absentCount,
+        lateCount,
+        presentCount,
+        hasFrequentAbsences,
+        negativeCount: negList.length,
+        positiveCount: beh.posCount,
+        hasRisingNegatives,
+        needsAttention,
+        perSubjectPerformance,
+        chronologicalGrades,
+        gradeReport: gradeRep,
+        teacherSuggestions,
+        requiresTeacherConfirmation: true,
+        autoMutated: false
+      };
+    },
+
+    applyTeacherConfirmedStatus(sid, cid, stid, newStatus, teacherNote = '') {
+      const st = findStudent(sid, cid, stid);
+      if (!st) return { ok: false, error: 'دانش‌آموز یافت نشد' };
+      window.createNonDestructiveSafetySnapshot('teacher_confirmed_dossier_status');
+      st.status = newStatus;
+      if (teacherNote) st.attnNote = teacherNote;
+      st._updatedAt = Date.now();
+      save();
+      return { ok: true, studentId: st.id, status: st.status };
+    }
+  };
+
   // یکپارچه‌سازی کامل StudentPhotoSwapManager و PhotoSwapManager با حفظ ۱۰۰٪ شناسه یکتای دانش‌آموزان (st.id)
   window.StudentPhotoSwapManager = {
     swapHistoryStack: [],
@@ -49029,8 +50033,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '13.0.38';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.38-orange';
+  const V930_VERSION = '13.0.28';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.28-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -49040,7 +50044,7 @@ ${JSON.stringify(batch, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۳۸';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۲۸';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -50145,7 +51149,7 @@ ${JSON.stringify(batch, null, 2)}
         hdrOutro.after(c3);
       }
 
-      /* v13.0.38: باکس قدیمی بانک سؤالات محلی از تب آرشیو حذف و با کارت «بانک سؤالات اشتراکی معلمان — به‌زودی» جایگزین شد */
+      /* v13.0.28: باکس قدیمی بانک سؤالات محلی از تب آرشیو حذف و با کارت «بانک سؤالات اشتراکی معلمان — به‌زودی» جایگزین شد */
       const oldBankCard = document.getElementById('examQuestionBankCardV930');
       if (oldBankCard) oldBankCard.remove();
     };
@@ -50162,9 +51166,9 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '13.0.38';
-  const V940_VERSION_FA = '۱۳.۰.۳۸';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.38-orange';
+  const V940_VERSION = '13.0.28';
+  const V940_VERSION_FA = '۱۳.۰.۲۸';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.28-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
@@ -50852,7 +51856,125 @@ ${JSON.stringify(batch, null, 2)}
     };
 
     // ۴.۲. Word باینری واقعی (.docx) با رنگ‌بندی سلول‌های نمره و وضعیت داخل خود فایل
-    
+    window.GenuineOfficeExporter.buildGenuineDocxBlob = function(title, subtitle, headers, rows, options = {}) {
+      const escX = (v) => this._xmlEsc(v);
+      const rowMeta = Array.isArray(options.rowMeta) ? options.rowMeta : [];
+
+      const headerCellsXml = headers.map(h => `
+        <w:tc>
+          <w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="EA580C"/></w:tcPr>
+          <w:p>
+            <w:pPr><w:bidi/><w:jc w:val="center"/></w:pPr>
+            <w:r>
+              <w:rPr><w:rFonts w:ascii="Tahoma" w:hAnsi="Tahoma" w:cs="Tahoma"/><w:b/><w:bCs/><w:color w:val="FFFFFF"/><w:sz w:val="18"/><w:szCs w:val="18"/><w:rtl/></w:rPr>
+              <w:t>${escX(h)}</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>`).join('');
+
+      const bodyRowsXml = rows.map((rowArr, rIdx) => {
+        const zebraFill = (rIdx % 2 === 1) ? 'FFF7ED' : 'FFFFFF';
+        const meta = rowMeta[rIdx] || {};
+        const tierKey = meta.isPartial ? 'incomplete' : (meta.tier || 'none');
+        const pal = TIER_PALETTE_V940[tierKey] || TIER_PALETTE_V940.none;
+
+        const cellsXml = headers.map((hName, cIdx) => {
+          const val = String(rowArr[cIdx] ?? '—');
+          const isTierCol = String(hName).includes('نمره نهایی') || String(hName).includes('وضعیت');
+          const bgFill = isTierCol ? pal.bgHex : zebraFill;
+          const txtColor = isTierCol ? pal.fgHex : '0F172A';
+          const boldTags = isTierCol ? '<w:b/><w:bCs/>' : '';
+          return `
+            <w:tc>
+              <w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="${bgFill}"/></w:tcPr>
+              <w:p>
+                <w:pPr><w:bidi/><w:jc w:val="center"/></w:pPr>
+                <w:r>
+                  <w:rPr><w:rFonts w:ascii="Tahoma" w:hAnsi="Tahoma" w:cs="Tahoma"/>${boldTags}<w:color w:val="${txtColor}"/><w:sz w:val="17"/><w:szCs w:val="17"/><w:rtl/></w:rPr>
+                  <w:t>${escX(val)}</w:t>
+                </w:r>
+              </w:p>
+            </w:tc>`;
+        }).join('');
+        return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cellsXml}</w:tr>`;
+      }).join('');
+
+      const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p>
+      <w:pPr><w:bidi/><w:jc w:val="center"/></w:pPr>
+      <w:r>
+        <w:rPr><w:rFonts w:ascii="Tahoma" w:hAnsi="Tahoma" w:cs="Tahoma"/><w:b/><w:bCs/><w:color w:val="9A3412"/><w:sz w:val="28"/><w:szCs w:val="28"/><w:rtl/></w:rPr>
+        <w:t>${escX(title)}</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr><w:bidi/><w:jc w:val="center"/></w:pPr>
+      <w:r>
+        <w:rPr><w:rFonts w:ascii="Tahoma" w:hAnsi="Tahoma" w:cs="Tahoma"/><w:color w:val="475569"/><w:sz w:val="19"/><w:szCs w:val="19"/><w:rtl/></w:rPr>
+        <w:t>${escX(subtitle)}</w:t>
+      </w:r>
+    </w:p>
+    <w:tbl>
+      <w:tblPr>
+        <w:bidiVisual/>
+        <w:tblW w:w="5000" w:type="pct"/>
+        <w:tblBorders>
+          <w:top w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+          <w:left w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+          <w:bottom w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+          <w:right w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+          <w:insideH w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+          <w:insideV w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+        </w:tblBorders>
+      </w:tblPr>
+      <w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>${headerCellsXml}</w:tr>
+      ${bodyRowsXml}
+    </w:tbl>
+    <w:sectPr>
+      <w:pgSz w:w="11906" w:h="16838"/>
+      <w:pgMar w:top="567" w:right="567" w:bottom="567" w:left="567" w:header="450" w:footer="450" w:gutter="0"/>
+      <w:bidi/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault><w:rPr><w:rFonts w:ascii="Tahoma" w:hAnsi="Tahoma" w:cs="Tahoma"/><w:lang w:val="fa-IR" w:bidi="fa-IR"/></w:rPr></w:rPrDefault>
+    <w:pPrDefault><w:pPr><w:bidi/></w:pPr></w:pPrDefault>
+  </w:docDefaults>
+</w:styles>`;
+      const docRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+      const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+      const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+</Types>`;
+
+      const zipBytes = this.buildZipBytes({
+        '[Content_Types].xml': contentTypesXml,
+        '_rels/.rels': rootRelsXml,
+        'word/document.xml': documentXml,
+        'word/styles.xml': stylesXml,
+        'word/_rels/document.xml.rels': docRelsXml
+      });
+      const blob = new Blob([zipBytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+      window.lastGeneratedOfficeBlobs.docx = { blob, bytes: zipBytes, title, rowsCount: rows.length, colorCoded: true };
+      return blob;
+    };
+
     // ۴.۳. PDF باینری واقعی (%PDF-1.4) با رنگ‌بندی سلول‌های نمره و وضعیت داخل بوم PDF
     window.GenuineOfficeExporter.buildGenuinePdfBlob = async function(title, subtitle, headers, rows, options = {}) {
       try {
@@ -51141,7 +52263,13 @@ ${JSON.stringify(batch, null, 2)}
         return { ok: true, format: 'xlsx', blob: xlsxBlob, rowsCount: tabular.rows.length, colorCoded: true };
       }
 
-      
+      if (kind === 'word' || kind === 'docx') {
+        const docxBlob = window.GenuineOfficeExporter.buildGenuineDocxBlob(reportTitle, reportSub, tabular.headers, tabular.rows, { rowMeta: tabular.rowMeta });
+        window.GenuineOfficeExporter.triggerBlobDownload(docxBlob, `گزارش-${fileScopeLabel}-${localISODate()}.docx`);
+        if (typeof toast === 'function') toast(`✅ فایل Word رنگی واقعی (.docx) «${fileScopeLabel}» دانلود شد!`);
+        return { ok: true, format: 'docx', blob: docxBlob, rowsCount: tabular.rows.length, colorCoded: true };
+      }
+
       const pdfBlob = await window.GenuineOfficeExporter.buildGenuinePdfBlob(reportTitle, reportSub, tabular.headers, tabular.rows, {
         orientation: this.state.pageOrientation,
         rowPhotos: tabular.rowPhotos,
@@ -51319,7 +52447,7 @@ ${JSON.stringify(batch, null, 2)}
 })();
 ;
 
-/* ==================== v13.0.38: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
+/* ==================== v13.0.28: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
 window.DamProgress = (function() {
   let _el = null, _timer = null, _pct = 0, _startedAt = 0, _estMs = 15000, _onCancel = null, _active = false;
   let _steps = [], _activeStep = 0;
@@ -51641,7 +52769,7 @@ window.DamBackManager = (function() {
   return api;
 })();
 
-/* v13.0.38: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
+/* v13.0.28: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
 (function initAutoSaveGeneralSettingsV1316() {
   const MAP = [
     ['weightClassScore', 'weight_class_score'],
