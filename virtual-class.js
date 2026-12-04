@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.42 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.43 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v13.0.42: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v13.0.43: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -878,7 +878,7 @@
           }
         }
 
-        // v13.0.42: تفکیک دقیق امتحانات مجازی (آنلاین) از حضوری و افزودن جزئیات کامل آزمون‌های آنلاین به کارنامه
+        // v13.0.43: تفکیک دقیق امتحانات مجازی (آنلاین) از حضوری و افزودن جزئیات کامل آزمون‌های آنلاین به کارنامه
         const normTxtCmp = (x) => String(x ?? '').normalize('NFKC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim().toLowerCase();
         const stFullNorm = normTxtCmp(formatLastFirstNameV1090(st));
         const stAltNorm = normTxtCmp(`${st.name || ''} ${st.lastName || ''}`);
@@ -3980,10 +3980,9 @@ ${JSON.stringify(items)}`;
           <div style="max-height:190px;overflow-y:auto">${qListHtml}</div>
         </div>
 
-        <div class="dam-oe-card">
-          <div class="dam-oe-card-hdr">
-            <span>⏱️ عنوان و زمان‌بندی آزمون</span>
-          </div>
+        <details class="dam-oe-card v1343-oe-drawer" open>
+          <summary class="dam-oe-card-hdr v1343-oe-sum"><span>⏱️ عنوان و زمان‌بندی آزمون</span><span class="v1343-chev">▼</span></summary>
+          <div class="v1343-oe-body">
           <div class="dam-oe-field">
             <label>عنوان آزمون آنلاین</label>
             <input type="text" value="${esc(oe.title || '')}" placeholder="مثلاً: آزمون فصل دوم پیام‌های آسمان" onchange="V1050VirtualAttendance.updateOnlineExamField('title', this.value)">
@@ -4006,11 +4005,11 @@ ${JSON.stringify(items)}`;
             <button type="button" class="btn soft btn-sm" onclick="V1050VirtualAttendance.openWheelPicker('exam','end')">🔴 عدم پذیرش: ${oe.noEntryAt ? fmtJalaliDT(oe.noEntryAt) : 'انتخاب زمان'}</button>
           </div>
         </div>
+        </details>
 
-        <div class="dam-oe-card">
-          <div class="dam-oe-card-hdr">
-            <span>📖 نحوه نمایش سؤالات و نمره‌دهی</span>
-          </div>
+        <details class="dam-oe-card v1343-oe-drawer">
+          <summary class="dam-oe-card-hdr v1343-oe-sum"><span>📖 نحوه نمایش سؤالات و نمره‌دهی</span><span class="v1343-chev">▼</span></summary>
+          <div class="v1343-oe-body">
           <div class="dam-oe-field">
             <label>تعداد سؤال در هر صفحه حین آزمون <span class="dam-oe-badge-def">پیش‌فرض: ۱ سؤال</span></label>
             <div class="dam-oe-qpp-row">
@@ -4083,11 +4082,11 @@ ${JSON.stringify(items)}`;
             </select>
           </div>
         </div>
+        </details>
 
-        <div class="dam-oe-card">
-          <div class="dam-oe-card-hdr">
-            <span>🪪 فیلدهای هویتی دانش‌آموز (خارج از لیست و آزاد)</span>
-          </div>
+        <details class="dam-oe-card v1343-oe-drawer">
+          <summary class="dam-oe-card-hdr v1343-oe-sum"><span>🪪 فیلدهای هویتی دانش‌آموز (خارج از لیست و آزاد)</span><span class="v1343-chev">▼</span></summary>
+          <div class="v1343-oe-body">
           <div style="font-size:11px;color:var(--muted);margin-bottom:8px">تعیین کنید کدام مشخصات هنگام ورود دانش‌آموز دریافت شود (خاموش / اختیاری / اجباری):</div>
           <div class="dam-gf-list">
             ${[
@@ -4112,11 +4111,11 @@ ${JSON.stringify(items)}`;
             }).join('')}
           </div>
         </div>
+        </details>
 
-        <div class="dam-oe-card">
-          <div class="dam-oe-card-hdr">
-            <span>🛡️ امنیت، قفل آزمون و کنترل تقلب</span>
-          </div>
+        <details class="dam-oe-card v1343-oe-drawer">
+          <summary class="dam-oe-card-hdr v1343-oe-sum"><span>🛡️ امنیت، قفل آزمون و کنترل تقلب</span><span class="v1343-chev">▼</span></summary>
+          <div class="v1343-oe-body">
           <div class="dam-oe-switch-list">
             <label class="dam-oe-switch-row">
               <div class="dam-oe-switch-txt">
@@ -4200,11 +4199,11 @@ ${JSON.stringify(items)}`;
             </label>
           </div>
         </div>
+        </details>
 
-        <div class="dam-oe-card">
-          <div class="dam-oe-card-hdr">
-            <span>💬 راهنما و پیام پایان آزمون</span>
-          </div>
+        <details class="dam-oe-card v1343-oe-drawer">
+          <summary class="dam-oe-card-hdr v1343-oe-sum"><span>💬 راهنما و پیام پایان آزمون</span><span class="v1343-chev">▼</span></summary>
+          <div class="v1343-oe-body">
           <div class="dam-oe-field">
             <label>توضیحات ابتدای آزمون</label>
             <textarea rows="2" placeholder="راهنمای قبل از شروع آزمون..." onchange="V1050VirtualAttendance.updateOnlineExamField('introText', this.value)">${esc(oe.introText || '')}</textarea>
@@ -4214,6 +4213,7 @@ ${JSON.stringify(items)}`;
             <input type="text" value="${esc(oe.outroText || 'سپاس از شما؛ پاسخنامه شما با موفقیت ثبت شد.')}" onchange="V1050VirtualAttendance.updateOnlineExamField('outroText', this.value)">
           </div>
         </div>
+        </details>
 
         <div class="v1050-box">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
@@ -4662,7 +4662,7 @@ ${JSON.stringify(items)}`;
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v13.0.42: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v13.0.43: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {
@@ -4721,7 +4721,7 @@ ${JSON.stringify(items)}`;
 
 
 /* === Module: v1100FrozenTermsEngine === */
-/* ==================== v13.0.42: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
+/* ==================== v13.0.43: موتور فریز هوشمند ترم‌ها (بدون تکرار عکس + تغذیه از ترم فعال/سرور + حالت فقط خواندنی) ==================== */
 (function() {
   'use strict';
 
@@ -5070,7 +5070,7 @@ ${JSON.stringify(items)}`;
   window.computeJalaliDayMonthV1130 = computeJalaliDayMonthV1130;
   window.updateFractionalJalaliDateV1130 = updateFractionalJalaliDateV1130;
 
-  // v13.0.42: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
+  // v13.0.43: همگام‌سازی خودکار و بی‌صدای گزارش آنلاین دانش‌آموز هنگام ذخیره هرگونه تغییر نمره، حضور یا تنظیمات
   if (typeof window.savePersistent === 'function' && !window.__v1230AutoReportSyncHooked) {
     window.__v1230AutoReportSyncHooked = true;
     const _origSavePersV1230 = window.savePersistent;
@@ -5087,7 +5087,7 @@ ${JSON.stringify(items)}`;
   }
 
 
-  // ==================== v13.0.42: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
+  // ==================== v13.0.43: راهنمای دقیق و یکپارچه ضرایب و قوانین نمره‌دهی کلاس ====================
   window.buildRealClassGradingGuideV1150 = function(cls) {
     const toFaNum = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d]);
     const cfg = (window.CentralGradeEngine && typeof window.CentralGradeEngine.ensureConfig === 'function' && cls)
@@ -5242,7 +5242,7 @@ ${JSON.stringify(items)}`;
 })();
 
 
-/* v13.0.42 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
+/* v13.0.43 (فاز ۴): موتور یکپارچه و شیک انتخاب کلاس (تک‌انتخابی و چندانتخابی با جزئیات کامل پایه، درس و تعداد نفر) */
 window.DamClassPicker = (function () {
   const RECENT_KEY = 'dam_recent_classes_v1312';
   let _state = null;

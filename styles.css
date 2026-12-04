@@ -3494,7 +3494,7 @@ body.theme-classic-orange .toast.toast-info { border-right-color: #EA580C !impor
 body.theme-classic-orange .toast.toast-info .toast-ico { background: #FFEDD5 !important; }
 body.theme-classic-orange .toast.toast-info .toast-bar { background: #EA580C !important; }
 
-/* v13.0.42: کارت هشدار شیک حفظ کیفیت آزمون و مودال سلامت کلیدها */
+/* v13.0.43: کارت هشدار شیک حفظ کیفیت آزمون و مودال سلامت کلیدها */
 .dam-alert-backdrop {
   position: fixed;
   inset: 0;
@@ -12243,7 +12243,7 @@ body.theme-copper-chronograph .sheethead .close {
   content-visibility: auto;
 }
 
-/* ==================== Phase 1 (v13.0.42): Safe Mobile Smooth UX & Stable Wheel ==================== */
+/* ==================== Phase 1 (v13.0.43): Safe Mobile Smooth UX & Stable Wheel ==================== */
 button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -12296,7 +12296,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   }
 }
 
-/* ==================== v13.0.42: Sleek Accurate Percentage Progress Overlay ==================== */
+/* ==================== v13.0.43: Sleek Accurate Percentage Progress Overlay ==================== */
 #damProgOverlay {
   display: none;
   position: fixed;
@@ -12434,7 +12434,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   background: rgba(239, 68, 68, 0.28);
 }
 
-/* ==================== v13.0.42: DamProgress Live Step-by-Step Checklist ==================== */
+/* ==================== v13.0.43: DamProgress Live Step-by-Step Checklist ==================== */
 .dam-prog-steps {
   display: flex;
   flex-direction: column;
@@ -12475,7 +12475,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
 }
 
 
-/* ==================== v13.0.42: نوار وضعیت منظم و شیک بالای صفحه (نسخه، آپدیت و سینک) ==================== */
+/* ==================== v13.0.43: نوار وضعیت منظم و شیک بالای صفحه (نسخه، آپدیت و سینک) ==================== */
 .topbar-status-strip {
   max-width: 1120px;
   margin: 7px auto 0;
@@ -12577,7 +12577,7 @@ body.theme-cyber-dark #topbarSyncSlot .top-ver-pill {
 }
 
 
-/* v13.0.42: هدر شیک، خوانا و مینیمال آزمون‌ساز و مصحح هوشمند (سازگار با هر ۳ تم) */
+/* v13.0.43: هدر شیک، خوانا و مینیمال آزمون‌ساز و مصحح هوشمند (سازگار با هر ۳ تم) */
 .exam-top-actions.exam-studio-hero-v1311 {
   background: var(--card) !important;
   color: var(--text) !important;
@@ -12681,7 +12681,7 @@ body.theme-cyber-orange .exam-studio-hero-v1311 #topStatsText.exam-hero-stats {
 }
 
 
-/* v13.0.42: پنجره انتخاب کلاس شیک و دسته‌بندی‌شده بر اساس مدرسه */
+/* v13.0.43: پنجره انتخاب کلاس شیک و دسته‌بندی‌شده بر اساس مدرسه */
 .dam-cls-top-info {
   display: flex;
   align-items: center;
@@ -12861,7 +12861,7 @@ body.theme-cyber-orange .exam-studio-hero-v1311 #topStatsText.exam-hero-stats {
   font-weight: 700;
 }
 
-/* v13.0.42: تکمیل جزئیات پایه و انتخاب چندکلاسه در انتخابگر شیک کلاس */
+/* v13.0.43: تکمیل جزئیات پایه و انتخاب چندکلاسه در انتخابگر شیک کلاس */
 .dam-cls-school-hdr-actions {
   display: flex;
   align-items: center;
@@ -12916,7 +12916,7 @@ body.dark .dam-cls-selcount-chip {
   color: #6EE7B7 !important;
 }
 
-/* v13.0.42: طراحی شیک و منظم کارت‌های تنظیمات آزمون آنلاین معلم */
+/* v13.0.43: طراحی شیک و منظم کارت‌های تنظیمات آزمون آنلاین معلم */
 .dam-oe-card {
   background: var(--bg-card, #ffffff);
   border: 1px solid var(--border, rgba(148, 163, 184, 0.28));
@@ -13068,7 +13068,7 @@ body.dark .dam-oe-badge-def {
   transform: translateX(-18px);
 }
 
-/* ==================== v13.0.42: آرشیو تمیز و کارت بانک سؤالات اشتراکی معلمان (به‌زودی) ==================== */
+/* ==================== v13.0.43: آرشیو تمیز و کارت بانک سؤالات اشتراکی معلمان (به‌زودی) ==================== */
 .dam-archive-search {
   width: 100%;
   font-size: 12.5px;
@@ -13138,7 +13138,7 @@ body.dark .dam-oe-badge-def {
   color: var(--muted, #475569);
 }
 
-/* ==================== v13.0.42: کنترل فیلدهای هویتی دانش‌آموز (خاموش / اختیاری / اجباری) ==================== */
+/* ==================== v13.0.43: کنترل فیلدهای هویتی دانش‌آموز (خاموش / اختیاری / اجباری) ==================== */
 .dam-gf-list {
   display: flex;
   flex-direction: column;
@@ -13183,7 +13183,7 @@ body.dark .dam-oe-badge-def {
   color: #fff;
 }
 
-/* ==================== v13.0.42: رابط شیک و یکپارچه کلید سریع سؤالات (.dam-bk-*) ==================== */
+/* ==================== v13.0.43: رابط شیک و یکپارچه کلید سریع سؤالات (.dam-bk-*) ==================== */
 .dam-bk-shell {
   display: flex;
   flex-direction: column;
@@ -13360,7 +13360,7 @@ body.dark .dam-oe-badge-def {
   padding-top: 4px;
 }
 
-/* ==================== v13.0.42: بررسی رنگ‌بندی‌شده برگه دانش‌آموز و فیلتر غلط‌ها (.dam-sub-*) ==================== */
+/* ==================== v13.0.43: بررسی رنگ‌بندی‌شده برگه دانش‌آموز و فیلتر غلط‌ها (.dam-sub-*) ==================== */
 .dam-sub-filters {
   display: flex;
   gap: 6px;
@@ -13482,7 +13482,7 @@ body.dark .dam-oe-badge-def {
   padding: 5px 9px;
 }
 
-/* === v13.0.42: نمره نهایی قابل ویرایش + پنجره تأیید خروج + چاپ بی‌نقص PDF === */
+/* === v13.0.43: نمره نهایی قابل ویرایش + پنجره تأیید خروج + چاپ بی‌نقص PDF === */
 .dam-sub-final-box {
   display: flex;
   align-items: center;
@@ -13559,4 +13559,201 @@ body.dark .dam-oe-badge-def {
   .mcq-item { display: flex !important; align-items: flex-start !important; gap: 5px !important; text-align: right !important; }
   .mcq-item > span:first-child, .mcq-item > b:first-child { white-space: nowrap !important; flex-shrink: 0 !important; }
   .quick-add-bar { display: none !important; }
+}
+
+
+/* ==================== v13.0.43: کنتراست حالت شب، کشوهای شیک، انتخاب‌گر هم‌تم DamSelect و تراز موبایل ==================== */
+.v1343-drawer > summary,
+.v1343-oe-drawer > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: var(--primary);
+  user-select: none;
+}
+.v1343-drawer > summary::-webkit-details-marker,
+.v1343-oe-drawer > summary::-webkit-details-marker { display: none; }
+.v1343-chev { font-size: 11px; color: var(--muted); transition: transform .2s ease; flex-shrink: 0; }
+.v1343-drawer[open] .v1343-chev,
+.v1343-oe-drawer[open] .v1343-chev { transform: rotate(180deg); }
+.v1343-drawer-body,
+.v1343-oe-body { padding: 4px 12px 12px; border-top: 1px solid var(--border); }
+.v1343-oe-drawer { padding: 0 !important; overflow: hidden; }
+.v1343-oe-drawer .dam-oe-card-hdr { margin-bottom: 0 !important; }
+
+/* تراز دقیق دو تب بخش آموزش در یک ردیف */
+.teach-workbench-tabs {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+.teach-workbench-tabs .teach-wb-tab {
+  width: 100% !important;
+  justify-content: center !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  font-size: 12px !important;
+  padding: 9px 6px !important;
+}
+
+/* انتخاب‌گر هم‌تم و شیک DamSelect (اصل ۲۰) */
+select.dam-sel-native-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+.dam-sel-trigger {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--panel, var(--card));
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: right;
+}
+.dam-sel-lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dam-sel-arrow { color: var(--primary); font-size: 12px; flex-shrink: 0; }
+.dam-sel-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(0, 0, 0, .58);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+.dam-sel-sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 78vh;
+  background: var(--card, #fff);
+  color: var(--text, #111);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, .35);
+}
+.dam-sel-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--primary);
+  font-size: 13.5px;
+}
+.dam-sel-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--panel, transparent);
+  color: var(--text);
+  font-weight: 900;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.dam-sel-search-wrap { padding: 8px 12px 4px; }
+.dam-sel-search {
+  width: 100%;
+  height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--panel, var(--card));
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+}
+.dam-sel-list {
+  overflow-y: auto;
+  padding: 8px 10px 12px;
+  display: grid;
+  gap: 6px;
+}
+.dam-sel-item {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--panel, transparent);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: right;
+  cursor: pointer;
+}
+.dam-sel-item.active {
+  border-color: var(--primary);
+  background: rgba(234, 88, 12, .14);
+  color: var(--primary);
+  font-weight: 900;
+}
+.dam-sel-check { font-weight: 900; color: var(--primary); flex-shrink: 0; }
+.dam-sel-empty { text-align: center; padding: 18px; color: var(--muted); font-size: 12.5px; }
+
+/* اصل ۱۸ — تضمین کنتراست و خوانایی کامل در حالت شب مشکی و کرنوگراف */
+[data-theme-mode="amoled-black"] .rep-v84-col-toggles label,
+[data-theme-mode="copper-chronograph"] .rep-v84-col-toggles label,
+[data-theme-mode="amoled-black"] .rep-v84-col-item,
+[data-theme-mode="copper-chronograph"] .rep-v84-col-item {
+  background: #18181B !important;
+  color: #F8FAFC !important;
+  border-color: rgba(249, 115, 22, .45) !important;
+}
+[data-theme-mode="amoled-black"] .modal-box .btn.soft,
+[data-theme-mode="copper-chronograph"] .modal-box .btn.soft,
+[data-theme-mode="amoled-black"] .modal-box .btn.gray,
+[data-theme-mode="copper-chronograph"] .modal-box .btn.gray {
+  background: #1C1C21 !important;
+  color: #F8FAFC !important;
+  border-color: rgba(249, 115, 22, .38) !important;
+}
+[data-theme-mode="amoled-black"] .dam-sel-sheet,
+[data-theme-mode="copper-chronograph"] .dam-sel-sheet {
+  background: #111114 !important;
+  color: #F8FAFC !important;
+  border-color: rgba(249, 115, 22, .4) !important;
+}
+[data-theme-mode="amoled-black"] .dam-sel-item,
+[data-theme-mode="copper-chronograph"] .dam-sel-item,
+[data-theme-mode="amoled-black"] .dam-sel-trigger,
+[data-theme-mode="copper-chronograph"] .dam-sel-trigger {
+  background: #18181B !important;
+  color: #F8FAFC !important;
+  border-color: rgba(255, 255, 255, .14) !important;
+}
+[data-theme-mode="amoled-black"] #setPane-rules .card,
+[data-theme-mode="amoled-black"] #setPane-rules label,
+[data-theme-mode="amoled-black"] #setPane-rules .muted {
+  color: #E2E8F0 !important;
 }
