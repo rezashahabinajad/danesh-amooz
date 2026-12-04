@@ -1,4 +1,4 @@
-/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.28 - فاز ج) */
+/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.39 - فاز ج) */
 
 
 /* --- Block #37 (id="v1034ExamMakerMasterFix") --- */
@@ -14,12 +14,8 @@
     { type: 'desc', label: 'سؤالات تشریحی' }
   ];
 
-  function toFa(v) {
-    return String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-  }
-  function round2(n) {
-    return Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
-  }
+  
+  
   function roundQuarter(n) {
     const x = Number(String(n ?? '').replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٫,]/g, '.'));
     if (!Number.isFinite(x) || x <= 0) return 0.5;
@@ -202,42 +198,8 @@
     window.ExamApp._v1034Patched = true;
 
     // ۱. ارتقای پرامپت رسمی آزمون‌ساز با اسکیما دقیق برای هر ۵ نوع سؤال
-    window.ExamApp.buildExamPrompt = function(br = this.currentBranch, note = '') {
-      const src = document.getElementById('aiPromptSource')?.value.trim()
-        || document.getElementById('cachedPageText')?.value.trim()
-        || this._lastExamSourceText
-        || 'محتوای درس';
-      const mcq = Math.max(0, Number(document.getElementById('aiCountMcq')?.value) || 0);
-      const tf = Math.max(0, Number(document.getElementById('aiCountTf')?.value) || 0);
-      const blank = Math.max(0, Number(document.getElementById('aiCountBlank')?.value) || 0);
-      const match = Math.max(0, Number(document.getElementById('aiCountMatch')?.value) || 0);
-      const desc = Math.max(0, Number(document.getElementById('aiCountDesc')?.value) || 0);
-      const lvl = document.getElementById('aiLevel')?.value || 'استاندارد امتحانی';
-      const target = roundQuarter(document.getElementById('aiTotalTarget')?.value || 10);
-      const dur = Number(document.getElementById('aiExamDuration')?.value) || 20;
-
-      return `یک آزمون رسمی، استاندارد و مفهومی برای «شعبه ${br}» با سطح «${lvl}» و زمان «${dur} دقیقه» طراحی کن که جمع بارم کل آن دقیقاً ${target} نمره باشد. ${note}
-
-قوانین الزامی ساختار JSON:
-۱. فیلد "type" برای هر سؤال باید دقیقاً یکی از این ۵ مقدار انگلیسی باشد (هیچ مقدار دیگری مجاز نیست):
-   - "mcq" برای سؤال چهارگزینه‌ای (حتماً آرایه "options" با ۴ گزینه کوتاه و بدون پیشوند الف/ب و فیلد "correctIndex" از 0 تا 3)
-   - "tf" برای سؤال صحیح و غلط (جمله خبری کامل + فیلد "tfCorrect": "صحیح" یا "غلط")
-   - "blank" برای سؤال جای خالی (حتماً شامل "........" در متن سؤال + فیلد "blankWord": کلمه پاسخ)
-   - "match" برای سؤال وصل‌کردنی (آرایه "pairs": [{"a":"...","b":"..."}])
-   - "desc" برای سؤال تشریحی (فیلد "lines": 2 یا 3 + اجباری: پاسخ نمونه کامل و کلید نمره‌دهی دقیق در "explanation" تا تصحیح معلم و هوش مصنوعی کاملاً دقیق باشد)
-۲. نمره هر سؤال مضرب رند 0.25 باشد و جمع کل بارم‌ها دقیقاً برابر ${target} شود.
-۳. فیلد "hint" را خالی ("") بگذار؛ هرگز شماره صفحه یا پاراگراف کتاب را لو نده.
-۴. پایه و نام درس را از متن یا تصویر تشخیص بده و در detectedGrade و detectedSubject بگذار.
-۵. تعداد دقیق سؤالات: تستی=${mcq}، صحیح/غلط=${tf}، جای خالی=${blank}، وصل‌کردنی=${match}، تشریحی=${desc}.
-
-منبع درس:
-"${src.slice(0, 3400)}"
-
-فقط و فقط یک آبجکت JSON معتبر بدون توضیح اضافه برگردان:
-{"detectedGrade":"پایه هشتم","detectedSubject":"پیام‌های آسمان","questions":[{"type":"mcq","text":"...","score":0.5,"options":["...","...","...","..."],"correctIndex":0,"hint":"","explanation":"..."},{"type":"tf","text":"...","score":0.25,"tfCorrect":"صحیح","hint":"","explanation":"..."},{"type":"blank","text":"... ........ ...","score":0.5,"blankWord":"...","hint":"","explanation":"..."},{"type":"desc","text":"...","score":1.5,"lines":2,"hint":"","explanation":"..."}]}`;
-    };
-
-    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.28 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
+    
+    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.39 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
     function extractQuestionsPayloadV1305(raw) {
       const isQObj = (it) => Boolean(it && typeof it === 'object' && !Array.isArray(it) && (it.text || it.q || it.question || it['صورت'] || it['متن']));
       const pullArr = (node) => {
@@ -338,34 +300,7 @@
     }
     window._extractQuestionsPayloadV1305 = extractQuestionsPayloadV1305;
 
-    window.ExamApp.parseAndAddQuestions = function(raw, branch = this.currentBranch, replace = true) {
-      try {
-        const payload = extractQuestionsPayloadV1305(raw);
-        if (payload.detectedGrade) this.state.header.grade = cleanText(payload.detectedGrade);
-        if (payload.detectedSubject) this.state.header.subject = cleanText(payload.detectedSubject);
-        if (typeof this.syncHeaderToInputs === 'function') this.syncHeaderToInputs();
-
-        const arr = payload.questions || [];
-        if (!arr.length) throw new Error('سؤالی در پاسخ هوش مصنوعی یافت نشد؛ لطفاً دوباره امتحان کنید.');
-
-        if (replace) this.state.branches[branch] = [];
-        const targetList = this.getQuestions(branch);
-        arr.forEach((it, i) => {
-          const q = normalizeQuestionItemV1034(it, i);
-          targetList.push(q);
-          if (Array.isArray(this.state.backupPool)) this.state.backupPool.unshift({ ...q });
-        });
-
-        this.save();
-        this.renderAll();
-        return true;
-      } catch (e) {
-        if (typeof window.smartAlert === 'function') window.smartAlert('⚠️ ' + (e?.message || 'فرمت JSON معتبر نبود.'));
-        else if (typeof toast === 'function') toast('⚠️ ' + (e?.message || 'فرمت JSON معتبر نبود.'));
-        return false;
-      }
-    };
-
+    
     // ۳. ارتقای buildSheetHTML: شماره‌گذاری پیوسته بخش‌ها (اول، دوم، سوم...) + همگام‌سازی کامل OMR + نمایش تمیز hint فقط وقتی متن دارد
     window.ExamApp.buildSheetHTML = function() {
       const h = this.state.header;
@@ -548,86 +483,9 @@
     const origParse = window.ExamApp.parseAndAddQuestions.bind(window.ExamApp);
 
     // ۱. ارتقای پرامپت به استاندارد آزمون‌های هماهنگ + نمونه‌برداری متوازن از صفحات زیاد
-    window.ExamApp.buildExamPrompt = function(br = this.currentBranch, note = '') {
-      // اگر صفحات متعددی از کتاب انتخاب شده، متن تمیز و متوازن همه آن‌ها را جمع‌آوری کن
-      let combinedSrc = document.getElementById('aiPromptSource')?.value.trim()
-        || document.getElementById('cachedPageText')?.value.trim()
-        || this._lastExamSourceText
-        || '';
-
-      // اتصال به کتاب بخش آموزش حذف شد؛ فقط منبع و صفحات انتخاب‌شده خود آزمون‌ساز بررسی می‌شود.
-
-      const smartSrc = prepareSmartExamSourceV1035(combinedSrc, 7200);
-      const mcq = Math.max(0, Number(document.getElementById('aiCountMcq')?.value) || 0);
-      const tf = Math.max(0, Number(document.getElementById('aiCountTf')?.value) || 0);
-      const blank = Math.max(0, Number(document.getElementById('aiCountBlank')?.value) || 0);
-      const match = Math.max(0, Number(document.getElementById('aiCountMatch')?.value) || 0);
-      const desc = Math.max(0, Number(document.getElementById('aiCountDesc')?.value) || 0);
-      const lvlRaw = document.getElementById('aiLevel')?.value || 'استاندارد';
-      const rubric = getLevelRubricV1035(lvlRaw);
-      const target = typeof this.roundToQuarter === 'function'
-        ? this.roundToQuarter(document.getElementById('aiTotalTarget')?.value || 10)
-        : (Number(document.getElementById('aiTotalTarget')?.value) || 10);
-      const dur = Number(document.getElementById('aiExamDuration')?.value) || 20;
-
-      return `تو یک طراح ارشد آزمون‌های هماهنگ استانی و کشوری آموزش و پرورش ایران هستی.
-یک آزمون رسمی، دقیق و استاندارد برای «شعبه ${br}» در سطح «${rubric.name}» و زمان «${dur} دقیقه» طراحی کن که جمع بارم کل آن دقیقاً ${target} نمره باشد. ${note}
-
-گام اول (تحلیل هوشمند قبل از طرح سؤال):
-۱. ابتدا با دقت نوع درس و پایه تحصیلی را از متن/تصاویر تشخیص بده و دقیقاً مطابق سبک و تیپ سؤالات «آزمون‌های هماهنگ آموزش و پرورش» همان درس عمل کن (اگر به جستجوی وب دسترسی داری، از الگوی نمونه سؤالات هماهنگ رسمی همین درس و پایه الهام بگیر):
-   - پیام‌های آسمان: تمرکز بر آیات و ترجمه، پیام آیات، احکام و مفاهیم اصلی درس (نه جزئیات بی‌ارزش داستان).
-   - عربی: ترجمه دقیق، قواعد، مترادف/متضاد و درک مطلب.
-   - علوم و ریاضی: مفاهیم کلیدی، استدلال علمی، روابط و حل مسئله.
-   - فارسی: معنی واژگان، آرایه‌های ادبی، دستور زبان و درک مطلب.
-   - مطالعات اجتماعی و زبان انگلیسی: مفاهیم اصلی، کاربردی و ساختار رسمی هماهنگ.
-۲. سطح دشواری الزامی (معیار عددی ${rubric.score}):
-${rubric.guide}
-   - نمونه تفاوت کیفیت (الگوی اجباری برای همه انواع سؤال):
-     * ❌ بد و ممنوع (سطح ۲/۱۰): «امیرالمؤمنین علاوه بر زره چه چیزی هدیه داد؟ الف) شمشیر ب) سپر ج) اسب د) خانه» (صرفاً حفظ جزئیات بی‌ارزش با گزینه‌های تابلو).
-     * ✅ خوب (سطح ۸/۱۰ و ۱۰/۱۰): «در ماجرای دادگاه امیرالمؤمنین و مرد مسیحی، کدام عامل بیشترین نقش را در تغییر نگرش مرد مسیحی داشت و در کدام موقعیت امروزی دقیقاً همان اصل رعایت شده است؟» (سنجش فهم عمیق + کاربرد در موقعیت واقعی با ۴ گزینه هم‌وزن و علمی).
-   - قانون ضدحدس (برای همه انواع سؤال): طول گزینه درست نباید به شکل تکراری از بقیه گزینه‌ها بیشتر باشد؛ هیچ گزینه بی‌ربط، خنده‌دار یا خارج از منطق درس مجاز نیست.
-۳. پوشش متوازن همه صفحات انتخاب‌شده: سؤالات را به‌صورت هوشمند و متعادل بین تمام بخش‌ها و صفحات مهم منبع پخش کن؛ فقط از یک صفحه یا یک پاراگراف سؤال نده.
-۴. خط قرمز مطلق (ممنوعیت سؤالات نامربوط و بی‌ربط):
-   - هرگز از روی جلد کتاب، نام کتاب، پایه تحصیلی کتاب (مثل «کتاب پیام‌های آسمان مربوط به پایه هفتم است»)، فهرست، نام مؤلفان، شابک، ناشر یا شماره صفحه سؤال طرح نکن.
-   - هرگز جملات ناقص، مبهم یا بی‌ارزش امتحانی نساز؛ هر سؤال باید یک هدف آموزشی واقعی را بسنجد.
-
-قوانین الزامی ساختار JSON:
-۱. فیلد "type" برای هر سؤال باید دقیقاً یکی از این ۵ مقدار انگلیسی باشد:
-   - "mcq" (چهارگزینه‌ای با آرایه "options" دارای ۴ گزینه کوتاه بدون پیشوند الف/ب + "correctIndex" از 0 تا 3)
-   - "tf" (صحیح و غلط: جمله خبری علمی کامل + "tfCorrect": "صحیح" یا "غلط")
-   - "blank" (جای خالی: شامل "........" در متن سؤال + "blankWord": کلمه پاسخ)
-   - "match" (وصل‌کردنی: آرایه "pairs": [{"a":"...","b":"..."}])
-   - "desc" (تشریحی: "lines": 2 یا 3 + اجباری: پاسخ نمونه کامل و کلید نمره‌دهی دقیق در "explanation")
-۲. نمره هر سؤال مضرب رند 0.25 باشد و جمع کل دقیقاً برابر ${target} شود.
-۳. فیلد "hint" را خالی ("") بگذار و هرگز شماره صفحه را لو نده.
-۴. تعداد دقیق سؤالات: تستی=${mcq}، صحیح/غلط=${tf}، جای خالی=${blank}، وصل‌کردنی=${match}، تشریحی=${desc}.
-
-محتوای پالایش‌شده صفحات انتخابی درس:
-"${smartSrc}"
-
-فقط و فقط یک آبجکت JSON معتبر بدون توضیح اضافه برگردان:
-{"detectedGrade":"پایه هفتم","detectedSubject":"پیام‌های آسمان","questions":[{"type":"mcq","text":"...","score":0.5,"options":["...","...","...","..."],"correctIndex":0,"hint":"","explanation":"..."},{"type":"tf","text":"...","score":0.25,"tfCorrect":"صحیح","hint":"","explanation":"..."},{"type":"blank","text":"... ........ ...","score":0.5,"blankWord":"...","hint":"","explanation":"..."},{"type":"desc","text":"...","score":1.5,"lines":2,"hint":"","explanation":"..."}]}`;
-    };
-
+    
     // ۲. فیلتر هوشمند سؤالات نامربوط پس از دریافت خروجی هوش مصنوعی
-    window.ExamApp.parseAndAddQuestions = function(raw, branch = this.currentBranch, replace = true) {
-      const ok = origParse(raw, branch, replace);
-      if (ok) {
-        const list = this.getQuestions(branch);
-        const before = list.length;
-        const filtered = list.filter(q => !isIrrelevantExamQuestionV1035(q));
-        if (filtered.length > 0 && filtered.length < before) {
-          this.state.branches[branch] = filtered;
-          this.save();
-          this.renderAll();
-          if (typeof toast === 'function') {
-            toast(`🛡️ ${before - filtered.length} سؤال نامربوط (جلد/شناسنامه کتاب) به‌صورت خودکار حذف شد.`);
-          }
-        }
       }
-      return ok;
-    };
-  }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => setTimeout(patchExamIntelligenceV1035, 280));
@@ -693,124 +551,9 @@ ${rubric.guide}
     const origParse = window.ExamApp.parseAndAddQuestions.bind(window.ExamApp);
 
     // ۱. حذف خودکار سؤالات تکراری پس از تولید
-    window.ExamApp.parseAndAddQuestions = function(raw, branch = this.currentBranch, replace = true) {
-      const ok = origParse(raw, branch, replace);
-      if (ok) {
-        const list = this.getQuestions(branch);
-        const deduped = deduplicateQuestionsV1037(list);
-        if (deduped.length < list.length) {
-          this.state.branches[branch] = deduped;
-          this.save();
-          this.renderAll();
-        }
-      }
-      return ok;
-    };
-
+    
     // ۲. بازنویسی generateQuestionsByAI برای پوشش واقعی، تازه و پراکنده همه صفحات انتخابی (بدون گیر کردن روی صفحه اول یا کش قدیمی)
-    window.ExamApp.generateQuestionsByAI = async function() {
-      const btn = document.getElementById('btnRunAi');
-      const oldHtml = btn ? btn.innerHTML : '';
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '⏳ در حال بررسی پراکنده صفحات انتخابی و طراحی آزمون...';
-      }
-      try {
-        const allSelected = (this.selectedPdfPages && this.selectedPdfPages.size > 0)
-          ? [...this.selectedPdfPages].sort((a, b) => a - b)
-          : [];
-
-        let spreadNote = '';
-        if (allSelected.length > 0 && this.pdfDoc) {
-          const textPages = pickSpreadPagesV1037(allSelected, 24);
-          const visionPages = new Set(pickSpreadPagesV1037(allSelected, 5));
-          const freshImgs = [];
-          const pageChunks = [];
-
-          for (const p of textPages) {
-            if (p < 1 || p > this.pdfDoc.numPages) continue;
-            try {
-              const page = await this.pdfDoc.getPage(p);
-              const tc = await page.getTextContent();
-              let cleanP = window.TeachAssistant && typeof window.TeachAssistant.cleanPersianPdfText === 'function'
-                ? window.TeachAssistant.cleanPersianPdfText(tc.items)
-                : (typeof window.repairSpacedPersianText === 'function'
-                    ? window.repairSpacedPersianText(tc.items.map(i => i.str).join(' '))
-                    : tc.items.map(i => i.str).join(' '));
-              if (window.V1035ExamIntelligence) {
-                cleanP = window.V1035ExamIntelligence.cleanNoiseFromPageText(cleanP);
-              }
-              if (cleanP && cleanP.length >= 20) {
-                pageChunks.push(`--- صفحه ${p} ---\n${cleanP}`);
-              }
-              if (visionPages.has(p)) {
-                const vp = page.getViewport({ scale: 1.15 });
-                const c = document.createElement('canvas');
-                c.width = Math.floor(vp.width);
-                c.height = Math.floor(vp.height);
-                await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-                freshImgs.push({ mimeType: 'image/jpeg', base64: c.toDataURL('image/jpeg', 0.78).split(',')[1] });
-              }
-            } catch (_) {}
-          }
-
-          this.tempAiImages = freshImgs;
-          this._v1037PageChunks = pageChunks;
-          this._lastExamSourceText = pageChunks.join('\n\n');
-          spreadNote = `\nتوزیع الزامی و پراکنده صفحات: معلم ${allSelected.length} صفحه (از صفحه ${allSelected[0]} تا ${allSelected[allSelected.length - 1]}) را انتخاب کرده است. سؤالات را به‌صورت کاملاً پراکنده و متعادل بین تمام صفحات و درس‌های ارائه‌شده پخش کن؛ از یک صفحه بیش از ۱ تا ۲ سؤال نده و هیچ دو سؤالی تکراری یا هم‌معنا نباشد.`;
-        }
-
-        const prompt = this.buildExamPrompt(this.currentBranch, spreadNote);
-        if (window.DamProgress) window.DamProgress.update(34, 'ارسال به سرور هوش مصنوعی و طراحی سؤالات (تا ۹۰ ثانیه)...');
-        if (userCancelled) throw new Error('USER_CANCELLED');
-        const raw = await this.callArgonAI(prompt, this.tempAiImages || [], aiCancelCtrl ? { signal: aiCancelCtrl.signal } : {});
-        if (window.DamProgress) window.DamProgress.update(82, 'پارس و تراز کردن سؤالات و بارم‌بندی...');
-        if (this.parseAndAddQuestions(raw, this.currentBranch, this.state.switches.clearBeforeAi)) {
-          this.balanceScoresTo();
-          const targetPagesFit = Number(document.getElementById('aiTargetPages')?.value ?? 1);
-          if (targetPagesFit > 0 && typeof this.fitSheetToPages === 'function') {
-            this.fitSheetToPages(targetPagesFit);
-          }
-          if (typeof this.autoSyncToOnlineExam === 'function') {
-            this.autoSyncToOnlineExam(false);
-          }
-          this.openTab('preview', document.getElementById('mobPreviewTabBtn'));
-          if (typeof toast === 'function') toast('✅ آزمون استاندارد و پراکنده از همه صفحات انتخابی طراحی شد ✨');
-        }
-      } catch (e) {
-        if (window.DamProgress) window.DamProgress.fail();
-        const em = String(e?.faError || e?.message || e || '');
-        if (!userCancelled && em !== 'USER_CANCELLED' && e?.name !== 'AbortError') {
-          if (typeof openModal === 'function') {
-            const det = Array.isArray(e?.detailErrors) && e.detailErrors.length
-              ? `<div style="margin-top:8px;padding:6px 9px;border-radius:9px;background:var(--panel);border:1px dashed var(--border);font-size:10.5px;color:var(--muted);direction:ltr;text-align:left;word-break:break-all">${e.detailErrors.slice(0, 4).map(x => String(x).replace(/[<>&]/g, '')).join(' • ')}</div>`
-              : '';
-            const safeMsg = em.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-            openModal(`
-              <div style="text-align:center;padding:8px 4px">
-                <div style="width:52px;height:52px;margin:0 auto 10px;border-radius:16px;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 8px 20px rgba(234,88,12,0.28)">🛡️</div>
-                <h3 style="margin:0 0 8px;font-size:15px;font-weight:900;color:var(--text)">حفظ کیفیت و اعتبار برگه امتحانی</h3>
-                <p style="margin:0 0 10px;font-size:12.5px;line-height:1.85;color:var(--text);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 12px;text-align:right">${safeMsg}</p>
-                ${det}
-                <div style="display:flex;gap:8px;margin-top:14px">
-                  <button type="button" class="btn primary" style="flex:1" onclick="closeModal();ExamApp.generateQuestionsByAI()">🔄 تلاش مجدد با جمنای</button>
-                  <button type="button" class="btn gray" onclick="closeModal()">بستن</button>
-                </div>
-              </div>
-            `);
-          } else if (typeof toast === 'function') {
-            toast('🛡️ ' + em);
-          }
-        }
-      } finally {
-        if (window.DamProgress) setTimeout(() => window.DamProgress.hide(), 450);
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = oldHtml;
-        }
-      }
-    };
-
+    
     // ۳. جایگزینی زنده تک‌سؤال مستقیم از هوش مصنوعی (بدون استفاده از سؤالات تکراری حافظه)
     window.ExamApp._v1037ReplaceCursor = 0;
     window.ExamApp.replaceQuestionSmart = async function(qId) {
@@ -915,9 +658,7 @@ ${existingList}
 (function() {
   'use strict';
 
-  function toFa(v) {
-    return String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-  }
+  
   function escHtml(s) {
     return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
   }
@@ -1059,29 +800,9 @@ ${existingList}
     const origRenderRow = window.ExamApp.renderQuestionRowHTML.bind(window.ExamApp);
 
     // ۱. افزودن درخواست sourcePage و ریزبارم دقیق در explanation به پرامپت اصلی
-    window.ExamApp.buildExamPrompt = function(br = this.currentBranch, note = '') {
-      const extraInstruction = `\nنکته تکمیلی کلید معلم و منبع: برای هر سؤال، عدد شماره صفحه منبع را در فیلد عددی "sourcePage" قرار بده (اگر صفحه مشخص است) و در فیلد "explanation" پاسخ دقیق به همراه ریزبارم هر قسمت (مثلاً ۰.۵ + ۰.۵ نمره) را بنویس تا برای کلید معلم و پاسخ به اعتراض آماده باشد.`;
-      return origBuildPrompt(br, (note || '') + extraInstruction);
-    };
-
+    
     // ۲. ذخیره یا استنباط خودکار sourcePage پس از پارس سؤالات
-    window.ExamApp.parseAndAddQuestions = function(raw, branch = this.currentBranch, replace = true) {
-      const ok = origParse(raw, branch, replace);
-      if (ok) {
-        const list = this.getQuestions(branch);
-        const chunks = this._v1037PageChunks || [];
-        list.forEach(q => {
-          if (!q.sourcePage) {
-            const p = inferSourcePageV1038(q, chunks);
-            if (p) q.sourcePage = p;
-          }
-        });
-        this.save();
-        this.renderAll();
-      }
-      return ok;
-    };
-
+    
     // ۳. تغییر سطح زنده یک سؤال خاص (سخت‌تر / ساده‌تر)
     window.ExamApp.adjustQuestionDifficultyLive = async function(qId, direction = 'harder') {
       const list = this.getQuestions();
@@ -1349,100 +1070,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
     };
 
     // ۲. جایگزینی هوشمند موتور خوانش صفحات در generateQuestionsByAI
-    window.ExamApp.generateQuestionsByAI = async function() {
-      const btn = document.getElementById('btnRunAi');
-      const oldHtml = btn ? btn.innerHTML : '';
-      if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '⏳ انتخاب هوشمند صفحات آموزشی و طراحی آزمون...';
       }
-      try {
-        const allSelected = (this.selectedPdfPages && this.selectedPdfPages.size > 0)
-          ? [...this.selectedPdfPages].sort((a, b) => a - b)
-          : [];
-
-        let spreadNote = '';
-        if (allSelected.length > 0 && this.pdfDoc) {
-          const totalBookPages = this.pdfDoc.numPages || 0;
-          const pageTextCache = new Map();
-
-          const readPageText = async (p) => {
-            if (pageTextCache.has(p)) return pageTextCache.get(p);
-            if (p < 1 || p > totalBookPages) return '';
-            try {
-              const page = await this.pdfDoc.getPage(p);
-              const tc = await page.getTextContent();
-              let cleanP = window.TeachAssistant && typeof window.TeachAssistant.cleanPersianPdfText === 'function'
-                ? window.TeachAssistant.cleanPersianPdfText(tc.items)
-                : (typeof window.repairSpacedPersianText === 'function'
-                    ? window.repairSpacedPersianText(tc.items.map(i => i.str).join(' '))
-                    : tc.items.map(i => i.str).join(' '));
-              if (window.V1035ExamIntelligence) {
-                cleanP = window.V1035ExamIntelligence.cleanNoiseFromPageText(cleanP);
-              }
-              pageTextCache.set(p, cleanP);
-              return cleanP;
-            } catch (_) {
-              return '';
-            }
-          };
-
-          const eduPages = await selectAdaptiveEducationalPagesV1039(allSelected, readPageText, totalBookPages);
-          if (!eduPages.length) {
-            throw new Error('در صفحات انتخاب‌شده متن آموزشی معتبری یافت نشد؛ لطفاً صفحات اصلی درس‌ها را انتخاب کنید.');
-          }
-
-          // رندر تصویر فقط برای حداکثر ۴ صفحه آموزشیِ تأییدشده (هرگز صفحه جلد یا پیشگفتار!)
-          const visionTargets = eduPages.length <= 4
-            ? eduPages
-            : [eduPages[0], eduPages[Math.floor(eduPages.length / 3)], eduPages[Math.floor((2 * eduPages.length) / 3)], eduPages[eduPages.length - 1]];
-
-          const freshImgs = [];
-          for (const item of visionTargets) {
-            try {
-              const page = await this.pdfDoc.getPage(item.page);
-              const vp = page.getViewport({ scale: 1.1 });
-              const c = document.createElement('canvas');
-              c.width = Math.floor(vp.width);
-              c.height = Math.floor(vp.height);
-              await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-              freshImgs.push({ mimeType: 'image/jpeg', base64: c.toDataURL('image/jpeg', 0.76).split(',')[1] });
-            } catch (_) {}
-          }
-
-          const pageChunks = eduPages.map(it => `--- صفحه ${it.page} ---\n${it.text}`);
-          this.tempAiImages = freshImgs;
-          this._v1037PageChunks = pageChunks;
-          this._lastExamSourceText = pageChunks.join('\n\n');
-
-          const pageListStr = eduPages.map(it => it.page).join('، ');
-          spreadNote = `\nتوزیع هوشمند صفحات آموزشی: صفحات آموزشی تأییدشده (${pageListStr}) به‌صورت متوازن از کل بازه انتخابی برگزیده شده‌اند. از هر صفحه به‌صورت پراکنده و متناسب سؤال طرح کن، هیچ سؤال تکراری نساز و اکیداً فقط از مفاهیم علمی و آموزشی متن درس‌ها سؤال بده (هرگز درباره مقدمه، شیوه‌نامه ارزشیابی، نام کتاب یا پایه تحصیلی سؤال طرح نکن).`;
-        }
-
-        const prompt = this.buildExamPrompt(this.currentBranch, spreadNote);
-        const raw = await this.callArgonAI(prompt, this.tempAiImages || []);
-        if (this.parseAndAddQuestions(raw, this.currentBranch, this.state.switches.clearBeforeAi)) {
-          this.balanceScoresTo();
-          const targetPagesFit = Number(document.getElementById('aiTargetPages')?.value ?? 1);
-          if (targetPagesFit > 0 && typeof this.fitSheetToPages === 'function') {
-            this.fitSheetToPages(targetPagesFit);
-          }
-          if (typeof this.autoSyncToOnlineExam === 'function') {
-            this.autoSyncToOnlineExam(false);
-          }
-          this.openTab('preview', document.getElementById('mobPreviewTabBtn'));
-          if (typeof toast === 'function') toast('✅ آزمون هوشمند فقط از صفحات آموزشی تأییدشده طراحی شد ✨');
-        }
-      } catch (e) {
-        if (typeof toast === 'function') toast('⚠️ ' + (e?.message || e));
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.innerHTML = oldHtml;
-        }
-      }
-    };
-  }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => setTimeout(patchExamV1039, 400));
@@ -1465,12 +1093,8 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
     desc: 'تشریحی'
   };
 
-  function toFa(v) {
-    return String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-  }
-  function round2(n) {
-    return Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
-  }
+  
+  
   function parseScoreQuarter(raw) {
     if (raw === null || raw === undefined || String(raw).trim() === '' || String(raw).trim() === 'auto') return null;
     const n = Number(String(raw).replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٫,]/g, '.'));
@@ -1482,7 +1106,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
    * تراز هوشمند بارم با احترام مطلق به قفل بارم صفحاتی که معلم دستی تعیین کرده است
    */
   function balanceScoresWithLocksV1040(qs, targetTotal, customStep = null) {
-    // v13.0.28: بارم‌بندی هوشمند بر اساس نوع و حجم پاسخ + احترام واقعی به گام رُندسازی نمره
+    // v13.0.39: بارم‌بندی هوشمند بر اساس نوع و حجم پاسخ + احترام واقعی به گام رُندسازی نمره
     if (!Array.isArray(qs) || !qs.length) return qs;
     let rawStep = Number(customStep);
     if (!rawStep || rawStep <= 0) {
@@ -1873,65 +1497,9 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
     };
 
     // ۳. افزودن قرارداد دقیق صفحه‌به‌صفحه به پرامپت هوش مصنوعی
-    window.ExamApp.buildExamPrompt = function(br = this.currentBranch, note = '') {
-      const selected = V1040PageBaromManager.getSelectedPages();
-      const contract = buildPerPageContractTextV1040(V1040PageBaromManager.rules, selected);
-      return origBuildPrompt(br, (note || '') + contract);
-    };
-
+    
     // ۴. پس از تولید آزمون: اعمال قفل بارم روی صفحات تخصیص‌یافته + جبران خودکار سؤال حذف‌شده (در صورت کم شدن تعداد)
-    window.ExamApp.generateQuestionsByAI = async function() {
-      const selected = V1040PageBaromManager.getSelectedPages();
-      const targetTotal = V1040PageBaromManager.getTargetTotal();
-      let allocated = 0;
-      selected.forEach(p => {
-        const r = V1040PageBaromManager.getRule(p);
-        if (r.score) allocated = round2(allocated + r.score);
-      });
-      if (allocated > targetTotal + 0.001) {
-        if (typeof toast === 'function') toast(`⚠️ مجموع بارم صفحات (${toFa(allocated)}) از جمع کل آزمون (${toFa(targetTotal)}) بیشتر است؛ لطفاً اصلاح کنید.`);
-        return;
-      }
-
-      await origGenerate.apply(this, arguments);
-
-      // اعمال قفل بارم روی سؤالات منطبق با صفحات تخصیص‌یافته
-      const list = this.getQuestions();
-      const usedRules = new Set();
-      list.forEach(q => {
-        const pKey = q.sourcePage ? String(q.sourcePage) : '';
-        const rule = pKey ? V1040PageBaromManager.rules[pKey] : null;
-        if (rule && !usedRules.has(pKey)) {
-          if (rule.score) {
-            q.score = rule.score;
-            q._lockedScore = true;
-          }
-          usedRules.add(pKey);
-        }
-      });
-
-      // جبران خودکار در صورت کم شدن تعداد سؤالات پس از فیلتر سؤالات نامربوط/تکراری
-      const expectedTotal =
-        (Number(document.getElementById('aiCountMcq')?.value) || 0) +
-        (Number(document.getElementById('aiCountTf')?.value) || 0) +
-        (Number(document.getElementById('aiCountBlank')?.value) || 0) +
-        (Number(document.getElementById('aiCountMatch')?.value) || 0) +
-        (Number(document.getElementById('aiCountDesc')?.value) || 0);
-
-      const missing = Math.max(0, Math.min(3, expectedTotal - list.length));
-      if (missing > 0 && list.length > 0 && typeof this.callArgonAI === 'function') {
-        try {
-          if (typeof toast === 'function') toast(`🔄 جبران خودکار ${toFa(missing)} سؤال حذف‌شده برای تکمیل تعداد دقیق...`);
-          const existingTxt = list.map((x, i) => `${i + 1}. ${x.text}`).join('\n');
-          const topUpPrompt = `دقیقاً ${missing} سؤال استاندارد و جدید (در سبک آزمون‌های هماهنگ) از درس «${this.state.header?.subject || 'درس'}» طراحی کن که با هیچ‌کدام از سؤالات زیر تکراری نباشد و از جلد/مقدمه/نام کتاب نباشد:\n${existingTxt}\nمنبع:\n"${String(this._lastExamSourceText || '').slice(0, 2800)}"\nفقط JSON معتبر برگردان: {"questions":[{"type":"desc","text":"...","score":1,"lines":2,"hint":"","explanation":"..."}]}`;
-          const rawTop = await this.callArgonAI(topUpPrompt, []);
-          this.parseAndAddQuestions(rawTop, this.currentBranch, false);
-        } catch (_) {}
-      }
-
-      this.balanceScoresTo(targetTotal);
-    };
-
+    
     // ۵. رندر نوار آمار پوشش صفحات بالای پیش‌نمایش معلم
     window.ExamApp.renderAll = function() {
       const r = origRenderAll ? origRenderAll.apply(this, arguments) : undefined;
@@ -1964,9 +1532,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
 (function() {
   'use strict';
 
-  function toFa(v) {
-    return String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-  }
+  
   function round2(n) {
     return Math.round((Number(n || 0) + Number.EPSILON) * 100) / 100;
   }
@@ -2450,7 +2016,7 @@ ${sourceBlock}
 ;
 
 // ============================================================================
-// v13.0.28: میان‌بُرهای نوع سؤال، نوار راهنمای زنده و تاریخچه بازه صفحات هر کتاب
+// v13.0.39: میان‌بُرهای نوع سؤال، نوار راهنمای زنده و تاریخچه بازه صفحات هر کتاب
 // ============================================================================
 (function initExamStudioV1307Helpers() {
   const toFa = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
@@ -2582,7 +2148,7 @@ ${sourceBlock}
 })();
 
 
-/* ==================== v13.0.28: نگهبان کیفیت سؤالات (پاک‌سازی غیرفارسی، حذف تکراری، بُر زدن متعادل گزینه‌ها) ==================== */
+/* ==================== v13.0.39: نگهبان کیفیت سؤالات (پاک‌سازی غیرفارسی، حذف تکراری، بُر زدن متعادل گزینه‌ها) ==================== */
 (function initDamExamQualityV1312() {
   const CJK_RE = /[\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]+/g;
   const STOP_WORDS = new Set(['از', 'در', 'به', 'با', 'که', 'این', 'آن', 'است', 'را', 'می', 'برای', 'چه', 'کدام', 'چگونه', 'چرا', 'چیست', 'شود', 'دارد', 'بود', 'های', 'بر', 'اساس', 'متن', 'درس', 'زیر', 'یک', 'دو', 'او', 'وی', 'خود']);
@@ -2701,7 +2267,7 @@ ${sourceBlock}
   };
 })();
 
-/* v13.0.28: کارت هشدار شیک «حفظ کیفیت آزمون» با گزارش شفاف وضعیت کلیدهای جمنای */
+/* v13.0.39: کارت هشدار شیک «حفظ کیفیت آزمون» با گزارش شفاف وضعیت کلیدهای جمنای */
 window.showDamQualityAlertModal = function (errObj, onRetry) {
   try {
     const existing = document.getElementById('damQualityAlertModal');
@@ -2772,7 +2338,7 @@ window.showDamQualityAlertModal = function (errObj, onRetry) {
   }
 };
 
-/* v13.0.28: ذخیره دائمی و لحظه‌ای تنظیمات آزمون‌ساز (مقاوم در برابر رفرش و بروزرسانی PWA) */
+/* v13.0.39: ذخیره دائمی و لحظه‌ای تنظیمات آزمون‌ساز (مقاوم در برابر رفرش و بروزرسانی PWA) */
 (function initDamExamPrefsV1316() {
   const EXAM_PREFS_KEY = 'dam_exam_prefs_v1';
   const VALUE_IDS = [

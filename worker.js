@@ -13,10 +13,7 @@
 const GEMINI_QUALITY_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
 let discoveredGeminiModels = [];
 let discoveredGeminiAt = 0;
-let cachedG = 'gemini-2.5-flash';
-let cachedQT = 'llama-3.3-70b-versatile';
 let cfVisionAgreed = false;
-let groqRegionBlockedUntil = 0;
 const keyCooldowns = {};
 let geminiRrCursor = 0;
 const ipRateBuckets = new Map();
@@ -74,8 +71,6 @@ function isAuthorizedRequest(request, env) {
 }
 
 const CF_VISION_MODEL = '@cf/meta/llama-3.2-11b-vision-instruct';
-const CF_TEXT_MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
-const CF_TEXT_LITE = '@cf/meta/llama-3.1-8b-instruct';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': 'https://rezashahabinajad.github.io',
@@ -150,7 +145,7 @@ async function diagnoseGeminiKeys(gKeys) {
     return {
       ok: true,
       mode: 'diagnose_keys',
-      version: '13.0.28',
+      version: '13.0.39',
       totalKeys: 0,
       workingCount: 0,
       keys: [],
@@ -240,7 +235,7 @@ async function diagnoseGeminiKeys(gKeys) {
   return {
     ok: true,
     mode: 'diagnose_keys',
-    version: '13.0.28',
+    version: '13.0.39',
     totalKeys: results.length,
     workingCount,
     keys: results,
@@ -321,25 +316,6 @@ async function extractPageTextViaCfVision(env, imgObj, purpose = 'questions') {
   }
 }
 
-async function runCfTextSolver(env, promptText, maxTok = 6144) {
-  if (!env?.AI || typeof env.AI.run !== 'function') return { text: '', model: '' };
-  const messages = [
-    {
-      role: 'system',
-      content: 'تو دبیر رسمی و متخصص کتاب‌های درسی آموزش و پرورش ایران هستی. قوانین قطعی: (۱) فقط و فقط به زبان فارسی معیار و روان بنویس و هرگز حتی یک کاراکتر چینی، انگلیسی غیرضروری یا غلط نگارشی تولید نکن. (۲) تمام سؤالات باید از نظر موضوع کاملاً غیرتکراری باشند و گزینه‌های انحرافی باید منطقی، هم‌جنس و علمی باشند. (۳) پاسخ هر پرسش را منحصراً از متن کتاب درسی استخراج کن. (۴) اگر قالب JSON خواسته شده، فقط JSON معتبر بدون علامت‌های ستاره (**) برگردان.'
-    },
-    { role: 'user', content: promptText }
-  ];
-  try {
-    const out = await env.AI.run(CF_TEXT_MODEL, { messages, max_tokens: Math.min(6144, Math.max(1024, maxTok)) });
-    const txt = extractCfAiText(out);
-    if (txt) return { text: txt, model: `cf/${CF_TEXT_MODEL.split('/').pop()}` };
-  } catch (err) {
-    console.warn('[Worker] CF 70B text model failed:', err?.message || err);
-  }
-  return { text: '', model: '' };
-}
-
 function buildPersianSummary(errs) {
   const joined = errs.join(' | ');
   if (/429/.test(joined) && /403|Forbidden/i.test(joined)) {
@@ -364,7 +340,6 @@ export default {
     }
 
     const gKeys = collectEnvKeys(env, 'GEMINI_API_KEY');
-    const qKeys = collectEnvKeys(env, 'GROQ_API_KEY');
     const hasCfAi = Boolean(env?.AI && typeof env.AI.run === 'function');
     const now = Date.now();
 
@@ -372,9 +347,10 @@ export default {
       return jsonResp({
         ok: true,
         service: 'danesh-ai-proxy',
-        version: '13.0.28',
-        status: (gKeys.length || qKeys.length || hasCfAi) ? 'ready' : 'unconfigured',
+        version: '13.0.39',
+        status: gKeys.length ? 'ready' : 'unconfigured',
         geminiKeys: gKeys.length,
+        ocrReady: hasCfAi,
         qualityPolicy: 'gemini_high_quality_only'
       }, 200);
     }
@@ -407,7 +383,7 @@ export default {
         return jsonResp({ ok: false, error: 'Invalid JSON body', faError: 'بدنه درخواست نامعتبر است.' }, 400);
       }
 
-      // 00. Live Per-Key Gemini Health Diagnosis Mode (v13.0.28)
+      // 00. Live Per-Key Gemini Health Diagnosis Mode (v13.0.39)
       if (b.mode === 'diagnose_keys') {
         const diag = await diagnoseGeminiKeys(gKeys);
         return jsonResp(diag, 200);
@@ -464,7 +440,7 @@ export default {
       const temp = Number.isFinite(rawTemp) ? Math.max(0, Math.min(2, rawTemp)) : 0.2;
       const errs = [];
 
-      // 1. High-Quality Gemini-Only Pipeline (v13.0.28):
+      // 1. High-Quality Gemini-Only Pipeline (v13.0.39):
       //    Tries high-quality Gemini models in strict quality order across ALL configured keys:
       //    gemini-2.5-flash -> gemini-2.0-flash -> gemini-2.5-flash-lite
       //    NEVER falls back to weak Cloudflare Llama or Groq models that hurt exam quality.
@@ -550,8 +526,7 @@ export default {
 
             const txt = stripThinkTags((d?.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join(''));
             if (r.ok && txt) {
-              cachedG = mdl;
-              return jsonResp({ text: txt, model: mdl, provider: 'gemini' }, 200);
+                            return jsonResp({ text: txt, model: mdl, provider: 'gemini' }, 200);
             }
             errs.push(`${coolKey}:${r.status}`);
           } catch (e) {
@@ -567,7 +542,7 @@ export default {
         }
       }
 
-      // 2. Quality-Protection Guardrail (v13.0.28):
+      // 2. Quality-Protection Guardrail (v13.0.39):
       //    Never fall back to weak Cloudflare Llama or Groq models; return a clean, respectful Persian notice instead.
       const has429 = errs.some(e => /:429|:cooldown/.test(e));
       const hasAuth = errs.some(e => /:401|:403|:auth_cooldown/.test(e));
