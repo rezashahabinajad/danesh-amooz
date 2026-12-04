@@ -3494,7 +3494,7 @@ body.theme-classic-orange .toast.toast-info { border-right-color: #EA580C !impor
 body.theme-classic-orange .toast.toast-info .toast-ico { background: #FFEDD5 !important; }
 body.theme-classic-orange .toast.toast-info .toast-bar { background: #EA580C !important; }
 
-/* v13.0.30: کارت هشدار شیک حفظ کیفیت آزمون و مودال سلامت کلیدها */
+/* v13.0.28: کارت هشدار شیک حفظ کیفیت آزمون و مودال سلامت کلیدها */
 .dam-alert-backdrop {
   position: fixed;
   inset: 0;
@@ -7409,8 +7409,30 @@ body[data-theme-mode="amoled-black"] .dam-settings-search {
 /* ==========================================================================================
    ۸. رفع بریدگی نوار تب‌های آزمون‌ساز (.exam-subnav) و چیدمان منظم دکمه‌های شعبه (1000186078_8c858a.jpg)
    ========================================================================================== */
-
-
+#examView .exam-subnav {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  overflow: visible !important;
+  padding: 7px !important;
+  border-radius: 16px !important;
+}
+#examView .exam-subnav .ex-nav-btn {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 8px 6px !important;
+  font-size: 11.5px !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  border-radius: 11px !important;
+}
+#examView .exam-subnav .ex-nav-btn:first-child {
+  grid-column: 1 / -1 !important;
+  font-size: 12.5px !important;
+}
 @media (min-width: 680px) {
   #examView .exam-subnav {
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
@@ -7420,6 +7442,19 @@ body[data-theme-mode="amoled-black"] .dam-settings-search {
   }
 }
 
+#examView .branch-pills-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+  justify-content: center !important;
+}
+#examView .branch-pills-row .branch-pill {
+  padding: 6px 9px !important;
+  font-size: 11px !important;
+  flex: 1 1 auto !important;
+  text-align: center !important;
+  justify-content: center !important;
+}
 
 /* === Extracted Style #10 (v89AiGradesReportStyle) === */
 /* ۱. استایل بخش اختصاصی «هوش‌واره (AI)» و پیام‌های راهنمای فارسی محدودیت هوش مصنوعی */
@@ -12208,7 +12243,7 @@ body.theme-copper-chronograph .sheethead .close {
   content-visibility: auto;
 }
 
-/* ==================== Phase 1 (v13.0.30): Safe Mobile Smooth UX & Stable Wheel ==================== */
+/* ==================== Phase 1 (v13.0.28): Safe Mobile Smooth UX & Stable Wheel ==================== */
 button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -12261,7 +12296,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   }
 }
 
-/* ==================== v13.0.30: Sleek Accurate Percentage Progress Overlay ==================== */
+/* ==================== v13.0.28: Sleek Accurate Percentage Progress Overlay ==================== */
 #damProgOverlay {
   display: none;
   position: fixed;
@@ -12399,7 +12434,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
   background: rgba(239, 68, 68, 0.28);
 }
 
-/* ==================== v13.0.30: DamProgress Live Step-by-Step Checklist ==================== */
+/* ==================== v13.0.28: DamProgress Live Step-by-Step Checklist ==================== */
 .dam-prog-steps {
   display: flex;
   flex-direction: column;
@@ -12440,7 +12475,7 @@ button, a, .btn, .nav button, .chip, .v1110-wheel-item {
 }
 
 
-/* ==================== v13.0.30: نوار وضعیت منظم و شیک بالای صفحه (نسخه، آپدیت و سینک) ==================== */
+/* ==================== v13.0.28: نوار وضعیت منظم و شیک بالای صفحه (نسخه، آپدیت و سینک) ==================== */
 .topbar-status-strip {
   max-width: 1120px;
   margin: 7px auto 0;
@@ -12542,7 +12577,7 @@ body.theme-cyber-dark #topbarSyncSlot .top-ver-pill {
 }
 
 
-/* v13.0.30: هدر شیک، خوانا و مینیمال آزمون‌ساز و مصحح هوشمند (سازگار با هر ۳ تم) */
+/* v13.0.28: هدر شیک، خوانا و مینیمال آزمون‌ساز و مصحح هوشمند (سازگار با هر ۳ تم) */
 .exam-top-actions.exam-studio-hero-v1311 {
   background: var(--card) !important;
   color: var(--text) !important;
@@ -12646,7 +12681,7 @@ body.theme-cyber-orange .exam-studio-hero-v1311 #topStatsText.exam-hero-stats {
 }
 
 
-/* v13.0.30: پنجره انتخاب کلاس شیک و دسته‌بندی‌شده بر اساس مدرسه */
+/* v13.0.28: پنجره انتخاب کلاس شیک و دسته‌بندی‌شده بر اساس مدرسه */
 .dam-cls-top-info {
   display: flex;
   align-items: center;
@@ -12826,7 +12861,7 @@ body.theme-cyber-orange .exam-studio-hero-v1311 #topStatsText.exam-hero-stats {
   font-weight: 700;
 }
 
-/* v13.0.30: تکمیل جزئیات پایه و انتخاب چندکلاسه در انتخابگر شیک کلاس */
+/* v13.0.28: تکمیل جزئیات پایه و انتخاب چندکلاسه در انتخابگر شیک کلاس */
 .dam-cls-school-hdr-actions {
   display: flex;
   align-items: center;
@@ -12881,7 +12916,7 @@ body.dark .dam-cls-selcount-chip {
   color: #6EE7B7 !important;
 }
 
-/* v13.0.30: طراحی شیک و منظم کارت‌های تنظیمات آزمون آنلاین معلم */
+/* v13.0.28: طراحی شیک و منظم کارت‌های تنظیمات آزمون آنلاین معلم */
 .dam-oe-card {
   background: var(--bg-card, #ffffff);
   border: 1px solid var(--border, rgba(148, 163, 184, 0.28));
@@ -13033,7 +13068,7 @@ body.dark .dam-oe-badge-def {
   transform: translateX(-18px);
 }
 
-/* ==================== v13.0.30: آرشیو تمیز و کارت بانک سؤالات اشتراکی معلمان (به‌زودی) ==================== */
+/* ==================== v13.0.28: آرشیو تمیز و کارت بانک سؤالات اشتراکی معلمان (به‌زودی) ==================== */
 .dam-archive-search {
   width: 100%;
   font-size: 12.5px;
@@ -13103,7 +13138,7 @@ body.dark .dam-oe-badge-def {
   color: var(--muted, #475569);
 }
 
-/* ==================== v13.0.30: کنترل فیلدهای هویتی دانش‌آموز (خاموش / اختیاری / اجباری) ==================== */
+/* ==================== v13.0.28: کنترل فیلدهای هویتی دانش‌آموز (خاموش / اختیاری / اجباری) ==================== */
 .dam-gf-list {
   display: flex;
   flex-direction: column;
@@ -13148,7 +13183,7 @@ body.dark .dam-oe-badge-def {
   color: #fff;
 }
 
-/* ==================== v13.0.30: رابط شیک و یکپارچه کلید سریع سؤالات (.dam-bk-*) ==================== */
+/* ==================== v13.0.28: رابط شیک و یکپارچه کلید سریع سؤالات (.dam-bk-*) ==================== */
 .dam-bk-shell {
   display: flex;
   flex-direction: column;
@@ -13325,7 +13360,7 @@ body.dark .dam-oe-badge-def {
   padding-top: 4px;
 }
 
-/* ==================== v13.0.30: بررسی رنگ‌بندی‌شده برگه دانش‌آموز و فیلتر غلط‌ها (.dam-sub-*) ==================== */
+/* ==================== v13.0.28: بررسی رنگ‌بندی‌شده برگه دانش‌آموز و فیلتر غلط‌ها (.dam-sub-*) ==================== */
 .dam-sub-filters {
   display: flex;
   gap: 6px;
@@ -13447,7 +13482,7 @@ body.dark .dam-oe-badge-def {
   padding: 5px 9px;
 }
 
-/* === v13.0.30: نمره نهایی قابل ویرایش + پنجره تأیید خروج + چاپ بی‌نقص PDF === */
+/* === v13.0.28: نمره نهایی قابل ویرایش + پنجره تأیید خروج + چاپ بی‌نقص PDF === */
 .dam-sub-final-box {
   display: flex;
   align-items: center;
