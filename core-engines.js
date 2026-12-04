@@ -1,4 +1,4 @@
-/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.32 - فاز ج) */
+/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.30 - فاز ج) */
 
 
 /* --- Block #4 (inline) --- */
@@ -78,7 +78,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '13.0.32';
+const APP_VERSION = '13.0.30';
 window.damSafeBlobUrl = function(blob, ttlMs = 15000) {
   const url = URL.createObjectURL(blob);
   setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, ttlMs);
@@ -142,17 +142,14 @@ function sanitizeDb(data) {
   if (!Array.isArray(data.schools)) data.schools = [];
   if (!data.cachedBook || typeof data.cachedBook !== 'object') data.cachedBook = { id: 'default_book', name: '', pages: {}, pageCount: 0, notes: {}, bookmarks: [], classPins: {}, annotations: {}, extractedBank: [] };
   if (!Array.isArray(data.bookLibrary)) data.bookLibrary = [];
-  data.schools = data.schools.filter(s => s && typeof s === 'object');
   data.schools.forEach(s => {
     if (!s.id) s.id = uid(); if (!s.name) s.name = 'مدرسه';
     if (!Array.isArray(s.photos)) s.photos = s.photo ? [s.photo] : [];
     if (!Array.isArray(s.classes)) s.classes = [];
-    s.classes = s.classes.filter(c => c && typeof c === 'object');
     s.classes.forEach(c => {
       if (!c.id) c.id = uid(); if (!c.name) c.name = 'کلاس'; if (!Array.isArray(c.archivedTerms)) c.archivedTerms = []; if (!c.currentTermName) c.currentTermName = 'ترم جاری';
       if (!Array.isArray(c.photos)) c.photos = c.photo ? [c.photo] : [];
       if (!Array.isArray(c.students)) c.students = [];
-      c.students = c.students.filter(st => st && typeof st === 'object');
       if (!Array.isArray(c.gradeColumns)) c.gradeColumns = [];
       if (!c.attendance || typeof c.attendance !== 'object') c.attendance = {};
       if (!c.termScores || typeof c.termScores !== 'object') c.termScores = {};
@@ -166,7 +163,6 @@ function sanitizeDb(data) {
         if (!Array.isArray(st.behavior.positives)) st.behavior.positives = [];
         if (!Array.isArray(st.behavior.negatives)) st.behavior.negatives = [];
         if (!Array.isArray(st.grades)) st.grades = [];
-        st.grades = st.grades.filter(g => g && typeof g === 'object');
         if (!Array.isArray(st.examPapers)) st.examPapers = [];
       });
     });
@@ -185,98 +181,82 @@ function openStorage() {
 }
 async function saveBookPdfAsset(buffer, bookId = null) {
   const d = await openStorage();
-  try {
-    await new Promise((resolve, reject) => {
-      const tx = d.transaction(ASSET_STORE, 'readwrite');
-      const st = tx.objectStore(ASSET_STORE);
-      st.put(buffer, 'teacher-book-pdf');
-      if (bookId) st.put(buffer, 'teacher-book-pdf-' + bookId);
-      tx.oncomplete = resolve;
-      tx.onerror = () => reject(tx.error);
-    });
-  } finally {
-    try { d.close(); } catch (_) {}
-  }
+  await new Promise((resolve, reject) => {
+    const tx = d.transaction(ASSET_STORE, 'readwrite');
+    const st = tx.objectStore(ASSET_STORE);
+    st.put(buffer, 'teacher-book-pdf');
+    if (bookId) st.put(buffer, 'teacher-book-pdf-' + bookId);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+  d.close();
 }
 async function loadBookPdfAsset(bookId = null) {
   const d = await openStorage();
-  try {
-    return await new Promise((resolve, reject) => {
-      const tx = d.transaction(ASSET_STORE, 'readonly');
-      const st = tx.objectStore(ASSET_STORE);
-      const key = bookId ? ('teacher-book-pdf-' + bookId) : 'teacher-book-pdf';
-      const r = st.get(key);
-      r.onsuccess = () => {
-        if (r.result) { resolve(r.result); return; }
-        if (bookId) {
-          const rFallback = st.get('teacher-book-pdf');
-          rFallback.onsuccess = () => resolve(rFallback.result || null);
-          rFallback.onerror = () => resolve(null);
-        } else {
-          resolve(null);
-        }
-      };
-      r.onerror = () => reject(r.error);
-    });
-  } finally {
-    try { d.close(); } catch (_) {}
-  }
+  const result = await new Promise((resolve, reject) => {
+    const tx = d.transaction(ASSET_STORE, 'readonly');
+    const st = tx.objectStore(ASSET_STORE);
+    const key = bookId ? ('teacher-book-pdf-' + bookId) : 'teacher-book-pdf';
+    const r = st.get(key);
+    r.onsuccess = () => {
+      if (r.result) { resolve(r.result); return; }
+      if (bookId) {
+        const rFallback = st.get('teacher-book-pdf');
+        rFallback.onsuccess = () => resolve(rFallback.result || null);
+        rFallback.onerror = () => resolve(null);
+      } else {
+        resolve(null);
+      }
+    };
+    r.onerror = () => reject(r.error);
+  });
+  d.close();
+  return result;
 }
 async function deleteBookPdfAsset(bookId) {
   if (!bookId) return;
-  let d = null;
   try {
-    d = await openStorage();
+    const d = await openStorage();
     await new Promise((resolve) => {
       const tx = d.transaction(ASSET_STORE, 'readwrite');
       tx.objectStore(ASSET_STORE).delete('teacher-book-pdf-' + bookId);
       tx.oncomplete = resolve;
       tx.onerror = resolve;
     });
-  } catch (e) {} finally {
-    try { if (d) d.close(); } catch (_) {}
-  }
+    d.close();
+  } catch (e) {}
 }
-async function savePersistent(opts = {}) {
-  const { silentSync = false, preserveTimestamp = false } = (opts && typeof opts === 'object') ? opts : {};
-  if (!preserveTimestamp) db._updatedAt = Date.now();
-  /* ذخیره دیتابیس سنگین در localStorage ممنوع است؛ فقط در IndexedDB ذخیره می‌شود */
-  let d = null;
+async function savePersistent() {
+  db._updatedAt = Date.now();
+  /* [v9.2.0] ذخیره دیتابیس سنگین در localStorage ممنوع است؛ فقط در IndexedDB ذخیره می‌شود */
   try {
-    d = await openStorage();
+    const d = await openStorage();
     await new Promise((res, rej) => { const tx = d.transaction(DB_STORE, 'readwrite'); tx.objectStore(DB_STORE).put(db, 'data'); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
-  } catch (e) {} finally {
-    try { if (d) d.close(); } catch (_) {}
-  }
+    d.close();
+  } catch (e) {}
+}
+function save() {
+  savePersistent();
+  renderAll();
   try {
-    if (!silentSync && window.V1050VirtualAttendance && typeof window.V1050VirtualAttendance.scheduleAutoReportSync === 'function' && !(window.V987CloudSync && window.V987CloudSync._isRestoring)) {
+    if (window.V1050VirtualAttendance && typeof window.V1050VirtualAttendance.scheduleAutoReportSync === 'function') {
       window.V1050VirtualAttendance.scheduleAutoReportSync();
     }
   } catch (_) {}
 }
-function save() {
-  try { Promise.resolve(savePersistent()).catch(() => {}); } catch (_) {}
-  renderAll();
-}
 async function restorePersistent() {
   try {
-    let d = null, saved = null;
-    try {
-      d = await openStorage();
-      saved = await new Promise((res, rej) => { const tx = d.transaction(DB_STORE, 'readonly'); const r = tx.objectStore(DB_STORE).get('data'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
-    } finally {
-      try { if (d) d.close(); } catch (_) {}
-    }
+    const d = await openStorage();
+    const saved = await new Promise((res, rej) => { const tx = d.transaction(DB_STORE, 'readonly'); const r = tx.objectStore(DB_STORE).get('data'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    d.close();
     let local = null; try { local = sanitizeDb(JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
     if (saved && Array.isArray(saved.schools)) {
       const savedTime = Number(saved._updatedAt) || 0, localTime = Number(local?._updatedAt) || 0;
       const count = x => (x?.schools || []).reduce((n, s) => n + 1 + (s.classes || []).reduce((m, c) => m + 1 + (c.students || []).length, 0), 0);
       const useLocal = local && (localTime > savedTime || (!savedTime && !localTime && (count(local) > count(saved) || (count(local) === count(saved) && JSON.stringify(local).length > JSON.stringify(saved).length))));
-      db = sanitizeDb(useLocal ? local : saved);
-      if (useLocal) await savePersistent({ silentSync: true, preserveTimestamp: true });
-      renderAll(); if (window.TeachAssistant) TeachAssistant.renderCachedBookUI();
-    } else if (local && Array.isArray(local.schools)) { db = local; await savePersistent({ silentSync: true, preserveTimestamp: true }); renderAll(); }
-    else await savePersistent({ silentSync: true });
+      db = sanitizeDb(useLocal ? local : saved); await savePersistent(); renderAll(); if (window.TeachAssistant) TeachAssistant.renderCachedBookUI();
+    } else if (local && Array.isArray(local.schools)) { db = local; await savePersistent(); renderAll(); }
+    else savePersistent();
   } catch (e) {}
 }
 
@@ -287,17 +267,11 @@ function compressImage(file, maxSide = 1100, quality = 0.72) {
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const nw = Math.max(1, img.naturalWidth || img.width || 1);
-        const nh = Math.max(1, img.naturalHeight || img.height || 1);
-        const scale = Math.min(1, maxSide / Math.max(nw, nh));
-        const w = Math.max(1, Math.round(nw * scale)), h = Math.max(1, Math.round(nh * scale));
+        const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * scale)), h = Math.max(1, Math.round(img.naturalHeight * scale));
         const c = document.createElement('canvas'); c.width = w; c.height = h;
-        const ctx = c.getContext('2d', { alpha: false });
-        if (!ctx) return rej(new Error('canvas'));
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
-        const out = c.toDataURL('image/jpeg', quality);
-        c.width = 0; c.height = 0;
-        res(out);
+        const ctx = c.getContext('2d', { alpha: false }); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+        res(c.toDataURL('image/jpeg', quality));
       };
       img.onerror = () => rej(new Error('decode')); img.src = reader.result;
     };
@@ -1117,7 +1091,7 @@ function getShortcuts() {
   const def = [{ code: 'د', reason: 'رفته دستشویی', value: 0.25, type: 'negative' }, { code: 'خ', reason: 'خواندن از روی کتاب', value: 0.5, type: 'positive' }, { code: 'ت', reason: 'تکلیف کامل', value: 0.25, type: 'positive' }];
   try { return JSON.parse(localStorage.getItem('behavior_shortcuts_v2')) || def; } catch (e) { return def; }
 }
-function saveShortcuts(arr) { try { localStorage.setItem('behavior_shortcuts_v2', JSON.stringify(arr)); } catch (_) {} renderShortcutSettingsUi(); renderAll(); }
+function saveShortcuts(arr) { localStorage.setItem('behavior_shortcuts_v2', JSON.stringify(arr)); renderShortcutSettingsUi(); renderAll(); }
 function renderShortcutSettingsUi() {
   const box = document.getElementById('shortcutListUi'); if (!box) return;
   box.innerHTML = getShortcuts().map((item, idx) => `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--panel);border:1px solid var(--border);border-radius:10px"><div><b style="color:${item.type === 'positive' ? '#15803d' : '#b91c1c'}">${item.type === 'positive' ? '➕' : '➖'} «${esc(item.code)}»</b> <span class="muted">${esc(item.reason)} (${fmtScore(item.value)})</span></div><div style="display:flex;gap:5px"><button class="btn gray btn-sm" onclick="openShortcutModal(${idx})">✎</button><button class="btn danger btn-sm" onclick="deleteShortcut(${idx})">حذف</button></div></div>`).join('');
@@ -1295,17 +1269,16 @@ function getRules() {
   };
 }
 window.saveRules = function() {
-  const _ls = (k, id) => { const el = document.getElementById(id); if (el) { try { localStorage.setItem(k, el.value); } catch (_) {} } };
-  _ls('weight_class_score', 'weightClassScore');
-  _ls('weight_cont_exam', 'weightContExam');
-  _ls('weight_term_exam', 'weightTermExam');
-  _ls('rule_low_score_attn', 'ruleLowScoreAttn');
-  _ls('rule_bonus_no_neg', 'ruleBonusNoNeg');
-  _ls('rule_max_neg_allowed', 'ruleMaxNegAllowed');
-  _ls('rule_penalty_per_neg', 'rulePenaltyPerNeg');
-  _ls('behavior_positive_value', 'behaviorPositiveDefault');
+  localStorage.setItem('weight_class_score', document.getElementById('weightClassScore').value);
+  localStorage.setItem('weight_cont_exam', document.getElementById('weightContExam').value);
+  localStorage.setItem('weight_term_exam', document.getElementById('weightTermExam').value);
+  localStorage.setItem('rule_low_score_attn', document.getElementById('ruleLowScoreAttn').value);
+  localStorage.setItem('rule_bonus_no_neg', document.getElementById('ruleBonusNoNeg').value);
+  localStorage.setItem('rule_max_neg_allowed', document.getElementById('ruleMaxNegAllowed').value);
+  localStorage.setItem('rule_penalty_per_neg', document.getElementById('rulePenaltyPerNeg').value);
+  localStorage.setItem('behavior_positive_value', document.getElementById('behaviorPositiveDefault').value);
   const _incZeroEl = document.getElementById('ruleIncludeZeroScore');
-  if (_incZeroEl) { try { localStorage.setItem('rule_include_zero_score', _incZeroEl.checked ? '1' : '0'); } catch (_) {} }
+  if (_incZeroEl) localStorage.setItem('rule_include_zero_score', _incZeroEl.checked ? '1' : '0');
   save(); toast('ضرایب و فرمول ذخیره شد ✅');
 };
 
@@ -1349,7 +1322,7 @@ function renderBirthdays() {
   })));
   items.sort((a, b) => a.diff - b.diff);
   const bl = document.getElementById('birthdaysList'); if (!bl) return;
-  bl.innerHTML = items.length ? `<div class="grid">${items.map(x => { const msg = personalBirthdayMessage(x.st); return `<div class="b-card ${x.diff >= 300 ? 'past' : ''}"><div class="student"><div class="avatar">${x.st.photo ? `<img src="${x.st.photo}">` : '🎂'}</div><div style="flex:1"><b>${formatStudentName(x.st)}</b><div class="muted">${fa(x.st.birth)} · ${esc(x.c.name)}</div></div></div><div class="birthday-message">${esc(msg)}</div><div class="actions"><button class="btn primary" style="flex:1" onclick="openBirthdaySender('${x.st.id}','${x.c.id}','${x.s.id}')">💌 پیامک تبریک</button><button class="btn soft" data-msg="${esc(msg)}" onclick="copyText(this.dataset.msg)">📋 کپی</button></div></div>`; }).join('')}</div>` : empty('🎂', 'تولدی ثبت نشده', '');
+  bl.innerHTML = items.length ? `<div class="grid">${items.map(x => { const msg = personalBirthdayMessage(x.st); return `<div class="b-card ${x.diff >= 300 ? 'past' : ''}"><div class="student"><div class="avatar">${x.st.photo ? `<img src="${x.st.photo}">` : '🎂'}</div><div style="flex:1"><b>${formatStudentName(x.st)}</b><div class="muted">${fa(x.st.birth)} · ${esc(x.c.name)}</div></div></div><div class="birthday-message">${esc(msg)}</div><div class="actions"><button class="btn primary" style="flex:1" onclick="openBirthdaySender('${x.st.id}','${x.c.id}','${x.s.id}')">💌 پیامک تبریک</button><button class="btn soft" onclick="copyText(\`${msg.replace(/`/g, '')}\`)">📋 کپی</button></div></div>`; }).join('')}</div>` : empty('🎂', 'تولدی ثبت نشده', '');
   setTimeout(() => ScrollFX.refresh(), 40);
 }
 
@@ -1393,15 +1366,11 @@ function execCollective(sid, cid, type) {
 }
 
 function renderSearch() {
-  const norm = v => String(v || '').replace(/[يئ]/g, 'ی').replace(/ك/g, 'ک').replace(/[آأإ]/g, 'ا').replace(/[\u200B-\u200D\uFEFF]/g, '').trim().toLowerCase();
-  const q = norm(document.getElementById('globalSearch')?.value), box = document.getElementById('searchResults'); if (!box) return;
+  const q = document.getElementById('globalSearch')?.value.trim().toLowerCase(), box = document.getElementById('searchResults'); if (!box) return;
   if (!q) { box.innerHTML = empty('🔍', 'نام، فامیل یا نام پدر را بنویسید', ''); return; }
-  let out = [];
-  (db.schools || []).forEach(s => (s.classes || []).forEach(c => (c.students || []).forEach(st => {
-    if (norm(`${st.name || ''} ${st.lastName || ''} ${st.fatherName || ''}`).includes(q)) out.push({ s, c, st });
-  })));
+  let out = []; db.schools.forEach(s => s.classes.forEach(c => c.students.forEach(st => { if (`${st.name} ${st.lastName} ${st.fatherName || ''}`.toLowerCase().includes(q)) out.push({ s, c, st }); })));
   box.innerHTML = out.length ? `<div class="grid">${out.map(x => studentCard(x.s, x.c, x.st)).join('')}</div>` : empty('😕', 'پیدا نشد', '');
-  setTimeout(() => { if (typeof ScrollFX !== 'undefined' && ScrollFX.refresh) ScrollFX.refresh(); }, 40);
+  setTimeout(() => ScrollFX.refresh(), 40);
 }
 window._currentStatusFilter = 'attn';
 function renderStatuses(filter = 'attn') {
@@ -1440,18 +1409,7 @@ function restorePersistentSettingsSnapshot(snap) {
   }
   try { if (typeof window.damRestoreExamFormPrefs === 'function') window.damRestoreExamFormPrefs(); } catch (_) {}
 }
-function exportFullData() {
-  let approvedExamsArchive = [];
-  try {
-    if (window.ExamApp && window.ExamApp.state && Array.isArray(window.ExamApp.state.approvedExamsArchive)) {
-      approvedExamsArchive = window.ExamApp.state.approvedExamsArchive;
-    } else {
-      const st = JSON.parse(localStorage.getItem('danesh_exam_studio_v1') || '{}');
-      if (Array.isArray(st.approvedExamsArchive)) approvedExamsArchive = st.approvedExamsArchive;
-    }
-  } catch (_) {}
-  downloadJson({ ...db, examData: window.ExamApp ? ExamApp.state : null, approvedExamsArchive, appSettings: collectPersistentSettingsSnapshot(), backupType: 'full' }, `پشتیبان-کامل-${localISODate()}.json`);
-}
+function exportFullData() { downloadJson({ ...db, examData: window.ExamApp ? ExamApp.state : null, appSettings: collectPersistentSettingsSnapshot(), backupType: 'full' }, `پشتیبان-کامل-${localISODate()}.json`); }
 function downloadJson(d, n) { const a = document.createElement('a'); a.href = window.damSafeBlobUrl(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' })); a.download = n; a.click(); }
 function importData(e) {
   const f = e.target.files?.[0]; if (!f) return;
@@ -1459,26 +1417,7 @@ function importData(e) {
   r.onload = () => {
     try {
       const p = JSON.parse(r.result); if (!p || !Array.isArray(p.schools)) throw 0;
-      db = sanitizeDb(p); if (p.appSettings) restorePersistentSettingsSnapshot(p.appSettings);
-      if (Array.isArray(p.approvedExamsArchive) && p.approvedExamsArchive.length) {
-        try {
-          const stObj = JSON.parse(localStorage.getItem('danesh_exam_studio_v1') || '{}');
-          const curArch = (window.ExamApp && window.ExamApp.state && Array.isArray(window.ExamApp.state.approvedExamsArchive))
-            ? window.ExamApp.state.approvedExamsArchive
-            : (Array.isArray(stObj.approvedExamsArchive) ? stObj.approvedExamsArchive : []);
-          const m = new Map();
-          [...curArch, ...p.approvedExamsArchive].forEach(it => {
-            if (!it || typeof it !== 'object') return;
-            const k = String(it.archiveId || it.id || `${it.title || ''}_${it.savedDate || ''}`);
-            if (!m.has(k)) m.set(k, it);
-          });
-          const merged = Array.from(m.values());
-          stObj.approvedExamsArchive = merged;
-          localStorage.setItem('danesh_exam_studio_v1', JSON.stringify(stObj));
-          if (window.ExamApp && window.ExamApp.state) window.ExamApp.state.approvedExamsArchive = merged;
-        } catch (_) {}
-      }
-      if (p.examData && window.ExamApp) { ExamApp.state = { ...ExamApp.state, ...p.examData }; ExamApp.save(); ExamApp.renderAll(); }
+      db = sanitizeDb(p); if (p.appSettings) restorePersistentSettingsSnapshot(p.appSettings); if (p.examData && window.ExamApp) { ExamApp.state = { ...ExamApp.state, ...p.examData }; ExamApp.save(); ExamApp.renderAll(); }
       save(); showView('dashboard'); toast('بازیابی شد ✅');
     } catch (err) { window.smartAlert('فایل نامعتبر است.'); }
   };
@@ -2905,7 +2844,7 @@ const ExamApp = {
   },
   syncDurationToHeader(v) { this.state.header.time = this.toFa(parseInt(enDigits(v)) || 20) + ' دقیقه'; this.syncHeaderToInputs(); this.save(); this.renderAll(); },
   suggestQuestionCountsByTime() {
-    // v13.0.32: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
+    // v13.0.30: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
     const m = Math.max(5, Math.min(180, parseInt(enDigits(document.getElementById('aiExamDuration')?.value)) || 20));
     const fields = [
       { id: 'aiCountMcq', minPerQ: 1.0, maxQ: 30, defRatio: 0.35 },
@@ -6771,7 +6710,7 @@ openClass = function(sid, cid) {
   _origOpenClassV54(sid, cid);
   const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
   if (box && !box.querySelector('.btn-quick-export-cls')) {
-    // v13.0.32: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
+    // v13.0.30: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
     const btnExp = document.createElement('button');
     btnExp.className = 'btn soft btn-quick-export-cls';
@@ -9642,7 +9581,7 @@ openClass = function(sid, cid) {
     btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
     actionsRow.appendChild(btnGrp);
 
-    // v13.0.32: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+    // v13.0.30: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
   }
 
   // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
@@ -11685,7 +11624,7 @@ if (window.ExamApp) {
         }
       }
       // نمایش نوار وضعیت انتقال خودکار در بالای آزمون‌ساز
-      // v13.0.32: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
+      // v13.0.30: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
       const oldBanner = document.getElementById('autoOnlineExamSyncBanner');
       if (oldBanner) oldBanner.remove();
     } catch (_) {}
@@ -15766,10 +15705,6 @@ function normFaKey(str) {
   return String(str || '')
     .replace(/[يئ]/g, 'ی')
     .replace(/ك/g, 'ک')
-    .replace(/[آأإ]/g, 'ا')
-    .replace(/[\u064B-\u065F]/g, '')
-    .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
-    .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
     .replace(/[\u200B-\u200D\uFEFF]/g, '')
     .trim()
     .replace(/^کلاس\s+/i, '')
@@ -19491,7 +19426,7 @@ openSchool = function(id) {
     btn.className = 'btn soft btn-keepsake-school';
     btn.style.borderColor = '#F59E0B';
     btn.style.fontWeight = '900';
-    // v13.0.32: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
+    // v13.0.30: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
   }
 };
 
@@ -21300,7 +21235,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.32: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
+            // v13.0.30: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
           }
           await this.renderPdfGallery();
           return true;
@@ -21317,7 +21252,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.32: عدم انتخاب خودکار ۳ صفحه
+            // v13.0.30: عدم انتخاب خودکار ۳ صفحه
           }
           await this.renderPdfGallery();
           return true;
@@ -23072,7 +23007,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
         const tEl = document.getElementById('pdfRangeTo');
         if (fEl) fEl.value = 1;
         if (tEl) tEl.value = 1;
-        // v13.0.32: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
+        // v13.0.30: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
         try {
           const bookName = String(f.name || 'کتاب درسی').replace(/\.pdf$/i, '').trim() || 'کتاب درسی';
           if (typeof db !== 'undefined' && db) {
@@ -23110,7 +23045,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             }
           }
         } catch (_) {}
-        // v13.0.32+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
+        // v13.0.30+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
         await this.renderPdfGallery();
         toast(`کتاب «${String(f.name || '').replace(/\.pdf$/i, '')}» (${this.toFa(this.pdfDoc.numPages)} صفحه) در کتابخانه ذخیره شد و آماده انتخاب است 📚`);
       } catch (err) {
@@ -27651,7 +27586,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.32</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.30</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -27793,7 +27728,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 13.0.32 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 13.0.30 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -31098,7 +31033,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '13.0.32';
+  window.DAM_AUDIT_VERSION = '13.0.30';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -31437,7 +31372,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.32';
+  window.DANESH_APP_VERSION = '13.0.30';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -36749,7 +36684,7 @@ ${JSON.stringify(batch, null, 2)}
 
       if (rawScore === null) {
         
-      // v13.0.32: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
+      // v13.0.30: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
       const includeVirtTicks = c?.includeVirtualInGrade !== false;
       const rawTicks = Array.isArray(st?.practicalTicks) ? st.practicalTicks : [];
       const activeTicks = rawTicks.filter(t => includeVirtTicks || t?.source !== 'virtual_homework');
@@ -38219,13 +38154,13 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.32';
-  window.DAM_AUDIT_VERSION = '13.0.32';
+  window.DANESH_APP_VERSION = '13.0.30';
+  window.DAM_AUDIT_VERSION = '13.0.30';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۳۲';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۳۰';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '13.0.32');
+    if (metaVer) metaVer.setAttribute('content', '13.0.30');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -42525,7 +42460,7 @@ ${JSON.stringify(batch, null, 2)}
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '13.0.32';
+      payload.appVersion = '13.0.30';
     }
     return payload;
   };
@@ -43044,14 +42979,14 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '13.0.32';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.32-orange';
+  const V921_VERSION = '13.0.30';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.30-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۳۲';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۳۰';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -45542,8 +45477,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '13.0.32';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.32-orange';
+  const UNIFIED_VERSION = '13.0.30';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.30-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -49317,8 +49252,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '13.0.32';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.32-orange';
+  const V930_VERSION = '13.0.30';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.30-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -49328,7 +49263,7 @@ ${JSON.stringify(batch, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۳۲';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۳۰';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -50433,7 +50368,7 @@ ${JSON.stringify(batch, null, 2)}
         hdrOutro.after(c3);
       }
 
-      /* v13.0.32: باکس قدیمی بانک سؤالات محلی از تب آرشیو حذف و با کارت «بانک سؤالات اشتراکی معلمان — به‌زودی» جایگزین شد */
+      /* v13.0.30: باکس قدیمی بانک سؤالات محلی از تب آرشیو حذف و با کارت «بانک سؤالات اشتراکی معلمان — به‌زودی» جایگزین شد */
       const oldBankCard = document.getElementById('examQuestionBankCardV930');
       if (oldBankCard) oldBankCard.remove();
     };
@@ -50450,9 +50385,9 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '13.0.32';
-  const V940_VERSION_FA = '۱۳.۰.۳۲';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.32-orange';
+  const V940_VERSION = '13.0.30';
+  const V940_VERSION_FA = '۱۳.۰.۳۰';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.30-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
@@ -51731,7 +51666,7 @@ ${JSON.stringify(batch, null, 2)}
 })();
 ;
 
-/* ==================== v13.0.32: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
+/* ==================== v13.0.30: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
 window.DamProgress = (function() {
   let _el = null, _timer = null, _pct = 0, _startedAt = 0, _estMs = 15000, _onCancel = null, _active = false;
   let _steps = [], _activeStep = 0;
@@ -52053,7 +51988,7 @@ window.DamBackManager = (function() {
   return api;
 })();
 
-/* v13.0.32: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
+/* v13.0.30: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
 (function initAutoSaveGeneralSettingsV1316() {
   const MAP = [
     ['weightClassScore', 'weight_class_score'],
