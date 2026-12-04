@@ -1,4 +1,4 @@
-/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.28 - فاز ج) */
+/* دانش‌آموز من — استودیو آزمون‌ساز، بارم‌بندی و تصحیح هوشمند (v13.0.40 - فاز ج) */
 
 
 /* --- Block #37 (id="v1034ExamMakerMasterFix") --- */
@@ -237,7 +237,7 @@
 {"detectedGrade":"پایه هشتم","detectedSubject":"پیام‌های آسمان","questions":[{"type":"mcq","text":"...","score":0.5,"options":["...","...","...","..."],"correctIndex":0,"hint":"","explanation":"..."},{"type":"tf","text":"...","score":0.25,"tfCorrect":"صحیح","hint":"","explanation":"..."},{"type":"blank","text":"... ........ ...","score":0.5,"blankWord":"...","hint":"","explanation":"..."},{"type":"desc","text":"...","score":1.5,"lines":2,"hint":"","explanation":"..."}]}`;
     };
 
-    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.28 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
+    // ۲. مفسر ضدخطا و ریشه‌ای parseAndAddQuestions (v13.0.40 — پشتیبانی از آرایه خالص، آبجکت و بازیابی قطعی JSON نیمه‌کاره)
     function extractQuestionsPayloadV1305(raw) {
       const isQObj = (it) => Boolean(it && typeof it === 'object' && !Array.isArray(it) && (it.text || it.q || it.question || it['صورت'] || it['متن']));
       const pullArr = (node) => {
@@ -754,6 +754,13 @@ ${rubric.guide}
             } catch (_) {}
           }
 
+          const perPageCharBudget = Math.max(450, Math.floor(8800 / Math.max(1, allEduPagesForText.length)));
+          allEduPagesForText.forEach(ep => {
+            const t = String(ep.text || '').trim();
+            if (t.length >= 15) {
+              pageChunks.push(`--- صفحه ${ep.page} ---\n${t.length > perPageCharBudget ? (t.slice(0, perPageCharBudget).trim() + ' ...') : t}`);
+            }
+          });
           this.tempAiImages = freshImgs;
           this._v1037PageChunks = pageChunks;
           this._lastExamSourceText = pageChunks.join('\n\n');
@@ -1482,7 +1489,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
    * تراز هوشمند بارم با احترام مطلق به قفل بارم صفحاتی که معلم دستی تعیین کرده است
    */
   function balanceScoresWithLocksV1040(qs, targetTotal, customStep = null) {
-    // v13.0.28: بارم‌بندی هوشمند بر اساس نوع و حجم پاسخ + احترام واقعی به گام رُندسازی نمره
+    // v13.0.40: بارم‌بندی هوشمند بر اساس نوع و حجم پاسخ + احترام واقعی به گام رُندسازی نمره
     if (!Array.isArray(qs) || !qs.length) return qs;
     let rawStep = Number(customStep);
     if (!rawStep || rawStep <= 0) {
@@ -1993,7 +2000,7 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
     else if (String(lvl).includes('سخت')) levelDesc = 'سخت (مفهومی، تحلیلی و استدلالی در سطح آزمون‌های برتر)';
 
     const sourceBlock = srcText
-      ? `متن استخراج‌شده از صفحات انتخابی (${pageList ? 'صفحات ' + pageList : 'صفحات پیوست'}):\n---\n${srcText.slice(0, 6200)}\n---`
+      ? `متن استخراج‌شده از صفحات انتخابی (${pageList ? 'صفحات ' + pageList : 'صفحات پیوست'}):\n---\n${srcText.slice(0, 9000)}\n---`
       : 'محتوای دقیق تصاویر صفحات کتاب درسی پیوست‌شده را مبنا قرار بده.';
 
     const schemaSamples = [];
@@ -2032,7 +2039,9 @@ ${oldQ.type === 'mcq' ? `گزینه‌های فعلی: ${JSON.stringify(oldQ.opt
 ۱. تمام سؤالات باید **فقط و فقط** از روی تصاویر و متن همین صفحات پیوست‌شده طراحی شوند. هرگز موضوعی خارج از این صفحات نساز.
 ۲. هرگز در متن سؤال (فیلد "text") شماره صفحه یا عباراتی مانند «در صفحه ۷۵»، «در روایت صفحه ۸۲»، «طبق صفحه» یا «در تصویر کتاب» ننویس؛ دانش‌آموز سر جلسه کتاب ندارد! عدد صفحه را فقط در فیلد "sourcePage" بگذار.
 ۳. هرگز از جلد کتاب، نام کتاب، پایه تحصیلی کتاب، فهرست مطالب یا پیشگفتار سؤال طرح نکن و هیچ دو سؤالی تکراری نباشد.
-۴. سؤالات را به‌صورت پراکنده و متوازن بین تمام صفحات انتخاب‌شده (${pageList || 'پیوست‌شده'}) پخش کن.
+۴. **توزیع اجباری و تنوع بخش‌های درس (ضد تمرکز روی داستان)**:
+   - سؤالات را به‌صورت کاملاً متوازن بین **تمام** صفحات انتخاب‌شده (${pageList || 'پیوست‌شده'}) پخش کن؛ از هیچ صفحه‌ای بیشتر از ${Math.max(1, Math.ceil(totalReq / Math.max(1, (Array.isArray(opts.pageNumbers) && opts.pageNumbers.length) ? opts.pageNumbers.length : 4)))} سؤال پشت‌سرهم طرح نکن.
+   - **قانون ضد تمرکز روی داستان**: از هر داستان، حکایت یا روایت تاریخی حداکثر **۱ سؤال** (ترجیحاً مفهومی و نه جزئیات حاشیه‌ای) طرح کن. اکثریت سؤالات باید از **مفاهیم اصلی، تعاریف، آیات/احادیث و پیام آن‌ها، نکات کلیدی، فعالیت‌ها، جدول‌ها و کاربردهای درس** در بخش‌های مختلف صفحات انتخاب‌شده باشند.
 ۵. تعداد و نوع دقیق سؤالات (مجموعاً دقیقاً ${totalReq} سؤال):
    - ${reqList.join('\n   - ')}${zeroList.length ? `\n   - انواع ممنوعه (اصلاً تولید نکن): ${zeroList.join('، ')}` : ''}
 ۶. بارم هر سؤال مضرب رند ${stepVal} باشد، متناسب با کوتاهی/بلندی پاسخ باشد و جمع کل دقیقاً برابر ${target} شود.
@@ -2202,10 +2211,12 @@ ${sourceBlock}
             eduPages = fallbackPages.map(p => ({ page: p, text: '' }));
           }
 
-          // حداکثر ۶ صفحه با فشرده‌سازی هوشمند و سبک برای آپلود ۵ برابر سریع‌تر روی موبایل
+          // v13.0.40: استخراج متن متوازن از تمام صفحات انتخابی (بدون حذف نیمی از صفحات) + حداکثر ۶ تصویر کلیدی برای سرعت موبایل
+          const allEduPagesForText = eduPages.slice();
           const finalPages = eduPages.length <= 6
             ? eduPages
-            : eduPages.filter((_, idx) => idx % Math.ceil(eduPages.length / 6) === 0).slice(0, 6);
+            : Array.from({ length: 6 }, (_, i) => eduPages[Math.min(eduPages.length - 1, Math.round(i * (eduPages.length - 1) / 5))])
+                .filter((v, i, a) => a.findIndex(x => x.page === v.page) === i);
 
           const freshImgs = [];
           const pageChunks = [];
@@ -2246,9 +2257,7 @@ ${sourceBlock}
             batchOut.forEach(res => {
               if (!res) return;
               if (res.imgRes) freshImgs.push(res.imgRes);
-              if (res.item.text && res.item.text.trim().length >= 15) {
-                pageChunks.push(`--- صفحه ${res.item.page} ---\n${res.item.text}`);
-              }
+              // متن کامل صفحات به‌صورت متوازن از allEduPagesForText در ادامه اضافه می‌شود
             });
           }
 
@@ -2450,7 +2459,7 @@ ${sourceBlock}
 ;
 
 // ============================================================================
-// v13.0.28: میان‌بُرهای نوع سؤال، نوار راهنمای زنده و تاریخچه بازه صفحات هر کتاب
+// v13.0.40: میان‌بُرهای نوع سؤال، نوار راهنمای زنده و تاریخچه بازه صفحات هر کتاب
 // ============================================================================
 (function initExamStudioV1307Helpers() {
   const toFa = (v) => String(v ?? '').replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
@@ -2582,7 +2591,7 @@ ${sourceBlock}
 })();
 
 
-/* ==================== v13.0.28: نگهبان کیفیت سؤالات (پاک‌سازی غیرفارسی، حذف تکراری، بُر زدن متعادل گزینه‌ها) ==================== */
+/* ==================== v13.0.40: نگهبان کیفیت سؤالات (پاک‌سازی غیرفارسی، حذف تکراری، بُر زدن متعادل گزینه‌ها) ==================== */
 (function initDamExamQualityV1312() {
   const CJK_RE = /[\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF]+/g;
   const STOP_WORDS = new Set(['از', 'در', 'به', 'با', 'که', 'این', 'آن', 'است', 'را', 'می', 'برای', 'چه', 'کدام', 'چگونه', 'چرا', 'چیست', 'شود', 'دارد', 'بود', 'های', 'بر', 'اساس', 'متن', 'درس', 'زیر', 'یک', 'دو', 'او', 'وی', 'خود']);
@@ -2701,7 +2710,7 @@ ${sourceBlock}
   };
 })();
 
-/* v13.0.28: کارت هشدار شیک «حفظ کیفیت آزمون» با گزارش شفاف وضعیت کلیدهای جمنای */
+/* v13.0.40: کارت هشدار شیک «حفظ کیفیت آزمون» با گزارش شفاف وضعیت کلیدهای جمنای */
 window.showDamQualityAlertModal = function (errObj, onRetry) {
   try {
     const existing = document.getElementById('damQualityAlertModal');
@@ -2772,7 +2781,7 @@ window.showDamQualityAlertModal = function (errObj, onRetry) {
   }
 };
 
-/* v13.0.28: ذخیره دائمی و لحظه‌ای تنظیمات آزمون‌ساز (مقاوم در برابر رفرش و بروزرسانی PWA) */
+/* v13.0.40: ذخیره دائمی و لحظه‌ای تنظیمات آزمون‌ساز (مقاوم در برابر رفرش و بروزرسانی PWA) */
 (function initDamExamPrefsV1316() {
   const EXAM_PREFS_KEY = 'dam_exam_prefs_v1';
   const VALUE_IDS = [

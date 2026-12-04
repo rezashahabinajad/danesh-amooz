@@ -1,4 +1,4 @@
-/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.28 - فاز ج) */
+/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.40 - فاز ج) */
 
 
 /* --- Block #4 (inline) --- */
@@ -78,7 +78,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '13.0.28';
+const APP_VERSION = '13.0.40';
 window.damSafeBlobUrl = function(blob, ttlMs = 15000) {
   const url = URL.createObjectURL(blob);
   setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, ttlMs);
@@ -2860,7 +2860,7 @@ const ExamApp = {
   },
   syncDurationToHeader(v) { this.state.header.time = this.toFa(parseInt(enDigits(v)) || 20) + ' دقیقه'; this.syncHeaderToInputs(); this.save(); this.renderAll(); },
   suggestQuestionCountsByTime() {
-    // v13.0.28: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
+    // v13.0.40: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
     const m = Math.max(5, Math.min(180, parseInt(enDigits(document.getElementById('aiExamDuration')?.value)) || 20));
     const fields = [
       { id: 'aiCountMcq', minPerQ: 1.0, maxQ: 30, defRatio: 0.35 },
@@ -6779,7 +6779,7 @@ openClass = function(sid, cid) {
   _origOpenClassV54(sid, cid);
   const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
   if (box && !box.querySelector('.btn-quick-export-cls')) {
-    // v13.0.28: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
+    // v13.0.40: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
     const btnExp = document.createElement('button');
     btnExp.className = 'btn soft btn-quick-export-cls';
@@ -9673,7 +9673,7 @@ openClass = function(sid, cid) {
     btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
     actionsRow.appendChild(btnGrp);
 
-    // v13.0.28: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+    // v13.0.40: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
   }
 
   // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
@@ -11808,7 +11808,7 @@ if (window.ExamApp) {
         }
       }
       // نمایش نوار وضعیت انتقال خودکار در بالای آزمون‌ساز
-      // v13.0.28: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
+      // v13.0.40: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
       const oldBanner = document.getElementById('autoOnlineExamSyncBanner');
       if (oldBanner) oldBanner.remove();
     } catch (_) {}
@@ -19817,7 +19817,7 @@ openSchool = function(id) {
     btn.className = 'btn soft btn-keepsake-school';
     btn.style.borderColor = '#F59E0B';
     btn.style.fontWeight = '900';
-    // v13.0.28: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
+    // v13.0.40: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
   }
 };
 
@@ -21626,7 +21626,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.28: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
+            // v13.0.40: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
           }
           await this.renderPdfGallery();
           return true;
@@ -21643,7 +21643,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.28: عدم انتخاب خودکار ۳ صفحه
+            // v13.0.40: عدم انتخاب خودکار ۳ صفحه
           }
           await this.renderPdfGallery();
           return true;
@@ -23399,7 +23399,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
         const tEl = document.getElementById('pdfRangeTo');
         if (fEl) fEl.value = 1;
         if (tEl) tEl.value = 1;
-        // v13.0.28: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
+        // v13.0.40: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
         try {
           const bookName = String(f.name || 'کتاب درسی').replace(/\.pdf$/i, '').trim() || 'کتاب درسی';
           if (typeof db !== 'undefined' && db) {
@@ -23437,7 +23437,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             }
           }
         } catch (_) {}
-        // v13.0.28+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
+        // v13.0.40+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
         await this.renderPdfGallery();
         toast(`کتاب «${String(f.name || '').replace(/\.pdf$/i, '')}» (${this.toFa(this.pdfDoc.numPages)} صفحه) در کتابخانه ذخیره شد و آماده انتخاب است 📚`);
       } catch (err) {
@@ -28245,7 +28245,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.28</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.40</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -28387,7 +28387,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
               <span class="dam-3d-orb orb-purple">🎓</span>
               <div class="dam-settings-row-texts">
                 <b>درباره سامانه «دانش‌آموز من»</b>
-                <span>نسخه 13.0.28 Pro · اورجینال و اختصاصی</span>
+                <span>نسخه 13.0.40 Pro · اورجینال و اختصاصی</span>
               </div>
             </div>
             <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -31725,7 +31725,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '13.0.28';
+  window.DAM_AUDIT_VERSION = '13.0.40';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -32107,7 +32107,7 @@ ${obs ? `- مشاهده و دغدغه اختصاصی معلم درباره ای�
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.28';
+  window.DANESH_APP_VERSION = '13.0.40';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -34121,7 +34121,31 @@ ${JSON.stringify(batch, null, 2)}
       bookLibrary: Array.isArray(db.bookLibrary) ? db.bookLibrary.map(b => window.cloneCachedBookComplete(b)) : [],
       archivedTermsGlobal: Array.isArray(db.archivedTermsGlobal) ? [...db.archivedTermsGlobal] : [],
       keepsakeSchoolsArchive: Array.isArray(db.keepsakeSchoolsArchive) ? [...db.keepsakeSchoolsArchive] : [],
-      examData: window.ExamApp ? JSON.parse(JSON.stringify(ExamApp.state || {})) : null,
+      examData: (() => {
+        try {
+          const st = (window.ExamApp && window.ExamApp.state) ? JSON.parse(JSON.stringify(ExamApp.state)) : JSON.parse(localStorage.getItem('danesh_exam_studio_v1') || '{}');
+          if (!Array.isArray(st.approvedExamsArchive) || !st.approvedExamsArchive.length) {
+            const lsSt = JSON.parse(localStorage.getItem('danesh_exam_studio_v1') || '{}');
+            if (Array.isArray(lsSt.approvedExamsArchive) && lsSt.approvedExamsArchive.length) st.approvedExamsArchive = lsSt.approvedExamsArchive;
+          }
+          return st;
+        } catch (_) { return null; }
+      })(),
+      approvedExamsArchive: (() => {
+        try {
+          const st = (window.ExamApp && window.ExamApp.state) ? window.ExamApp.state : JSON.parse(localStorage.getItem('danesh_exam_studio_v1') || '{}');
+          return Array.isArray(st.approvedExamsArchive) ? JSON.parse(JSON.stringify(st.approvedExamsArchive)) : [];
+        } catch (_) { return []; }
+      })(),
+      appSettings: (() => {
+        try {
+          if (window.SupabaseCloudSync && typeof window.SupabaseCloudSync.collectAppSettings === 'function') {
+            return window.SupabaseCloudSync.collectAppSettings().values;
+          }
+          if (typeof collectPersistentSettingsSnapshot === 'function') return collectPersistentSettingsSnapshot();
+        } catch (_) {}
+        return null;
+      })(),
       photoVault: { ...(window._photoVaultMemoryCache || {}) }
     };
     payload.integrityChecksum = window.computePayloadIntegrityHash(payload.schools);
@@ -37445,7 +37469,7 @@ ${JSON.stringify(batch, null, 2)}
 
       if (rawScore === null) {
         
-      // v13.0.28: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
+      // v13.0.40: محاسبه کار عملی شمارشی (تیک‌محور با تقسیم خودکار نمره کل عملی بر تعداد مورد انتظار)
       const includeVirtTicks = c?.includeVirtualInGrade !== false;
       const rawTicks = Array.isArray(st?.practicalTicks) ? st.practicalTicks : [];
       const activeTicks = rawTicks.filter(t => includeVirtTicks || t?.source !== 'virtual_homework');
@@ -38527,14 +38551,25 @@ ${JSON.stringify(batch, null, 2)}
             <button type="button" class="btn soft btn-sm" onclick="GradingSettingsDashboard.saveAsTemplateFromModal('${s.id}','${c.id}')">💾 ذخیره به عنوان الگوی نمره‌دهی</button>
           </div>
           ${otherClassesCheckboxes ? `
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px">
-              <b style="font-size:11.5px;color:var(--primary)">☑️ کلاس‌های هدف را انتخاب کنید (تنظیمات فقط روی کلاس‌های تیک‌خورده اعمال می‌شود):</b>
-              <div style="display:flex;gap:5px">
-                <button type="button" class="btn soft btn-sm" style="padding:2px 8px;font-size:10.5px" onclick="GradingSettingsDashboard.toggleAllTargetClasses(true)">انتخاب همه</button>
-                <button type="button" class="btn gray btn-sm" style="padding:2px 8px;font-size:10.5px" onclick="GradingSettingsDashboard.toggleAllTargetClasses(false)">هیچ‌کدام</button>
+            <details class="v950-vault-accordion" id="gsTargetClassesDrawer" style="margin-top:6px;border:1.5px solid var(--primary-border,#FDBA74);border-radius:12px;background:var(--bg-card,#fff);overflow:hidden">
+              <summary style="list-style:none;cursor:pointer;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none">
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <b style="font-size:12px;color:var(--primary)">🏫 انتخاب کلاس‌های هدف برای اعمال تنظیمات</b>
+                  <span class="chip" id="gsSelectedClsBadge" style="font-size:10.5px;background:#FFF7ED;color:#C2410C;border-color:#FDBA74">کشو را باز کنید</span>
+                </div>
+                <span style="font-size:12px;color:var(--muted);font-weight:900">▼</span>
+              </summary>
+              <div style="padding:10px;border-top:1px solid var(--border)">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+                  <span class="muted" style="font-size:11px">💡 مانند بخش آزمون آنلاین، یک یا چند کلاس را انتخاب کنید:</span>
+                  <div style="display:flex;gap:5px">
+                    <button type="button" class="btn soft btn-sm" style="padding:2px 8px;font-size:10.5px" onclick="GradingSettingsDashboard.toggleAllTargetClasses(true)">انتخاب همه</button>
+                    <button type="button" class="btn gray btn-sm" style="padding:2px 8px;font-size:10.5px" onclick="GradingSettingsDashboard.toggleAllTargetClasses(false)">هیچ‌کدام</button>
+                  </div>
+                </div>
+                <div class="v1340-gs-cls-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${otherClassesCheckboxes}</div>
               </div>
-            </div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap">${otherClassesCheckboxes}</div>
+            </details>
           ` : ''}
         </div>
 
@@ -38935,13 +38970,13 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.28';
-  window.DAM_AUDIT_VERSION = '13.0.28';
+  window.DANESH_APP_VERSION = '13.0.40';
+  window.DAM_AUDIT_VERSION = '13.0.40';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۲۸';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۴۰';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '13.0.28');
+    if (metaVer) metaVer.setAttribute('content', '13.0.40');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -43241,7 +43276,7 @@ ${JSON.stringify(batch, null, 2)}
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '13.0.28';
+      payload.appVersion = '13.0.40';
     }
     return payload;
   };
@@ -43760,14 +43795,14 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V921_VERSION = '13.0.28';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.28-orange';
+  const V921_VERSION = '13.0.40';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.40-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۲۸';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۴۰';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -46258,8 +46293,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '13.0.28';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.28-orange';
+  const UNIFIED_VERSION = '13.0.40';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.40-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -49746,8 +49781,12 @@ ${JSON.stringify(batch, null, 2)}
                 <select id="repModSchoolSel" onchange="ReportApp.onSchoolChange()" style="height:36px;font-size:12px"></select>
               </div>
               <div class="field" id="repModClassField">
-                <label style="font-size:11px">🚪 انتخاب سریع کلاس (با ذکر پایه و درس):</label>
-                <select id="repModClassSel" onchange="ReportApp.onClassChange()" style="height:36px;font-size:12px"></select>
+                <label style="font-size:11px">🚪 انتخاب کلاس (الگوی کارت‌محور آزمون آنلاین):</label>
+                <button type="button" id="repModClassPrettyBtn" class="btn soft block" style="height:38px;font-size:12px;font-weight:800;display:flex;justify-content:space-between;align-items:center;padding:0 10px" onclick="window.openReportClassCardPickerV1340()">
+                  <span id="repModClassPrettyLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🏫 انتخاب کلاس...</span>
+                  <span>▼</span>
+                </button>
+                <select id="repModClassSel" onchange="ReportApp.onClassChange(); window.syncReportClassPrettyLabelV1340 && window.syncReportClassPrettyLabelV1340();" style="display:none"></select>
               </div>
               <div class="field full" id="repModMultiClassField">
                 <div class="rep-multi-class-box">
@@ -50033,8 +50072,8 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V930_VERSION = '13.0.28';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.28-orange';
+  const V930_VERSION = '13.0.40';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.40-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -50044,7 +50083,7 @@ ${JSON.stringify(batch, null, 2)}
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۲۸';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۴۰';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -51149,7 +51188,7 @@ ${JSON.stringify(batch, null, 2)}
         hdrOutro.after(c3);
       }
 
-      /* v13.0.28: باکس قدیمی بانک سؤالات محلی از تب آرشیو حذف و با کارت «بانک سؤالات اشتراکی معلمان — به‌زودی» جایگزین شد */
+      /* v13.0.40: باکس قدیمی بانک سؤالات محلی از تب آرشیو حذف و با کارت «بانک سؤالات اشتراکی معلمان — به‌زودی» جایگزین شد */
       const oldBankCard = document.getElementById('examQuestionBankCardV930');
       if (oldBankCard) oldBankCard.remove();
     };
@@ -51166,9 +51205,9 @@ ${JSON.stringify(batch, null, 2)}
 (function() {
   'use strict';
 
-  const V940_VERSION = '13.0.28';
-  const V940_VERSION_FA = '۱۳.۰.۲۸';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.28-orange';
+  const V940_VERSION = '13.0.40';
+  const V940_VERSION_FA = '۱۳.۰.۴۰';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.40-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
@@ -52447,7 +52486,7 @@ ${JSON.stringify(batch, null, 2)}
 })();
 ;
 
-/* ==================== v13.0.28: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
+/* ==================== v13.0.40: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
 window.DamProgress = (function() {
   let _el = null, _timer = null, _pct = 0, _startedAt = 0, _estMs = 15000, _onCancel = null, _active = false;
   let _steps = [], _activeStep = 0;
@@ -52769,7 +52808,7 @@ window.DamBackManager = (function() {
   return api;
 })();
 
-/* v13.0.28: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
+/* v13.0.40: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
 (function initAutoSaveGeneralSettingsV1316() {
   const MAP = [
     ['weightClassScore', 'weight_class_score'],
@@ -52807,4 +52846,111 @@ window.DamBackManager = (function() {
   } else {
     setTimeout(bindAll, 350);
   }
+})();
+
+
+/* ==================== v13.0.40: Surgical UI Helpers (Report Class Picker + Section Defaults + Clean Toggles) ==================== */
+(function initV1340SurgicalHelpers() {
+  window.syncReportClassPrettyLabelV1340 = function() {
+    const sel = document.getElementById('repModClassSel');
+    const lbl = document.getElementById('repModClassPrettyLabel');
+    if (!sel || !lbl) return;
+    const opt = sel.options[sel.selectedIndex];
+    lbl.textContent = opt ? opt.textContent : '🏫 انتخاب کلاس...';
+  };
+
+  window.openReportClassCardPickerV1340 = function() {
+    if (!window.DamClassPicker || typeof window.DamClassPicker.open !== 'function') {
+      const sel = document.getElementById('repModClassSel');
+      if (sel) { sel.style.display = ''; sel.focus(); }
+      return;
+    }
+    const sel = document.getElementById('repModClassSel');
+    const schSel = document.getElementById('repModSchoolSel');
+    const curVal = (schSel && sel && schSel.value && sel.value) ? (schSel.value + '::' + sel.value) : '';
+    window.DamClassPicker.open({
+      mode: 'single',
+      title: '🚪 انتخاب کلاس برای گزارش‌گیری',
+      confirmText: '✅ انتخاب این کلاس',
+      preselected: curVal ? [curVal] : [],
+      onConfirm: (vals) => {
+        if (!vals || !vals.length) return;
+        const [sid, cid] = String(vals[0]).split('::');
+        if (schSel && sid) {
+          schSel.value = sid;
+          if (window.ReportApp && typeof ReportApp.onSchoolChange === 'function') ReportApp.onSchoolChange();
+        }
+        const selNow = document.getElementById('repModClassSel');
+        if (selNow && cid) {
+          selNow.value = cid;
+          if (window.ReportApp && typeof ReportApp.onClassChange === 'function') ReportApp.onClassChange();
+        }
+        window.syncReportClassPrettyLabelV1340();
+      }
+    });
+  };
+
+  // Sync pretty label whenever Report Studio opens or changes school
+  document.addEventListener('click', () => {
+    if (document.getElementById('repModClassPrettyLabel')) {
+      setTimeout(window.syncReportClassPrettyLabelV1340, 80);
+    }
+  }, true);
+
+  // Clean duplicate animation toggles from #featureTogglesBox & obsolete JARVIS from #inlineAnimTogglesBox
+  function tidySettingsTogglesV1340() {
+    const animBox = document.getElementById('inlineAnimTogglesBox');
+    if (animBox) {
+      animBox.querySelectorAll('label, .toggle-row, .anim-toggle-row, div').forEach(el => {
+        if (el.children.length <= 3 && /هسته هولوگرافیک JARVIS/.test(el.textContent || '')) {
+          el.style.display = 'none';
+        }
+      });
+    }
+    const featBox = document.getElementById('featureTogglesBox');
+    if (featBox) {
+      const dupRe = /فعال بودن همه‌?ی? انیمیشن|انیمیشن ورود و تغییر صفحه|پس‌زمینه‌?ی? شبکه‌ای متحرک|ورود نرم کارت‌ها و پنل‌ها|درخشش هسته و لوگو|انیمیشن نمودارها|افکت لمس دکمه‌ها/;
+      featBox.querySelectorAll('label, .toggle-row, .feat-toggle-row, .row').forEach(el => {
+        if (el.children.length <= 3 && dupRe.test(el.textContent || '')) {
+          el.style.display = 'none';
+        }
+      });
+    }
+  }
+  const _origOpenSub = window.openCloudSettingsSubpage;
+  if (typeof _origOpenSub === 'function') {
+    window.openCloudSettingsSubpage = function() {
+      const r = _origOpenSub.apply(this, arguments);
+      setTimeout(tidySettingsTogglesV1340, 60);
+      return r;
+    };
+  }
+  document.addEventListener('DOMContentLoaded', () => setTimeout(tidySettingsTogglesV1340, 400));
+
+  // Per-section "بازگشت به تنظیمات پیش‌فرض" handlers
+  window.resetThemeAndAnimDefaultsV1340 = function() {
+    if (typeof window.setCyberThemeMode === 'function') window.setCyberThemeMode('classic-orange');
+    if (typeof window.setAllCyberAnimations === 'function') window.setAllCyberAnimations(true);
+    try { localStorage.removeItem('dam_panel_orbit_enabled'); } catch (_) {}
+    if (typeof toast === 'function') toast('↩️ ظاهر و انیمیشن‌ها به تنظیمات پیش‌فرض بازگشت.');
+  };
+  window.resetGradingRulesDefaultsV1340 = function() {
+    const defaults = {
+      weight_class_score: '1', weight_group_score: '1', weight_cont_exam: '2', weight_term_exam: '2',
+      rule_low_score_attn: '12', rule_bonus_no_neg: '0.5', rule_max_neg_allowed: '2',
+      rule_penalty_per_neg: '0.5', behavior_positive_value: '0.25', rule_include_zero_score: '1', score_round_step: '0.25'
+    };
+    Object.entries(defaults).forEach(([k, v]) => { try { localStorage.setItem(k, v); } catch (_) {} });
+    if (typeof loadRulesToUI === 'function') try { loadRulesToUI(); } catch (_) {}
+    if (typeof toast === 'function') toast('↩️ تنظیمات نمره‌دهی به حالت پیش‌فرض بازگشت.');
+  };
+  window.resetWidgetsDefaultsV1340 = function() {
+    ['feat_auto_attn', 'feat_dash_birthdays', 'feat_dash_today_classes', 'feat_dash_absences', 'feat_dash_chart', 'feat_class_chart', 'feat_class_leaders', 'feat_card_shortcuts'].forEach(k => {
+      try { localStorage.setItem(k, '1'); } catch (_) {}
+    });
+    if (typeof window.applyFeatureSettings === 'function') try { window.applyFeatureSettings(); } catch (_) {}
+    if (typeof window.renderFeatureToggles === 'function') try { window.renderFeatureToggles(); } catch (_) {}
+    setTimeout(tidySettingsTogglesV1340, 60);
+    if (typeof toast === 'function') toast('↩️ ویجت‌های داشبورد به حالت پیش‌فرض بازگشتند.');
+  };
 })();
