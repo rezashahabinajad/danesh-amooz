@@ -12,12 +12,12 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="دانش‌آموز من">
-<meta name="version" content="13.0.60">
-<meta name="danesh-app-version" content="13.0.60">
+<meta name="version" content="13.0.62">
+<meta name="danesh-app-version" content="13.0.62">
 <title>دانش‌آموز من</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" media="print" onload="this.media='all'" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<!-- v13.0.60 Phase 1: بارگذاری به موقع (Lazy Load) کتابخانه‌های سنگین بیرونی برای استارت سریع -->
+<!-- v13.0.62 Phase 1: بارگذاری به موقع (Lazy Load) کتابخانه‌های سنگین بیرونی برای استارت سریع -->
 <script>
 (function initDamLazyLoader() {
   var _cache = {};
@@ -110,7 +110,7 @@
 
   function ensureExamStudio() {
     if (window.__damExamStudioLoaded) return Promise.resolve(true);
-    return loadScript(['./exam-studio.js?v=13.0.60']).then(function() {
+    return loadScript(['./exam-studio.js?v=13.0.62']).then(function() {
       window.__damExamStudioLoaded = true;
       try {
         if (window.damRestoreExamFormPrefs) window.damRestoreExamFormPrefs();
@@ -150,7 +150,7 @@
       } catch(e){}
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=13.0.60">
+  <link rel="stylesheet" href="./styles.css?v=13.0.62">
 </head>
 <body class="theme-classic-orange" data-theme-mode="classic-orange">
 <!-- انیمیشن شماره ۳: بوم شبکه سایبری زنده -->
@@ -266,7 +266,7 @@
 <!-- اعلان به‌روزرسانی نسخه PWA (مدیریت مرکزی نسخه 9.3.0) -->
 <div id="swUpdateBanner" class="sw-update-banner" role="region" aria-label="اعلان به‌روزرسانی نسخه جدید">
   <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:200px">
-    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۳.۰.۶۰) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
+    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۳.۰.۶۲) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
     <div id="swUpdateBannerError" style="display:none;font-size:11.5px;color:#FEE2E2;background:rgba(153,27,27,0.88);padding:5px 8px;border-radius:8px;border:1px solid #FCA5A5;line-height:1.6"></div>
   </div>
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -306,7 +306,7 @@
     <!-- نوار کشویی هوشمند ابزارهای بالا (Collapsible Quick-Tools Capsule) -->
     <div class="top-icons-capsule" id="topIconsCapsule">
       <button type="button" class="iconbtn" onclick="openModal('<div class=&quot;sheethead&quot;><h2>🧰 جعبه ابزار حرفه‌ای معلم (🚧 به‌زودی)</h2></div>' + '<div class=&quot;card&quot; style=&quot;text-align:center;padding:18px 12px&quot;><div style=&quot;font-size:34px;margin-bottom:8px&quot;>🧰🚧</div><b style=&quot;font-size:14px;display:block;margin-bottom:6px&quot;>جعبه ابزار معلم — به‌زودی</b><p class=&quot;muted&quot; style=&quot;font-size:12px;line-height:1.8&quot;>این بخش به‌صورت اختصاصی و حرفه‌ای (ماشین‌حساب، تایمر کلاسی و ابزارهای کاربردی) در نسخه آینده تکمیل خواهد شد.</p><button type=&quot;button&quot; class=&quot;btn primary&quot; style=&quot;margin-top:10px&quot; onclick=&quot;closeModal()&quot;>باشه</button></div>')" title="جعبه ابزار معلم (به‌زودی)" aria-label="جعبه ابزار (به‌زودی)">🧰</button>
-      <button type="button" class="iconbtn" onclick="openSmartCommandPalette()" title="جستجوی فرماندهی سراسری (Ctrl+K)" aria-label="جستجوی سریع">🔍</button>
+      <button type="button" class="iconbtn" onclick="openSmartCommandPalette()" title="جستجوی سریع (Ctrl+K)" aria-label="جستجوی سریع">🔍</button>
       <div class="top-drawer-items" id="topDrawerItems">
         
         
@@ -320,7 +320,7 @@
   </div>
   <div class="topbar-status-strip" id="topbarStatusStrip">
     <div class="topbar-status-right">
-      <span id="topVersion" class="tb-chip tb-chip-ver" dir="rtl">نسخه ۱۳.۰.۶۰</span>
+      <span id="topVersion" class="tb-chip tb-chip-ver" dir="rtl">نسخه ۱۳.۰.۶۲</span>
       <button type="button" id="btnTopCheckUpdate" class="tb-chip tb-chip-upd" onclick="if(window.CentralUpdateManager)CentralUpdateManager.checkForUpdatesManual()" title="بررسی به‌روزرسانی">🔄 بررسی آپدیت</button>
     </div>
     <div class="topbar-status-left" id="topbarSyncSlot"></div>
@@ -452,19 +452,21 @@
 
 <section id="birthdays" class="view">
   <h1 class="title">🎂 تقویم هوشمند تولدها</h1>
-  <p class="subtitle">تولدهای نزدیک در صدر و تولدهای گذشته در انتهای لیست قرار دارند</p>
-  <div class="card" style="margin-bottom:14px">
-    <b style="color:var(--primary)">💌 ویرایش متن پیام تبریک تولد</b>
-    <div class="field" style="margin-top:8px"><label>👨‍🏫 نام معلم (برای امضای پایان پیام)</label><input id="teacherName" oninput="saveTeacherName()" placeholder="مثلاً شهابی نژاد"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0">
-      <p class="muted" style="margin:0">کلمات <code>{نام}</code>، <code>{نام_خانوادگی}</code>، <code>{نام_پدر}</code>، <code>{علاقه}</code> و <code>{نام_معلم}</code> خودکار جایگزین می‌شوند (امضای معلم همیشه در پایان پیام درج می‌شود).</p>
-      <div style="display:flex;gap:5px">
-        <button type="button" class="btn soft btn-sm" onclick="openNotificationsCenterModal()">🔔 تنظیم اعلان تولد</button>
-        <button type="button" class="btn gray btn-sm" onclick="resetBirthdayTemplateWithSignature()">🔄 درج خودکار امضای معلم</button>
+  <p class="subtitle">پیام تبریک اختصاصی با هوش مصنوعی و امضای خودکار «معلم شما»</p>
+  <details class="card v1361-bday-settings" style="margin-bottom:12px;padding:0;overflow:hidden">
+    <summary class="v1361-bday-settings-sum">
+      <span>💌 تنظیمات قالب پیش‌فرض و امضای معلم</span>
+      <span class="v1361-chev">▼</span>
+    </summary>
+    <div style="padding:10px 14px 14px;border-top:1px solid var(--border)">
+      <div class="field" style="margin-top:2px"><label>👨‍🏫 فامیل دبیر (برای امضای «معلم شما، ...»)</label><input id="teacherName" oninput="saveTeacherName()" placeholder="مثلاً شهابی نژاد"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0">
+        <p class="muted" style="margin:0;font-size:11.5px">کلمات <code>{نام}</code>، <code>{نام_خانوادگی}</code>، <code>{علاقه}</code> و <code>{نام_معلم}</code> خودکار جایگزین می‌شوند.</p>
+        <button type="button" class="btn gray btn-sm" onclick="resetBirthdayTemplateWithSignature()">🔄 بازگردانی قالب با امضای معلم</button>
       </div>
+      <textarea id="birthdayTemplate" oninput="saveBirthdayTemplate()"></textarea>
     </div>
-    <textarea id="birthdayTemplate" oninput="saveBirthdayTemplate()"></textarea>
-  </div>
+  </details>
   <div id="birthdaysList"></div>
 </section>
 
@@ -658,8 +660,8 @@
   </div>
 
   <div id="examPane-ai" class="exam-pane active">
-    <!-- v13.0.60: کارت تکراری کلید هوش مصنوعی در آزمون‌ساز حذف شد (اتصال مستقیم به کلید تنظیمات و سرور واسط برقرار است) -->
-    <!-- v13.0.60: کارت مبحث آزمون حذف شد (دکمه پیشنهاد طبق زمان و فیلد زمان کافی است) -->
+    <!-- v13.0.62: کارت تکراری کلید هوش مصنوعی در آزمون‌ساز حذف شد (اتصال مستقیم به کلید تنظیمات و سرور واسط برقرار است) -->
+    <!-- v13.0.62: کارت مبحث آزمون حذف شد (دکمه پیشنهاد طبق زمان و فیلد زمان کافی است) -->
 <div class="box-card">
       <div class="box-header">
         <span>⏱️ زمان امتحان، گام رُندسازی نمره (۰.۲۵ / ۰.۵ / ۰.۷۵ / ۱) و تراز صفحه</span>
@@ -768,7 +770,7 @@
   </div>
 
   <div id="examPane-manual" class="exam-pane">
-    <!-- v13.0.60: کارت نارنجی تبدیل خودکار متن حذف شد و استودیوی طراحی دستی حفظ گردید -->
+    <!-- v13.0.62: کارت نارنجی تبدیل خودکار متن حذف شد و استودیوی طراحی دستی حفظ گردید -->
     <div class="box-card">
       <div class="box-header"><span>🎨 استودیوی طراحی دستی (با نمرات رُند مضرب ۰.۲۵)</span></div>
       <input type="hidden" id="editQId" value=""><input type="hidden" id="mQType" value="mcq">
@@ -904,7 +906,7 @@
         <label class="switch-card"><span>💧 نمایش واترمارک کمرنگ پس‌زمینه</span><input type="checkbox" id="swShowWatermark" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
       </div>
     </div>
-    <!-- v13.0.60: کارت بودجه‌بندی رسمی سال تحصیلی حذف شد -->
+    <!-- v13.0.62: کارت بودجه‌بندی رسمی سال تحصیلی حذف شد -->
     <div class="box-card">
       <div class="box-header"><span>🏫 مشخصات جدول سربرگ</span></div>
       <div class="grid-2"><div><label>سرلوحه</label><input type="text" id="hdrGod" oninput="ExamApp.updateHeaderState()"></div><div><label>عنوان سربرگ</label><input type="text" id="hdrMainTitle" oninput="ExamApp.updateHeaderState()"></div></div>
@@ -1466,7 +1468,7 @@
           <path d="M10.5 53C17 49.8 25 49.8 32 53.5C39 49.8 47 49.8 53.5 53" stroke="#EA580C" stroke-width="3.8" stroke-linecap="round"/>
         </svg>
       </div>
-      <h2 style="margin:0 0 6px;color:var(--primary);font-size:16.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center"><span>دانش‌آموز من</span><span class="chip" style="font-size:11px;padding:2px 8px">نسخه ۱۳.۰.۶۰</span></h2>
+      <h2 style="margin:0 0 6px;color:var(--primary);font-size:16.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center"><span>دانش‌آموز من</span><span class="chip" style="font-size:11px;padding:2px 8px">نسخه ۱۳.۰.۶۲</span></h2>
       <div class="muted" style="font-size:12.5px;font-weight:700">دفتر هوشمند معلم، کلاس آنلاین، کتاب‌خوان هوش مصنوعی و آزمون‌ساز هوشمند</div>
       <div style="margin:14px auto;max-width:460px;padding:12px;border-radius:14px;background:var(--bg-panel);border:1px solid var(--border);font-size:12px;line-height:1.75;text-align:right">
         <div>👨‍🏫 <b>طراح و صاحب امتیاز:</b> استاد رضا شهابی‌نژاد</div>
@@ -1486,7 +1488,7 @@
   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
     <div>
       <h1 class="title">✨ ظاهر و انیمیشن‌ها</h1>
-      <p class="subtitle" style="margin:0">کنترل مستقل جلوه‌های بصری، هسته هولوگرافیک JARVIS، شبکه زنده و بازخوردهای آموزشی</p>
+      <p class="subtitle" style="margin:0">تنظیم جلوه‌های حرکتی، سرعت نمایش و بازخوردهای بصری برنامه</p>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
       <button type="button" class="btn soft btn-sm" onclick="replayCyberIntroNow()">🎬 پیش‌نمایش ورود سینمایی</button>
@@ -1549,9 +1551,9 @@
 </section>
 
 <!-- بخش دوازدهم-ب: صفحه مستقل و متمرکز «🌐 کلاس آنلاین و لینک اختصاصی» -->
-<!-- v13.0.60: onlineClassView removed -->
+<!-- v13.0.62: onlineClassView removed -->
 
-<!-- v13.0.60: subtleAppBrandBar removed -->
+<!-- v13.0.62: subtleAppBrandBar removed -->
 
 <section id="v102GradedPapersView" class="view">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
@@ -2234,7 +2236,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.60 — فاز اول (تم کرنوگراف مسی لوکس، جستجوی لیست امروز،
+     دانش‌آموز من · نسخه 13.0.62 — فاز اول (تم کرنوگراف مسی لوکس، جستجوی لیست امروز،
      کیفیت تصاویر و بکاپ هوشمند، دکمه رفت‌وبرگشت آموزش ↔ لیست امروز)
      ========================================================================== -->
 
@@ -2243,7 +2245,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.60 — فاز دوم (پاکسازی آزمون‌ساز، ارتقای حالت بدون API
+     دانش‌آموز من · نسخه 13.0.62 — فاز دوم (پاکسازی آزمون‌ساز، ارتقای حالت بدون API
      با پارسر هوشمند و پیش‌نمایش قابل ویرایش، بانک نمونه سؤالات کامل)
      ========================================================================== -->
 
@@ -2252,7 +2254,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.60 — فاز سوم:
+     دانش‌آموز من · نسخه 13.0.62 — فاز سوم:
      ۱. جادوگر ورود کلاس از عکس دفتر میانه سال
      ۲. تصحیح هوشمند برگه‌های امتحانی با راستی‌آزمایی جمع نمرات و ثبت مستقیم در دفتر
      ۳. بخش مستقل «برگه‌های تصحیح‌شده» + نمایش در پروفایل دانش‌آموز
@@ -2265,7 +2267,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.60 — بازیابی انتخابی از فایل پشتیبان آفلاین
+     دانش‌آموز من · نسخه 13.0.62 — بازیابی انتخابی از فایل پشتیبان آفلاین
      (استخراج جداگانه عکس‌ها، نمرات، آزمون‌ها و انتخاب/دانلود تکی هر عکس)
      ========================================================================== -->
 
@@ -2274,14 +2276,14 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.60 — نسخه هنری «کرنوگراف مسی لوکس» (Atelier Copper)
+     دانش‌آموز من · نسخه 13.0.62 — نسخه هنری «کرنوگراف مسی لوکس» (Atelier Copper)
      ۱۰۰٪ ایزوله روی body.theme-copper-chronograph بدون کوچک‌ترین تغییر در سایر تم‌ها
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.60 — شبیه‌ساز دقیق نمره + هماهنگی قرص‌های سریع تم مسی
+     دانش‌آموز من · نسخه 13.0.62 — شبیه‌ساز دقیق نمره + هماهنگی قرص‌های سریع تم مسی
      ========================================================================== -->
 
 
@@ -2289,13 +2291,13 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.60 — موتور ضدکش بررسی و نصب قطعی به‌روزرسانی PWA
+     دانش‌آموز من · نسخه 13.0.62 — موتور ضدکش بررسی و نصب قطعی به‌روزرسانی PWA
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.60 — اصلاح ریشه‌ای و جامع موتور آزمون‌ساز
+     دانش‌آموز من · نسخه 13.0.62 — اصلاح ریشه‌ای و جامع موتور آزمون‌ساز
      ۱. تشخیص ۱۰۰٪ دقیق نوع سؤالات (تستی، ص/غ، جاخالی، وصل‌کردنی، تشریحی) بدون افتادن در تشریحی
      ۲. پرامپت استاندارد با اسکیما و مثال دقیق برای هر ۵ نوع سؤال (بدون لو دادن شماره صفحه در hint)
      ۳. شماره‌گذاری پویا و پیوسته بخش‌ها (بخش اول، دوم، سوم... بدون پرش به بخش پنجم)
@@ -2309,7 +2311,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.60 — ارتقای هوشمند آزمون‌ساز به استاندارد آزمون‌های هماهنگ
+     دانش‌آموز من · نسخه 13.0.62 — ارتقای هوشمند آزمون‌ساز به استاندارد آزمون‌های هماهنگ
      ۱. سطوح استاندارد سه‌گانه: آسان، استاندارد (هماهنگ)، سخت
      ۲. پالایش هوشمند صفحات زیاد (حذف شناسنامه/جلد/فهرست و نمونه‌برداری متوازن از همه صفحات انتخاب‌شده)
      ۳. الگوی تخصصی آزمون‌های هماهنگ هر درس + مسدودسازی خودکار سؤالات نامربوط و بی‌ربط
@@ -2319,14 +2321,14 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.60 — توزیع متوازن سؤالات بین همه صفحات انتخابی +
+     دانش‌آموز من · نسخه 13.0.62 — توزیع متوازن سؤالات بین همه صفحات انتخابی +
      جلوگیری از سؤالات تکراری + جایگزینی زنده سؤال از هوش مصنوعی
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.60 — ابزارهای حرفه‌ای معلم در آزمون‌ساز:
+     دانش‌آموز من · نسخه 13.0.62 — ابزارهای حرفه‌ای معلم در آزمون‌ساز:
      ۱. دکمه‌های تک‌لمسی «⬆️سخت‌تر» و «⬇️ساده‌تر» برای تغییر زنده سطح هر سؤال
      ۲. کلید پاسخنامه تشریحی آماده چاپ A4 با ریزبارم هر قسمت (برای تصحیح و پاسخ به اعتراض)
      ۳. برچسب غیرقابل‌چاپ «📄 منبع: صفحه ...» در پیش‌نمایش معلم (خودکار مخفی در چاپ و PDF)
@@ -2337,7 +2339,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.60 — تشخیص خودکار صفحات آموزشی + نمونه‌برداری تصادفی هوشمند
+     دانش‌آموز من · نسخه 13.0.62 — تشخیص خودکار صفحات آموزشی + نمونه‌برداری تصادفی هوشمند
      (در بازه‌های بزرگ مثل ۸۰ صفحه: انتخاب تصادفی لایه‌ای بدون اسکن همه صفحات + جایگزینی خودکار صفحات غیرآموزشی؛
       در بازه‌های کوچک مثل ۱ درس: پوشش متوازن همه صفحات آموزشی)
      ========================================================================== -->
@@ -2347,7 +2349,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.60 — حذف کادر بازه صفحات + تنظیم سریع نوع و بارم هر صفحه
+     دانش‌آموز من · نسخه 13.0.62 — حذف کادر بازه صفحات + تنظیم سریع نوع و بارم هر صفحه
      + قفل بارم واقعی + جبران خودکار سؤال حذف‌شده + نوار آمار پوشش صفحات معلم
      ========================================================================== -->
 
@@ -2356,16 +2358,16 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.60 — موتور واحد، شفاف و تصویرمحور آزمون‌ساز
+     دانش‌آموز من · نسخه 13.0.62 — موتور واحد، شفاف و تصویرمحور آزمون‌ساز
      الهام‌گرفته از سادگی و دقت gemini-code + حفظ کامل بارم صفحه‌به‌صفحه، قفل بارم و فیلتر صفحات آموزشی
      ========================================================================== -->
-<script src="./core-engines.js?v=13.0.60"></script>
-<script src="./reports-pdf.js?v=13.0.60"></script>
-<!-- v13.0.60 Phase 2: exam-studio.js به‌صورت خودکار هنگام ورود به تب آزمون‌ساز بارگذاری می‌شود -->
+<script src="./core-engines.js?v=13.0.62"></script>
+<script src="./reports-pdf.js?v=13.0.62"></script>
+<!-- v13.0.62 Phase 2: exam-studio.js به‌صورت خودکار هنگام ورود به تب آزمون‌ساز بارگذاری می‌شود -->
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.60 — پنل اختصاصی «📡 حضور و غیاب مجازی» داخل هر کلاس
+     دانش‌آموز من · نسخه 13.0.62 — پنل اختصاصی «📡 حضور و غیاب مجازی» داخل هر کلاس
      الهام‌گرفته از سادگی دیجی‌فرم + لینک ثابت کلاس + جدول روزمحور با ساعت دقیق تا ثانیه
      + «اطلاعات روزهای قبل» + اتصال مستقیم به «لیست امروز» و «جدول جامع»
      ========================================================================== -->
@@ -2382,7 +2384,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 
-<script src="./virtual-class.js?v=13.0.60"></script>
+<script src="./virtual-class.js?v=13.0.62"></script>
 
 
 
