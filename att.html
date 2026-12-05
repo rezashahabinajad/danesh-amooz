@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#EA580C">
   <meta name="color-scheme" content="light">
   <title>کلاس مجازی | دانش‌آموز من</title>
@@ -205,7 +205,7 @@
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   
-    /* v13.0.47: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
+    /* v13.0.52: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
     :root, body.theme-classic-orange, body.theme-cyber-orange {
       --t-bg: #FFF7ED;
       --t-card: #FFFFFF;
@@ -382,7 +382,7 @@
     .cd-num { display: block; font-size: 20px; font-weight: 900; color: var(--t-accent); line-height: 1.2; font-variant-numeric: tabular-nums; }
     .cd-lbl { display: block; font-size: 10px; font-weight: 800; color: var(--t-muted); margin-top: 2px; }
   
-    /* v13.0.47: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
+    /* v13.0.52: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
     .hero.rep-mode { background: linear-gradient(135deg, var(--t-primary), var(--t-primary2)); }
     .rep-card { background: var(--t-card); border: 1.5px solid var(--t-border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
     .rep-note-banner { background: var(--t-soft); border: 1.5px dashed var(--t-primary); border-radius: 14px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--t-text); margin-bottom: 12px; line-height: 1.8; }
@@ -406,7 +406,7 @@
       body { background: #fff !important; color: #111 !important; }
     }
   
-    /* v13.0.47: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
+    /* v13.0.52: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
     .rep-sec-title { font-size: 13px; font-weight: 900; color: var(--t-primary); display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
     .rep-att-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 8px; }
     .rep-att-pill { border-radius: 12px; padding: 8px 6px; text-align: center; border: 1px solid var(--t-border); background: var(--t-soft); }
@@ -454,7 +454,7 @@
   .btn { transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, background-color 0.16s ease; }
   .btn:active:not(:disabled) { transform: scale(0.975); }
 
-    /* v13.0.47: طراحی شیک و فکرشده صفحه آزمون محیط دانش‌آموز هماهنگ با تم معلم */
+    /* v13.0.52: طراحی شیک و فکرشده صفحه آزمون محیط دانش‌آموز هماهنگ با تم معلم */
     .dam-st-entry-hdr {
       text-align: center;
       padding: 16px 14px 14px;
@@ -642,7 +642,7 @@
       border-radius: 14px;
     }
 
-/* v13.0.47: استایل تفکیک حضوری/مجازی و جزئیات آزمون آنلاین در کارنامه دانش‌آموز */
+/* v13.0.52: استایل تفکیک حضوری/مجازی و جزئیات آزمون آنلاین در کارنامه دانش‌آموز */
 .rep-mode-chip { display:inline-block; font-size:10px; font-weight:800; padding:2px 7px; border-radius:999px; margin-left:5px; vertical-align:middle; }
 .rep-mode-chip.virtual { background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; }
 .rep-mode-chip.inperson { background:#FEF3C7; color:#92400E; border:1px solid #FDE68A; }
@@ -674,7 +674,46 @@
 .rep-oe-qst.st-manual { background:#FEF3C7; color:#B45309; }
 .rep-oe-qa { font-size:11.5px; color:#1E293B; margin-bottom:4px; }
 .rep-oe-qk { font-size:11px; color:#15803D; background:#DCFCE7; padding:3px 7px; border-radius:7px; display:inline-block; }
-</style>
+
+    /* v13.0.52 UX Polish: Toast هم‌تم و فاصله امن پایین موبایل */
+    body { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+    .att-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(20px);
+      max-width: min(92vw, 420px);
+      background: #1E293B;
+      color: #F8FAFC;
+      border: 1px solid rgba(251, 146, 60, 0.45);
+      border-radius: 14px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.65;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+      z-index: 99999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .att-toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .att-toast.err {
+      background: #7F1D1D;
+      border-color: rgba(248, 113, 113, 0.6);
+      color: #FEF2F2;
+    }
+    .att-toast.warn {
+      background: #78350F;
+      border-color: rgba(251, 191, 36, 0.6);
+      color: #FFFBEB;
+    }
+  </style>
 </head>
 <body>
   <div class="wrap">
@@ -812,7 +851,7 @@
 
       <!-- رسید موفقیت -->
       
-      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v13.0.47) -->
+      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v13.0.52) -->
       <div id="repSection" class="hidden">
         <div id="repPickerBox">
           <div id="repLockPill" class="rep-lock-pill">🔒 <b>قفل اختصاصی گوشی فعال است:</b> پس از انتخاب نام خود، این گوشی به پرونده شما متصل می‌شود و دیگران با گوشی دیگر نمی‌توانند گزارش شما را ببینند.</div>
@@ -837,7 +876,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۴۷</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۵۲</div>
   </div>
 
 <script>
@@ -1176,7 +1215,7 @@
             roster: Array.isArray(r.roster) ? r.roster : []
           };
           onlineMode = true;
-          // v13.0.47: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
+          // v13.0.52: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
@@ -1505,14 +1544,14 @@
   function getValidatedStudent() {
     if (hasStrictRoster) {
       if (!selectedStudent || !selectedStudent.id || !selectedStudent.n) {
-        alert('لطفاً ابتدا نام خود را از لیست کلاس انتخاب کنید.');
+        showAttToast('لطفاً ابتدا نام خود را از لیست کلاس انتخاب کنید.');
         return null;
       }
       return { id: selectedStudent.id, name: selectedStudent.n };
     }
     const rawName = $('nameInp').value.trim();
     if (!rawName || rawName.length < 3) {
-      alert('لطفاً نام خانوادگی و نام خود را وارد کنید.');
+      showAttToast('لطفاً نام خانوادگی و نام خود را وارد کنید.');
       return null;
     }
     return { id: '', name: rawName };
@@ -1575,7 +1614,7 @@
     if (!files.length) return;
     const maxAllowed = formConfig.hw_max_photos || 10;
     const remain = maxAllowed - hwPhotos.length;
-    if (remain <= 0) { alert(`حداکثر ${toFa(maxAllowed)} عکس می‌توانید انتخاب کنید.`); e.target.value = ''; return; }
+    if (remain <= 0) { showAttToast(`حداکثر ${toFa(maxAllowed)} عکس می‌توانید انتخاب کنید.`); e.target.value = ''; return; }
     const toProcess = files.slice(0, remain);
     if ($('hwDropTitle')) $('hwDropTitle').textContent = '⏳ در حال فشرده‌سازی عکس‌ها...';
     let failedPhotos = 0;
@@ -1584,7 +1623,7 @@
       catch (err) { failedPhotos++; console.warn('[Att] Image compression failed:', err); }
     }
     if (failedPhotos > 0) {
-      alert(`⚠️ ${toFa(failedPhotos)} عکس قابل پردازش نبود؛ لطفاً فرمت تصویر (JPG/PNG) را بررسی کرده و دوباره انتخاب کنید.`);
+      showAttToast(`⚠️ ${toFa(failedPhotos)} عکس قابل پردازش نبود؛ لطفاً فرمت تصویر (JPG/PNG) را بررسی کرده و دوباره انتخاب کنید.`);
     }
     if ($('hwDropTitle')) $('hwDropTitle').textContent = `📸 عکس‌های انتخاب‌شده (${toFa(hwPhotos.length)} از ${toFa(maxAllowed)})`;
     e.target.value = '';
@@ -1635,7 +1674,7 @@
 
   if ($('hwRecStartBtn')) $('hwRecStartBtn').onclick = async function() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
-      alert('⚠️ مرورگر گوشی شما از ضبط مستقیم صدا پشتیبانی نمی‌کند؛ لطفاً با مرورگر Chrome یا Safari باز کنید.');
+      showAttToast('⚠️ مرورگر گوشی شما از ضبط مستقیم صدا پشتیبانی نمی‌کند؛ لطفاً با مرورگر Chrome یا Safari باز کنید.');
       return;
     }
     try {
@@ -1670,7 +1709,7 @@
           if (typeof updateSubmitBtn === 'function') updateSubmitBtn();
         } catch (err) {
           console.warn('[Att] Voice encode error:', err);
-          alert('⚠️ خطا در آماده‌سازی فایل صوتی؛ دوباره ضبط کنید.');
+          showAttToast('⚠️ خطا در آماده‌سازی فایل صوتی؛ دوباره ضبط کنید.');
         }
       };
 
@@ -1688,7 +1727,7 @@
     } catch (err) {
       stopVoiceStream();
       console.warn('[Att] Mic permission/recording error:', err);
-      alert('⚠️ دسترسی میکروفون داده نشد؛ برای ضبط ویس، اجازه میکروفون را در مرورگر تایید کنید.');
+      showAttToast('⚠️ دسترسی میکروفون داده نشد؛ برای ضبط ویس، اجازه میکروفون را در مرورگر تایید کنید.');
     }
   };
 
@@ -1702,13 +1741,13 @@
   $('submitHwBtn').onclick = async function() {
     if (_hwSubmitting) return;
     if (hwMediaRecorder && hwMediaRecorder.state === 'recording') {
-      alert('ابتدا دکمه «توقف ضبط» را بزنید تا ویس آماده شود.');
+      showAttToast('ابتدا دکمه «توقف ضبط» را بزنید تا ویس آماده شود.');
       return;
     }
     const stu = getValidatedStudent();
     if (!stu) return;
     if (!hwPhotos.length && !hwVoiceDataUrl) {
-      alert(hwModeParam === 'voice' ? 'لطفاً ابتدا ویس تکلیف خود را ضبط کنید.' : 'لطفاً حداقل یک عکس یا ویس تکلیف آماده کنید.');
+      showAttToast(hwModeParam === 'voice' ? 'لطفاً ابتدا ویس تکلیف خود را ضبط کنید.' : 'لطفاً حداقل یک عکس یا ویس تکلیف آماده کنید.');
       return;
     }
     _hwSubmitting = true;
@@ -1745,7 +1784,7 @@
       btn.disabled = false;
       btn.textContent = '📤 ارسال عکس‌های تکلیف';
       const isTimeout = err && err.name === 'AbortError';
-      alert(isTimeout ? '⏱️ زمان ارسال به پایان رسید؛ لطفاً اینترنت را بررسی کرده و دوباره تلاش کنید.' : '⚠️ خطا در ارسال تکلیف به سرور. اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.');
+      showAttToast(isTimeout ? '⏱️ زمان ارسال به پایان رسید؛ لطفاً اینترنت را بررسی کرده و دوباره تلاش کنید.' : '⚠️ خطا در ارسال تکلیف به سرور. اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.');
     } finally {
       _hwSubmitting = false;
     }
@@ -1759,7 +1798,7 @@
       regPhotoDataUrl = comp.dataUrl;
       $('regAvatarPrev').innerHTML = `<img src="${regPhotoDataUrl}" alt="عکس دانش‌آموز">`;
     } catch (_) {
-      alert('خطا در خواندن عکس؛ لطفاً عکس دیگری انتخاب کنید.');
+      showAttToast('خطا در خواندن عکس؛ لطفاً عکس دیگری انتخاب کنید.');
     }
     e.target.value = '';
   }
@@ -1778,12 +1817,12 @@
     const medicalNote = $('regMedical').value.trim();
     const interests = $('regInterests').value.trim();
 
-    if (!regPhotoDataUrl) { alert('لطفاً ابتدا عکس دانش‌آموز را انتخاب یا بگیرید (اجباری).'); return; }
-    if (firstName.length < 2 || lastName.length < 2) { alert('لطفاً نام و نام خانوادگی کامل را وارد کنید.'); return; }
-    if (isNameAlreadyInRoster(firstName, lastName)) { alert('این نام قبلاً در لیست کلاس ثبت شده است و نیازی به ثبت‌نام مجدد ندارد.'); return; }
-    if (fatherName.length < 2) { alert('لطفاً نام پدر را وارد کنید (اجباری).'); return; }
-    if (!birthDate) { alert('لطفاً روز، ماه و سال تولد شمسی را کامل انتخاب کنید (اجباری).'); return; }
-    if (phone.length < 10) { alert('لطفاً شماره موبایل معتبر وارد کنید (مثلاً 09123456789).'); return; }
+    if (!regPhotoDataUrl) { showAttToast('لطفاً ابتدا عکس دانش‌آموز را انتخاب یا بگیرید (اجباری).'); return; }
+    if (firstName.length < 2 || lastName.length < 2) { showAttToast('لطفاً نام و نام خانوادگی کامل را وارد کنید.'); return; }
+    if (isNameAlreadyInRoster(firstName, lastName)) { showAttToast('این نام قبلاً در لیست کلاس ثبت شده است و نیازی به ثبت‌نام مجدد ندارد.'); return; }
+    if (fatherName.length < 2) { showAttToast('لطفاً نام پدر را وارد کنید (اجباری).'); return; }
+    if (!birthDate) { showAttToast('لطفاً روز، ماه و سال تولد شمسی را کامل انتخاب کنید (اجباری).'); return; }
+    if (phone.length < 10) { showAttToast('لطفاً شماره موبایل معتبر وارد کنید (مثلاً 09123456789).'); return; }
 
     const btn = $('submitRegBtn');
     btn.disabled = true;
@@ -1811,12 +1850,12 @@
     } catch (_) {
       btn.disabled = false;
       btn.textContent = '🎓 ثبت‌نام در کلاس';
-      alert('⚠️ خطا در ارسال ثبت‌نام به سرور. اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.');
+      showAttToast('⚠️ خطا در ارسال ثبت‌نام به سرور. اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.');
     }
   };
 
 
-// ==================== v13.0.47: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
+// ==================== v13.0.52: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
   let repSelectedStudent = null;
 
   function isRepDeviceLockEnabled() {
@@ -2485,7 +2524,7 @@
     }
 
     const cfg = examRow.config || {};
-    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.47)
+    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.52)
     try {
       const rawTheme = String(cfg.themeId || formConfig?.theme_id || 'classic-orange').replace(/[^a-zA-Z0-9_-]/g, '');
       const validThemes = ['classic-orange', 'cyber-orange', 'copper-chronograph', 'amoled-black', 'emerald-luxury', 'royal-galaxy', 'cyber-dark'];
@@ -2874,7 +2913,7 @@
         return;
       }
       if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
-        alert('مرورگر شما از ضبط صوت زنده پشتیبانی نمی‌کند.');
+        showAttToast('مرورگر شما از ضبط صوت زنده پشتیبانی نمی‌کند.');
         return;
       }
       try {
@@ -2902,7 +2941,7 @@
         };
         rec.start(500);
       } catch (_) {
-        alert('دسترسی به میکروفون داده نشد.');
+        showAttToast('دسترسی به میکروفون داده نشد.');
       }
     };
 
@@ -3199,6 +3238,22 @@
     loadConfig();
   }
 })();
+</script>
+<div id="attToast" class="att-toast" role="alert" aria-live="polite" onclick="this.classList.remove('show')"></div>
+<script>
+  window._attToastTimer = null;
+  function showAttToast(msg, ms) {
+    const el = document.getElementById('attToast');
+    if (!el) return;
+    const text = String(msg == null ? '' : msg).trim();
+    el.textContent = text;
+    el.classList.remove('err', 'warn');
+    if (/خطا|پشتیبانی نمی‌کند|داده نشد|نبود/.test(text)) el.classList.add('err');
+    else if (/⚠️|⏱️|لطفاً|حداکثر|قبلاً|ابتدا/.test(text)) el.classList.add('warn');
+    el.classList.add('show');
+    if (window._attToastTimer) clearTimeout(window._attToastTimer);
+    window._attToastTimer = setTimeout(() => el.classList.remove('show'), Number(ms || 3800));
+  }
 </script>
 </body>
 </html>
