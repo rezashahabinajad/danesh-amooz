@@ -169,7 +169,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۶۹</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۷۰</div>
   </div>
 
 <script>
@@ -508,7 +508,7 @@
             roster: Array.isArray(r.roster) ? r.roster : []
           };
           onlineMode = true;
-          // v13.0.69: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
+          // v13.0.70: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
@@ -1148,7 +1148,7 @@
   };
 
 
-// ==================== v13.0.69: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
+// ==================== v13.0.70: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
   let repSelectedStudent = null;
 
   function isRepDeviceLockEnabled() {
@@ -1818,7 +1818,7 @@
     }
 
     const cfg = examRow.config || {};
-    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.69)
+    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.70)
     try {
       const rawTheme = String(cfg.themeId || formConfig?.theme_id || 'classic-orange').replace(/[^a-zA-Z0-9_-]/g, '');
       const validThemes = ['classic-orange', 'cyber-orange', 'copper-chronograph', 'amoled-black', 'emerald-luxury', 'royal-galaxy', 'cyber-dark'];
