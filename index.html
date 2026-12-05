@@ -12,8 +12,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="دانش‌آموز من">
-<meta name="version" content="13.0.67">
-<meta name="danesh-app-version" content="13.0.67">
+<meta name="version" content="13.0.68">
+<meta name="danesh-app-version" content="13.0.68">
 <title>دانش‌آموز من</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" media="print" onload="this.media='all'" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -124,7 +124,7 @@
 
   function ensureExamStudio() {
     if (window.__damExamStudioLoaded) return Promise.resolve(true);
-    return loadScript(['./exam-studio.js?v=13.0.67']).then(function() {
+    return loadScript(['./exam-studio.js?v=13.0.68']).then(function() {
       window.__damExamStudioLoaded = true;
       try {
         if (window.damRestoreExamFormPrefs) window.damRestoreExamFormPrefs();
@@ -159,7 +159,7 @@
       } catch(e){}
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=13.0.67">
+  <link rel="stylesheet" href="./styles.css?v=13.0.68">
 </head>
 <body class="theme-classic-orange" data-theme-mode="classic-orange" data-theme="classic-orange">
 
@@ -275,7 +275,7 @@
 
 <div id="swUpdateBanner" class="sw-update-banner" role="region" aria-label="اعلان به‌روزرسانی نسخه جدید">
   <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:200px">
-    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۳.۰.۶۷) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
+    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۳.۰.۶۸) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
     <div id="swUpdateBannerError" style="display:none;font-size:11.5px;color:#FEE2E2;background:rgba(153,27,27,0.88);padding:5px 8px;border-radius:8px;border:1px solid #FCA5A5;line-height:1.6"></div>
   </div>
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -329,7 +329,7 @@
   </div>
   <div class="topbar-status-strip" id="topbarStatusStrip">
     <div class="topbar-status-right">
-      <span id="topVersion" class="tb-chip tb-chip-ver" dir="rtl">نسخه ۱۳.۰.۶۷</span>
+      <span id="topVersion" class="tb-chip tb-chip-ver" dir="rtl">نسخه ۱۳.۰.۶۸</span>
       <button type="button" id="btnTopCheckUpdate" class="tb-chip tb-chip-upd" onclick="if(window.CentralUpdateManager)CentralUpdateManager.checkForUpdatesManual()" title="بررسی به‌روزرسانی">🔄 بررسی آپدیت</button>
     </div>
     <div class="topbar-status-left" id="topbarSyncSlot"></div>
@@ -1129,53 +1129,6 @@
 
 
   <div id="setPane-theme" class="settings-pane active">
-    <div class="card" style="margin-bottom:12px">
-      <b style="color:var(--primary);font-size:14.5px">🎨 انتخاب پوسته رنگی برنامه (قابل تعویض آنی)</b>
-      <p class="muted" style="margin:4px 0 8px">می‌توانید بین ۳ پوسته اختصاصی نارنجی اصیل، کرنوگراف مسی لوکس و حالت شب مشکی خالص (AMOLED) جابه‌جا شوید:</p>
-      <div class="theme-cards-grid" id="themePickerCardsGrid">
-        <div class="theme-pick-card active-theme" data-theme-id="classic-orange" onclick="setCyberThemeMode('classic-orange')">
-          <div>
-            <b style="display:block;font-size:13.5px">🍊 نارنجی کلاسیک و گرم (پیش‌فرض)</b>
-            <span class="muted" style="font-size:11px">پوسته محبوب نارنجی و سفید تمیز</span>
-          </div>
-          <div class="theme-swatch-dots">
-            <span style="background:#FFF9F2;border-color:#EA580C"></span>
-            <span style="background:#EA580C"></span>
-            <span style="background:#F97316"></span>
-          </div>
-        </div>
-        <div class="theme-pick-card" data-theme-id="light" onclick="setCyberThemeMode('light')">
-          <div>
-            <b style="display:block;font-size:13.5px">☀️ روشن روز (آبی آسمانی)</b>
-            <span class="muted" style="font-size:11px">کنتراست بالا برای محیط پرنور</span>
-          </div>
-          <div class="theme-swatch-dots">
-            <span style="background:#F0F7FF;border-color:#0284C7"></span>
-            <span style="background:#0284C7"></span>
-            <span style="background:#16A34A"></span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card" id="autoNightIranCard" style="margin-bottom:12px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <div style="flex:1;min-width:190px">
-          <b style="color:var(--primary);font-size:14px;display:block">🌙 حالت شب خودکار (طبق غروب آفتاب ایران)</b>
-          <span class="muted" style="font-size:11.5px">با اینترنت از سرور نجومی استعلام می‌گیرد و در حالت آفلاین با فرمول دقیق خورشیدی ساعت غروب را تشخیص می‌دهد.</span>
-        </div>
-        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:900;font-size:12.5px">
-          <input type="checkbox" id="autoNightIranToggle" onchange="window.IranAutoNightManager && IranAutoNightManager.setEnabled(this.checked)" style="width:20px;height:20px;accent-color:var(--primary)">
-          <span>فعال</span>
-        </label>
-      </div>
-      <div id="autoNightIranControls" style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <label for="autoNightIranCity" style="font-size:12px;font-weight:800;white-space:nowrap">📍 شهر / مرکز استان:</label>
-        <select id="autoNightIranCity" onchange="window.IranAutoNightManager && IranAutoNightManager.setCity(this.value)" style="flex:1;min-width:160px;height:36px;font-size:12.5px;font-weight:800"></select>
-      </div>
-      <div id="autoNightIranStatus" class="muted" style="margin-top:8px;font-size:11.5px;font-weight:700;padding:7px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--border)">برای فعال‌سازی، کلید بالا را روشن کنید.</div>
-    </div>
-
     <details class="card v950-vault-accordion" style="margin-bottom:12px;padding:0;overflow:hidden">
       <summary style="list-style:none;cursor:pointer;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none">
         <div>
@@ -1477,12 +1430,12 @@
           <path d="M10.5 53C17 49.8 25 49.8 32 53.5C39 49.8 47 49.8 53.5 53" stroke="#EA580C" stroke-width="3.8" stroke-linecap="round"/>
         </svg>
       </div>
-      <h2 style="margin:0 0 6px;color:var(--primary);font-size:16.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center"><span>دانش‌آموز من</span><span class="chip" style="font-size:11px;padding:2px 8px">نسخه ۱۳.۰.۶۷</span></h2>
+      <h2 style="margin:0 0 6px;color:var(--primary);font-size:16.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center"><span>دانش‌آموز من</span><span class="chip" style="font-size:11px;padding:2px 8px">نسخه ۱۳.۰.۶۸</span></h2>
       <div class="muted" style="font-size:12.5px;font-weight:700">دفتر هوشمند معلم، کلاس آنلاین، کتاب‌خوان هوش مصنوعی و آزمون‌ساز هوشمند</div>
       <div style="margin:14px auto;max-width:460px;padding:12px;border-radius:14px;background:var(--bg-panel);border:1px solid var(--border);font-size:12px;line-height:1.75;text-align:right">
         <div>👨‍🏫 <b>طراح و صاحب امتیاز:</b> استاد رضا شهابی‌نژاد</div>
         <div>☁️ <b>معماری ابری:</b> همگام‌سازی هوشمند GZIP همراه با تصاویر و گاوصندوق امن آفلاین</div>
-        <div>🎨 <b>پوسته‌ها:</b> ۳ پوسته اختصاصی (نارنجی کلاسیک، کرنوگراف مسی و شب مشکی AMOLED) + حالت شب خودکار ایران</div>
+        <div>🎨 <b>طراحی ظاهری:</b> تم روشن و یکپارچه نارنجی کلاسیک</div>
       </div>
       <div class="actions" style="justify-content:center;max-width:420px;margin:12px auto 0">
         <button type="button" class="btn primary" style="flex:1" onclick="shareAppPromoWithColleagues()">📤 معرفی برنامه به همکاران فرهنگی</button>
@@ -1529,18 +1482,8 @@
   </div>
 
   <div class="card" style="margin-bottom:12px">
-    <b style="color:var(--neon-cyan);display:block;margin-bottom:6px">🎛️ کلیدهای مستقل ۱۰ انیمیشن هوشمند تاریک</b>
+    <b style="color:var(--neon-cyan);display:block;margin-bottom:6px">🎛️ کلیدهای مستقل ۱۰ انیمیشن و جلوه حرکتی</b>
     <div id="cyberAnimTogglesList"></div>
-  </div>
-
-  <div class="card">
-    <b style="color:var(--primary);display:block;margin-bottom:6px">🎨 انتخاب پوسته رنگی برنامه (۴ تم کامل)</b>
-    <div class="actions" style="margin-top:6px">
-      <button type="button" class="btn primary" style="flex:1" onclick="setCyberThemeMode('classic-orange')">🍊 نارنجی کلاسیک (پیش‌فرض)</button>
-      <button type="button" class="btn soft" style="flex:1" onclick="setCyberThemeMode('cyber-dark')">🌌 سایبری فیروزه‌ای</button>
-      <button type="button" class="btn soft" style="flex:1" onclick="setCyberThemeMode('cyber-orange')">🔥 سایبری نارنجی تیره</button>
-      <button type="button" class="btn gray" style="flex:1" onclick="setCyberThemeMode('light')">☀️ روشن روز</button>
-    </div>
   </div>
 </section>
 
@@ -1984,8 +1927,8 @@
 
 
 
-<script src="./core-engines.js?v=13.0.67"></script>
-<script src="./reports-pdf.js?v=13.0.67"></script>
+<script src="./core-engines.js?v=13.0.68"></script>
+<script src="./reports-pdf.js?v=13.0.68"></script>
 
 
 
@@ -2003,7 +1946,7 @@
 
 
 
-<script src="./virtual-class.js?v=13.0.67"></script>
+<script src="./virtual-class.js?v=13.0.68"></script>
 
 
 
