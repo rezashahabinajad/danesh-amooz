@@ -1,1 +1,29 @@
-{"name":"دانش‌آموز من — دفتر هوشمند معلم","short_name":"دانش‌آموز من","version":"13.0.78","version_name":"13.0.78","description":"دفتر هوشمند معلم، کلاس آنلاین، آزمون‌ساز، کتاب‌خوان هوش مصنوعی و استودیو گزارش — نسخه 13.0.78","start_url":"./index.html","scope":"./","display":"standalone","orientation":"portrait","dir":"rtl","lang":"fa-IR","background_color":"#FFF7ED","theme_color":"#EA580C","icons":[{"src":"./icon-192.png","sizes":"192x192","type":"image/png","purpose":"any maskable"},{"src":"./icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+  "name": "دانش‌آموز من — دفتر هوشمند معلم",
+  "short_name": "دانش‌آموز من",
+  "version": "13.0.79",
+  "version_name": "13.0.79",
+  "description": "دفتر هوشمند معلم، کلاس آنلاین، آزمون‌ساز، کتاب‌خوان هوش مصنوعی و استودیو گزارش — نسخه 13.0.79",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "fa-IR",
+  "background_color": "#FFF7ED",
+  "theme_color": "#EA580C",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
