@@ -169,7 +169,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۷۶</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۷۷</div>
   </div>
 
 <script>
@@ -508,7 +508,7 @@
             roster: Array.isArray(r.roster) ? r.roster : []
           };
           onlineMode = true;
-          // v13.0.76: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
+          // v13.0.77: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
@@ -1148,7 +1148,7 @@
   };
 
 
-// ==================== v13.0.76: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
+// ==================== v13.0.77: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
   let repSelectedStudent = null;
 
   function isRepDeviceLockEnabled() {
@@ -1615,7 +1615,7 @@
           if (rCheck.ok) {
             const existing = await rCheck.json();
             if (Array.isArray(existing) && existing.length > 0 && existing[0].device_id !== myDev) {
-              errEl.textContent = '🔒 این پرونده قبلاً به گوشی دیگری متصل شده است. در صورت تعویض گوشی یا پاک شدن مرورگر، به معلم اطلاع دهید تا قفل را آزاد کند.';
+              errEl.textContent = '🔒 این پرونده قبلاً به گوشی یا مرورگر دیگری متصل شده است. لطفاً با همان مرورگر اول (ترجیحاً کروم) وارد شوید یا از معلم بخواهید قفل را آزاد کند.';
               errEl.classList.remove('hidden');
               btn.disabled = false;
               btn.textContent = '📊 مشاهده گزارش تصویری من';
@@ -1623,21 +1623,7 @@
             }
           }
 
-          try {
-            const rAtt = await safeFetch(`${SB_URL}/rest/v1/virtual_attendance_logs?class_code=eq.${encodeURIComponent(classCode)}&student_id=eq.${encodeURIComponent(String(repSelectedStudent.id))}&order=created_at.desc&limit=1&select=device_id`, {
-              headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' }
-            });
-            if (rAtt.ok) {
-              const attRows = await rAtt.json();
-              if (Array.isArray(attRows) && attRows[0]?.device_id && attRows[0].device_id !== myDev) {
-                errEl.textContent = '🔒 سابقه حضور و غیاب این نام با گوشی دیگری ثبت شده است. لطفاً با همان گوشی خودتان وارد شوید یا از معلم بخواهید قفل را آزاد کند.';
-                errEl.classList.remove('hidden');
-                btn.disabled = false;
-                btn.textContent = '📊 مشاهده گزارش تصویری من';
-                return;
-              }
-            }
-          } catch (_) {}
+          // v13.0.77: قفل گزارش تصویری کاملاً مستقل از سابقه حضور و غیاب است (فقط با اولین ورود به گزارش در virtual_student_devices قفل می‌شود)
 
           const rIns = await safeFetch(`${SB_URL}/rest/v1/virtual_student_devices`, {
             method: 'POST',
@@ -1819,7 +1805,7 @@
     }
 
     const cfg = examRow.config || {};
-    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.76)
+    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.77)
     try {
       const rawTheme = String(cfg.themeId || formConfig?.theme_id || 'classic-orange').replace(/[^a-zA-Z0-9_-]/g, '');
       const validThemes = ['classic-orange', 'cyber-orange', 'copper-chronograph', 'amoled-black', 'emerald-luxury', 'royal-galaxy', 'cyber-dark'];
