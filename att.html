@@ -169,7 +169,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۷۷</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۷۸</div>
   </div>
 
 <script>
@@ -508,7 +508,7 @@
             roster: Array.isArray(r.roster) ? r.roster : []
           };
           onlineMode = true;
-          // v13.0.77: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
+          // v13.0.78: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
@@ -690,9 +690,22 @@
 
     const sectionTitle = eff.target === 'attendance' ? 'حضور و غیاب' : eff.target === 'homework' ? 'ارسال تکلیف' : eff.target === 'register' ? 'ثبت‌نام آنلاین' : eff.target === 'report' ? 'گزارش تصویری دانش‌آموز' : 'فرم کلاس';
 
+    if (!onlineMode) {
+      $('statusBar').className = 'status-bar status-warn';
+      $('statusBar').textContent = '⚠️ خطا در اتصال به سرور — اینترنت یا فیلترشکن را بررسی کنید';
+      if ($('closedIcon')) $('closedIcon').textContent = '📡';
+      $('closedTitle').style.color = '#B45309';
+      $('closedTitle').textContent = 'اتصال به سرور برقرار نشد';
+      if ($('closedSub')) $('closedSub').textContent = 'لطفاً اتصال اینترنت (یا خاموش/روشن کردن فیلترشکن) را بررسی کرده و دکمه «بررسی مجدد» را بزنید.';
+      $('closedBox').classList.remove('hidden');
+      return;
+    }
+
     if (!eff.isOpen || eff.target === 'closed') {
       $('statusBar').className = 'status-bar status-closed';
       $('statusBar').textContent = `🔴 بخش «${sectionTitle}» در حال حاضر بسته است`;
+      if ($('closedIcon')) $('closedIcon').textContent = '🔒';
+      $('closedTitle').style.color = '#B91C1C';
       $('closedTitle').textContent = `بخش ${sectionTitle} بسته است`;
       $('closedBox').classList.remove('hidden');
       return;
@@ -1148,7 +1161,7 @@
   };
 
 
-// ==================== v13.0.77: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
+// ==================== v13.0.78: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
   let repSelectedStudent = null;
 
   function isRepDeviceLockEnabled() {
@@ -1238,7 +1251,9 @@
       return;
     }
     const rec = payload.students[String(studentId)];
-    if (typeof window.__damEnableProtection === 'function') window.__damEnableProtection((rec && rec.n) || studentName, 'report');
+    // v13.0.78: محافظت صفحه و پرده سیاه ضدتقلب فقط مخصوص آزمون آنلاین است، نه گزارش تصویری دانش‌آموز
+    document.body.classList.remove('dam-protected');
+    try { document.getElementById('damPrivacyCurtain')?.classList.remove('show'); } catch (_) {}
     if (!rec) {
       wrap.innerHTML = `
         <div class="rep-card" style="text-align:center;padding:20px"><b>اطلاعاتی برای «${escHtml(studentName)}» در آخرین بروزرسانی ثبت نشده است.</b></div>
@@ -1463,7 +1478,7 @@
         </div>
         ${absChips}
         ${lateChips}
-        ${rec.att?.gradeImpact ? `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;font-size:11.5px;font-weight:800;background:${rec.att.gradeImpact.net > 0 ? '#DCFCE7' : '#FEE2E2'};color:${rec.att.gradeImpact.net > 0 ? '#166534' : '#B91C1C'}">📅 تأثیر حضور و غیاب در نمره: ${rec.att.gradeImpact.net > 0 ? '+' : ''}${toFa(rec.att.gradeImpact.net)}${rec.att.gradeImpact.txt ? ` (${esc(rec.att.gradeImpact.txt)})` : ''}</div>` : ''}
+        ${rec.att?.gradeImpact ? `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;font-size:11.5px;font-weight:800;background:${rec.att.gradeImpact.net > 0 ? '#DCFCE7' : '#FEE2E2'};color:${rec.att.gradeImpact.net > 0 ? '#166534' : '#B91C1C'}">📅 تأثیر حضور و غیاب در نمره: ${rec.att.gradeImpact.net > 0 ? '+' : ''}${toFa(rec.att.gradeImpact.net)}${rec.att.gradeImpact.txt ? ` (${escHtml(rec.att.gradeImpact.txt)})` : ''}</div>` : ''}
       </div>
 
       ${payload.pracEnabled ? `
@@ -1548,7 +1563,7 @@
         ${behHtml}
       </div>
 
-      <div class="no-print-rep" style="font-size:11.5px;color:var(--t-muted);text-align:center;padding:8px 10px;border:1px dashed var(--t-border);border-radius:12px">🔒 این گزارش فقط برای مشاهده است؛ کپی و چاپ آن غیرفعال شده است.</div>
+      <div class="no-print-rep" style="font-size:11.5px;color:var(--t-muted);text-align:center;padding:8px 10px;border:1px dashed var(--t-border);border-radius:12px">📊 گزارش اختصاصی وضعیت تحصیلی و انضباطی — سامانه «دانش‌آموز من»</div>
     `;
   }
 
@@ -1623,7 +1638,7 @@
             }
           }
 
-          // v13.0.77: قفل گزارش تصویری کاملاً مستقل از سابقه حضور و غیاب است (فقط با اولین ورود به گزارش در virtual_student_devices قفل می‌شود)
+          // v13.0.78: قفل گزارش تصویری کاملاً مستقل از سابقه حضور و غیاب است (فقط با اولین ورود به گزارش در virtual_student_devices قفل می‌شود)
 
           const rIns = await safeFetch(`${SB_URL}/rest/v1/virtual_student_devices`, {
             method: 'POST',
@@ -1805,7 +1820,7 @@
     }
 
     const cfg = examRow.config || {};
-    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.77)
+    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.78)
     try {
       const rawTheme = String(cfg.themeId || formConfig?.theme_id || 'classic-orange').replace(/[^a-zA-Z0-9_-]/g, '');
       const validThemes = ['classic-orange', 'cyber-orange', 'copper-chronograph', 'amoled-black', 'emerald-luxury', 'royal-galaxy', 'cyber-dark'];
@@ -2657,7 +2672,7 @@
     });
     window.addEventListener('blur', function() {
       if (!document.body.classList.contains('dam-protected')) return;
-      if (window.__damProtMode === 'exam' || window.__damProtMode === 'report') {
+      if (window.__damProtMode === 'exam') {
         curtain.classList.add('show');
       }
     });
