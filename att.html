@@ -169,7 +169,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۷۴</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۷۵</div>
   </div>
 
 <script>
@@ -508,7 +508,7 @@
             roster: Array.isArray(r.roster) ? r.roster : []
           };
           onlineMode = true;
-          // v13.0.74: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
+          // v13.0.75: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
@@ -1148,7 +1148,7 @@
   };
 
 
-// ==================== v13.0.74: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
+// ==================== v13.0.75: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
   let repSelectedStudent = null;
 
   function isRepDeviceLockEnabled() {
@@ -1459,7 +1459,7 @@
         <div class="rep-att-pills">
           <div class="rep-att-pill p"><b>${toFa(rec.att?.p || 0)}</b><span>✅ حاضر</span></div>
           <div class="rep-att-pill a"><b>${toFa(rec.att?.a || 0)}</b><span>❌ غایب</span></div>
-          <div class="rep-att-pill l"><b>${toFa(rec.att?.l || 0)}</b><span>⏰ تأخیر</span></div>
+          <div class="rep-att-pill l"><b>${toFa(rec.att?.l || 0)}</b><span>⏰ تأخیر${rec.att?.lm ? `<small style="display:block;font-size:9.5px;font-weight:700;opacity:0.85">${toFa(rec.att.lm)} دقیقه</small>` : ''}</span></div>
         </div>
         ${absChips}
         ${lateChips}
@@ -1818,7 +1818,7 @@
     }
 
     const cfg = examRow.config || {};
-    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.74)
+    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.75)
     try {
       const rawTheme = String(cfg.themeId || formConfig?.theme_id || 'classic-orange').replace(/[^a-zA-Z0-9_-]/g, '');
       const validThemes = ['classic-orange', 'cyber-orange', 'copper-chronograph', 'amoled-black', 'emerald-luxury', 'royal-galaxy', 'cyber-dark'];
