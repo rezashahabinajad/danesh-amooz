@@ -169,7 +169,7 @@
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۷۵</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۷۶</div>
   </div>
 
 <script>
@@ -508,7 +508,7 @@
             roster: Array.isArray(r.roster) ? r.roster : []
           };
           onlineMode = true;
-          // v13.0.75: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
+          // v13.0.76: اگر لینک تکلیف است و فیلتر حاضرین روشن است، همین لحظه جدول حضور زنده امروز را مستقیم از سرور بخوان
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
@@ -1148,7 +1148,7 @@
   };
 
 
-// ==================== v13.0.75: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
+// ==================== v13.0.76: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
   let repSelectedStudent = null;
 
   function isRepDeviceLockEnabled() {
@@ -1463,6 +1463,7 @@
         </div>
         ${absChips}
         ${lateChips}
+        ${rec.att?.gradeImpact ? `<div style="margin-top:8px;padding:7px 10px;border-radius:10px;font-size:11.5px;font-weight:800;background:${rec.att.gradeImpact.net > 0 ? '#DCFCE7' : '#FEE2E2'};color:${rec.att.gradeImpact.net > 0 ? '#166534' : '#B91C1C'}">📅 تأثیر حضور و غیاب در نمره: ${rec.att.gradeImpact.net > 0 ? '+' : ''}${toFa(rec.att.gradeImpact.net)}${rec.att.gradeImpact.txt ? ` (${esc(rec.att.gradeImpact.txt)})` : ''}</div>` : ''}
       </div>
 
       ${payload.pracEnabled ? `
@@ -1818,7 +1819,7 @@
     }
 
     const cfg = examRow.config || {};
-    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.75)
+    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.76)
     try {
       const rawTheme = String(cfg.themeId || formConfig?.theme_id || 'classic-orange').replace(/[^a-zA-Z0-9_-]/g, '');
       const validThemes = ['classic-orange', 'cyber-orange', 'copper-chronograph', 'amoled-black', 'emerald-luxury', 'royal-galaxy', 'cyber-dark'];

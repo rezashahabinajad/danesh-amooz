@@ -12,8 +12,8 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="دانش‌آموز من">
-<meta name="version" content="13.0.75">
-<meta name="danesh-app-version" content="13.0.75">
+<meta name="version" content="13.0.76">
+<meta name="danesh-app-version" content="13.0.76">
 <title>دانش‌آموز من</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" media="print" onload="this.media='all'" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -124,7 +124,7 @@
 
   function ensureExamStudio() {
     if (window.__damExamStudioLoaded) return Promise.resolve(true);
-    return loadScript(['./exam-studio.js?v=13.0.75']).then(function() {
+    return loadScript(['./exam-studio.js?v=13.0.76']).then(function() {
       window.__damExamStudioLoaded = true;
       try {
         if (window.damRestoreExamFormPrefs) window.damRestoreExamFormPrefs();
@@ -159,7 +159,7 @@
       } catch(e){}
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=13.0.75">
+  <link rel="stylesheet" href="./styles.css?v=13.0.76">
 </head>
 <body class="theme-classic-orange" data-theme-mode="classic-orange" data-theme="classic-orange">
 
@@ -275,7 +275,7 @@
 
 <div id="swUpdateBanner" class="sw-update-banner" role="region" aria-label="اعلان به‌روزرسانی نسخه جدید">
   <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:200px">
-    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۳.۰.۷۵) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
+    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۳.۰.۷۶) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
     <div id="swUpdateBannerError" style="display:none;font-size:11.5px;color:#FEE2E2;background:rgba(153,27,27,0.88);padding:5px 8px;border-radius:8px;border:1px solid #FCA5A5;line-height:1.6"></div>
   </div>
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -329,7 +329,7 @@
   </div>
   <div class="topbar-status-strip" id="topbarStatusStrip">
     <div class="topbar-status-right">
-      <span id="topVersion" class="tb-chip tb-chip-ver" dir="rtl">نسخه ۱۳.۰.۷۵</span>
+      <span id="topVersion" class="tb-chip tb-chip-ver" dir="rtl">نسخه ۱۳.۰.۷۶</span>
       <button type="button" id="btnTopCheckUpdate" class="tb-chip tb-chip-upd" onclick="if(window.CentralUpdateManager)CentralUpdateManager.checkForUpdatesManual()" title="بررسی به‌روزرسانی">🔄 بررسی آپدیت</button>
     </div>
     <div class="topbar-status-left" id="topbarSyncSlot"></div>
@@ -1161,6 +1161,68 @@
       <div id="v988EmbeddedGradingDashboard"></div>
     </div>
 
+    <details class="card v1343-drawer" id="v1376AttGradingDrawer" ontoggle="if(this.open && window.renderAttendanceGradingSettingsV1376) window.renderAttendanceGradingSettingsV1376()" style="margin-bottom:12px;padding:0;overflow:hidden">
+      <summary class="v1343-drawer-sum">
+        <span>📅 نمره‌دهی اختیاری حضور و غیاب <b id="v1376AttGradeBadge" class="chip" style="font-size:10px;padding:1px 7px;margin-right:4px">خاموش</b></span>
+        <span class="v1343-chev">▼</span>
+      </summary>
+      <div class="v1343-drawer-body" id="v1376AttGradingHost">
+        <p class="muted" style="margin:2px 0 10px;font-size:11.5px;line-height:1.7">به‌صورت پیش‌فرض <b>خاموش</b> است و هیچ تغییری در نمره‌ها ایجاد نمی‌کند. در صورت تمایل می‌توانید برای همه کلاس‌ها یا هر کلاس جداگانه، کسر غیبت/تأخیر یا پاداش حضور تعریف کنید.</p>
+        <div class="formgrid" style="gap:8px">
+          <div class="field full">
+            <label style="font-size:11.5px;font-weight:800">🎯 محدوده اعمال تنظیمات:</label>
+            <select id="v1376AttScopeSel" onchange="window.renderAttendanceGradingSettingsV1376(this.value)" style="font-size:12px;font-weight:700">
+              <option value="__global__">🌐 پیش‌فرض سراسری (همه کلاس‌ها)</option>
+            </select>
+          </div>
+          <div class="field full" id="v1376ClassOverrideRow" style="display:none">
+            <label class="toggle-row" style="padding:8px 10px;border-radius:10px;background:var(--bg-panel);border:1px solid var(--border)">
+              <span style="font-size:12px;font-weight:800">🔒 قانون اختصاصی فقط برای این کلاس</span>
+              <span class="switch"><input type="checkbox" id="v1376AttClassCustomChk" onchange="window.toggleAttGradeInputsV1376()"><span class="slider"></span></span>
+            </label>
+          </div>
+          <div class="field full">
+            <label class="toggle-row" style="padding:9px 11px;border-radius:11px;background:#FFF7ED;border:1px solid #FDBA74">
+              <span style="font-size:12.5px;font-weight:900;color:#9A3412">✨ فعال‌سازی تأثیر حضور و غیاب در نمره نهایی</span>
+              <span class="switch"><input type="checkbox" id="v1376AttEnabledChk" onchange="window.toggleAttGradeInputsV1376()"><span class="slider"></span></span>
+            </label>
+          </div>
+          <div class="field">
+            <label style="font-size:11px">سقف غیبت مجاز (بدون کسر)</label>
+            <input id="v1376MaxAbsAllowed" type="number" step="1" min="0" max="30" value="0">
+          </div>
+          <div class="field">
+            <label style="font-size:11px">کسر نمره هر غیبت مازاد</label>
+            <input id="v1376PenaltyPerAbs" type="number" step="0.25" min="0" max="10" value="0">
+          </div>
+          <div class="field">
+            <label style="font-size:11px">پاداش هر جلسه حضور (+)</label>
+            <input id="v1376BonusPerPresent" type="number" step="0.05" min="0" max="5" value="0">
+          </div>
+          <div class="field">
+            <label style="font-size:11px">سقف کل پاداش جلسات حضور</label>
+            <input id="v1376BonusPerPresentCap" type="number" step="0.25" min="0" max="20" value="2">
+          </div>
+          <div class="field">
+            <label style="font-size:11px">پاداش «بدون غیبت در کل ترم» (+)</label>
+            <input id="v1376BonusNoAbs" type="number" step="0.25" min="0" max="5" value="0">
+          </div>
+          <div class="field">
+            <label style="font-size:11px">هر چند تأخیر = ۱ غیبت؟ (۰=خاموش)</label>
+            <input id="v1376LateToAbsRatio" type="number" step="1" min="0" max="20" value="0">
+          </div>
+          <div class="field full">
+            <label style="font-size:11px">یا کسر ثابت هر تأخیر (فقط وقتی نسبت بالا ۰ باشد)</label>
+            <input id="v1376PenaltyPerLate" type="number" step="0.05" min="0" max="5" value="0">
+          </div>
+        </div>
+        <div class="actions" style="margin-top:10px">
+          <button type="button" class="btn primary" style="flex:1" onclick="window.saveAttendanceGradingSettingsV1376()">💾 ذخیره تنظیمات حضور و غیاب</button>
+          <button type="button" class="btn gray" onclick="window.resetAttendanceGradingSettingsV1376()">↺ خاموش کردن</button>
+        </div>
+      </div>
+    </details>
+
     <details class="card v1343-drawer" style="margin-bottom:12px;padding:0;overflow:hidden"><summary class="v1343-drawer-sum"><span>🧮 شبیه‌ساز زنده فرمول نمره</span><span class="v1343-chev">▼</span></summary><div class="v1343-drawer-body">
       <p class="muted" style="margin:4px 0 8px">اعداد آزمایشی را تغییر دهید تا ببینید نمره نهایی دانش‌آموز با ضرایب فعلی چند می‌شود:</p>
       <div class="grid-5">
@@ -1416,7 +1478,7 @@
           <path d="M10.5 53C17 49.8 25 49.8 32 53.5C39 49.8 47 49.8 53.5 53" stroke="#EA580C" stroke-width="3.8" stroke-linecap="round"/>
         </svg>
       </div>
-      <h2 style="margin:0 0 6px;color:var(--primary);font-size:16.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center"><span>دانش‌آموز من</span><span class="chip" style="font-size:11px;padding:2px 8px">نسخه ۱۳.۰.۷۵</span></h2>
+      <h2 style="margin:0 0 6px;color:var(--primary);font-size:16.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center"><span>دانش‌آموز من</span><span class="chip" style="font-size:11px;padding:2px 8px">نسخه ۱۳.۰.۷۶</span></h2>
       <div class="muted" style="font-size:12.5px;font-weight:700">دفتر هوشمند معلم، کلاس آنلاین، کتاب‌خوان هوش مصنوعی و آزمون‌ساز هوشمند</div>
       <div style="margin:14px auto;max-width:460px;padding:12px;border-radius:14px;background:var(--bg-panel);border:1px solid var(--border);font-size:12px;line-height:1.75;text-align:right">
         <div>👨‍🏫 <b>طراح و صاحب امتیاز:</b> استاد رضا شهابی‌نژاد</div>
@@ -1913,8 +1975,8 @@
 
 
 
-<script src="./core-engines.js?v=13.0.75"></script>
-<script src="./reports-pdf.js?v=13.0.75"></script>
+<script src="./core-engines.js?v=13.0.76"></script>
+<script src="./reports-pdf.js?v=13.0.76"></script>
 
 
 
@@ -1932,7 +1994,7 @@
 
 
 
-<script src="./virtual-class.js?v=13.0.75"></script>
+<script src="./virtual-class.js?v=13.0.76"></script>
 
 
 
