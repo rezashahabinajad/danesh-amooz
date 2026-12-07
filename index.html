@@ -12,22 +12,159 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="دانش‌آموز من">
-<meta name="version" content="13.0.82">
-<meta name="danesh-app-version" content="13.0.82">
+<meta name="version" content="13.0.86">
+<meta name="danesh-app-version" content="13.0.86">
 <title>دانش‌آموز من</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" media="print" onload="this.media='all'" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<!-- v13.0.82 Phase 1: بارگذاری به موقع (Lazy Load) کتابخانه‌های سنگین بیرونی برای استارت سریع -->
-<script>!function(){var _cache={};function loadScript(urls){var list=Array.isArray(urls)?urls:[urls],key=list[0];return _cache[key]||(_cache[key]=new Promise((function(resolve,reject){var idx=0;!function next(){if(idx>=list.length)return delete _cache[key],void reject(new Error("Failed to load: "+key));var s=document.createElement("script");s.src=list[idx++],s.async=!0,s.onload=function(){resolve(!0)},s.onerror=function(){s.remove(),next()},document.head.appendChild(s)}()}))),_cache[key]}function ensureHtml2Canvas(){if(window.html2canvas&&!window.html2canvas._isLazyProxy)return Promise.resolve(window.html2canvas);var proxyRef=window.html2canvas;return loadScript(["https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js","https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"]).then((function(){if(window.html2canvas&&window.html2canvas!==proxyRef)return window.html2canvas;throw new Error("html2canvas unavailable")})).catch((function(err){throw window.__cdnHtml2CanvasFailed=!0,err}))}var h2cProxy=function(){var args=arguments,ctx=this;return ensureHtml2Canvas().then((function(realFn){return realFn.apply(ctx,args)}))};h2cProxy._isLazyProxy=!0,window.html2canvas=h2cProxy,window.DamLazyLoader={loadScript:loadScript,ensurePdfJs:function(){if(window.pdfjsLib&&window.pdfjsLib.getDocument&&!window.pdfjsLib.isOfflineFallbackEngine)return Promise.resolve(window.pdfjsLib);var pairs=[{lib:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",wrk:"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"},{lib:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js",wrk:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js"},{lib:"https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js",wrk:"https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js"}];return new Promise((function(resolve){var i=0;!function tryPair(){if(i>=pairs.length)return window.__cdnPdfJsFailed=!0,void resolve(null);var pair=pairs[i++],s=document.createElement("script");s.src=pair.lib,s.async=!0,s.onload=function(){window.pdfjsLib&&window.pdfjsLib.GlobalWorkerOptions&&(window.pdfjsLib.GlobalWorkerOptions.workerSrc=pair.wrk),resolve(window.pdfjsLib||null)},s.onerror=function(){s.remove(),tryPair()},document.head.appendChild(s)}()}))},ensureHtml2Canvas:ensureHtml2Canvas,ensureHtml2Pdf:function(){return window.html2pdf&&!window.html2pdf._isLazyProxy?Promise.resolve(window.html2pdf):loadScript(["https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js","https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"]).then((function(){return window.html2pdf})).catch((function(err){throw window.__cdnHtml2PdfFailed=!0,err}))},ensureExamStudio:function(){return window.__damExamStudioLoaded?Promise.resolve(!0):loadScript(["./exam-studio.js?v=13.0.82"]).then((function(){window.__damExamStudioLoaded=!0;try{window.damRestoreExamFormPrefs&&window.damRestoreExamFormPrefs(),window.ExamApp&&"function"==typeof window.ExamApp.renderAll&&window.ExamApp.renderAll()}catch(_){}return!0}))}}}();</script>
+<!-- v13.0.86 Phase 1: بارگذاری به موقع (Lazy Load) کتابخانه‌های سنگین بیرونی برای استارت سریع -->
+<script>
+(function initDamLazyLoader() {
+  var _cache = {};
+  function loadScript(urls) {
+    var list = Array.isArray(urls) ? urls : [urls];
+    var key = list[0];
+    if (_cache[key]) return _cache[key];
+    _cache[key] = new Promise(function(resolve, reject) {
+      var idx = 0;
+      function next() {
+        if (idx >= list.length) {
+          delete _cache[key];
+          reject(new Error('Failed to load: ' + key));
+          return;
+        }
+        var s = document.createElement('script');
+        s.src = list[idx++];
+        s.async = true;
+        s.onload = function() { resolve(true); };
+        s.onerror = function() { s.remove(); next(); };
+        document.head.appendChild(s);
+      }
+      next();
+    });
+    return _cache[key];
+  }
+
+  function ensurePdfJs() {
+    if (window.pdfjsLib && window.pdfjsLib.getDocument && !window.pdfjsLib.isOfflineFallbackEngine) {
+      return Promise.resolve(window.pdfjsLib);
+    }
+    var pairs = [
+      { lib: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', wrk: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js' },
+      { lib: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', wrk: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js' },
+      { lib: 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js', wrk: 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js' }
+    ];
+    return new Promise(function(resolve) {
+      var i = 0;
+      function tryPair() {
+        if (i >= pairs.length) {
+          window.__cdnPdfJsFailed = true;
+          resolve(null);
+          return;
+        }
+        var pair = pairs[i++];
+        var s = document.createElement('script');
+        s.src = pair.lib;
+        s.async = true;
+        s.onload = function() {
+          if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = pair.wrk;
+          }
+          resolve(window.pdfjsLib || null);
+        };
+        s.onerror = function() { s.remove(); tryPair(); };
+        document.head.appendChild(s);
+      }
+      tryPair();
+    });
+  }
+
+  function ensureHtml2Canvas() {
+    if (window.html2canvas && !window.html2canvas._isLazyProxy) {
+      return Promise.resolve(window.html2canvas);
+    }
+    var proxyRef = window.html2canvas;
+    return loadScript([
+      'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+      'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'
+    ]).then(function() {
+      if (window.html2canvas && window.html2canvas !== proxyRef) return window.html2canvas;
+      throw new Error('html2canvas unavailable');
+    }).catch(function(err) {
+      window.__cdnHtml2CanvasFailed = true;
+      throw err;
+    });
+  }
+
+  function ensureHtml2Pdf() {
+    if (window.html2pdf && !window.html2pdf._isLazyProxy) {
+      return Promise.resolve(window.html2pdf);
+    }
+    return loadScript([
+      'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',
+      'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js'
+    ]).then(function() {
+      return window.html2pdf;
+    }).catch(function(err) {
+      window.__cdnHtml2PdfFailed = true;
+      throw err;
+    });
+  }
+
+  // پروکسی شفاف html2canvas تا تمام کدهای قبلی بدون هیچ تغییری به‌صورت Lazy کار کنند
+  var h2cProxy = function() {
+    var args = arguments;
+    var ctx = this;
+    return ensureHtml2Canvas().then(function(realFn) {
+      return realFn.apply(ctx, args);
+    });
+  };
+  h2cProxy._isLazyProxy = true;
+  window.html2canvas = h2cProxy;
+
+  function ensureExamStudio() {
+    if (window.__damExamStudioLoaded) return Promise.resolve(true);
+    return loadScript(['./exam-studio.js?v=13.0.86']).then(function() {
+      window.__damExamStudioLoaded = true;
+      try {
+        if (window.damRestoreExamFormPrefs) window.damRestoreExamFormPrefs();
+        if (window.ExamApp && typeof window.ExamApp.renderAll === 'function') window.ExamApp.renderAll();
+      } catch (_) {}
+      return true;
+    });
+  }
+
+  window.DamLazyLoader = {
+    loadScript: loadScript,
+    ensurePdfJs: ensurePdfJs,
+    ensureHtml2Canvas: ensureHtml2Canvas,
+    ensureHtml2Pdf: ensureHtml2Pdf,
+    ensureExamStudio: ensureExamStudio
+  };
+})();
+</script>
 
 
 <!-- ==================== V9.8.1 MASTER ENGINEERING UPGRADE STYLES ==================== -->
 <style id="v960MasterStyles"></style>
 <!-- ==================== END V9.8.1 MASTER ENGINEERING UPGRADE STYLES ==================== -->
 
-  <style id="v1260CriticalBootStyle">html,body{background-color:#FFF9F2;color:var(--text);margin:0}html.boot-dark-amoled,html.boot-dark-amoled body{background-color:#000000;color:#F5F5F4}html.boot-dark-copper,html.boot-dark-copper body{background-color:#12100E;color:#F5F5F4}#cyberIntroOverlay{display:none !important}</style>
-  <script>!function(){try{var t=localStorage.getItem("danesh_theme_v5")||localStorage.getItem("danesh_theme")||localStorage.getItem("danesh_theme_mode")||localStorage.getItem("theme")||"";-1!==t.indexOf("amoled")?document.documentElement.classList.add("boot-dark-amoled"):-1!==t.indexOf("copper")&&document.documentElement.classList.add("boot-dark-copper")}catch(e){}}();</script>
-  <link rel="stylesheet" href="./styles.css?v=13.0.82">
+  <style id="v1260CriticalBootStyle">
+    html, body { background-color: #FFF9F2; color:var(--text); margin: 0; }
+    html.boot-dark-amoled, html.boot-dark-amoled body { background-color: #000000; color: #F5F5F4; }
+    html.boot-dark-copper, html.boot-dark-copper body { background-color: #12100E; color: #F5F5F4; }
+    #cyberIntroOverlay { display: none !important; }
+  </style>
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('danesh_theme_v5') || localStorage.getItem('danesh_theme') || localStorage.getItem('danesh_theme_mode') || localStorage.getItem('theme') || '';
+        if (t.indexOf('amoled') !== -1) document.documentElement.classList.add('boot-dark-amoled');
+        else if (t.indexOf('copper') !== -1) document.documentElement.classList.add('boot-dark-copper');
+      } catch(e){}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css?v=13.0.86">
 </head>
 <body class="theme-classic-orange" data-theme-mode="classic-orange" data-theme="classic-orange">
 <!-- انیمیشن شماره ۳: بوم شبکه سایبری زنده -->
@@ -143,7 +280,7 @@
 <!-- اعلان به‌روزرسانی نسخه PWA (مدیریت مرکزی نسخه 9.3.0) -->
 <div id="swUpdateBanner" class="sw-update-banner" role="region" aria-label="اعلان به‌روزرسانی نسخه جدید">
   <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:200px">
-    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۳.۰.۸۲) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
+    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۳.۰.۸۶) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
     <div id="swUpdateBannerError" style="display:none;font-size:11.5px;color:#FEE2E2;background:rgba(153,27,27,0.88);padding:5px 8px;border-radius:8px;border:1px solid #FCA5A5;line-height:1.6"></div>
   </div>
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -182,7 +319,7 @@
 
     <!-- نوار کشویی هوشمند ابزارهای بالا (Collapsible Quick-Tools Capsule) -->
     <div class="top-icons-capsule" id="topIconsCapsule">
-      <button type="button" class="iconbtn" onclick="openModal('<div class=&quot;sheethead&quot;><h2>🧰 جعبه ابزار حرفه‌ای معلم (🚧 به‌زودی)</h2></div>' + '<div class=&quot;card&quot; style=&quot;text-align:center;padding:18px 12px&quot;><div style=&quot;font-size:34px;margin-bottom:8px&quot;>🧰🚧</div><b style=&quot;font-size:14px;display:block;margin-bottom:6px&quot;>جعبه ابزار معلم — به‌زودی</b><p class=&quot;muted&quot; style=&quot;font-size:12px;line-height:1.8&quot;>این بخش به‌صورت اختصاصی و حرفه‌ای (ماشین‌حساب، تایمر کلاسی و ابزارهای کاربردی) در نسخه آینده تکمیل خواهد شد.</p><button type=&quot;button&quot; class=&quot;btn primary&quot; style=&quot;margin-top:10px&quot; onclick=&quot;closeModal()&quot;>باشه</button></div>')" title="جعبه ابزار معلم (به‌زودی)" aria-label="جعبه ابزار (به‌زودی)">🧰</button>
+      <button type="button" class="iconbtn" onclick="openModal('<div class=&quot;sheethead&quot;><h2>🧰 جعبه ابزار معلم</h2></div>' + '<div class=&quot;card&quot; style=&quot;text-align:center;padding:18px 12px&quot;><div style=&quot;font-size:34px;margin-bottom:8px&quot;>🧰🚧</div><b style=&quot;font-size:14px;display:block;margin-bottom:6px&quot;>جعبه ابزار معلم — به‌زودی</b><p class=&quot;muted&quot; style=&quot;font-size:12px;line-height:1.8&quot;>این بخش به‌صورت اختصاصی و حرفه‌ای (ماشین‌حساب، تایمر کلاسی و ابزارهای کاربردی) در نسخه آینده تکمیل خواهد شد.</p><button type=&quot;button&quot; class=&quot;btn primary&quot; style=&quot;margin-top:10px&quot; onclick=&quot;closeModal()&quot;>باشه</button></div>')" title="جعبه ابزار معلم (به‌زودی)" aria-label="جعبه ابزار (به‌زودی)">🧰</button>
       <button type="button" class="iconbtn" onclick="openSmartCommandPalette()" title="جستجوی سریع (Ctrl+K)" aria-label="جستجوی سریع">🔍</button>
       <div class="top-drawer-items" id="topDrawerItems">
         
@@ -197,7 +334,7 @@
   </div>
   <div class="topbar-status-strip" id="topbarStatusStrip">
     <div class="topbar-status-right">
-      <span id="topVersion" class="tb-chip tb-chip-ver" dir="rtl">نسخه ۱۳.۰.۸۲</span>
+      <span id="topVersion" class="tb-chip tb-chip-ver" dir="rtl">نسخه ۱۳.۰.۸۶</span>
       <button type="button" id="btnTopCheckUpdate" class="tb-chip tb-chip-upd" onclick="if(window.CentralUpdateManager)CentralUpdateManager.checkForUpdatesManual()" title="بررسی به‌روزرسانی">🔄 بررسی آپدیت</button>
     </div>
     <div class="topbar-status-left" id="topbarSyncSlot"></div>
@@ -523,8 +660,8 @@
   </div>
 
   <div id="examPane-ai" class="exam-pane active">
-    <!-- v13.0.82: کارت تکراری کلید هوش مصنوعی در آزمون‌ساز حذف شد (اتصال مستقیم به کلید تنظیمات و سرور واسط برقرار است) -->
-    <!-- v13.0.82: کارت مبحث آزمون حذف شد (دکمه پیشنهاد طبق زمان و فیلد زمان کافی است) -->
+    <!-- v13.0.86: کارت تکراری کلید هوش مصنوعی در آزمون‌ساز حذف شد (اتصال مستقیم به کلید تنظیمات و سرور واسط برقرار است) -->
+    <!-- v13.0.86: کارت مبحث آزمون حذف شد (دکمه پیشنهاد طبق زمان و فیلد زمان کافی است) -->
 <div class="box-card">
       <div class="box-header">
         <span>⏱️ زمان امتحان، گام رُندسازی نمره (۰.۲۵ / ۰.۵ / ۰.۷۵ / ۱) و تراز صفحه</span>
@@ -572,7 +709,7 @@
         </div>
       </div>
       <button class="btn primary block" style="margin-top:8px;padding:11px" id="btnRunAi" onclick="ExamApp.generateQuestionsByAI()">✨ طراحی خودکار آزمون طبق تنظیمات بالا</button>
-      <button class="btn gray block" style="margin-top:6px" onclick="ExamApp.openNoApiModal()">🪄 حالت بدون API (کپی دستور و پیست سریع)</button>
+      <button class="btn gray block" style="margin-top:6px" onclick="ExamApp.openNoApiModal()">🪄 ساخت آزمون بدون کلید (کپی دستور و پیست سریع)</button>
     </div>
   </div>
 
@@ -633,7 +770,7 @@
   </div>
 
   <div id="examPane-manual" class="exam-pane">
-    <!-- v13.0.82: کارت نارنجی تبدیل خودکار متن حذف شد و استودیوی طراحی دستی حفظ گردید -->
+    <!-- v13.0.86: کارت نارنجی تبدیل خودکار متن حذف شد و استودیوی طراحی دستی حفظ گردید -->
     <div class="box-card">
       <div class="box-header"><span>🎨 استودیوی طراحی دستی (با نمرات رُند مضرب ۰.۲۵)</span></div>
       <input type="hidden" id="editQId" value=""><input type="hidden" id="mQType" value="mcq">
@@ -769,7 +906,7 @@
         <label class="switch-card"><span>💧 نمایش واترمارک کمرنگ پس‌زمینه</span><input type="checkbox" id="swShowWatermark" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
       </div>
     </div>
-    <!-- v13.0.82: کارت بودجه‌بندی رسمی سال تحصیلی حذف شد -->
+    <!-- v13.0.86: کارت بودجه‌بندی رسمی سال تحصیلی حذف شد -->
     <div class="box-card">
       <div class="box-header"><span>🏫 مشخصات جدول سربرگ</span></div>
       <div class="grid-2"><div><label>سرلوحه</label><input type="text" id="hdrGod" oninput="ExamApp.updateHeaderState()"></div><div><label>عنوان سربرگ</label><input type="text" id="hdrMainTitle" oninput="ExamApp.updateHeaderState()"></div></div>
@@ -1273,13 +1410,13 @@
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <div>
           <b style="color:var(--neon-green);font-size:14.5px">♻️ گاوصندوق خودکار عکس‌ها و اطلاعات</b>
-          <p class="muted" style="margin:3px 0 0;font-size:11.5px">ذخیره خودکار تغییرات در حافظه داخلی مرورگر + امکان ذخیره خودکار فایل JSON روی یک فایل ثابت خارج از مرورگر</p>
+          <p class="muted" style="margin:3px 0 0;font-size:11.5px">ذخیره خودکار تغییرات در حافظه داخلی مرورگر + امکان ذخیره خودکار فایل پشتیبان روی یک فایل ثابت خارج از مرورگر</p>
         </div>
         <span class="chip" id="dataAutoRecoveryBadge">🟢 آماده و محافظت‌شده</span>
       </div>
       <div id="v1346ExternalVaultBox" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);display:grid;gap:7px">
         <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <button type="button" class="btn soft btn-sm" id="v1346PickVaultFolderBtn" onclick="window.DamExternalAutoVault && DamExternalAutoVault.pickFolder()">📂 اتصال پوشه گاوصندوق خودکار (JSON ثابت)</button>
+          <button type="button" class="btn soft btn-sm" id="v1346PickVaultFolderBtn" onclick="window.DamExternalAutoVault && DamExternalAutoVault.pickFolder()">📂 اتصال پوشه گاوصندوق خودکار (فایل ثابت)</button>
           <button type="button" class="btn green btn-sm" id="v1346WriteVaultNowBtn" style="display:none" onclick="window.DamExternalAutoVault && DamExternalAutoVault.writeNow(true)">💾 ذخیره فوری در پوشه</button>
           <button type="button" class="btn gray btn-sm" id="v1346DisconnectVaultBtn" style="display:none" onclick="window.DamExternalAutoVault && DamExternalAutoVault.disconnect()">✖️ قطع اتصال</button>
         </div>
@@ -1346,7 +1483,7 @@
           <path d="M10.5 53C17 49.8 25 49.8 32 53.5C39 49.8 47 49.8 53.5 53" stroke="#EA580C" stroke-width="3.8" stroke-linecap="round"/>
         </svg>
       </div>
-      <h2 style="margin:0 0 6px;color:var(--primary);font-size:16.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center"><span>دانش‌آموز من</span><span class="chip" style="font-size:11px;padding:2px 8px">نسخه ۱۳.۰.۸۲</span></h2>
+      <h2 style="margin:0 0 6px;color:var(--primary);font-size:16.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center"><span>دانش‌آموز من</span><span class="chip" style="font-size:11px;padding:2px 8px">نسخه ۱۳.۰.۸۶</span></h2>
       <div class="muted" style="font-size:12.5px;font-weight:700">دفتر هوشمند معلم، کلاس آنلاین، کتاب‌خوان هوش مصنوعی و آزمون‌ساز هوشمند</div>
       <div style="margin:14px auto;max-width:460px;padding:12px;border-radius:14px;background:var(--bg-panel);border:1px solid var(--border);font-size:12px;line-height:1.75;text-align:right">
         <div>👨‍🏫 <b>طراح و صاحب امتیاز:</b> استاد رضا شهابی‌نژاد</div>
@@ -1410,7 +1547,7 @@
       <h1 class="title">🗂️ مدیریت ترم و آرشیو ترم‌های گذشته</h1>
       <p class="subtitle" style="margin:0">شروع ترم جدید از صفر با بایگانی کامل و امن نمرات، حضور و غیاب و سوابق رفتاری ترم قبلی</p>
     </div>
-    <button type="button" class="btn soft btn-sm" onclick="exportFullData()">📚 دریافت پشتیبان کامل برنامه (JSON)</button>
+    <button type="button" class="btn soft btn-sm" onclick="exportFullData()">📚 دریافت فایل پشتیبان کامل برنامه</button>
   </div>
 
   <div id="termsManagementOverview"></div>
@@ -1419,9 +1556,9 @@
 </section>
 
 <!-- بخش دوازدهم-ب: صفحه مستقل و متمرکز «🌐 کلاس آنلاین و لینک اختصاصی» -->
-<!-- v13.0.82: onlineClassView removed -->
+<!-- v13.0.86: onlineClassView removed -->
 
-<!-- v13.0.82: subtleAppBrandBar removed -->
+<!-- v13.0.86: subtleAppBrandBar removed -->
 
 <section id="v102GradedPapersView" class="view">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
@@ -1671,7 +1808,56 @@
 
 
 <!-- ==================== START V9.2.1 ROOT-CAUSE UPDATE & AI ARCHITECTURE SUITE ==================== -->
-<style id="v921UpdateAndAiSuiteStyles">.dam-ai-perm-card{background:var(--bg-panel,#FFFBF5);border:1px solid var(--border,#FED7AA);border-radius:12px;padding:12px;margin-bottom:10px;transition:border-color 0.2s ease,box-shadow 0.2s ease}.dam-ai-perm-card.perm-active{border-color:#16A34A;background:#F0FDF4}.dam-ai-perm-header{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:13px;color:var(--text,#1E293B)}.dam-ai-perm-meta{margin-top:6px;font-size:11.5px;line-height:1.75;color:var(--muted,#475569)}.dam-ai-perm-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;margin-top:4px}.dam-ai-perm-badge.ext-yes{background:#FEF3C7;color:#92400E;border:1px solid #FDE68A}.dam-ai-perm-badge.ext-no{background:#DCFCE7;color:#166534;border:1px solid #BBF7D0}.sw-update-banner{z-index:99999 !important}</style>
+<style id="v921UpdateAndAiSuiteStyles">
+  .dam-ai-perm-card {
+    background: var(--bg-panel, #FFFBF5);
+    border: 1px solid var(--border, #FED7AA);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .dam-ai-perm-card.perm-active {
+    border-color: #16A34A;
+    background: #F0FDF4;
+  }
+  .dam-ai-perm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--text, #1E293B);
+  }
+  .dam-ai-perm-meta {
+    margin-top: 6px;
+    font-size: 11.5px;
+    line-height: 1.75;
+    color: var(--muted, #475569);
+  }
+  .dam-ai-perm-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    margin-top: 4px;
+  }
+  .dam-ai-perm-badge.ext-yes {
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FDE68A;
+  }
+  .dam-ai-perm-badge.ext-no {
+    background: #DCFCE7;
+    color: #166534;
+    border: 1px solid #BBF7D0;
+  }
+  .sw-update-banner {
+    z-index: 99999 !important;
+  }
+</style>
 
 
 <!-- ==================== END V9.2.1 ROOT-CAUSE UPDATE & AI ARCHITECTURE SUITE ==================== -->
@@ -1696,7 +1882,288 @@
 
 
 <!-- ==================== V9.8.1 MASTER ENGINEERING UPGRADE SUITE (23 FIXES) ==================== -->
-<style id="v950MasterStyles">body.v950-att-fullscreen .topbar,body.v950-att-fullscreen .nav,body.v950-att-fullscreen .fab,body.v950-att-fullscreen #attendance .breadcrumb,body.v950-att-fullscreen #attendance .detailhead{display:none !important}body.v950-att-fullscreen main.container{max-width:100% !important;width:100% !important;margin:0 !important;padding:0 !important}body.v950-att-fullscreen #attendance{position:fixed !important;inset:0 !important;z-index:9500 !important;background:var(--bg,#FFF7ED) !important;overflow:auto !important;padding:0 10px 20px !important;margin:0 !important}.v950-att-fs-topbar{display:none;position:sticky;top:0;z-index:9600;background:linear-gradient(135deg,#EA580C,#F97316);color:#FFFFFF;padding:10px 14px;margin:0 -10px 10px;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 4px 14px rgba(234,88,12,0.22)}body.v950-att-fullscreen .v950-att-fs-topbar{display:flex !important}body.v950-att-fullscreen .att-table-wrap,body.v950-att-fullscreen .table-wrap{max-height:calc(100vh - 130px) !important;overflow:auto !important;border-radius:12px !important;border:1px solid var(--border,#FED7AA) !important;background:var(--card,#FFFFFF) !important}body.v950-att-fullscreen #attMainTable thead th{position:sticky !important;top:0 !important;z-index:25 !important;background:#FFF7ED !important;color:var(--primary) !important;box-shadow:0 2px 4px rgba(15,23,42,0.08) !important}body.v950-att-fullscreen #attMainTable thead th:first-child{z-index:30 !important}details.v950-vault-accordion[open] .v950-vault-chevron{transform:rotate(180deg)}.v950-vault-chevron{transition:transform 0.2s ease;display:inline-block}#cyberIntroOverlay.v950-modern-login{background:linear-gradient(160deg,#FFF7ED 0%,#FFEDD5 55%,#FED7AA 100%) !important;display:flex !important;align-items:center !important;justify-content:center !important;padding:18px !important;overflow-y:auto !important}#cyberIntroOverlay.v950-modern-login.intro-hidden{display:none !important}.v950-login-card{width:100%;max-width:410px;background:#FFFFFF;border:1.5px solid #FED7AA;border-radius:24px;padding:26px 22px 22px;box-shadow:0 20px 50px rgba(234,88,12,0.14);text-align:center;color:var(--text)}.v950-login-logo{width:68px;height:68px;margin:0 auto 12px;border-radius:20px;background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border:1.5px solid #FDBA74;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(234,88,12,0.12)}.v950-login-oauth-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px 14px;border-radius:14px;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer;border:1.5px solid #E2E8F0;background:#FFFFFF;color:#0F172A;transition:transform 0.14s ease,border-color 0.14s ease,background 0.14s ease}.v950-login-oauth-btn:hover{border-color:#F97316;background:#FFF7ED}.v950-login-oauth-btn.primary-google{background:linear-gradient(135deg,#EA580C,#F97316);border-color:#EA580C;color:#FFFFFF}.v950-login-divider{display:flex;align-items:center;gap:10px;margin:14px 0;color:#94A3B8;font-size:12px;font-weight:800}.v950-login-divider::before,.v950-login-divider::after{content:'';flex:1;height:1px;background:#E2E8F0}.v950-class-cap-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px;margin:8px 0 10px;background:linear-gradient(135deg,#FFF7ED,#FFEDD5);border:1.5px solid #FDBA74;border-radius:14px}.v950-cap-pill{padding:5px 11px;border-radius:999px;border:1.5px solid #FDBA74;background:#FFFFFF;color:var(--primary);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer}.v950-cap-pill.active{background:#EA580C;border-color:#EA580C;color:#FFFFFF}.v950-report-wrap{direction:rtl;font-family:Vazirmatn,Tahoma,Arial,sans-serif;color:#0F172A;background:#FFFFFF}.v950-rep-legend{background:#FFF7ED;border:1px solid #FDBA74;border-radius:10px;padding:7px 10px;font-size:11px;color:var(--primary);margin-bottom:10px;line-height:1.7}.v950-rep-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid #EA580C}.v950-rep-kpi-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.v950-rep-kpi{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;background:#FFF7ED;border:1px solid #FED7AA;color:var(--primary)}.v950-rep-table{width:100%;border-collapse:collapse;font-size:11.5px;background:#FFFFFF}.v950-rep-table thead th{background:#EA580C;color:#FFFFFF;padding:7px 5px;font-weight:800;text-align:center;border:1px solid #C2410C;white-space:nowrap}.v950-rep-table tbody td{padding:6px 5px;border:1px solid #E2E8F0;text-align:center;vertical-align:middle}.v950-rep-stu-cell{display:flex;align-items:center;gap:6px;text-align:right;font-weight:800}.v950-rep-avatar{width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid #FDBA74;flex-shrink:0;background:#FFF7ED}.v950-rep-subrow td{text-align:right !important;background:#FFFBF7;font-size:10.5px;color:#475569;padding:4px 10px !important;line-height:1.6}.v950-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;white-space:nowrap}.v950-badge-normal{background:#F1F5F9;color:#334155;border:1px solid #CBD5E1}.v950-badge-disc{background:#FEF3C7;color:#92400E;border:1px solid #FCD34D}.v950-badge-attn{background:#FFEDD5;color:var(--primary);border:1px solid #FDBA74}.v950-badge-drop{background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5}.v950-badge-top{background:#DCFCE7;color:#166534;border:1px solid #86EFAC}[data-stab="aiperm"],[data-stab="modules"],#setPane-aiperm{display:none !important}</style>
+<style id="v950MasterStyles">
+/* Req 1: Clean Fullscreen Mode for Comprehensive Student List (#attendance) */
+body.v950-att-fullscreen .topbar,
+body.v950-att-fullscreen .nav,
+body.v950-att-fullscreen .fab,
+body.v950-att-fullscreen #attendance .breadcrumb,
+body.v950-att-fullscreen #attendance .detailhead {
+  display: none !important;
+}
+body.v950-att-fullscreen main.container {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.v950-att-fullscreen #attendance {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9500 !important;
+  background: var(--bg, #FFF7ED) !important;
+  overflow: auto !important;
+  padding: 0 10px 20px !important;
+  margin: 0 !important;
+}
+.v950-att-fs-topbar {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 9600;
+  background: linear-gradient(135deg, #EA580C, #F97316);
+  color: #FFFFFF;
+  padding: 10px 14px;
+  margin: 0 -10px 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 4px 14px rgba(234,88,12,0.22);
+}
+body.v950-att-fullscreen .v950-att-fs-topbar {
+  display: flex !important;
+}
+body.v950-att-fullscreen .att-table-wrap,
+body.v950-att-fullscreen .table-wrap {
+  max-height: calc(100vh - 130px) !important;
+  overflow: auto !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--border, #FED7AA) !important;
+  background: var(--card, #FFFFFF) !important;
+}
+body.v950-att-fullscreen #attMainTable thead th {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 25 !important;
+  background: #FFF7ED !important;
+  color:var(--primary) !important;
+  box-shadow: 0 2px 4px rgba(15,23,42,0.08) !important;
+}
+body.v950-att-fullscreen #attMainTable thead th:first-child {
+  z-index: 30 !important;
+}
+
+/* Req 14: Collapsible Internal Vault Accordion */
+details.v950-vault-accordion[open] .v950-vault-chevron {
+  transform: rotate(180deg);
+}
+.v950-vault-chevron {
+  transition: transform 0.2s ease;
+  display: inline-block;
+}
+
+/* Req 12: Modern Minimal Orange Login Screen */
+#cyberIntroOverlay.v950-modern-login {
+  background: linear-gradient(160deg, #FFF7ED 0%, #FFEDD5 55%, #FED7AA 100%) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 18px !important;
+  overflow-y: auto !important;
+}
+#cyberIntroOverlay.v950-modern-login.intro-hidden {
+  display: none !important;
+}
+.v950-login-card {
+  width: 100%;
+  max-width: 410px;
+  background: #FFFFFF;
+  border: 1.5px solid #FED7AA;
+  border-radius: 24px;
+  padding: 26px 22px 22px;
+  box-shadow: 0 20px 50px rgba(234,88,12,0.14);
+  text-align: center;
+  color:var(--text);
+}
+.v950-login-logo {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 12px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #FFF7ED, #FFEDD5);
+  border: 1.5px solid #FDBA74;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(234,88,12,0.12);
+}
+.v950-login-oauth-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1.5px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #0F172A;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.v950-login-oauth-btn:hover {
+  border-color: #F97316;
+  background: #FFF7ED;
+}
+.v950-login-oauth-btn.primary-google {
+  background: linear-gradient(135deg, #EA580C, #F97316);
+  border-color: #EA580C;
+  color: #FFFFFF;
+}
+.v950-login-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  color: #94A3B8;
+  font-size: 12px;
+  font-weight: 800;
+}
+.v950-login-divider::before,
+.v950-login-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #E2E8F0;
+}
+
+/* Req 21: Class Max Average Cap Bar */
+.v950-class-cap-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  margin: 8px 0 10px;
+  background: linear-gradient(135deg, #FFF7ED, #FFEDD5);
+  border: 1.5px solid #FDBA74;
+  border-radius: 14px;
+}
+.v950-cap-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid #FDBA74;
+  background: #FFFFFF;
+  color:var(--primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.v950-cap-pill.active {
+  background: #EA580C;
+  border-color: #EA580C;
+  color: #FFFFFF;
+}
+
+/* Req 23: Clean Printable Report Styling */
+.v950-report-wrap {
+  direction: rtl;
+  font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+  color: #0F172A;
+  background: #FFFFFF;
+}
+.v950-rep-legend {
+  background: #FFF7ED;
+  border: 1px solid #FDBA74;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 11px;
+  color:var(--primary);
+  margin-bottom: 10px;
+  line-height: 1.7;
+}
+.v950-rep-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #EA580C;
+}
+.v950-rep-kpi-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.v950-rep-kpi {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #FFF7ED;
+  border: 1px solid #FED7AA;
+  color:var(--primary);
+}
+.v950-rep-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  background: #FFFFFF;
+}
+.v950-rep-table thead th {
+  background: #EA580C;
+  color: #FFFFFF;
+  padding: 7px 5px;
+  font-weight: 800;
+  text-align: center;
+  border: 1px solid #C2410C;
+  white-space: nowrap;
+}
+.v950-rep-table tbody td {
+  padding: 6px 5px;
+  border: 1px solid #E2E8F0;
+  text-align: center;
+  vertical-align: middle;
+}
+.v950-rep-stu-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: right;
+  font-weight: 800;
+}
+.v950-rep-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #FDBA74;
+  flex-shrink: 0;
+  background: #FFF7ED;
+}
+.v950-rep-subrow td {
+  text-align: right !important;
+  background: #FFFBF7;
+  font-size: 10.5px;
+  color: #475569;
+  padding: 4px 10px !important;
+  line-height: 1.6;
+}
+.v950-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.v950-badge-normal { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+.v950-badge-disc { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+.v950-badge-attn { background: #FFEDD5; color:var(--primary); border: 1px solid #FDBA74; }
+.v950-badge-drop { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+.v950-badge-top { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+
+/* Hide any leftover AI permission buttons/tabs/creator buttons */
+[data-stab="aiperm"], [data-stab="modules"], #setPane-aiperm { display: none !important; }
+</style>
 
 
 <!-- ==================== END V9.8.1 MASTER ENGINEERING UPGRADE SUITE ==================== -->
@@ -1750,7 +2217,7 @@
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.82 — فاز اول (تم کرنوگراف مسی لوکس، جستجوی لیست امروز،
+     دانش‌آموز من · نسخه 13.0.86 — فاز اول (تم کرنوگراف مسی لوکس، جستجوی لیست امروز،
      کیفیت تصاویر و بکاپ هوشمند، دکمه رفت‌وبرگشت آموزش ↔ لیست امروز)
      ========================================================================== -->
 
@@ -1759,7 +2226,7 @@
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.82 — فاز دوم (پاکسازی آزمون‌ساز، ارتقای حالت بدون API
+     دانش‌آموز من · نسخه 13.0.86 — فاز دوم (پاکسازی آزمون‌ساز، ارتقای حالت بدون API
      با پارسر هوشمند و پیش‌نمایش قابل ویرایش، بانک نمونه سؤالات کامل)
      ========================================================================== -->
 
@@ -1768,7 +2235,7 @@
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.82 — فاز سوم:
+     دانش‌آموز من · نسخه 13.0.86 — فاز سوم:
      ۱. جادوگر ورود کلاس از عکس دفتر میانه سال
      ۲. تصحیح هوشمند برگه‌های امتحانی با راستی‌آزمایی جمع نمرات و ثبت مستقیم در دفتر
      ۳. بخش مستقل «برگه‌های تصحیح‌شده» + نمایش در پروفایل دانش‌آموز
@@ -1781,7 +2248,7 @@
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.82 — بازیابی انتخابی از فایل پشتیبان آفلاین
+     دانش‌آموز من · نسخه 13.0.86 — بازیابی انتخابی از فایل پشتیبان آفلاین
      (استخراج جداگانه عکس‌ها، نمرات، آزمون‌ها و انتخاب/دانلود تکی هر عکس)
      ========================================================================== -->
 
@@ -1790,14 +2257,14 @@
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.82 — نسخه هنری «کرنوگراف مسی لوکس» (Atelier Copper)
+     دانش‌آموز من · نسخه 13.0.86 — نسخه هنری «کرنوگراف مسی لوکس» (Atelier Copper)
      ۱۰۰٪ ایزوله روی body.theme-copper-chronograph بدون کوچک‌ترین تغییر در سایر تم‌ها
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.82 — شبیه‌ساز دقیق نمره + هماهنگی قرص‌های سریع تم مسی
+     دانش‌آموز من · نسخه 13.0.86 — شبیه‌ساز دقیق نمره + هماهنگی قرص‌های سریع تم مسی
      ========================================================================== -->
 
 
@@ -1805,13 +2272,13 @@
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.82 — موتور ضدکش بررسی و نصب قطعی به‌روزرسانی PWA
+     دانش‌آموز من · نسخه 13.0.86 — موتور ضدکش بررسی و نصب قطعی به‌روزرسانی PWA
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.82 — اصلاح ریشه‌ای و جامع موتور آزمون‌ساز
+     دانش‌آموز من · نسخه 13.0.86 — اصلاح ریشه‌ای و جامع موتور آزمون‌ساز
      ۱. تشخیص ۱۰۰٪ دقیق نوع سؤالات (تستی، ص/غ، جاخالی، وصل‌کردنی، تشریحی) بدون افتادن در تشریحی
      ۲. پرامپت استاندارد با اسکیما و مثال دقیق برای هر ۵ نوع سؤال (بدون لو دادن شماره صفحه در hint)
      ۳. شماره‌گذاری پویا و پیوسته بخش‌ها (بخش اول، دوم، سوم... بدون پرش به بخش پنجم)
@@ -1825,7 +2292,7 @@
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.82 — ارتقای هوشمند آزمون‌ساز به استاندارد آزمون‌های هماهنگ
+     دانش‌آموز من · نسخه 13.0.86 — ارتقای هوشمند آزمون‌ساز به استاندارد آزمون‌های هماهنگ
      ۱. سطوح استاندارد سه‌گانه: آسان، استاندارد (هماهنگ)، سخت
      ۲. پالایش هوشمند صفحات زیاد (حذف شناسنامه/جلد/فهرست و نمونه‌برداری متوازن از همه صفحات انتخاب‌شده)
      ۳. الگوی تخصصی آزمون‌های هماهنگ هر درس + مسدودسازی خودکار سؤالات نامربوط و بی‌ربط
@@ -1835,14 +2302,14 @@
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.82 — توزیع متوازن سؤالات بین همه صفحات انتخابی +
+     دانش‌آموز من · نسخه 13.0.86 — توزیع متوازن سؤالات بین همه صفحات انتخابی +
      جلوگیری از سؤالات تکراری + جایگزینی زنده سؤال از هوش مصنوعی
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.82 — ابزارهای حرفه‌ای معلم در آزمون‌ساز:
+     دانش‌آموز من · نسخه 13.0.86 — ابزارهای حرفه‌ای معلم در آزمون‌ساز:
      ۱. دکمه‌های تک‌لمسی «⬆️سخت‌تر» و «⬇️ساده‌تر» برای تغییر زنده سطح هر سؤال
      ۲. کلید پاسخنامه تشریحی آماده چاپ A4 با ریزبارم هر قسمت (برای تصحیح و پاسخ به اعتراض)
      ۳. برچسب غیرقابل‌چاپ «📄 منبع: صفحه ...» در پیش‌نمایش معلم (خودکار مخفی در چاپ و PDF)
@@ -1853,7 +2320,7 @@
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.82 — تشخیص خودکار صفحات آموزشی + نمونه‌برداری تصادفی هوشمند
+     دانش‌آموز من · نسخه 13.0.86 — تشخیص خودکار صفحات آموزشی + نمونه‌برداری تصادفی هوشمند
      (در بازه‌های بزرگ مثل ۸۰ صفحه: انتخاب تصادفی لایه‌ای بدون اسکن همه صفحات + جایگزینی خودکار صفحات غیرآموزشی؛
       در بازه‌های کوچک مثل ۱ درس: پوشش متوازن همه صفحات آموزشی)
      ========================================================================== -->
@@ -1863,7 +2330,7 @@
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.82 — حذف کادر بازه صفحات + تنظیم سریع نوع و بارم هر صفحه
+     دانش‌آموز من · نسخه 13.0.86 — حذف کادر بازه صفحات + تنظیم سریع نوع و بارم هر صفحه
      + قفل بارم واقعی + جبران خودکار سؤال حذف‌شده + نوار آمار پوشش صفحات معلم
      ========================================================================== -->
 
@@ -1872,16 +2339,16 @@
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.82 — موتور واحد، شفاف و تصویرمحور آزمون‌ساز
+     دانش‌آموز من · نسخه 13.0.86 — موتور واحد، شفاف و تصویرمحور آزمون‌ساز
      الهام‌گرفته از سادگی و دقت gemini-code + حفظ کامل بارم صفحه‌به‌صفحه، قفل بارم و فیلتر صفحات آموزشی
      ========================================================================== -->
-<script src="./core-engines.js?v=13.0.82"></script>
-<script src="./reports-pdf.js?v=13.0.82"></script>
-<!-- v13.0.82 Phase 2: exam-studio.js به‌صورت خودکار هنگام ورود به تب آزمون‌ساز بارگذاری می‌شود -->
+<script src="./core-engines.js?v=13.0.86"></script>
+<script src="./reports-pdf.js?v=13.0.86"></script>
+<!-- v13.0.86 Phase 2: exam-studio.js به‌صورت خودکار هنگام ورود به تب آزمون‌ساز بارگذاری می‌شود -->
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 13.0.82 — پنل اختصاصی «📡 حضور و غیاب مجازی» داخل هر کلاس
+     دانش‌آموز من · نسخه 13.0.86 — پنل اختصاصی «📡 حضور و غیاب مجازی» داخل هر کلاس
      الهام‌گرفته از سادگی دیجی‌فرم + لینک ثابت کلاس + جدول روزمحور با ساعت دقیق تا ثانیه
      + «اطلاعات روزهای قبل» + اتصال مستقیم به «لیست امروز» و «جدول جامع»
      ========================================================================== -->
@@ -1898,7 +2365,7 @@
 
 
 
-<script src="./virtual-class.js?v=13.0.82"></script>
+<script src="./virtual-class.js?v=13.0.86"></script>
 
 
 
