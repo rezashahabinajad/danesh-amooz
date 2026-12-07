@@ -3311,7 +3311,7 @@ body.theme-classic-orange .toast.toast-success .toast-ico { background: #D1FAE5 
 body.theme-classic-orange .toast.toast-info { border-right-color: #EA580C !important; border-color: #FED7AA !important; border-right-width: 4px !important; }
 body.theme-classic-orange .toast.toast-info .toast-ico { background: #FFEDD5 !important; }
 body.theme-classic-orange .toast.toast-info .toast-bar { background: #EA580C !important; }
-/* v13.0.100: کارت هشدار شیک حفظ کیفیت آزمون و مودال سلامت کلیدها */
+/* v13.0.101: کارت هشدار شیک حفظ کیفیت آزمون و مودال سلامت کلیدها */
 .dam-alert-backdrop {
 position: fixed;
 inset: 0;
@@ -10740,7 +10740,7 @@ color: #C2410C;
 font-family: inherit;
 cursor: pointer;
 }
-/* ==================== Phase 1 (v13.0.100): Safe Mobile Smooth UX & Stable Wheel ==================== */
+/* ==================== Phase 1 (v13.0.101): Safe Mobile Smooth UX & Stable Wheel ==================== */
 button, a, .btn, .nav button, .chip, .v1110-wheel-item {
 touch-action: manipulation;
 -webkit-tap-highlight-color: transparent;
@@ -10787,7 +10787,7 @@ opacity: 1;
 transition: none !important;
 }
 }
-/* ==================== v13.0.100: Sleek Accurate Percentage Progress Overlay ==================== */
+/* ==================== v13.0.101: Sleek Accurate Percentage Progress Overlay ==================== */
 #damProgOverlay {
 display: none;
 position: fixed;
@@ -10924,7 +10924,7 @@ transition: transform 0.1s ease, background-color 0.15s ease;
 transform: scale(0.96);
 background: rgba(239, 68, 68, 0.28);
 }
-/* ==================== v13.0.100: DamProgress Live Step-by-Step Checklist ==================== */
+/* ==================== v13.0.101: DamProgress Live Step-by-Step Checklist ==================== */
 .dam-prog-steps {
 display: flex;
 flex-direction: column;
@@ -10963,7 +10963,7 @@ flex-shrink: 0;
 flex: 1;
 min-width: 0;
 }
-/* ==================== v13.0.100: نوار وضعیت منظم و شیک بالای صفحه (نسخه، آپدیت و سینک) ==================== */
+/* ==================== v13.0.101: نوار وضعیت منظم و شیک بالای صفحه (نسخه، آپدیت و سینک) ==================== */
 .topbar-status-strip {
 max-width: 1120px;
 margin: 7px auto 0;
@@ -11055,7 +11055,7 @@ padding: 0 7px !important;
 font-size: 9.8px !important;
 }
 }
-/* v13.0.100: هدر شیک، خوانا و مینیمال آزمون‌ساز و مصحح هوشمند (سازگار با هر ۳ تم) */
+/* v13.0.101: هدر شیک، خوانا و مینیمال آزمون‌ساز و مصحح هوشمند (سازگار با هر ۳ تم) */
 .exam-top-actions.exam-studio-hero-v1311 {
 background: var(--card) !important;
 color: var(--text) !important;
@@ -11155,7 +11155,7 @@ background: rgba(251, 146, 60, 0.16) !important;
 color: #fdba74 !important;
 border-color: rgba(251, 146, 60, 0.34) !important;
 }
-/* v13.0.100: پنجره انتخاب کلاس شیک و دسته‌بندی‌شده بر اساس مدرسه */
+/* v13.0.101: پنجره انتخاب کلاس شیک و دسته‌بندی‌شده بر اساس مدرسه */
 .dam-cls-top-info {
 display: flex;
 align-items: center;
@@ -11334,7 +11334,7 @@ font-size: 10px;
 color: var(--muted);
 font-weight: 700;
 }
-/* v13.0.100: تکمیل جزئیات پایه و انتخاب چندکلاسه در انتخابگر شیک کلاس */
+/* v13.0.101: تکمیل جزئیات پایه و انتخاب چندکلاسه در انتخابگر شیک کلاس */
 .dam-cls-school-hdr-actions {
 display: flex;
 align-items: center;
@@ -11388,7 +11388,7 @@ font-weight: 900;
 body.dark .dam-cls-selcount-chip {
 color: #6EE7B7 !important;
 }
-/* v13.0.100: طراحی شیک و منظم کارت‌های تنظیمات آزمون آنلاین معلم */
+/* v13.0.101: طراحی شیک و منظم کارت‌های تنظیمات آزمون آنلاین معلم */
 .dam-oe-card {
 background: var(--bg-card, #ffffff);
 border: 1px solid var(--border, rgba(148, 163, 184, 0.28));
@@ -11539,7 +11539,7 @@ background: #10B981;
 .dam-oe-toggle input:checked + .dam-oe-slider::before {
 transform: translateX(-18px);
 }
-/* ==================== v13.0.100: آرشیو تمیز و کارت بانک سؤالات اشتراکی معلمان (به‌زودی) ==================== */
+/* ==================== v13.0.101: آرشیو تمیز و کارت بانک سؤالات اشتراکی معلمان (به‌زودی) ==================== */
 .dam-archive-search {
 width: 100%;
 font-size: 12.5px;
@@ -11608,7 +11608,7 @@ font-size: 12px;
 line-height: 1.75;
 color: var(--muted, #475569);
 }
-/* ==================== v13.0.100: کنترل فیلدهای هویتی دانش‌آموز (خاموش / اختیاری / اجباری) ==================== */
+/* ==================== v13.0.101: کنترل فیلدهای هویتی دانش‌آموز (خاموش / اختیاری / اجباری) ==================== */
 .dam-gf-list {
 display: flex;
 flex-direction: column;
@@ -11652,7 +11652,7 @@ transition: background 0.15s ease, color 0.15s ease;
 background: var(--primary, #ea580c);
 color: #fff;
 }
-/* ==================== v13.0.100: رابط شیک و یکپارچه کلید سریع سؤالات (.dam-bk-*) ==================== */
+/* ==================== v13.0.101: رابط شیک و یکپارچه کلید سریع سؤالات (.dam-bk-*) ==================== */
 .dam-bk-shell {
 display: flex;
 flex-direction: column;
@@ -11828,7 +11828,7 @@ display: flex;
 gap: 8px;
 padding-top: 4px;
 }
-/* ==================== v13.0.100: بررسی رنگ‌بندی‌شده برگه دانش‌آموز و فیلتر غلط‌ها (.dam-sub-*) ==================== */
+/* ==================== v13.0.101: بررسی رنگ‌بندی‌شده برگه دانش‌آموز و فیلتر غلط‌ها (.dam-sub-*) ==================== */
 .dam-sub-filters {
 display: flex;
 gap: 6px;
@@ -11949,7 +11949,7 @@ border: 1px solid #86EFAC;
 border-radius: 8px;
 padding: 5px 9px;
 }
-/* === v13.0.100: نمره نهایی قابل ویرایش + پنجره تأیید خروج + چاپ بی‌نقص PDF === */
+/* === v13.0.101: نمره نهایی قابل ویرایش + پنجره تأیید خروج + چاپ بی‌نقص PDF === */
 .dam-sub-final-box {
 display: flex;
 align-items: center;
@@ -12027,7 +12027,7 @@ box-shadow: none !important;
 .mcq-item > span:first-child, .mcq-item > b:first-child { white-space: nowrap !important; flex-shrink: 0 !important; }
 .quick-add-bar { display: none !important; }
 }
-/* ==================== v13.0.100: کنتراست حالت شب، کشوهای شیک، انتخاب‌گر هم‌تم DamSelect و تراز موبایل ==================== */
+/* ==================== v13.0.101: کنتراست حالت شب، کشوهای شیک، انتخاب‌گر هم‌تم DamSelect و تراز موبایل ==================== */
 .v1343-drawer > summary,
 .v1343-oe-drawer > summary {
 list-style: none;
@@ -12181,7 +12181,7 @@ font-weight: 900;
 }
 .dam-sel-check { font-weight: 900; color: var(--primary); flex-shrink: 0; }
 .dam-sel-empty { text-align: center; padding: 18px; color: var(--muted); font-size: 12.5px; }
-/* v13.0.100 Phase 1: نمودار گرافیکی مقایسه مدارس/کلاس‌ها + رفع کامل کنتراست حالت شب */
+/* v13.0.101 Phase 1: نمودار گرافیکی مقایسه مدارس/کلاس‌ها + رفع کامل کنتراست حالت شب */
 .v1346-comp-legend {
 display: flex;
 flex-wrap: wrap;
@@ -12285,7 +12285,7 @@ border-color: #6EE7B7 !important;
 .v1346-noneg-card .v1346-noneg-title {
 color: #047857 !important;
 }
-/* v13.0.100 Phase 2: دکمه میانبر نیازمند توجه بالای نمره لیست امروز + پنجره شیک انتخاب علت */
+/* v13.0.101 Phase 2: دکمه میانبر نیازمند توجه بالای نمره لیست امروز + پنجره شیک انتخاب علت */
 .v1346-td-score-stack {
 display: flex;
 flex-direction: column;
@@ -12347,10 +12347,10 @@ border-color: var(--primary);
 background: rgba(234, 88, 12, 0.10);
 color: var(--primary);
 }
-/* v13.0.100 UX Polish Phase 1: فاصله امن پایین موبایل + رفع کنتراست ۵ نوار/چیپ ثابت در حالت شب */
+/* v13.0.101 UX Polish Phase 1: فاصله امن پایین موبایل + رفع کنتراست ۵ نوار/چیپ ثابت در حالت شب */
 .container { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
 .toast { bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
-/* v13.0.100 UX Polish Phase 2: مودال تأیید و ورودی هم‌تم (جایگزین پنجره‌های خام مرورگر) */
+/* v13.0.101 UX Polish Phase 2: مودال تأیید و ورودی هم‌تم (جایگزین پنجره‌های خام مرورگر) */
 .dam-dialog-overlay {
 position: fixed;
 inset: 0;
@@ -12406,7 +12406,7 @@ justify-content: flex-end;
 gap: 8px;
 margin-top: 2px;
 }
-/* v13.0.100 UX Polish Phase 3: کارت‌های خالی اقدام‌محور و راهنمای شروع سریع ۳ مرحله‌ای */
+/* v13.0.101 UX Polish Phase 3: کارت‌های خالی اقدام‌محور و راهنمای شروع سریع ۳ مرحله‌ای */
 .empty-cta {
 display: flex;
 flex-wrap: wrap;
@@ -12465,7 +12465,7 @@ gap: 8px;
 .v1357-sort-pill{border:1px solid var(--border);background:var(--panel);color:var(--text);font-family:inherit;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
 .v1357-sort-pill.active{background:linear-gradient(135deg,#0284C7,#0369A1);color:#FFFFFF;border-color:#0284C7}
 .v1050-box select,#oeQType,#v1060HwMaxSel,#v1060HwAutoSel,#v1080HwRewardType{appearance:none;-webkit-appearance:none;min-height:38px;padding:7px 10px 7px 30px;border-radius:10px;border:1.5px solid var(--border);background-color:var(--panel);color:var(--text);font-family:inherit;font-size:12.5px;font-weight:800;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 9px center;background-size:14px 14px;cursor:pointer}
-/* v13.0.100: طراحی مدرن، کشویی و حالت شب بخش تقویم هوشمند تولدها */
+/* v13.0.101: طراحی مدرن، کشویی و حالت شب بخش تقویم هوشمند تولدها */
 .v1361-bday-settings-sum{list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:900;color:var(--primary);user-select:none}
 .v1361-bday-settings-sum::-webkit-details-marker,.v1361-bday-sum::-webkit-details-marker{display:none}
 .v1361-chev{font-size:11px;color:var(--muted);transition:transform .2s ease;flex-shrink:0}
@@ -12495,7 +12495,7 @@ details[open]>summary .v1361-chev{transform:rotate(180deg)}
 .v1361-bday-body{padding:10px 12px 12px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:10px}
 .v1361-bday-msg{white-space:pre-wrap;line-height:1.75;font-size:12.5px;padding:10px 12px;border-radius:12px;background:rgba(249,115,22,.05);border:1px solid var(--border);color:var(--text)}
 .v1361-bday-actions{display:flex;gap:6px;flex-wrap:wrap}
-/* v13.0.100: طراحی فشرده و شیک جستجوی سریع و کارت آماری مدیریت ترم‌ها */
+/* v13.0.101: طراحی فشرده و شیک جستجوی سریع و کارت آماری مدیریت ترم‌ها */
 .v1362-qs-wrap{max-height:52vh;overflow-y:auto}
 .v1362-qs-lbl{font-size:11px;font-weight:800;color:var(--muted);margin:0 2px 7px}
 .v1362-qs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
@@ -12515,7 +12515,7 @@ details[open]>summary .v1361-chev{transform:rotate(180deg)}
 .v1362-tstat{background:rgba(249,115,22,.05);border:1px solid var(--border);border-radius:12px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:2px}
 .v1362-tstat b{font-size:16px;font-weight:900;color:var(--primary)}
 .v1362-tstat span{font-size:10.5px;font-weight:800;color:var(--muted)}
-/* === V13.0.100 TRUE MONOCHROME AMOLED DARK MODE & SLEEK FAB === */
+/* === V13.0.101 TRUE MONOCHROME AMOLED DARK MODE & SLEEK FAB === */
 .v1363-term-bar-lbl { color: #9A3412; }
 .fab, #mainFabBtn {
 width: 48px !important;
@@ -12590,7 +12590,7 @@ color: #ffffff !important;
 border-color: rgba(255, 255, 255, 0.34) !important;
 box-shadow: none !important;
 }
-/* === V13.0.100 UNIVERSAL AMOLED DARK ARCHITECTURE & SLEEK CIRCULAR FAB === */
+/* === V13.0.101 UNIVERSAL AMOLED DARK ARCHITECTURE & SLEEK CIRCULAR FAB === */
 .v1363-term-bar-lbl { color: #9A3412; }
 .fab, #mainFabBtn {
 position: fixed !important;
@@ -12677,7 +12677,7 @@ background: #1c1317 !important;
 border: 1px solid rgba(248, 113, 113, 0.30) !important;
 color: #fecaca !important;
 }
-/* v13.0.100: Unmistakable active segmented buttons (خاموش / اختیاری / اجباری) & bright labels in Dark Mode */
+/* v13.0.101: Unmistakable active segmented buttons (خاموش / اختیاری / اجباری) & bright labels in Dark Mode */
 body.dark .dam-gf-lbl {
 color: #f1f5f9 !important;
 font-weight: 800 !important;
@@ -12700,7 +12700,7 @@ border: 1px solid #ffffff !important;
 font-weight: 900 !important;
 border-radius: 8px !important;
 }
-/* === V13.0.100 SINGLE LIGHT THEME, UNIFIED [خاموش | روشن] SWITCHES & SLEEK CIRCULAR FAB === */
+/* === V13.0.101 SINGLE LIGHT THEME, UNIFIED [خاموش | روشن] SWITCHES & SLEEK CIRCULAR FAB === */
 .v1363-term-bar-lbl { color: #9A3412; }
 .dam-bento-grid {
 grid-template-columns: 1fr !important;
@@ -12825,7 +12825,7 @@ transform: none !important;
 background: linear-gradient(135deg, #f97316, #ea580c) !important;
 color: #ffffff !important;
 }
-/* === V13.0.100 ZERO-ORPHAN UNIFIED [خاموش | روشن] SWITCHES ACROSS ENTIRE APP === */
+/* === V13.0.101 ZERO-ORPHAN UNIFIED [خاموش | روشن] SWITCHES ACROSS ENTIRE APP === */
 .switch,
 .v988-toggle-wrap,
 .v991-toggle-wrap {
@@ -12925,10 +12925,10 @@ background: linear-gradient(135deg, #f97316, #ea580c) !important;
 color: #ffffff !important;
 box-shadow: none !important;
 }
-/* v13.0.100 mobile overflow guard */
+/* v13.0.101 mobile overflow guard */
 #attendance { max-width: 100%; overflow-x: hidden; }
 #modal #sheet { max-width: calc(100vw - 24px) !important; box-sizing: border-box !important; }
-/* v13.0.100: نوار خلاصه ۴ شاخصه پروفایل، یادآور پشتیبان و باکس عیب‌یابی سینک */
+/* v13.0.101: نوار خلاصه ۴ شاخصه پروفایل، یادآور پشتیبان و باکس عیب‌یابی سینک */
 .v1394-stu-kpi-strip {
 display: grid;
 grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -13008,7 +13008,7 @@ display: flex;
 gap: 7px;
 flex-wrap: wrap;
 }
-/* v13.0.100: تنظیم زنگ روزها، برچسب زنگ در خانه و حالت خوانش سریع سیدا */
+/* v13.0.101: تنظیم زنگ روزها، برچسب زنگ در خانه و حالت خوانش سریع سیدا */
 .v1395-day-period-grid {
 display: grid;
 gap: 7px;
