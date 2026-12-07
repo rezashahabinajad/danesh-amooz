@@ -147,7 +147,7 @@ async function diagnoseGeminiKeys(gKeys) {
     return {
       ok: true,
       mode: 'diagnose_keys',
-      version: '13.0.97',
+      version: '13.0.98',
       totalKeys: 0,
       workingCount: 0,
       keys: [],
@@ -239,7 +239,7 @@ async function diagnoseGeminiKeys(gKeys) {
   return {
     ok: true,
     mode: 'diagnose_keys',
-    version: '13.0.97',
+    version: '13.0.98',
     totalKeys: results.length,
     workingCount,
     keys: results,
@@ -351,7 +351,7 @@ export default {
       return jsonResp({
         ok: true,
         service: 'danesh-ai-proxy',
-        version: '13.0.97',
+        version: '13.0.98',
         status: gKeys.length ? 'ready' : 'unconfigured',
         geminiKeys: gKeys.length,
         qualityPolicy: 'gemini_high_quality_only'
@@ -386,7 +386,7 @@ export default {
         return jsonResp({ ok: false, error: 'Invalid JSON body', faError: 'بدنه درخواست نامعتبر است.' }, 400);
       }
 
-      // 00. Live Per-Key Gemini Health Diagnosis Mode (v13.0.97)
+      // 00. Live Per-Key Gemini Health Diagnosis Mode (v13.0.98)
       if (b.mode === 'diagnose_keys') {
         const diag = await diagnoseGeminiKeys(gKeys);
         return jsonResp(diag, 200);
@@ -443,7 +443,7 @@ export default {
       const temp = Number.isFinite(rawTemp) ? Math.max(0, Math.min(2, rawTemp)) : 0.2;
       const errs = [];
 
-      // 1. High-Quality Gemini-Only Pipeline (v13.0.97):
+      // 1. High-Quality Gemini-Only Pipeline (v13.0.98):
       //    Tries high-quality Gemini models in strict quality order across ALL configured keys:
       //    gemini-2.5-flash -> gemini-2.0-flash -> gemini-2.5-flash-lite
       //    NEVER falls back to weak Cloudflare Llama or Groq models that hurt exam quality.
@@ -461,12 +461,12 @@ export default {
       const orderedServerKeys = gKeys.length
         ? gKeys.map((_, idx) => gKeys[(serverStart + idx) % gKeys.length])
         : [];
-      // v13.0.97: Strict Priority #1 for user's own API key when supplied via X-Forwarded-AI-Key
+      // v13.0.98: Strict Priority #1 for user's own API key when supplied via X-Forwarded-AI-Key
       const activeKeys = (forwardedUserKey.length >= 20)
         ? [{ name: 'USER_CUSTOM_KEY', key: forwardedUserKey, isUserKey: true }, ...orderedServerKeys]
         : orderedServerKeys;
       const gStart = 0;
-      // v13.0.97: Uniform High-Quality Gemini Routing (no heavy/light split — all keys share the same strict quality order)
+      // v13.0.98: Uniform High-Quality Gemini Routing (no heavy/light split — all keys share the same strict quality order)
       const candidateModels = [...GEMINI_QUALITY_MODELS];
       let triedDiscovery = false;
       for (let mIdx = 0; mIdx < candidateModels.length; mIdx++) {
@@ -560,7 +560,7 @@ export default {
         }
       }
 
-      // 2. Quality-Protection Guardrail (v13.0.97):
+      // 2. Quality-Protection Guardrail (v13.0.98):
       //    Never fall back to weak Cloudflare Llama or Groq models; return a clean, respectful Persian notice instead.
       const has429 = errs.some(e => /:429|:cooldown/.test(e));
       const hasAuth = errs.some(e => /:401|:403|:auth_cooldown/.test(e));
