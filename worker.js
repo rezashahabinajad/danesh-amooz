@@ -6,10 +6,10 @@
 //   2. Fast OCR-only helper: Cloudflare Vision (@cf/meta/llama-3.2-11b-vision-instruct, max_tokens: 500)
 //      ONLY transcribes exact Persian titles, boxes & numbered questions (gemini_high_quality_only policy).
 
-const GEMINI_QUALITY_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite'];
+const GEMINI_QUALITY_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'];
 let discoveredGeminiModels = [];
 let discoveredGeminiAt = 0;
-let cachedG = 'gemini-3.8-flash';
+let cachedG = 'gemini-3.5-flash-lite';
 let cfVisionAgreed = false;
 const keyCooldowns = {};
 let geminiRrCursor = 0;
@@ -147,7 +147,7 @@ async function diagnoseGeminiKeys(gKeys) {
     return {
       ok: true,
       mode: 'diagnose_keys',
-      version: '13.0.96',
+      version: '13.0.97',
       totalKeys: 0,
       workingCount: 0,
       keys: [],
@@ -156,7 +156,7 @@ async function diagnoseGeminiKeys(gKeys) {
   }
   const results = await Promise.all(gKeys.map(async (item, idx) => {
     const t0 = Date.now();
-    const probeModels = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite'];
+    const probeModels = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'];
     let lastStatus = 0;
     let lastModel = probeModels[0];
     let lastMsg = '';
@@ -189,7 +189,7 @@ async function diagnoseGeminiKeys(gKeys) {
             reasonFa: 'سالم و آماده پاسخ‌گویی'
           };
         }
-        if (r.status === 404) continue;
+        if (r.status === 404 || r.status === 503 || r.status === 429) continue;
         break;
       } catch (e) {
         lastStatus = 0;
@@ -206,6 +206,8 @@ async function diagnoseGeminiKeys(gKeys) {
       reasonFa = 'کلید نامعتبر، غیرفعال یا محدودشده (403)';
     } else if (lastStatus === 400) {
       reasonFa = 'کلید نامعتبر یا درخواست رد شد (400)';
+    } else if (lastStatus === 503) {
+      reasonFa = 'سرور گوگل موقتاً شلوغ است (503)';
     } else if (lastStatus === 404) {
       reasonFa = 'مدل جمنای در دسترس نبود (404)';
     } else if (lastMsg === 'timeout') {
@@ -237,7 +239,7 @@ async function diagnoseGeminiKeys(gKeys) {
   return {
     ok: true,
     mode: 'diagnose_keys',
-    version: '13.0.96',
+    version: '13.0.97',
     totalKeys: results.length,
     workingCount,
     keys: results,
@@ -349,7 +351,7 @@ export default {
       return jsonResp({
         ok: true,
         service: 'danesh-ai-proxy',
-        version: '13.0.96',
+        version: '13.0.97',
         status: gKeys.length ? 'ready' : 'unconfigured',
         geminiKeys: gKeys.length,
         qualityPolicy: 'gemini_high_quality_only'
@@ -384,7 +386,7 @@ export default {
         return jsonResp({ ok: false, error: 'Invalid JSON body', faError: 'بدنه درخواست نامعتبر است.' }, 400);
       }
 
-      // 00. Live Per-Key Gemini Health Diagnosis Mode (v13.0.96)
+      // 00. Live Per-Key Gemini Health Diagnosis Mode (v13.0.97)
       if (b.mode === 'diagnose_keys') {
         const diag = await diagnoseGeminiKeys(gKeys);
         return jsonResp(diag, 200);
@@ -441,7 +443,7 @@ export default {
       const temp = Number.isFinite(rawTemp) ? Math.max(0, Math.min(2, rawTemp)) : 0.2;
       const errs = [];
 
-      // 1. High-Quality Gemini-Only Pipeline (v13.0.96):
+      // 1. High-Quality Gemini-Only Pipeline (v13.0.97):
       //    Tries high-quality Gemini models in strict quality order across ALL configured keys:
       //    gemini-2.5-flash -> gemini-2.0-flash -> gemini-2.5-flash-lite
       //    NEVER falls back to weak Cloudflare Llama or Groq models that hurt exam quality.
@@ -459,12 +461,12 @@ export default {
       const orderedServerKeys = gKeys.length
         ? gKeys.map((_, idx) => gKeys[(serverStart + idx) % gKeys.length])
         : [];
-      // v13.0.96: Strict Priority #1 for user's own API key when supplied via X-Forwarded-AI-Key
+      // v13.0.97: Strict Priority #1 for user's own API key when supplied via X-Forwarded-AI-Key
       const activeKeys = (forwardedUserKey.length >= 20)
         ? [{ name: 'USER_CUSTOM_KEY', key: forwardedUserKey, isUserKey: true }, ...orderedServerKeys]
         : orderedServerKeys;
       const gStart = 0;
-      // v13.0.96: Uniform High-Quality Gemini Routing (no heavy/light split — all keys share the same strict quality order)
+      // v13.0.97: Uniform High-Quality Gemini Routing (no heavy/light split — all keys share the same strict quality order)
       const candidateModels = [...GEMINI_QUALITY_MODELS];
       let triedDiscovery = false;
       for (let mIdx = 0; mIdx < candidateModels.length; mIdx++) {
@@ -558,7 +560,7 @@ export default {
         }
       }
 
-      // 2. Quality-Protection Guardrail (v13.0.96):
+      // 2. Quality-Protection Guardrail (v13.0.97):
       //    Never fall back to weak Cloudflare Llama or Groq models; return a clean, respectful Persian notice instead.
       const has429 = errs.some(e => /:429|:cooldown/.test(e));
       const hasAuth = errs.some(e => /:401|:403|:auth_cooldown/.test(e));
