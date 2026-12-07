@@ -147,7 +147,7 @@ async function diagnoseGeminiKeys(gKeys) {
     return {
       ok: true,
       mode: 'diagnose_keys',
-      version: '13.0.98',
+      version: '13.0.99',
       totalKeys: 0,
       workingCount: 0,
       keys: [],
@@ -239,7 +239,7 @@ async function diagnoseGeminiKeys(gKeys) {
   return {
     ok: true,
     mode: 'diagnose_keys',
-    version: '13.0.98',
+    version: '13.0.99',
     totalKeys: results.length,
     workingCount,
     keys: results,
@@ -337,8 +337,72 @@ function buildPersianSummary(errs) {
   return 'پاسخی از سرویس‌های هوش مصنوعی دریافت نشد؛ لحظاتی بعد دوباره تلاش کنید.';
 }
 
+
+const SB_UPSTREAM_ORIGIN = 'https://wazycdrhwlnoylfmsenx.supabase.co';
+const SB_ALLOWED_PREFIXES = ['/rest/v1/', '/storage/v1/', '/auth/v1/'];
+
+function buildSbCorsHeaders(request) {
+  const origin = String(request.headers.get('Origin') || '').trim();
+  const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : 'https://rezashahabinajad.github.io';
+  return {
+    'Access-Control-Allow-Origin': allowOrigin,
+    'Vary': 'Origin',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS',
+    'Access-Control-Allow-Headers': 'apikey, Authorization, Content-Type, Accept, Prefer, Range, X-Client-Info, x-upsert, If-None-Match',
+    'Access-Control-Expose-Headers': 'Content-Range, Content-Type'
+  };
+}
+
+async function handleSupabaseProxyV1399(request) {
+  const sbCors = buildSbCorsHeaders(request);
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: sbCors });
+  }
+  const urlObj = new URL(request.url);
+  const subPath = urlObj.pathname.slice(3); // strip '/sb'
+  if (!SB_ALLOWED_PREFIXES.some(p => subPath.startsWith(p))) {
+    return new Response(JSON.stringify({ error: 'Forbidden proxy path' }), {
+      status: 403,
+      headers: { ...sbCors, 'Content-Type': 'application/json; charset=utf-8' }
+    });
+  }
+  const targetUrl = SB_UPSTREAM_ORIGIN + subPath + urlObj.search;
+  const fwdHeaders = new Headers();
+  const safeNames = ['apikey', 'authorization', 'content-type', 'accept', 'prefer', 'range', 'x-client-info', 'x-upsert', 'if-none-match'];
+  for (const h of safeNames) {
+    const val = request.headers.get(h);
+    if (val !== null) fwdHeaders.set(h, val);
+  }
+  const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
+  const bodyBuf = hasBody ? await request.arrayBuffer() : undefined;
+  try {
+    const upRes = await fetchWithTimeout(targetUrl, {
+      method: request.method,
+      headers: fwdHeaders,
+      body: hasBody ? bodyBuf : undefined
+    }, 15000);
+    const respHeaders = new Headers(sbCors);
+    const ct = upRes.headers.get('content-type');
+    if (ct) respHeaders.set('Content-Type', ct);
+    const cr = upRes.headers.get('content-range');
+    if (cr) respHeaders.set('Content-Range', cr);
+    return new Response(upRes.body, { status: upRes.status, headers: respHeaders });
+  } catch (err) {
+    return new Response(JSON.stringify({ ok: false, error: 'Upstream Supabase unreachable', detail: String(err?.message || err) }), {
+      status: 502,
+      headers: { ...sbCors, 'Content-Type': 'application/json; charset=utf-8' }
+    });
+  }
+}
+
 export default {
   async fetch(request, env) {
+    try {
+      const _u = new URL(request.url);
+      if (_u.pathname.startsWith('/sb/')) {
+        return await handleSupabaseProxyV1399(request);
+      }
+    } catch (_) {}
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
@@ -351,7 +415,7 @@ export default {
       return jsonResp({
         ok: true,
         service: 'danesh-ai-proxy',
-        version: '13.0.98',
+        version: '13.0.99',
         status: gKeys.length ? 'ready' : 'unconfigured',
         geminiKeys: gKeys.length,
         qualityPolicy: 'gemini_high_quality_only'
@@ -386,7 +450,7 @@ export default {
         return jsonResp({ ok: false, error: 'Invalid JSON body', faError: 'بدنه درخواست نامعتبر است.' }, 400);
       }
 
-      // 00. Live Per-Key Gemini Health Diagnosis Mode (v13.0.98)
+      // 00. Live Per-Key Gemini Health Diagnosis Mode (v13.0.99)
       if (b.mode === 'diagnose_keys') {
         const diag = await diagnoseGeminiKeys(gKeys);
         return jsonResp(diag, 200);
@@ -443,7 +507,7 @@ export default {
       const temp = Number.isFinite(rawTemp) ? Math.max(0, Math.min(2, rawTemp)) : 0.2;
       const errs = [];
 
-      // 1. High-Quality Gemini-Only Pipeline (v13.0.98):
+      // 1. High-Quality Gemini-Only Pipeline (v13.0.99):
       //    Tries high-quality Gemini models in strict quality order across ALL configured keys:
       //    gemini-2.5-flash -> gemini-2.0-flash -> gemini-2.5-flash-lite
       //    NEVER falls back to weak Cloudflare Llama or Groq models that hurt exam quality.
@@ -461,12 +525,12 @@ export default {
       const orderedServerKeys = gKeys.length
         ? gKeys.map((_, idx) => gKeys[(serverStart + idx) % gKeys.length])
         : [];
-      // v13.0.98: Strict Priority #1 for user's own API key when supplied via X-Forwarded-AI-Key
+      // v13.0.99: Strict Priority #1 for user's own API key when supplied via X-Forwarded-AI-Key
       const activeKeys = (forwardedUserKey.length >= 20)
         ? [{ name: 'USER_CUSTOM_KEY', key: forwardedUserKey, isUserKey: true }, ...orderedServerKeys]
         : orderedServerKeys;
       const gStart = 0;
-      // v13.0.98: Uniform High-Quality Gemini Routing (no heavy/light split — all keys share the same strict quality order)
+      // v13.0.99: Uniform High-Quality Gemini Routing (no heavy/light split — all keys share the same strict quality order)
       const candidateModels = [...GEMINI_QUALITY_MODELS];
       let triedDiscovery = false;
       for (let mIdx = 0; mIdx < candidateModels.length; mIdx++) {
@@ -560,7 +624,7 @@ export default {
         }
       }
 
-      // 2. Quality-Protection Guardrail (v13.0.98):
+      // 2. Quality-Protection Guardrail (v13.0.99):
       //    Never fall back to weak Cloudflare Llama or Groq models; return a clean, respectful Persian notice instead.
       const has429 = errs.some(e => /:429|:cooldown/.test(e));
       const hasAuth = errs.some(e => /:401|:403|:auth_cooldown/.test(e));
