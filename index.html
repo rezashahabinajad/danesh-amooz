@@ -12,16 +12,28 @@
   <link rel="stylesheet" href="./styles.css?v=14.0.0">
 </head>
 <body data-theme="classic-orange" data-version="14.0.0">
-  <!-- سربرگ اصلی برنامه -->
+  <!-- سربرگ اصلی برنامه (دقیقاً مطابق نسخه ۱۳) -->
   <header class="app-topbar">
-    <div class="app-brand">
-      <img src="./icon-192.png" alt="دانش‌آموز من" width="30" height="30" style="border-radius:8px;flex-shrink:0">
-      <h1 class="app-brand-title" id="appBrandTitle">دانش‌آموز من</h1>
+    <div class="app-topbar-row">
+      <div class="app-brand">
+        <img src="./icon-192.png" alt="دانش‌آموز من" width="36" height="36" class="app-brand-logo">
+        <div class="app-brand-text">
+          <h1 class="app-brand-title" id="appBrandTitle">دانش‌آموز من</h1>
+          <span class="app-brand-sub">دفتر هوشمند معلم</span>
+        </div>
+      </div>
+      <div class="app-topbar-actions">
+        <button type="button" class="btn-icon" id="btnToolbox" aria-label="جعبه‌ابزار" title="جعبه‌ابزار">🧰</button>
+        <button type="button" class="btn-icon" id="btnQuickSearch" aria-label="جستجوی سریع" title="جستجوی سریع">🔍</button>
+        <button type="button" class="btn-icon" id="btnQuickAiHub" aria-label="هاب هوش مصنوعی" title="هاب هوش مصنوعی">⚡</button>
+      </div>
     </div>
-    <div class="app-topbar-actions">
-      <button type="button" class="btn-soft" id="btnSyncPill" aria-label="وضعیت همگام‌سازی">☁️ آماده</button>
-      <button type="button" class="btn-icon" id="btnQuickSearch" aria-label="جستجوی سریع" title="جستجوی سریع">🔍</button>
-      <button type="button" class="btn-icon" id="btnToolbox" aria-label="جعبه‌ابزار" title="جعبه‌ابزار">🧰</button>
+    <div class="app-topbar-subrow">
+      <div class="app-topbar-ver-group">
+        <span class="app-ver-pill" id="appVersionBadge">نسخه ۱۴.۰.۰</span>
+        <button type="button" class="btn-soft btn-sm app-update-btn" id="btnCheckUpdate" aria-label="بررسی آپدیت">🔄 بررسی آپدیت</button>
+      </div>
+      <button type="button" class="btn-soft btn-sm app-sync-pill" id="btnSyncPill" aria-label="وضعیت همگام‌سازی">☁️ آماده</button>
     </div>
   </header>
 
@@ -46,13 +58,15 @@
     </svg>
   </button>
 
-  <!-- نوار ناوبری پایین -->
+  <!-- نوار ناوبری پایین ۷ تبه (مطابق نسخه ۱۳) -->
   <nav class="app-bottom-nav" aria-label="ناوبری اصلی">
-    <button type="button" class="nav-tab active" data-nav="homeView"><span>🏠</span><span>خانه</span></button>
-    <button type="button" class="nav-tab" data-nav="classView"><span>📋</span><span>کلاس‌ها</span></button>
-    <button type="button" class="nav-tab" data-nav="reportsView"><span>📊</span><span>گزارش</span></button>
-    <button type="button" class="nav-tab" data-nav="examView"><span>📝</span><span>آزمون</span></button>
-    <button type="button" class="nav-tab" data-nav="animSettingsView"><span>⚙️</span><span>تنظیمات</span></button>
+    <button type="button" class="nav-tab active" data-nav="homeView"><span class="nav-ico">🏠</span><span class="nav-lbl">خانه</span></button>
+    <button type="button" class="nav-tab" data-nav="classView"><span class="nav-ico">🏫</span><span class="nav-lbl">مدارس</span></button>
+    <button type="button" class="nav-tab" data-nav="termsView"><span class="nav-ico">🗂️</span><span class="nav-lbl">ترم‌ها</span></button>
+    <button type="button" class="nav-tab" data-nav="teachView"><span class="nav-ico">📖</span><span class="nav-lbl">آموزش</span></button>
+    <button type="button" class="nav-tab" data-nav="examView"><span class="nav-ico">📝</span><span class="nav-lbl">آزمون‌ساز</span></button>
+    <button type="button" class="nav-tab" data-nav="reportsView"><span class="nav-ico">🟢</span><span class="nav-lbl">وضعیت‌ها</span></button>
+    <button type="button" class="nav-tab" data-nav="animSettingsView"><span class="nav-ico">⚙️</span><span class="nav-lbl">تنظیمات</span></button>
   </nav>
 
   <!-- مودال عمومی -->
