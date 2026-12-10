@@ -1,176 +1,2397 @@
-<!DOCTYPE html>
-<html lang="fa-IR" dir="rtl">
+<!doctype html>
+<html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#EA580C">
-  <meta name="description" content="دانش‌آموز من — دفتر هوشمند معلم، کلاس آنلاین، آزمون‌ساز، کتاب‌خوان و استودیو گزارش — نسخه 14.0.0">
-  <title>دانش‌آموز من — دفتر هوشمند معلم</title>
-  <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" type="image/png" href="./icon-192.png">
-  <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./styles.css?v=14.0.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#EA580C">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="application-name" content="دانش‌آموز من">
+<meta name="version" content="13.0.105">
+<meta name="danesh-app-version" content="13.0.105">
+<title>دانش‌آموز من</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" media="print" onload="this.media='all'" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<!-- v13.0.105 Phase 1: بارگذاری به موقع (Lazy Load) کتابخانه‌های سنگین بیرونی برای استارت سریع -->
+<script>
+(function initDamLazyLoader() {
+  var _cache = {};
+  function loadScript(urls) {
+    var list = Array.isArray(urls) ? urls : [urls];
+    var key = list[0];
+    if (_cache[key]) return _cache[key];
+    _cache[key] = new Promise(function(resolve, reject) {
+      var idx = 0;
+      function next() {
+        if (idx >= list.length) {
+          delete _cache[key];
+          reject(new Error('Failed to load: ' + key));
+          return;
+        }
+        var s = document.createElement('script');
+        s.src = list[idx++];
+        s.async = true;
+        s.onload = function() { resolve(true); };
+        s.onerror = function() { s.remove(); next(); };
+        document.head.appendChild(s);
+      }
+      next();
+    });
+    return _cache[key];
+  }
+
+  function ensurePdfJs() {
+    if (window.pdfjsLib && window.pdfjsLib.getDocument && !window.pdfjsLib.isOfflineFallbackEngine) {
+      return Promise.resolve(window.pdfjsLib);
+    }
+    var pairs = [
+      { lib: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', wrk: 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js' },
+      { lib: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', wrk: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js' },
+      { lib: 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js', wrk: 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js' }
+    ];
+    return new Promise(function(resolve) {
+      var i = 0;
+      function tryPair() {
+        if (i >= pairs.length) {
+          window.__cdnPdfJsFailed = true;
+          resolve(null);
+          return;
+        }
+        var pair = pairs[i++];
+        var s = document.createElement('script');
+        s.src = pair.lib;
+        s.async = true;
+        s.onload = function() {
+          if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = pair.wrk;
+          }
+          resolve(window.pdfjsLib || null);
+        };
+        s.onerror = function() { s.remove(); tryPair(); };
+        document.head.appendChild(s);
+      }
+      tryPair();
+    });
+  }
+
+  function ensureHtml2Canvas() {
+    if (window.html2canvas && !window.html2canvas._isLazyProxy) {
+      return Promise.resolve(window.html2canvas);
+    }
+    var proxyRef = window.html2canvas;
+    return loadScript([
+      'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+      'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'
+    ]).then(function() {
+      if (window.html2canvas && window.html2canvas !== proxyRef) return window.html2canvas;
+      throw new Error('html2canvas unavailable');
+    }).catch(function(err) {
+      window.__cdnHtml2CanvasFailed = true;
+      throw err;
+    });
+  }
+
+  function ensureHtml2Pdf() {
+    if (window.html2pdf && !window.html2pdf._isLazyProxy) {
+      return Promise.resolve(window.html2pdf);
+    }
+    return loadScript([
+      'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',
+      'https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js'
+    ]).then(function() {
+      return window.html2pdf;
+    }).catch(function(err) {
+      window.__cdnHtml2PdfFailed = true;
+      throw err;
+    });
+  }
+
+  // پروکسی شفاف html2canvas تا تمام کدهای قبلی بدون هیچ تغییری به‌صورت Lazy کار کنند
+  var h2cProxy = function() {
+    var args = arguments;
+    var ctx = this;
+    return ensureHtml2Canvas().then(function(realFn) {
+      return realFn.apply(ctx, args);
+    });
+  };
+  h2cProxy._isLazyProxy = true;
+  window.html2canvas = h2cProxy;
+
+  function ensureExamStudio() {
+    if (window.__damExamStudioLoaded) return Promise.resolve(true);
+    return loadScript(['./exam-studio.js?v=13.0.105']).then(function() {
+      window.__damExamStudioLoaded = true;
+      try {
+        if (window.damRestoreExamFormPrefs) window.damRestoreExamFormPrefs();
+        if (window.ExamApp && typeof window.ExamApp.renderAll === 'function') window.ExamApp.renderAll();
+      } catch (_) {}
+      return true;
+    });
+  }
+
+  window.DamLazyLoader = {
+    loadScript: loadScript,
+    ensurePdfJs: ensurePdfJs,
+    ensureHtml2Canvas: ensureHtml2Canvas,
+    ensureHtml2Pdf: ensureHtml2Pdf,
+    ensureExamStudio: ensureExamStudio
+  };
+})();
+</script>
+
+
+<!-- ==================== V9.8.1 MASTER ENGINEERING UPGRADE STYLES ==================== -->
+<style id="v960MasterStyles"></style>
+<!-- ==================== END V9.8.1 MASTER ENGINEERING UPGRADE STYLES ==================== -->
+
+  <style id="v1260CriticalBootStyle">
+    html, body { background-color: #FFF9F2; color:var(--text); margin: 0; }
+    html.boot-dark-amoled, html.boot-dark-amoled body { background-color: #000000; color: #F5F5F4; }
+    html.boot-dark-copper, html.boot-dark-copper body { background-color: #12100E; color: #F5F5F4; }
+    #cyberIntroOverlay { display: none !important; }
+  </style>
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem('danesh_theme_v5') || localStorage.getItem('danesh_theme') || localStorage.getItem('danesh_theme_mode') || localStorage.getItem('theme') || '';
+        if (t.indexOf('amoled') !== -1) document.documentElement.classList.add('boot-dark-amoled');
+        else if (t.indexOf('copper') !== -1) document.documentElement.classList.add('boot-dark-copper');
+      } catch(e){}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css?v=13.0.105">
 </head>
-<body data-theme="classic-orange" data-version="14.0.0">
-  <!-- سربرگ اصلی برنامه (دقیقاً مطابق نسخه ۱۳) -->
-  <header class="app-topbar">
-    <div class="app-topbar-row">
-      <div class="app-brand">
-        <img src="./icon-192.png" alt="دانش‌آموز من" width="36" height="36" class="app-brand-logo">
-        <div class="app-brand-text">
-          <h1 class="app-brand-title" id="appBrandTitle">دانش‌آموز من</h1>
-          <span class="app-brand-sub">دفتر هوشمند معلم</span>
+<body class="theme-classic-orange" data-theme-mode="classic-orange" data-theme="classic-orange">
+<!-- انیمیشن شماره ۳: بوم شبکه سایبری زنده -->
+<div id="studentOnlinePortalOverlay" role="region" aria-label="پنل آنلاین دانش‌آموز"></div>
+<canvas id="cyberNetworkCanvas" aria-hidden="true"></canvas>
+
+<!-- انیمیشن شماره ۱: ورود سینمایی هوشمند تاریک -->
+<div id="cyberIntroOverlay" role="dialog" aria-label="ورود به دانش‌آموز من">
+  <div class="intro-grid-bg"></div>
+  <div class="intro-core-wrap">
+    <div class="intro-ring intro-ring-1"></div>
+    <div class="intro-ring intro-ring-2"></div>
+    <div class="intro-ring intro-ring-3"></div>
+    <div class="intro-logo-emblem" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="56" height="56" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="introCapGrad" x1="6" y1="10" x2="58" y2="46" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FB923C"/>
+            <stop offset="55%" stop-color="#F97316"/>
+            <stop offset="100%" stop-color="#EA580C"/>
+          </linearGradient>
+        </defs>
+        <path d="M32 9L5 21.5L32 34L59 21.5L32 9Z" fill="url(#introCapGrad)"/>
+        <path d="M15 28V39.5C15 43.8 22.6 47.5 32 47.5C41.4 47.5 49 43.8 49 39.5V28L32 36L15 28Z" fill="#EA580C"/>
+        <path d="M32 21.5L53 26V39" stroke="#F59E0B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="53" cy="41.5" r="3" fill="#F59E0B"/>
+        <path d="M11 53C17.5 49.8 25.2 49.8 32 53.5C38.8 49.8 46.5 49.8 53 53" stroke="#EA580C" stroke-width="3.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+  <div class="intro-title">دانش‌آموز من</div>
+  <div class="intro-subtitle">دفتر هوشمند معلم</div>
+  <div class="intro-scan-bar"></div>
+  <button type="button" class="intro-skip-btn" onclick="dismissCyberIntro()">ورود سریع به داشبورد ⏭️</button>
+</div>
+
+
+<!-- دروازه ورود و ساخت اکانت ۱کلیکی با حساب ابری / ایمیل (Sign in with Google & Cloud Sync Onboarding) -->
+<div id="googleAuthOnboardingOverlay" class="auth-onboarding-overlay" style="display:none" role="dialog" aria-label="ورود یا ساخت اکانت">
+  <div class="auth-onboarding-card">
+    <div class="auth-logo-badge">
+      <svg viewBox="0 0 64 64" width="46" height="46" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="authCapGrad" x1="5" y1="9" x2="59" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FB923C"/>
+            <stop offset="50%" stop-color="#F97316"/>
+            <stop offset="100%" stop-color="#EA580C"/>
+          </linearGradient>
+        </defs>
+        <path d="M32 8.5L4.5 21.2L32 33.8L59.5 21.2L32 8.5Z" fill="url(#authCapGrad)"/>
+        <path d="M14.5 27.8V39.2C14.5 43.6 22.3 47.2 32 47.2C41.7 47.2 49.5 43.6 49.5 39.2V27.8L32 35.8L14.5 27.8Z" fill="#EA580C"/>
+        <path d="M32 21L53 25.5V38.5" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="53" cy="41.2" r="3.2" fill="#F59E0B"/>
+        <path d="M10.5 53C17 49.8 25 49.8 32 53.5C39 49.8 47 49.8 53.5 53" stroke="#EA580C" stroke-width="3.8" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h1 class="auth-title">خوش آمدید به «دانش‌آموز من»</h1>
+    <p class="auth-subtitle">همگام‌سازی ابری هوشمند : با یک کلیک وارد شوید تا آخرین تغییرات، مدارس، کلاس‌ها و تمام عکس‌های شما روی هر دستگاهی خودکار بالا بیاید.</p>
+
+    <!-- دکمه برجسته ۱کلیکی Sign in with Google -->
+    <button type="button" class="auth-google-hero-btn" onclick="triggerOneClickGoogleAuth()">
+      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      <span>Sign in with Google · ورود ۱کلیکی با حساب ابری</span>
+    </button>
+
+    <!-- لیست اکانت‌های ذخیره‌شده قبلی برای ورود با یک لمس -->
+    <div id="authSavedAccountsQuickBox" style="margin-top:10px"></div>
+
+    <div class="auth-divider"><span>یا ایجاد / ورود فوری با ایمیل و نام</span></div>
+
+    <div class="auth-quick-form">
+      <input type="email" id="authQuickEmailInp" dir="ltr" placeholder="Email / Gmail (e.g. teacher@gmail.com)" style="text-align:left;font-family:monospace">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+        <input type="text" id="authQuickNameInp" placeholder="نام شما (مثلاً رضا شهابی‌نژاد)">
+        <input type="tel" id="authQuickPhoneInp" dir="ltr" placeholder="موبایل (0912...)" style="text-align:center;font-size:12px">
+      </div>
+      <button type="button" class="btn primary block" style="padding:11px;font-size:13.5px;font-weight:900" onclick="submitQuickEmailOnboarding()">
+        🚀 ورود / ایجاد اکانت با یک کلیک و بارگذاری آخرین تغییرات
+      </button>
+    </div>
+
+    <button type="button" class="auth-skip-guest-btn" onclick="continueAsLocalGuest()">
+      ادامه به صورت آفلاین در همین دستگاه (بدون همگام‌سازی ابری) ←
+    </button>
+  </div>
+</div>
+
+
+<!-- تور راهنمای تعاملی اول برنامه به سبک بازی‌ها (Interactive Game-Style Spotlight Tutorial) -->
+<div id="gameSpotlightTourOverlay" class="game-tour-overlay" style="display:none" role="dialog" aria-label="تور راهنمای تعاملی">
+  <div id="gameTourSpotlightHole" class="game-tour-hole"></div>
+  <div id="gameTourPointerArrow" class="game-tour-arrow">👇</div>
+  <div id="gameTourCoachCard" class="game-tour-card">
+    <div class="game-tour-card-head">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="game-tour-mascot" id="gameTourStepIcon">🎓</span>
+        <div>
+          <span class="game-tour-step-badge" id="gameTourStepBadge">مرحله ۱ از ۶</span>
+          <h3 class="game-tour-title" id="gameTourTitle">خوش آمدید استاد!</h3>
         </div>
       </div>
-      <div class="app-topbar-actions">
-        <button type="button" class="btn-icon" id="btnToolbox" aria-label="جعبه‌ابزار" title="جعبه‌ابزار">🧰</button>
-        <button type="button" class="btn-icon" id="btnQuickSearch" aria-label="جستجوی سریع" title="جستجوی سریع">🔍</button>
-        <button type="button" class="btn-icon" id="btnQuickAiHub" aria-label="هاب هوش مصنوعی" title="هاب هوش مصنوعی">⚡</button>
+      <button type="button" class="game-tour-skip-btn" onclick="finishGameSpotlightTour()">رد کردن ⏭️</button>
+    </div>
+    <p class="game-tour-desc" id="gameTourDesc">توضیحات این بخش...</p>
+    <div class="game-tour-dots" id="gameTourDots"></div>
+    <div class="game-tour-actions">
+      <button type="button" class="btn gray btn-sm" id="gameTourPrevBtn" onclick="stepGameSpotlightTour(-1)">▶ قبلی</button>
+      <button type="button" class="btn primary btn-sm" id="gameTourNextBtn" style="flex:1" onclick="stepGameSpotlightTour(1)">مرحله بعدی ◀</button>
+    </div>
+  </div>
+</div>
+
+<!-- اعلان به‌روزرسانی نسخه PWA (مدیریت مرکزی نسخه 9.3.0) -->
+<div id="swUpdateBanner" class="sw-update-banner" role="region" aria-label="اعلان به‌روزرسانی نسخه جدید">
+  <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:200px">
+    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۳.۰.۱۰۵) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
+    <div id="swUpdateBannerError" style="display:none;font-size:11.5px;color:#FEE2E2;background:rgba(153,27,27,0.88);padding:5px 8px;border-radius:8px;border:1px solid #FCA5A5;line-height:1.6"></div>
+  </div>
+  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+    <button type="button" id="btnApplySwUpdate" class="btn primary btn-sm" onclick="applyPendingSwUpdate()">به‌روزرسانی</button>
+    <button type="button" id="btnCancelSwUpdate" class="btn gray btn-sm" onclick="if(window.CentralUpdateManager){CentralUpdateManager.cancelUpdate();}else{document.getElementById('swUpdateBanner').classList.remove('show');}">بعداً</button>
+  </div>
+</div>
+
+<div class="app">
+<header class="topbar" id="mainTopbar">
+  <div class="toprow">
+    <div class="brand">
+      <div class="logo" id="mainSlimeLogo" aria-hidden="true" title="لوگوی دانش‌آموز من (با لمس و فشار انگشت، حس نرم اسلایم دارد)">
+        <svg viewBox="0 0 64 64" width="30" height="30" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="topCapGrad" x1="5" y1="9" x2="59" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FB923C"/>
+              <stop offset="50%" stop-color="#F97316"/>
+              <stop offset="100%" stop-color="#EA580C"/>
+            </linearGradient>
+          </defs>
+          <path d="M32 8.5L4.5 21.2L32 33.8L59.5 21.2L32 8.5Z" fill="url(#topCapGrad)"/>
+          <path d="M14.5 27.8V39.2C14.5 43.6 22.3 47.2 32 47.2C41.7 47.2 49.5 43.6 49.5 39.2V27.8L32 35.8L14.5 27.8Z" fill="#EA580C"/>
+          <path d="M32 21L53 25.5V38.5" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="53" cy="41.2" r="3.2" fill="#F59E0B"/>
+          <path d="M10.5 53C17 49.8 25 49.8 32 53.5C39 49.8 47 49.8 53.5 53" stroke="#EA580C" stroke-width="3.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text-wrap">
+        <b>دانش‌آموز من</b>
+        <div class="brand-sub-row">
+          <small>دفتر هوشمند معلم</small>
+        </div>
       </div>
     </div>
-    <div class="app-topbar-subrow">
-      <div class="app-topbar-ver-group">
-        <span class="app-ver-pill" id="appVersionBadge">نسخه ۱۴.۰.۰</span>
-        <button type="button" class="btn-soft btn-sm app-update-btn" id="btnCheckUpdate" aria-label="بررسی آپدیت">🔄 بررسی آپدیت</button>
+
+    <!-- نوار کشویی هوشمند ابزارهای بالا (Collapsible Quick-Tools Capsule) -->
+    <div class="top-icons-capsule" id="topIconsCapsule">
+      <button type="button" class="iconbtn" onclick="openModal('<div class=&quot;sheethead&quot;><h2>🧰 جعبه ابزار معلم</h2></div>' + '<div class=&quot;card&quot; style=&quot;text-align:center;padding:18px 12px&quot;><div style=&quot;font-size:34px;margin-bottom:8px&quot;>🧰🚧</div><b style=&quot;font-size:14px;display:block;margin-bottom:6px&quot;>جعبه ابزار معلم — به‌زودی</b><p class=&quot;muted&quot; style=&quot;font-size:12px;line-height:1.8&quot;>این بخش به‌صورت اختصاصی و حرفه‌ای (ماشین‌حساب، تایمر کلاسی و ابزارهای کاربردی) در نسخه آینده تکمیل خواهد شد.</p><button type=&quot;button&quot; class=&quot;btn primary&quot; style=&quot;margin-top:10px&quot; onclick=&quot;closeModal()&quot;>باشه</button></div>')" title="جعبه ابزار معلم (به‌زودی)" aria-label="جعبه ابزار (به‌زودی)">🧰</button>
+      <button type="button" class="iconbtn" onclick="openSmartCommandPalette()" title="جستجوی سریع (Ctrl+K)" aria-label="جستجوی سریع">🔍</button>
+      <div class="top-drawer-items" id="topDrawerItems">
+        
+        
+        <button type="button" class="iconbtn" onclick="showView('birthdays')" title="تقویم تولدها" aria-label="تولدها">🎂</button>
+        <button type="button" class="iconbtn" id="themeToggleBtn" onclick="toggleTheme()" title="تغییر پوسته (نارنجی پیش‌فرض)" aria-label="تغییر پوسته">🍊</button>
       </div>
-      <button type="button" class="btn-soft btn-sm app-sync-pill" id="btnSyncPill" aria-label="وضعیت همگام‌سازی">☁️ آماده</button>
+      <button type="button" class="iconbtn drawer-toggle-btn" id="topDrawerToggleBtn" onclick="toggleTopQuickDrawer(event)" title="باز و بسته کردن کشوی ابزارها" aria-expanded="false" aria-label="کشوی ابزارها">
+        <span id="topDrawerToggleIcon">⚡</span>
+      </button>
     </div>
-  </header>
+  </div>
+  <div class="topbar-status-strip" id="topbarStatusStrip">
+    <div class="topbar-status-right">
+      <span id="topVersion" class="tb-chip tb-chip-ver" dir="rtl">نسخه ۱۳.۰.۱۰۵</span>
+      <button type="button" id="btnTopCheckUpdate" class="tb-chip tb-chip-upd" onclick="if(window.CentralUpdateManager)CentralUpdateManager.checkForUpdatesManual()" title="بررسی به‌روزرسانی">🔄 بررسی آپدیت</button>
+    </div>
+    <div class="topbar-status-left" id="topbarSyncSlot"></div>
+  </div>
+</header>
 
-  <!-- محتوای اصلی و ویوهای استاندارد -->
-  <main class="app-main" id="appMain">
-    <section id="homeView" class="app-view active" aria-label="صفحه خانه"></section>
-    <section id="classView" class="app-view" aria-label="مدیریت کلاس و جدول جامع"></section>
-    <section id="termsView" class="app-view" aria-label="مدیریت ترم‌ها و مدارس"></section>
-    <section id="reportsView" class="app-view" aria-label="استودیو گزارش و کارنامه"></section>
-    <section id="examView" class="app-view" aria-label="استودیو آزمون و بانک سؤال"></section>
-    <section id="v102GradedPapersView" class="app-view" aria-label="برگه‌های تصحیح‌شده"></section>
-    <section id="teachView" class="app-view" aria-label="کتاب‌خوان و دستیار تدریس"></section>
-    <section id="birthdaysView" class="app-view" aria-label="تقویم هوشمند تولدها"></section>
-    <section id="animSettingsView" class="app-view" aria-label="تنظیمات و پشتیبان‌گیری"></section>
-  </main>
-
-  <!-- دکمه شناور + شیشه‌ای مات ۴۶×۴۶ -->
-  <button type="button" class="fab-add" id="fabQuickAdd" aria-label="افزودن سریع" title="افزودن سریع">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
-      <line x1="12" y1="5" x2="12" y2="19"></line>
-      <line x1="5" y1="12" x2="19" y2="12"></line>
-    </svg>
-  </button>
-
-  <!-- نوار ناوبری پایین ۷ تبه (مطابق نسخه ۱۳) -->
-  <nav class="app-bottom-nav" aria-label="ناوبری اصلی">
-    <button type="button" class="nav-tab active" data-nav="homeView"><span class="nav-ico">🏠</span><span class="nav-lbl">خانه</span></button>
-    <button type="button" class="nav-tab" data-nav="classView"><span class="nav-ico">🏫</span><span class="nav-lbl">مدارس</span></button>
-    <button type="button" class="nav-tab" data-nav="termsView"><span class="nav-ico">🗂️</span><span class="nav-lbl">ترم‌ها</span></button>
-    <button type="button" class="nav-tab" data-nav="teachView"><span class="nav-ico">📖</span><span class="nav-lbl">آموزش</span></button>
-    <button type="button" class="nav-tab" data-nav="examView"><span class="nav-ico">📝</span><span class="nav-lbl">آزمون‌ساز</span></button>
-    <button type="button" class="nav-tab" data-nav="reportsView"><span class="nav-ico">🟢</span><span class="nav-lbl">وضعیت‌ها</span></button>
-    <button type="button" class="nav-tab" data-nav="animSettingsView"><span class="nav-ico">⚙️</span><span class="nav-lbl">تنظیمات</span></button>
-  </nav>
-
-  <!-- مودال عمومی -->
-  <div id="modal" class="dam-overlay" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="dam-modal-box">
-      <div class="view-header">
-        <h2 class="view-header-title" id="modalTitle">پنجره</h2>
-        <button type="button" class="view-header-back btn-soft" id="modalCloseBtn">بستن ✕</button>
+<main class="container">
+<section id="dashboard" class="view active">
+  <!-- انیمیشن شماره ۲: هسته هوشمند هولوگرافیک JARVIS -->
+  <div class="jarvis-command-deck" id="jarvisCommandDeck">
+    <div id="v1130FracDateBadge" class="v1130-frac-date-badge" title="تاریخ کسری امروز (روز روی ماه شمسی)" aria-label="تاریخ کسری امروز">
+      <span class="v1130-frac-day" id="v1130FracDay">--</span>
+      <span class="v1130-frac-bar"></span>
+      <span class="v1130-frac-month" id="v1130FracMonth">--</span>
+    </div>
+    <div class="jarvis-core-stage" id="jarvisCoreWidget" title="برای تغییر شاخص آماری لمس کنید">
+      <svg class="jarvis-svg-rings" viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="jarvisCyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.92"/>
+            <stop offset="50%" stop-color="var(--primary2)" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="var(--neon-purple)" stop-opacity="0.88"/>
+          </linearGradient>
+          <radialGradient id="jarvisBeamGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="var(--primary)" stop-opacity="0"/>
+            <stop offset="70%" stop-color="var(--primary)" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="var(--primary)" stop-opacity="0.36"/>
+          </radialGradient>
+        </defs>
+        <!-- حلقه اول بیرونی مدرج -->
+        <g class="jarvis-ring-outer">
+          <circle cx="100" cy="100" r="92" fill="none" stroke="url(#jarvisCyanGrad)" stroke-width="2.2" stroke-dasharray="18 8 4 8 42 10"/>
+          <circle cx="100" cy="100" r="86" fill="none" stroke="var(--primary)" stroke-opacity="0.28" stroke-width="3" stroke-dasharray="2 8"/>
+        </g>
+        <!-- حلقه دوم میانی با چرخش معکوس -->
+        <g class="jarvis-ring-mid">
+          <circle cx="100" cy="100" r="76" fill="none" stroke="var(--primary2)" stroke-width="2.2" stroke-dasharray="36 16 10 16" stroke-opacity="0.75"/>
+          <circle cx="100" cy="100" r="70" fill="none" stroke="var(--neon-purple)" stroke-width="1.5" stroke-dasharray="6 14" stroke-opacity="0.6"/>
+        </g>
+        <!-- پرتو اسکن -->
+        <g class="jarvis-scan-beam">
+          <path d="M100,100 L100,14 A86,86 0 0,1 162,40 Z" fill="url(#jarvisBeamGrad)"/>
+          <line x1="100" y1="100" x2="100" y2="14" stroke="var(--primary)" stroke-width="1.6" stroke-opacity="0.78"/>
+        </g>
+        <!-- حلقه سوم داخلی -->
+        <g class="jarvis-ring-inner">
+          <circle cx="100" cy="100" r="63" fill="none" stroke="var(--neon-green)" stroke-width="1.6" stroke-dasharray="14 10 3 10" stroke-opacity="0.68"/>
+        </g>
+      </svg>
+      <div class="jarvis-core-center" onclick="cycleJarvisCoreMetric()" role="button" tabindex="0" aria-label="هسته آماری هوشمند">
+        <span class="jarvis-core-tag" id="jarvisCoreTag">هسته هوشمند</span>
+        <strong class="jarvis-core-value" id="jarvisCoreValue">۰</strong>
+        <span class="jarvis-core-label" id="jarvisCoreLabel">دانش‌آموزان</span>
       </div>
-      <div id="modalBody"></div>
+    </div>
+    <div class="jarvis-hud-info">
+      <div class="jarvis-status-strip">
+        <div style="display:flex;align-items:center;justify-content:center;width:100%;gap:8px;flex-wrap:wrap">
+          <span class="jarvis-live-pill"><span class="jarvis-live-dot"></span><span id="jarvisActiveTermBadge">ترم جاری</span></span>
+        </div>
+      </div>
+      <div class="jarvis-metric-pills" id="jarvisMetricPills">
+        <button type="button" class="jarvis-metric-btn active" data-metric="students" onclick="setJarvisCoreMetric('students')">👨‍🎓 دانش‌آموزان</button>
+        <button type="button" class="jarvis-metric-btn" data-metric="classes" onclick="setJarvisCoreMetric('classes')">🚪 کلاس‌ها</button>
+        <button type="button" class="jarvis-metric-btn" data-metric="schools" onclick="setJarvisCoreMetric('schools')">🏫 مدارس</button>
+        <button type="button" class="jarvis-metric-btn" data-metric="avg" onclick="setJarvisCoreMetric('avg')">⭐ میانگین کل</button>
+        <button type="button" class="jarvis-metric-btn" data-metric="absent" onclick="setJarvisCoreMetric('absent')">🔴 غایبین امروز</button>
+        <button type="button" class="jarvis-metric-btn" data-metric="attn" onclick="setJarvisCoreMetric('attn')">🚨 نیازمند توجه</button>
+      </div>
+      <div class="actions" style="margin-top:4px">
+        
+      </div>
     </div>
   </div>
 
-  <!-- مودال ورود نمره -->
-  <div id="gradeModal" class="dam-overlay" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="dam-modal-box">
-      <div class="view-header">
-        <h2 class="view-header-title" id="gradeModalTitle">ثبت نمره</h2>
-        <button type="button" class="view-header-back btn-soft" id="gradeModalCloseBtn">بستن ✕</button>
+  <!-- نوار کشویی دسترسی سریع ۱کلیکی معلم در داشبورد -->
+  <div class="dash-quick-strip" id="dashQuickStrip">
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+  </div>
+  <div id="dashBirthdaysBox"></div>
+  <div id="todayClassesBox"></div>
+  <!-- v9.9.9: ردیف ۳ کادر آماری تکراری مدارس/کلاس‌ها/دانش‌آموزان برای خلوت‌سازی صفحه خانه حذف شد -->
+  <div id="dashboardSchools" class="grid"></div>
+  <div id="todayAbsencesBox" style="margin-top:12px"></div>
+  <div id="schoolProgressChart"></div>
+</section>
+
+<section id="schools" class="view">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+    <div><h1 class="title">🏫 مدارس</h1><p class="subtitle" style="margin:0">مدیریت مدارس، کلاس‌ها و ترم‌های تحصیلی</p></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn primary" onclick="addSchool()">＋ مدرسه جدید</button>
+    </div>
+  </div>
+  <div id="schoolsGrid" class="grid"></div>
+</section>
+
+<section id="schoolDetail" class="view">
+  <div class="breadcrumb"><button class="link" onclick="showView('schools')">مدارس</button><span>›</span><span id="schoolCrumb"></span></div>
+  <div id="schoolDetailContent"></div>
+</section>
+
+<section id="classDetail" class="view">
+  <div class="breadcrumb"><button class="link" onclick="openSchool(currentSchoolId)">بازگشت به مدرسه</button><span>›</span><span id="classCrumb"></span></div>
+  <div id="classDetailContent"></div>
+</section>
+
+<section id="studentDetail" class="view">
+  <div class="breadcrumb"><button class="link" onclick="openClass(currentSchoolId,currentClassId)">بازگشت به کلاس</button><span>›</span><span id="studentCrumb"></span></div>
+  <div id="studentDetailContent"></div>
+</section>
+
+<section id="search" class="view">
+  <h1 class="title">جستجوی دانش‌آموز</h1>
+  <div class="searchbox"><span>🔍</span><input id="globalSearch" oninput="renderSearch()" placeholder="نام، نام خانوادگی یا نام پدر..."></div>
+  <div id="searchResults"></div>
+</section>
+
+<section id="birthdays" class="view">
+  <h1 class="title">🎂 تقویم هوشمند تولدها</h1>
+  <p class="subtitle">پیام تبریک اختصاصی با هوش مصنوعی و امضای خودکار «معلم شما»</p>
+  <div id="birthdaysList"></div>
+</section>
+
+<section id="statuses" class="view">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+    <h1 class="title" style="margin:0;font-size:19px;font-weight:900">📊 آمار و وضعیت‌ها</h1>
+    <span class="chip" id="v1341StatusScopeChip" style="font-size:11px;font-weight:800">🏫 همه مدارس</span>
+  </div>
+
+  <div id="attnCategoriesFilterBox"></div>
+
+  <div class="stats" style="margin-bottom:10px">
+    <div class="stat"><span>🟢 وضعیت خوب</span><strong id="goodCount" style="color:var(--neon-green)">۰</strong></div>
+    <div class="stat"><span>🔴 نیازمند توجه</span><strong id="attentionCount" style="color:var(--neon-red)">۰</strong></div>
+    <div class="stat"><span>⚪ وضعیت عادی</span><strong id="noneCount">۰</strong></div>
+  </div>
+
+  <div id="statusesList"></div>
+</section>
+
+<section id="attendance" class="view">
+  <div class="breadcrumb"><button class="link" onclick="openClass(currentSchoolId,currentClassId)">بازگشت به کلاس</button><span>›</span><span>جدول جامع، نمرات و ترم</span></div>
+  <div id="attendanceContent"></div>
+</section>
+
+<section id="teachView" class="view">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+    <h1 class="title" id="teachMainTitle" style="margin:0;font-size:19px;font-weight:900">آموزش</h1>
+    <span class="chip" id="cachedBookBadge" style="font-weight:800">کتاب در حافظه: ندارد</span>
+  </div>
+
+  <!-- کارت یکپارچه کتاب‌خوان و تخته هوشمند کلاسی -->
+  <div class="card" id="teacherStudyPdfCard" style="margin-bottom:10px;padding:11px">
+    <!-- نوار انتخاب کتاب و بارگذاری PDF -->
+    <div class="teach-book-bar">
+      <span style="font-size:11px;font-weight:900;color:var(--primary);white-space:nowrap">📚 کتاب درسی:</span>
+      <select id="teacherBookLibrarySelect" onchange="TeachAssistant.switchLibraryBook(this.value)" aria-label="انتخاب کتاب" style="flex:1">
+        <option value="">-- کتابی ذخیره نشده --</option>
+      </select>
+      <label class="btn primary btn-sm" style="margin:0;cursor:pointer;white-space:nowrap;height:34px;padding:0 11px;display:inline-flex;align-items:center;font-size:11.5px;font-weight:900">
+        📂 انتخاب PDF کتاب
+        <input type="file" accept="application/pdf" hidden onchange="TeachAssistant.scanAndCacheBookPDF(event)">
+      </label>
+      <button type="button" class="btn danger btn-sm" style="height:34px;width:34px;padding:0;display:inline-flex;align-items:center;justify-content:center" onclick="TeachAssistant.deleteActiveLibraryBook()" title="حذف کتاب فعلی">🗑️</button>
+    </div>
+    <div id="bookScanStatus" style="display:none;margin-bottom:6px;padding:5px 9px;border-radius:8px;background:var(--primary-light);border:1px solid var(--primary-border);font-weight:800;color:var(--primary);font-size:11.5px"></div>
+
+    <!-- نوار ناوبری یک‌خطی صفحه کتاب -->
+    <div class="teach-unified-nav">
+      <button type="button" class="teach-nav-btn" onclick="TeachAssistant.goStudyPage(1)" title="صفحه اول">⏮</button>
+      <button type="button" class="teach-nav-btn" onclick="TeachAssistant.changeStudyPage(-1)" title="صفحه قبل">◀ قبلی</button>
+      <div class="teach-nav-center">
+        <div id="teacherPdfBookTitle" class="teach-nav-book-title">کتاب درسی</div>
+        <div id="teacherPdfPageInfo" class="teach-nav-page-pill">هنوز کتابی بارگذاری نشده</div>
       </div>
-      <div id="gradeModalBody"></div>
+      <button type="button" class="teach-nav-btn" onclick="TeachAssistant.changeStudyPage(1)" title="صفحه بعد">بعدی ▶</button>
+      <button type="button" class="teach-nav-btn" onclick="TeachAssistant.goLastStudyPage()" title="صفحه آخر">⏭</button>
+    </div>
+
+    <!-- اسلایدر ورق‌زدن سریع و پرش به صفحه -->
+    <div class="teach-slider-row">
+      <span class="muted" style="font-size:10.5px;font-weight:800;white-space:nowrap">ورق‌زدن:</span>
+      <input type="range" id="teacherPdfPageSlider" min="1" max="1" value="1" oninput="TeachAssistant.previewSliderPage(this.value)" onchange="TeachAssistant.goStudyPage(this.value)">
+      <div style="display:inline-flex;align-items:center;gap:4px">
+        <label class="muted" for="teacherPdfPageInput" style="font-size:10.5px;white-space:nowrap">صفحه:</label>
+        <input id="teacherPdfPageInput" type="number" inputmode="numeric" min="1" value="1" style="width:56px;height:29px;text-align:center;font-weight:900;padding:2px 4px;font-size:12px" onchange="TeachAssistant.goStudyPage(this.value)">
+      </div>
+    </div>
+
+    <!-- نوار ابزار اصلی صفحه و فعال‌سازی حالت تخته هوشمند -->
+    <div class="teach-action-strip" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+      <div class="teach-zoom-group" style="display:flex;align-items:center;gap:5px">
+        <button type="button" class="teach-icon-btn" onclick="TeachAssistant.zoomStudyPdf(-0.15)" title="کوچک‌تر">➖</button>
+        <button type="button" class="teach-icon-btn" onclick="TeachAssistant.zoomStudyPdf(0.15)" title="بزرگ‌تر">➕</button>
+      </div>
+      <div class="teach-tool-group" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <button type="button" class="teach-icon-btn" id="btnPinClassProgress" onclick="TeachAssistant.pinClassProgressHere()" title="ثبت اینکه تا این صفحه تدریس شده">📍 تا اینجا</button>
+        <button type="button" class="teach-icon-btn" id="btnFullscreenBoard" style="padding:0 9px" onclick="TeachAssistant.toggleFullscreenBoard()">⛶ تمام‌صفحه</button>
+      </div>
+    </div>
+
+    <!-- نوار پین کلاس‌ها (تا اینجا تدریس شده) -->
+    <div id="teacherBookmarksStrip" class="teach-bookmarks-strip" style="display:none"></div>
+
+    <!-- قاب نمایش صفحه کتاب درسی -->
+    <div class="teach-canvas-stage" id="teacherPdfStage" style="position:relative;overflow:hidden">
+      <div class="teach-canvas-inner" id="teacherCanvasInner" dir="ltr" style="direction:ltr">
+        <canvas id="teacherPdfCanvas" dir="ltr" style="direction:ltr" aria-label="صفحه کتاب"></canvas>
+        <div id="smartBoardPinnedCard" class="sb-pinned-solution-card" style="display:none" dir="rtl"></div>
+      </div>
+      <div id="teacherPdfEmpty" class="muted" style="padding:20px 14px;text-align:center">
+        <div style="font-size:28px;margin-bottom:4px">📘</div>
+        <b>فایل PDF کتاب درسی را از دکمه بالای صفحه انتخاب کنید.</b>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;flex-wrap:wrap">
+      <span id="teacherPdfRenderStatus" class="muted" style="font-size:11px"></span>
+      <span id="v970RagIndexBadge" class="chip" style="font-size:10.5px;display:none"></span>
     </div>
   </div>
 
-  <!-- مودال نمایشگر عکس -->
-  <div id="photoViewer" class="dam-overlay" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="dam-modal-box" style="text-align:center">
-      <div class="view-header">
-        <h2 class="view-header-title" id="photoViewerTitle">پیش‌نمایش تصویر</h2>
-        <button type="button" class="view-header-back btn-soft" id="photoViewerCloseBtn">بستن ✕</button>
+  <!-- مرکز ساده، خلوت و کاربردی آموزش هوشمند (نسخه ۹.۸.۱) -->
+  <div class="card v970-teach-workbench" id="v970TeachWorkbenchCard" style="margin-bottom:12px;padding:12px">
+    <div class="v970-teach-action-bar">
+      <button type="button" class="btn primary v970-teach-primary-btn" id="btnAutoSolveEverything" onclick="TeachAssistant.autoSolveAndPreparePage()">
+        ✨ حل تمرین‌ها و فعالیت‌های این صفحه
+      </button>
+      <button type="button" class="btn green v970-teach-secondary-btn" id="btnAnalyzeFullLesson" onclick="TeachAssistant.openBatchAutoSolveModal()">
+        📚 تحلیل کل درس
+      </button>
+    </div>
+    <div id="autoSolveLiveProgressBox" style="display:none;margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg-card);border:1px solid var(--primary-border);font-size:12px;font-weight:800;color:var(--primary)"></div>
+    <span id="teachAiStatusBadge" style="display:none"></span>
+
+    <!-- ۲ تب ساده و کاربردی آموزش -->
+    <div class="teach-workbench-tabs" role="tablist" style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      <button type="button" class="teach-wb-tab active" id="wbTabBtn-solve" role="tab" aria-selected="true" onclick="TeachAssistant.openWorkbenchTab('solve')">💡 حل فعالیت و تمرین</button>
+      <button type="button" class="teach-wb-tab" id="wbTabBtn-impromptu" role="tab" aria-selected="false" onclick="TeachAssistant.openWorkbenchTab('impromptu')">⚡ پاسخ‌گوی فوری سر کلاس</button>
+    </div>
+
+    <!-- تب ۱: حل فعالیت و تمرین صفحه -->
+    <div class="teach-wb-pane active" id="wbPane-solve">
+      <div style="margin-bottom:8px">
+        <input type="text" id="customExerciseText" placeholder="✍️ اگر فعالیت، تمرین یا سؤال خاصی از این صفحه مدنظر است بنویسید (اختیاری)..." style="font-size:12px;padding:8px 11px">
       </div>
-      <img id="photoViewerImg" src="" alt="تصویر" style="max-width:100%;max-height:70dvh;border-radius:12px">
+      <div id="activitiesSolutionBox" class="v970-cards-stack"></div>
+    </div>
+
+    <!-- تب ۲: پاسخ‌گوی فوری سر کلاس (برای هر سؤال ناگهانی دانش‌آموز) -->
+    <div class="teach-wb-pane" id="wbPane-impromptu">
+      <div class="v970-edu-card" style="margin-bottom:0">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+          <div>
+            <b style="color:var(--primary);font-size:13.5px;display:block">⚡ پاسخ‌گوی فوری سر کلاس</b>
+            <span class="muted" style="font-size:11px">هر سؤال ناگهانی که دانش‌آموز سر کلاس پرسید (از درس یا آزاد) بپرسید تا فوری پاسخ دقیق بگیرید</span>
+          </div>
+          
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <input id="impromptuInp" placeholder="سؤال دانش‌آموز را بنویسید..." style="flex:1;min-width:180px">
+          <button type="button" class="btn primary" id="btnRunImpromptu" onclick="TeachAssistant.askImpromptu()">⚡ پاسخ فوری</button>
+        </div>
+        <div id="impromptuResultBox" style="display:none;margin-top:10px;padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:12px;line-height:1.85;font-size:13px"></div>
+        <input type="hidden" id="cachedPageText" value="">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="examView" class="view">
+  <div class="exam-top-actions exam-studio-hero-v1311">
+    <div class="exam-top-header">
+      <div class="exam-hero-title-wrap">
+        <span class="exam-hero-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+        </span>
+        <div class="exam-hero-titles">
+          <b class="exam-hero-name">آزمون‌ساز و مصحح هوشمند</b>
+          <span id="topStatsText" class="exam-hero-stats">شعبه الف | ۰ سوال | جمع: ۰ نمره</span>
+        </div>
+      </div>
+      <button type="button" class="exam-collapse-btn" id="examTopCollapseBtn" onclick="toggleExamTopToolsCollapse()" title="جمع‌کردن یا بازکردن ابزارهای بالای آزمون" aria-label="باز یا بسته کردن ابزارهای آزمون">▴</button>
+    </div>
+    <div class="exam-actions-grid">
+      <button class="btn green btn-sm" onclick="ExamApp.approveAndArchiveCurrentExam()">✅ تایید و آرشیو</button>
+      <button class="btn primary btn-sm" onclick="window.V1050VirtualAttendance && V1050VirtualAttendance.openOnlineExamPublishFromStudio()">📡 آزمون آنلاین</button>
+      <button class="btn soft btn-sm" onclick="ExamApp.exportDirectPDF()" id="btnDirectPdf">📕 دانلود PDF</button>
+      <button class="btn gray btn-sm" onclick="V102PaperGrader.open()">📸 تصحیح برگه</button>
     </div>
   </div>
 
-  <!-- مودال پروژکتور / حالت تدریس -->
-  <div id="projectorModal" class="dam-overlay" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="dam-modal-box" style="max-width:860px">
-      <div class="view-header">
-        <h2 class="view-header-title" id="projectorModalTitle">نمایش کلاسی</h2>
-        <button type="button" class="view-header-back btn-soft" id="projectorModalCloseBtn">بستن ✕</button>
-      </div>
-      <div id="projectorModalBody"></div>
+  <div class="branch-bar">
+    <div style="display:none"><span id="activeBranchBadge">الف</span></div><div class="branch-pills-row">
+      <button class="branch-pill active" onclick="ExamApp.switchBranch('الف', this)">شعبه الف</button>
+      <button class="branch-pill" onclick="ExamApp.switchBranch('ب', this)">شعبه ب</button>
+      <button class="branch-pill" onclick="ExamApp.switchBranch('ج', this)">شعبه ج</button>
+      <button class="branch-pill" onclick="ExamApp.switchBranch('د', this)">شعبه د</button>
+    </div>
+    <div class="branch-tools-row">
+      <button class="btn soft btn-sm" style="flex:1" onclick="ExamApp.shuffleToOtherBranches()">🔀 بُر زدن شعبه‌ها</button>
     </div>
   </div>
 
-  <!-- مودال راهنمای کلید هوش مصنوعی -->
-  <div id="noApiModal" class="dam-overlay" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="dam-modal-box">
-      <div class="view-header">
-        <h2 class="view-header-title">تنظیم اتصال هوش مصنوعی</h2>
-        <button type="button" class="view-header-back btn-soft" id="noApiModalCloseBtn">بستن ✕</button>
+  <div class="exam-subnav">
+    <button class="ex-nav-btn active" onclick="ExamApp.openTab('ai', this)"><span>🤖</span><span>طراح هوشمند</span></button>
+    <button class="ex-nav-btn" onclick="ExamApp.openTab('pdf', this)"><span>📚</span><span>کتاب PDF</span></button>
+    <button class="ex-nav-btn" onclick="ExamApp.openTab('manual', this)"><span>🎨</span><span>طراحی آزمون دستی</span></button>
+    <button class="ex-nav-btn" onclick="ExamApp.openTab('archive', this)"><span>🗄️</span><span>آرشیو تاییدشده</span></button>
+    <button class="ex-nav-btn" onclick="ExamApp.openTab('settings', this)"><span>🎛️</span><span>سربرگ و خطاطی</span></button>
+    <button class="ex-nav-btn" id="mobPreviewTabBtn" onclick="ExamApp.openTab('preview', this)"><span>📄</span><span>برگه A4 و تراز</span></button>
+  </div>
+
+  <div id="examPane-ai" class="exam-pane active">
+    <!-- v13.0.105: کارت تکراری کلید هوش مصنوعی در آزمون‌ساز حذف شد (اتصال مستقیم به کلید تنظیمات و سرور واسط برقرار است) -->
+    <!-- v13.0.105: کارت مبحث آزمون حذف شد (دکمه پیشنهاد طبق زمان و فیلد زمان کافی است) -->
+<div class="box-card">
+      <div class="box-header">
+        <span>⏱️ زمان امتحان، گام رُندسازی نمره (۰.۲۵ / ۰.۵ / ۰.۷۵ / ۱) و تراز صفحه</span>
+        <button class="btn soft btn-sm" onclick="ExamApp.suggestQuestionCountsByTime()">⚡ پیشنهاد تعداد طبق زمان</button>
       </div>
-      <div id="noApiModalBody"></div>
+      <div class="grid-2">
+        <div><label style="font-size:11px;font-weight:bold">⏱️ زمان (دقیقه)</label><input type="number" id="aiExamDuration" min="5" max="180" value="20" oninput="ExamApp.syncDurationToHeader(this.value)"></div>
+        <div><label style="font-size:11px;font-weight:bold">🎯 جمع بارم کل آزمون</label><input type="number" id="aiTotalTarget" step="0.25" min="1" max="100" value="10"></div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label style="font-size:11px;font-weight:bold;color:var(--primary)">⚖️ گام رُندسازی نمرات سوالات:</label>
+          <select id="aiScoreRoundStep" onchange="setGlobalScoreRoundStep(this.value)">
+            <option value="0.25">۰.۲۵ نمره (۰.۲۵، ۰.۵، ۰.۷۵، ۱...)</option>
+            <option value="0.5">۰.۵ نمره (۰.۵، ۱، ۱.۵، ۲...)</option>
+            <option value="0.75">۰.۷۵ نمره (مضارب ۰.۷۵ / رُند)</option>
+            <option value="1">۱ نمره کامل (فقط اعداد صحیح ۱، ۲، ۳...)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:bold">📄 تراز کاغذ</label>
+          <select id="aiTargetPages" onchange="ExamApp.fitSheetToPages(Number(this.value))"><option value="1" selected>۱ صفحه A4</option><option value="2">۲ صفحه A4</option><option value="0">آزاد</option></select>
+        </div>
+      </div>
+      <div class="exam-quick-presets" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px">
+        <button type="button" class="btn soft btn-sm" style="flex:1;min-width:92px;font-size:11.5px;padding:6px 8px" onclick="ExamApp.applyQuestionTypePreset('mcq_only')">🎯 فقط تستی</button>
+        <button type="button" class="btn soft btn-sm" style="flex:1;min-width:92px;font-size:11.5px;padding:6px 8px" onclick="ExamApp.applyQuestionTypePreset('desc_only')">✍️ فقط تشریحی</button>
+        <button type="button" class="btn soft btn-sm" style="flex:1;min-width:105px;font-size:11.5px;padding:6px 8px" onclick="ExamApp.applyQuestionTypePreset('mixed')">⚖️ ترکیبی استاندارد</button>
+      </div>
+      <div class="grid-5">
+        <div><label style="font-size:11px;font-weight:bold">تستی ۲×۲</label><input type="number" id="aiCountMcq" min="0" max="30" value="4" oninput="ExamApp.updateLiveExamSummary && ExamApp.updateLiveExamSummary()"></div>
+        <div><label style="font-size:11px;font-weight:bold">ص / غ</label><input type="number" id="aiCountTf" min="0" max="20" value="2" oninput="ExamApp.updateLiveExamSummary && ExamApp.updateLiveExamSummary()"></div>
+        <div><label style="font-size:11px;font-weight:bold">جای‌خالی</label><input type="number" id="aiCountBlank" min="0" max="20" value="2" oninput="ExamApp.updateLiveExamSummary && ExamApp.updateLiveExamSummary()"></div>
+        <div><label style="font-size:11px;font-weight:bold">وصل‌کردنی</label><input type="number" id="aiCountMatch" min="0" max="10" value="0" oninput="ExamApp.updateLiveExamSummary && ExamApp.updateLiveExamSummary()"></div>
+        <div><label style="font-size:11px;font-weight:bold">تشریحی</label><input type="number" id="aiCountDesc" min="0" max="20" value="2" oninput="ExamApp.updateLiveExamSummary && ExamApp.updateLiveExamSummary()"></div>
+      </div>
+      <div id="examLiveSummaryBar" style="font-size:11.5px;font-weight:700;color:#9A3412;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:7px 10px;margin:6px 0 8px;text-align:center;line-height:1.6">📊 جمع: ۱۰ سؤال | ⏱️ زمان پیشنهادی: ۱۳ دقیقه | ⚖️ میانگین هر سؤال: ۱ نمره</div>
+      <div class="grid-2">
+        <div>
+          <label style="font-size:11px;font-weight:bold">سطح دشواری آزمون</label>
+          <select id="aiLevel"><option value="ساده">ساده</option><option value="استاندارد" selected>متوسط</option><option value="سخت">سخت</option></select>
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <label class="switch-card" style="width:100%;background:var(--panel);border-color:var(--border)"><span>🧹 پاک شدن سوالات قبلی</span><input type="checkbox" id="swClearBeforeAi" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
+        </div>
+      </div>
+      <button class="btn primary block" style="margin-top:8px;padding:11px" id="btnRunAi" onclick="ExamApp.generateQuestionsByAI()">✨ طراحی خودکار آزمون طبق تنظیمات بالا</button>
+      <button class="btn gray block" style="margin-top:6px" onclick="ExamApp.openNoApiModal()">🪄 ساخت آزمون بدون کلید (کپی دستور و پیست سریع)</button>
     </div>
   </div>
 
-  <!-- مودال تایید بازیابی بکاپ -->
-  <div id="damRestoreConfirmModalOverlay" class="dam-overlay" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="dam-modal-box">
-      <div class="view-header">
-        <h2 class="view-header-title">بازیابی پشتیبان</h2>
-        <button type="button" class="view-header-back btn-soft" id="restoreModalCloseBtn">بستن ✕</button>
+  <div id="examPane-pdf" class="exam-pane">
+    <div class="box-card highlight">
+      <div class="box-header"><span>📚 مشاهده تصویری کتاب PDF و انتخاب صفحات برای امتحان</span></div>
+      <label class="btn primary block" style="cursor:pointer;margin:0">📂 انتخاب فایل PDF کتاب درسی<input type="file" id="pdfFileInput" accept="application/pdf" hidden onchange="ExamApp.loadPdfBook(event)"></label>
+      <div id="pdfControlsBox" style="display:none;margin-top:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0">
+          <button class="btn gray btn-sm" onclick="ExamApp.changePdfGalleryPage(-6)">➡️ ۶ صفحه قبل</button>
+          <span id="pdfPageInfoLbl" style="font-size:12px;font-weight:bold;color:var(--primary-dark)"></span>
+          <button class="btn gray btn-sm" onclick="ExamApp.changePdfGalleryPage(6)">۶ صفحه بعد ⬅️</button>
+        </div>
+        <div class="pdf-gallery-grid" id="pdfGalleryGrid"></div>
+        <div class="grid-2" style="margin-top:8px">
+          <div><label style="font-size:11px;font-weight:bold">انتخاب از صفحه:</label><input type="number" id="pdfRangeFrom" min="1" value="1"></div>
+          <div><label style="font-size:11px;font-weight:bold">تا صفحه:</label><input type="number" id="pdfRangeTo" min="1" value="4"></div>
+        </div>
+        <button class="btn soft block" style="margin-bottom:8px" onclick="ExamApp.selectPdfRange()">☑️ علامت زدن این بازه صفحات</button>
+        <div id="selectedPagesBadge" style="font-size:12px;font-weight:800;color:#C2410C;background:#FFF7ED;border:1.5px solid #FDBA74;border-radius:10px;padding:8px 12px;line-height:1.7;margin:8px 0;text-align:center">صفحات انتخاب‌شده: هیچ‌کدام</div>
+        <div id="pdfRecentRangesBar" style="display:none;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 8px"></div>
+        <div class="card" id="pdfPaneInlineSettingsCard" style="background:var(--bg-card);border:1.5px solid var(--border);padding:10px;margin:8px 0;border-radius:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:4px">
+            <b style="font-size:12px;color:var(--primary)">⚙️ تنظیمات سوالات این صفحات (هماهنگ با تنظیمات آزمون):</b>
+            <span id="pdfInlineTotalQuestionsBadge" class="chip" style="font-size:10.5px;background:#FFF7ED;color:#EA580C;border-color:#FDBA74">جمع: ۱۰ سوال | ۱۰ نمره</span>
+          </div>
+          <div class="grid-3" style="gap:6px">
+            <div class="field" style="margin:0"><label style="font-size:10.5px">تستی (۴گزینه‌ای)</label><input type="number" id="pdfCountMcq" min="0" max="30" value="4" oninput="ExamApp.syncPdfInlineSettings('mcq', this.value)"></div>
+            <div class="field" style="margin:0"><label style="font-size:10.5px">صحیح / غلط</label><input type="number" id="pdfCountTf" min="0" max="30" value="2" oninput="ExamApp.syncPdfInlineSettings('tf', this.value)"></div>
+            <div class="field" style="margin:0"><label style="font-size:10.5px">جای خالی</label><input type="number" id="pdfCountBlank" min="0" max="30" value="2" oninput="ExamApp.syncPdfInlineSettings('blank', this.value)"></div>
+            <div class="field" style="margin:0"><label style="font-size:10.5px">وصل‌کردنی</label><input type="number" id="pdfCountMatch" min="0" max="20" value="0" oninput="ExamApp.syncPdfInlineSettings('match', this.value)"></div>
+            <div class="field" style="margin:0"><label style="font-size:10.5px">تشریحی</label><input type="number" id="pdfCountDesc" min="0" max="30" value="2" oninput="ExamApp.syncPdfInlineSettings('desc', this.value)"></div>
+            <div class="field" style="margin:0"><label style="font-size:10.5px">جمع کل بارم</label><input type="number" id="pdfTotalTarget" min="1" max="100" step="0.25" value="10" oninput="ExamApp.syncPdfInlineSettings('total', this.value)"></div>
+          </div>
+          <div class="grid-2" style="gap:6px;margin-top:6px">
+            <div class="field" style="margin:0">
+              <label style="font-size:10.5px">سطح دشواری:</label>
+              <select id="pdfLevelSelect" onchange="ExamApp.syncPdfInlineSettings('level', this.value)">
+          <option value="ساده">ساده</option>
+          <option value="استاندارد" selected>متوسط</option>
+          <option value="سخت">سخت</option>
+        </select>
+            </div>
+            <div class="field" style="margin:0">
+              <label style="font-size:10.5px">گام رُندسازی بارم:</label>
+              <select id="pdfRoundStepSelect" onchange="ExamApp.syncPdfInlineSettings('step', this.value)">
+                <option value="0.25">۰.۲۵ نمره</option>
+                <option value="0.5">۰.۵ نمره</option>
+                <option value="0.75">۰.۷۵ نمره</option>
+                <option value="1">۱ نمره کامل</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <button class="btn primary block" id="btnGenerateFromPdf" style="padding:11px;font-weight:900;font-size:13px" onclick="ExamApp.generateExamFromSelectedPdfPages()">🚀 طراحی آزمون از صفحات انتخاب‌شده (طبق تنظیمات بالا)</button>
       </div>
-      <div id="restoreModalBody"></div>
     </div>
   </div>
 
-  <!-- پنجره انتظار سراسری DamProgress با دکمه لغو واقعی (اصل ۲۲) -->
-  <div id="damProgressOverlay" class="dam-overlay" role="alertdialog" aria-modal="true" aria-hidden="true">
-    <div class="dam-modal-box" style="max-width:420px;text-align:center">
-      <h3 id="damProgressTitle" style="margin:0 0 6px;color:var(--primary-dark)">در حال پردازش...</h3>
-      <p id="damProgressSub" style="margin:0;color:var(--muted);font-size:0.88rem"></p>
-      <div class="dam-progress-track">
-        <div id="damProgressFill" class="dam-progress-fill"></div>
+  <div id="examPane-manual" class="exam-pane">
+    <!-- v13.0.105: کارت نارنجی تبدیل خودکار متن حذف شد و استودیوی طراحی دستی حفظ گردید -->
+    <div class="box-card">
+      <div class="box-header"><span>🎨 استودیوی طراحی دستی (با نمرات رُند مضرب ۰.۲۵)</span></div>
+      <input type="hidden" id="editQId" value=""><input type="hidden" id="mQType" value="mcq">
+      <div class="qtype-selector">
+        <button type="button" class="qtype-btn active" onclick="ExamApp.selectManualTypeCard('mcq', this)"><span>🔘</span><span>تستی (۰.۵)</span></button>
+        <button type="button" class="qtype-btn" onclick="ExamApp.selectManualTypeCard('tf', this)"><span>☑️</span><span>ص/غ (۰.۲۵)</span></button>
+        <button type="button" class="qtype-btn" onclick="ExamApp.selectManualTypeCard('blank', this)"><span>✏️</span><span>جاخالی (۰.۵)</span></button>
+        <button type="button" class="qtype-btn" onclick="ExamApp.selectManualTypeCard('match', this)"><span>🔗</span><span>وصل‌کردنی (۱)</span></button>
+        <button type="button" class="qtype-btn" onclick="ExamApp.selectManualTypeCard('desc', this)"><span>📝</span><span>تشریحی (۱.۵)</span></button>
       </div>
-      <div id="damProgressPct" style="font-weight:800;color:var(--primary-dark);margin-bottom:12px">۰٪</div>
-      <button type="button" class="btn-danger" id="damProgressCancelBtn">✖️ لغو / انصراف</button>
+      <div class="field">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <label style="margin:0">صورت سوال:</label>
+          <button type="button" class="btn soft btn-sm" id="btnVoice" onclick="ExamApp.startVoiceRecognition()">🎙️ تایپ صوتی</button>
+        </div>
+        <textarea id="mQText" placeholder="متن سوال را بنویسید..."></textarea>
+      </div>
+      <div id="boxMcqOpts">
+        <label style="font-size:11.5px;font-weight:bold">گزینه‌ها (چیدمان دو به دو ۲×۲ در برگه):</label>
+        <div class="opt-input-row"><input type="radio" name="mCorrectRadio" value="0" checked><input type="text" id="mOpt0" placeholder="گزینه ۱ (الف)"></div>
+        <div class="opt-input-row"><input type="radio" name="mCorrectRadio" value="1"><input type="text" id="mOpt1" placeholder="گزینه ۲ (ب)"></div>
+        <div class="opt-input-row"><input type="radio" name="mCorrectRadio" value="2"><input type="text" id="mOpt2" placeholder="گزینه ۳ (ج)"></div>
+        <div class="opt-input-row"><input type="radio" name="mCorrectRadio" value="3"><input type="text" id="mOpt3" placeholder="گزینه ۴ (د)"></div>
+      </div>
+      <div id="boxTfOpts" style="display:none"><label>پاسخ صحیح:</label><select id="mTfCorrect"><option value="صحیح">✅ صحیح</option><option value="غلط">❌ غلط</option></select></div>
+      <div id="boxBlankOpts" style="display:none">
+        <button type="button" class="btn soft block" style="margin-bottom:6px;border-style:dashed" onclick="ExamApp.autoMakeBlankFromSelection()">✂️ تبدیل کلمه انتخاب‌شده به جای خالی</button>
+        <input type="text" id="mBlankWord" placeholder="کلمه صحیح جای خالی...">
+      </div>
+      <div id="boxMatchOpts" style="display:none">
+        <div id="matchPairsContainer">
+          <div class="grid-2"><input type="text" class="m-pair-a" placeholder="مورد ۱ الف"><input type="text" class="m-pair-b" placeholder="پاسخ ۱ ب"></div>
+          <div class="grid-2"><input type="text" class="m-pair-a" placeholder="مورد ۲ الف"><input type="text" class="m-pair-b" placeholder="پاسخ ۲ ب"></div>
+        </div>
+        <button type="button" class="btn gray btn-sm" onclick="ExamApp.addMatchPairInputRow()">➕ جفت جدید</button>
+      </div>
+      <div id="boxDescOpts" style="display:none"><label>تعداد خطوط پاسخ:</label><input type="number" id="mDescLines" min="1" max="12" value="2"></div>
+      <div class="grid-2" style="margin-top:8px">
+        <div>
+          <label>بارم رُند (مضرب ۰.۲۵):</label>
+          <input type="number" id="mQScore" step="0.25" min="0.25" value="0.5" onchange="this.value=ExamApp.roundToQuarter(this.value)">
+          <div class="chips">
+            <span class="chip" onclick="document.getElementById('mQScore').value=0.25;setGlobalScoreRoundStep(0.25)">۰.۲۵</span>
+            <span class="chip" onclick="document.getElementById('mQScore').value=0.5;setGlobalScoreRoundStep(0.5)">۰.۵</span>
+            <span class="chip" onclick="document.getElementById('mQScore').value=0.75;setGlobalScoreRoundStep(0.75)">۰.۷۵</span>
+            <span class="chip" onclick="document.getElementById('mQScore').value=1;setGlobalScoreRoundStep(1)">۱</span>
+            <span class="chip" onclick="document.getElementById('mQScore').value=1.5">۱.۵</span>
+            <span class="chip" onclick="document.getElementById('mQScore').value=2">۲</span>
+          </div>
+        </div>
+        <div>
+          <label>تصویر سوال:</label>
+          <label class="btn soft block btn-sm" style="cursor:pointer;margin:0">🖼️ انتخاب تصویر<input type="file" id="mQImage" accept="image/*" hidden onchange="ExamApp.handleManualImage(event)"></label>
+          <input type="number" id="mQImgWidth" min="15" max="100" value="35" style="margin-top:4px" placeholder="عرض %">
+        </div>
+      </div>
+      <div class="field" style="margin-top:6px"><label>راهنمای زیر سوال:</label><input type="text" id="mQHint" placeholder="پاسخ را با خط خوانا بنویسید."></div>
+      <div class="field" style="margin-top:6px"><label>پاسخ کلیدی معلم:</label><input type="text" id="mQExplain" placeholder="پاسخ کامل کلیدی..."></div>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="btn primary" style="flex:1" id="btnSaveQ" onclick="ExamApp.saveManualQuestion()">➕ ثبت در برگه امتحانی</button>
+        <button class="btn gray" id="btnCancelEdit" style="display:none" onclick="ExamApp.resetManualForm()">انصراف</button>
+      </div>
     </div>
   </div>
 
-  <!-- پنجره جستجوی سریع (Command Palette) -->
-  <div id="damQuickSearchOverlay" class="dam-overlay" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="dam-modal-box">
-      <div class="view-header">
-        <h2 class="view-header-title">🔍 جستجوی سریع</h2>
-        <button type="button" class="view-header-back btn-soft" id="qsCloseBtn">بستن ✕</button>
+  <div id="examPane-archive" class="exam-pane">
+    <div class="box-card highlight">
+      <div class="box-header">
+        <span>🗄️ آرشیو دائمی آزمون‌های تاییدشده</span>
+        <button class="btn green btn-sm" onclick="ExamApp.approveAndArchiveCurrentExam()">➕ ذخیره آزمون فعلی در آرشیو</button>
       </div>
-      <input type="search" id="qsInput" class="dam-input" placeholder="نام دانش‌آموز، کلاس یا بخش را بنویسید..." autocomplete="off">
-      <div id="qsResults"></div>
+      <p class="muted" style="margin:0 0 10px">آزمون‌های تاییدشده شما برای بازخوانی سریع، خروجی PDF و انتشار آنلاین در یک یا چند کلاس:</p>
+      <input type="text" id="archiveSearchInput" class="dam-archive-search" placeholder="🔍 جستجو در آرشیو (عنوان، درس، پایه یا تاریخ)..." oninput="ExamApp.renderApprovedArchiveList()">
+    </div>
+    <div id="approvedArchiveList"></div>
+    <div id="damSharedQuestionBankComingSoon" class="box-card dam-archive-coming-soon">
+      <div class="dam-cs-head">
+        <div class="dam-cs-title-wrap">
+          <span class="dam-cs-icon">🌐</span>
+          <div>
+            <b class="dam-cs-title">بانک سؤالات اشتراکی معلمان</b>
+            <div class="dam-cs-sub">اشتراک‌گذاری و استفاده از سؤالات تاییدشده سایر معلمان</div>
+          </div>
+        </div>
+        <span class="dam-cs-badge">✨ به‌زودی</span>
+      </div>
+      <p class="dam-cs-desc">به‌زودی می‌توانید به بانک سؤالات دسته‌بندی‌شده (بر اساس پایه، درس و فصل) دسترسی داشته باشید و از سؤالات استاندارد و تاییدشده همکاران دیگر در طراحی آزمون‌های خود استفاده کنید.</p>
     </div>
   </div>
 
-  <div id="damToastWrap" class="dam-toast-wrap" aria-live="polite"></div>
+  <div id="examPane-settings" class="exam-pane">
+    <details class="card v1343-drawer" id="aiGradingStrictnessCard" style="margin-bottom:12px;padding:0;overflow:hidden"><summary class="v1343-drawer-sum"><span>🎯 درجه سخت‌گیری تصحیح هوش مصنوعی</span><span class="v1343-chev">▼</span></summary><div class="v1343-drawer-body">
+      <b style="color:var(--primary);font-size:14px;display:block">🎯 درجه سخت‌گیری در تصحیح هوشمند سؤالات</b>
+      <p class="muted" style="margin:4px 0 10px;font-size:11.5px">این سطح به‌صورت خودکار در تصحیح هوشمند برگه‌های امتحانی (داخلی و پرامپت بیرونی) و ارزیابی آزمون‌های آنلاین اعمال می‌شود:</p>
+      <div id="aiGradingStrictnessBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+        <button type="button" class="btn gray btn-sm" data-strict="lenient" onclick="window.setAiGradingStrictnessV1341 && setAiGradingStrictnessV1341('lenient')">🟢 آسان‌گیر</button>
+        <button type="button" class="btn primary btn-sm" data-strict="balanced" onclick="window.setAiGradingStrictnessV1341 && setAiGradingStrictnessV1341('balanced')">🟡 متعادل</button>
+        <button type="button" class="btn gray btn-sm" data-strict="strict" onclick="window.setAiGradingStrictnessV1341 && setAiGradingStrictnessV1341('strict')">🔴 سخت‌گیر</button>
+      </div>
+      <div id="aiGradingStrictnessDesc" class="muted" style="margin-top:8px;font-size:11.5px;padding:7px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--border)">🟡 متعادل و استاندارد: تصحیح منصفانه بر اساس کلید و مفهوم اصلی پاسخ دانش‌آموز.</div>
+    </div></details>
+    <div class="box-card highlight">
+      <div class="box-header"><span>🖋️ تنظیمات خطاطی و فونت آزمون (Arial، نستعلیق، وزیرمتن)</span></div>
+      <div class="grid-2">
+        <div>
+          <label>فونت متن برگه:</label>
+          <select id="hdrFontFamily" onchange="ExamApp.changeExamFontFamily(this.value)">
+            <option value="'Vazirmatn', Tahoma, sans-serif">وزیرمتن (رسمی)</option>
+            <option value="Arial, Tahoma, sans-serif">فونت Arial</option>
+            <option value="'B Nazanin', 'Amiri', serif">بی‌نازنین / امیری</option>
+            <option value="'Noto Nastaliq Urdu', 'Amiri', serif">خطاطی نستعلیق</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <label class="switch-card" style="width:100%;background:var(--panel)"><span>✨ خطاطی سرلوحه</span><input type="checkbox" id="swCalligraphyHeader" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
+        </div>
+      </div>
+    </div>
+    <div class="box-card">
+      <div class="box-header"><span>🎛️ سوئیچ‌های کنترلی برگه امتحان</span></div>
+      <div class="switch-grid">
+        <label class="switch-card"><span>⚠️ اخطار «نام ناخوانا = عدم تصحیح»</span><input type="checkbox" id="swMandatoryNameWarn" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
+        <label class="switch-card"><span>📌 راهنمای پاسخ‌دهی زیر هر سوال</span><input type="checkbox" id="swShowQuestionHints" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
+        <label class="switch-card"><span>🔄 جایگزینی خودکار سوال هنگام حذف</span><input type="checkbox" id="swAutoReplaceDelete" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
+        <label class="switch-card"><span>🛡️ قفل ضد نصف شدن سوال در ۲ صفحه</span><input type="checkbox" id="swAntiSplitPage" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
+        <label class="switch-card"><span>⚖️ تراز خودکار بارم بعد از تغییر</span><input type="checkbox" id="swAutoBalance" onchange="ExamApp.syncSwitchesFromUI()"></label>
+        <label class="switch-card"><span>🎯 جدول پاسخنامه مکانیزه بالای برگه</span><input type="checkbox" id="swShowOmr" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
+        <label class="switch-card"><span>📂 تفکیک خودکار بخش‌های سوال</span><input type="checkbox" id="swAutoGroup" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
+        <label class="switch-card"><span>📦 نمایش کادر بانک کلمات جای خالی</span><input type="checkbox" id="swShowWordBank" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
+        <label class="switch-card"><span>💬 نمایش جمله راهنمای ابتدایی</span><input type="checkbox" id="swShowIntro" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
+        <label class="switch-card"><span>🌱 نمایش جمله پایانی و جمع کل</span><input type="checkbox" id="swShowOutro" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
+        <label class="switch-card"><span>👤 ردیف نام پدر / کد دانش‌آموزی</span><input type="checkbox" id="swShowFather" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
+        <label class="switch-card"><span>💧 نمایش واترمارک کمرنگ پس‌زمینه</span><input type="checkbox" id="swShowWatermark" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
+      </div>
+    </div>
+    <!-- v13.0.105: کارت بودجه‌بندی رسمی سال تحصیلی حذف شد -->
+    <div class="box-card">
+      <div class="box-header"><span>🏫 مشخصات جدول سربرگ</span></div>
+      <div class="grid-2"><div><label>سرلوحه</label><input type="text" id="hdrGod" oninput="ExamApp.updateHeaderState()"></div><div><label>عنوان سربرگ</label><input type="text" id="hdrMainTitle" oninput="ExamApp.updateHeaderState()"></div></div>
+      <div class="grid-2"><div><label>نام مدرسه</label><input type="text" id="hdrSchool" oninput="ExamApp.updateHeaderState()"></div><div><label>نام درس</label><input type="text" id="hdrSubject" oninput="ExamApp.updateHeaderState()"></div></div>
+      <div class="grid-2"><div><label>پایه و کلاس</label><input type="text" id="hdrGrade" oninput="ExamApp.updateHeaderState()"></div><div><label>نام دبیر</label><input type="text" id="hdrTeacher" oninput="ExamApp.updateHeaderState()"></div></div>
+      <div class="grid-3"><div><label>تاریخ</label><input type="text" id="hdrDate" oninput="ExamApp.updateHeaderState()"></div><div><label>زمان</label><input type="text" id="hdrTime" oninput="ExamApp.updateHeaderState()"></div><div><label>سال تحصیلی</label><input type="text" id="hdrYear" oninput="ExamApp.updateHeaderState()"></div></div>
+      <div class="field"><label>متن اخطار مشخصات خوانا:</label><input type="text" id="hdrMandatoryWarn" oninput="ExamApp.updateHeaderState()"></div>
+      <div class="field"><label>راهنمای بالای سوالات:</label><input type="text" id="hdrIntro" oninput="ExamApp.updateHeaderState()"></div>
+      <div class="field"><label>جمله پایانی پایین برگه:</label><input type="text" id="hdrOutro" oninput="ExamApp.updateHeaderState()"></div>
+      <div class="grid-2">
+        <div><label>لوگو</label><label class="btn soft block btn-sm" style="cursor:pointer;margin:0">🖼️ انتخاب لوگو<input type="file" accept="image/*" hidden onchange="ExamApp.handleLogoUpload(event)"></label></div>
+        <div><label>واترمارک</label><input type="text" id="hdrWatermark" oninput="ExamApp.updateHeaderState()"></div>
+      </div>
+      <div class="grid-2" style="margin-top:6px">
+        <div><label>نوع کادر</label><select id="hdrFrame" onchange="ExamApp.updateHeaderState()"><option value="frame-double">دوخطی رسمی</option><option value="frame-solid">تک‌خطی</option><option value="frame-modern">نارنجی</option></select></div>
+        <div><label>اندازه قلم</label><select id="hdrFontSize" onchange="ExamApp.changeSheetFont(this.value)"><option value="12px">ریز</option><option value="12.8px" selected>استاندارد</option><option value="14px">درشت</option></select></div>
+      </div>
+    </div>
+  </div>
 
-  <!-- ترتیب استاندارد بارگذاری ماژول‌های نسخه ۱۴ -->
-  <script src="./shared-utils.js?v=14.0.0"></script>
-  <script src="./v14-storage.js?v=14.0.0"></script>
-  <script src="./v14-grading.js?v=14.0.0"></script>
-  <script src="./v14-ui-kit.js?v=14.0.0"></script>
-  <script src="./v14-classroom.js?v=14.0.0"></script>
-  <script src="./v14-reports-pdf.js?v=14.0.0"></script>
-  <script src="./v14-exam-ai.js?v=14.0.0"></script>
-  <script src="./v14-cloud-sync.js?v=14.0.0"></script>
-  <script src="./v14-virtual-class.js?v=14.0.0"></script>
+  <div id="examPane-preview" class="exam-pane">
+    <div class="preview-stage" id="previewStage">
+      <div class="stage-toolbar">
+        <div class="pill-switch">
+          <button class="pill-btn active" id="btnModeStudent" onclick="ExamApp.setSheetMode('student')">📄 دانش‌آموز</button>
+          <button class="pill-btn" id="btnModeKey" onclick="ExamApp.setSheetMode('key')">✅ کلید معلم</button>
+        </div>
+        <select id="quickFontSelect" onchange="ExamApp.changeExamFontFamily(this.value)" style="width:auto;padding:4px 7px;font-size:11px;font-weight:bold">
+          <option value="'Vazirmatn', Tahoma, sans-serif">🖋️ وزیرمتن</option>
+          <option value="Arial, Tahoma, sans-serif">🖋️ Arial</option>
+          <option value="'B Nazanin', 'Amiri', serif">🖋️ بی‌نازنین</option>
+          <option value="'Noto Nastaliq Urdu', 'Amiri', serif">🖋️ خطاطی</option>
+        </select>
+        <div class="pill-switch">
+          <button class="pill-btn active" id="btnFit1" onclick="ExamApp.fitSheetToPages(1)">📐 ۱ صفحه</button>
+          <button class="pill-btn" id="btnFit2" onclick="ExamApp.fitSheetToPages(2)">📐 ۲ صفحه</button>
+          <button class="pill-btn" id="btnFitFree" onclick="ExamApp.fitSheetToPages(0)">آزاد</button>
+        </div>
+        <span class="page-status-chip" id="pageCountChip">📄 ۱ صفحه</span>
+        <select id="zoomSelect" onchange="ExamApp.setZoomMode(this.value)" style="width:auto;padding:4px 7px;font-size:11px;font-weight:bold">
+          <option value="auto">🔍 زوم خودکار</option><option value="0.5">۵۰٪</option><option value="0.75">۷۵٪</option><option value="1">۱۰۰٪</option>
+        </select>
+        <button class="btn gray btn-sm" onclick="ExamApp.balanceScoresTo()">⚖️ تراز بارم</button>
+        <button class="btn gray btn-sm" onclick="ExamApp.toggleCleanPreview()" id="btnToggleTools">👁️ مخفی ابزارها</button>
+        <button class="btn gray btn-sm" id="btnHalfMode" onclick="ExamApp.toggleHalfPageMode()">✂️ نیم‌برگ</button>
+        <button class="btn danger btn-sm" onclick="ExamApp.clearExamQuestions()">🧹 پاک کردن</button>
+      </div>
+      <div class="a4-zoom-viewport" id="a4ZoomViewport">
+        <div class="a4-scale-box" id="a4ScaleBox">
+          <div class="a4-sheet calligraphy-active" id="a4Sheet">
+            <div class="page-limit-line" style="top: 1095px;"><span>✂️ مرز دقیق پایان صفحه اول A4</span></div>
+            <div id="sheetRenderTarget"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="backup" class="view">
+  <!-- صفحه اصلی منوی تنظیمات فوق‌مینیمال و کپسولی (اختصاصی دانش‌آموز من) -->
+  <div id="tgSettingsHomeWrap" class="ws-settings-home">
+    <!-- هدر تمیز بالای صفحه تنظیمات (دکمه بازگشت + عنوان وسط «تنظیمات») -->
+    <div class="ws-settings-header">
+      <button type="button" class="ws-back-chevron-btn" onclick="showView('dashboard')" title="بازگشت به خانه" aria-label="بازگشت">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <h1 class="ws-settings-title">تنظیمات</h1>
+      <button type="button" class="ws-back-chevron-btn" onclick="openSmartCommandPalette()" title="جستجوی سریع در تنظیمات" aria-label="جستجو">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+    </div>
+
+    <!-- نوار جمع‌وجور و شیک وضعیت اکانت فعال در بالای کارت‌ها (برای دسترسی سریع به عکس و همگام‌سازی ابری) -->
+    <div class="ws-account-mini-banner" onclick="openCloudSettingsSubpage('account')">
+      <div class="ws-mini-avatar-wrap" onclick="event.stopPropagation();triggerTeacherAvatarPreviewOrUpload()">
+        <div class="ws-mini-avatar" id="tgProfileAvatarBox">
+          <span id="tgProfileAvatarFallback">👨‍🏫</span>
+          <img id="tgProfileAvatarImg" src="" alt="پروفایل" style="display:none">
+        </div>
+        <label class="ws-mini-cam-badge" title="تغییر عکس پروفایل" onclick="event.stopPropagation()">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <input type="file" accept="image/*" hidden onchange="handleTeacherProfileAvatarUpload(event)">
+        </label>
+      </div>
+      <div class="ws-mini-info">
+        <b id="tgProfileNameText">استاد رضا شهابی‌نژاد</b>
+        <span id="tgProfileMetaText" dir="ltr">reza.shahabi@gmail.com</span>
+        <small id="tgProfileBioText" style="display:none"></small>
+      </div>
+      <span id="tgLiveSyncChip" class="ws-mini-sync-pill" onclick="event.stopPropagation();syncAccountNowWithPhotos(false)">☁️ آماده</span>
+    </div>
+
+    <!-- لیست کارت‌های کپسولی یکدست و شیک (دقیقاً مطابق اسکرین‌شات ارسالی) -->
+    <div class="ws-pills-stack" dir="ltr">
+      <!-- ۱. عمومی (فرمول نمره‌دهی، ضرایب، کدهای اختصاری و بخش‌های برنامه) -->
+      <button type="button" class="ws-pill-row" onclick="openCloudSettingsSubpage('rules')">
+        <span class="ws-pill-icon">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="11" height="11" rx="2"/><circle cx="16.5" cy="16.5" r="4.5"/></svg>
+        </span>
+        <span class="ws-pill-label" dir="rtl">عمومی</span>
+        <span class="ws-pill-arrow">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
+      </button>
+
+      <!-- ۲. حساب (پروفایل، جیمیل، شماره همراه و چنداکانته) -->
+      <button type="button" class="ws-pill-row" onclick="openCloudSettingsSubpage('account')">
+        <span class="ws-pill-icon">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </span>
+        <span class="ws-pill-label" dir="rtl">حساب</span>
+        <span class="ws-pill-arrow">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
+      </button>
+
+      <!-- ۳. اتصال و همگام‌سازی ابری (پشتیبان ابری با عکس‌ها، گاوصندوق و لینک آنلاین) -->
+      <button type="button" class="ws-pill-row" onclick="openCloudSettingsSubpage('data')">
+        <span class="ws-pill-icon">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
+        </span>
+        <span class="ws-pill-label" dir="rtl">اتصال</span>
+        <span class="ws-pill-arrow">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
+      </button>
+
+      <!-- ۴. دستیار هوشمند هوش‌واره و گزارش‌های رنگی () -->
+      <button type="button" class="ws-pill-row" onclick="openCloudSettingsSubpage('export')">
+        <span class="ws-pill-icon">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="3" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21"/><line x1="3" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21" y2="12"/></svg>
+        </span>
+        <span class="ws-pill-label" dir="rtl">استودیو گزارش</span>
+        <span class="ws-pill-arrow">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
+      </button>
+
+      <!-- ۵. ظاهر و احساس (پوسته نارنجی، حالت شب و انیمیشن‌ها) -->
+      <button type="button" class="ws-pill-row" onclick="openCloudSettingsSubpage('theme')">
+        <span class="ws-pill-icon">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 4v5h10V4"/></svg>
+        </span>
+        <span class="ws-pill-label" dir="rtl">ظاهر و احساس</span>
+        <span class="ws-pill-arrow">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
+      </button>
+
+      <!-- ۶. کمکم کنید! (عیب‌یاب خودکار، تعمیرکار هوشمند اسامی و راهنمای معلم) -->
+      <button type="button" class="ws-pill-row" onclick="openCloudSettingsSubpage('help')">
+        <span class="ws-pill-icon">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </span>
+        <span class="ws-pill-label" dir="rtl">کمکم کنید!</span>
+        <span class="ws-pill-arrow">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
+      </button>
+
+      <!-- ۷. درباره ما (مشخصات نسخه، امکانات و معرفی به همکاران) -->
+      <button type="button" class="ws-pill-row" onclick="openCloudSettingsSubpage('about')">
+        <span class="ws-pill-icon">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/><circle cx="12" cy="12" r="9"/></svg>
+        </span>
+        <span class="ws-pill-label" dir="rtl">درباره ما</span>
+        <span class="ws-pill-arrow">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </span>
+      </button>
+
+      <!-- ۸. خروج (دکمه کپسولی وسط‌چین با آیکون و متن طلایی/نارنجی دقیقاً مطابق اسکرین‌شات) -->
+      <button type="button" class="ws-pill-row ws-logout-pill" onclick="handleSettingsLogoutAction()">
+        <span class="ws-logout-inner" dir="rtl">
+          <span>خروج</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- نوار بازگشت بالای زیرصفحه‌های تنظیمات (وقتی وارد یکی از کارت‌های تنظیمات می‌شویم) -->
+  <div id="tgSubpageHeaderBar" class="ws-subpage-header" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px">
+      <button type="button" class="btn soft btn-sm" style="flex-shrink:0;white-space:nowrap" onclick="backToCloudSettingsHub()">→ بازگشت</button>
+      <b id="tgSubpageTitleText" style="flex:1;min-width:0;text-align:right;color:var(--primary);font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">تنظیمات</b>
+    </div>
+  </div>
+
+  <!-- زیرصفحه ۰: حساب کاربری و پروفایل معلم (ویرایش عکس، نام، شماره، جیمیل، آیدی و بیوگرافی) -->
+  <div id="setPane-account" class="settings-pane">
+    <div id="tgAccountsListContainer" style="display:none"></div>
+
+    <div class="card" style="margin-bottom:12px;border-color:var(--primary)">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+        <b style="color:var(--primary);font-size:15px">👤 مشخصات پروفایل معلم</b>
+</div>
+<p class="muted" style="margin:4px 0 10px;font-size:11.5px">نام شما روی سربرگ برگه‌های آزمون، کارنامه‌ها و آزمون‌های آنلاین نمایش داده می‌شود.</p>
+<div class="formgrid">
+<div class="field full">
+<label>👨‍🏫 نام و نام خانوادگی دبیر:</label>
+<input type="text" id="tgEditNameInp" placeholder="مثلاً رضا شهابی‌نژاد">
+</div>
+</div>
+<div class="actions" style="margin-top:10px">
+<button type="button" class="btn primary block" onclick="saveCloudProfileFromPane()">💾 ذخیره نام دبیر</button>
+</div>
+</div>
+</div>
+
+<!-- تب ۱: پوسته رنگی (شامل نارنجی کلاسیک و سایبری) و انیمیشن‌ها -->
+  <div id="setPane-theme" class="settings-pane active">
+    <details class="card v950-vault-accordion" style="margin-bottom:12px;padding:0;overflow:hidden">
+      <summary style="list-style:none;cursor:pointer;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none">
+        <div>
+          <b style="color:var(--primary);font-size:14.5px">✨ انیمیشن‌ها و جلوه‌های حرکتی</b>
+          <p class="muted" style="margin:2px 0 0;font-size:11.5px">کنترل انیمیشن‌ها و گردش نوری پنل‌ها (برای بازشدن لمس کنید)</p>
+        </div>
+        <span style="font-size:13px;color:var(--muted);font-weight:900">▼</span>
+      </summary>
+      <div style="padding:0 14px 14px;border-top:1px solid var(--border)">
+        <div class="actions" style="margin-top:10px;gap:8px">
+          <button type="button" class="btn primary btn-sm" style="flex:1" onclick="setAllCyberAnimations(true)">✨ روشن‌کردن همه</button>
+          <button type="button" class="btn danger btn-sm" style="flex:1" onclick="setAllCyberAnimations(false)">🛑 خاموش‌کردن همه</button>
+        </div>
+        <div id="inlineAnimTogglesBox" style="margin-top:10px"></div>
+      </div>
+    </details>
+    <div style="margin-top:10px;text-align:center">
+      <button type="button" class="btn gray btn-sm" onclick="resetThemeAndAnimDefaultsV1340()">↩️ بازگشت ظاهر و انیمیشن‌ها به تنظیمات پیش‌فرض</button>
+    </div>
+  </div>
+
+  <!-- تب ۲: ضرایب نمرات و فرمول انضباطی + شبیه‌ساز زنده -->
+  <div id="setPane-rules" class="settings-pane">
+    <!-- ورودی‌های مخفی سازگاری با فرمول کلاسیک -->
+    <div id="v1230LegacyGlobalRulesCard" style="display:none">
+      <input id="weightClassScore" type="number" step="0.5" min="0" value="1">
+      <input id="weightGroupScore" type="number" step="0.5" min="0" value="1.5">
+      <input id="weightContExam" type="number" step="0.5" min="0" value="2">
+      <input id="weightTermExam" type="number" step="0.5" min="0" value="3">
+      <input id="ruleLowScoreAttn" type="number" step="0.5" min="0" max="20" value="12">
+      <input id="ruleBonusNoNeg" type="number" step="0.25" value="1">
+      <input id="ruleMaxNegAllowed" type="number" step="1" value="2">
+      <input id="rulePenaltyPerNeg" type="number" step="0.25" value="0.5">
+      <input id="behaviorPositiveDefault" type="number" step="0.05" value="0.25">
+      <button class="btn primary block" style="display:none" onclick="saveRules()">💾 ذخیره ضرایب نمرات و فرمول انضباطی</button>
+    </div>
+
+    <!-- داشبورد یکپارچه و کشویی تنظیمات نمره‌دهی و کار عملی -->
+    <div class="card" id="v988RulesClassToolsCard" style="margin-bottom:12px;border-color:var(--primary-border,#FDBA74)">
+      <div style="margin-bottom:10px">
+        <b style="color:var(--primary);font-size:14px;display:block">🛠️ مدیریت کار عملی و داشبورد تنظیمات نمره‌دهی</b>
+        <span class="muted" style="font-size:11.5px">هر بخش را باز کنید، ضرایب را تنظیم کنید و در پایین صفحه روی کلاس‌های دلخواه اعمال نمایید.</span>
+      </div>
+      <div id="v988EmbeddedGradingDashboard"></div>
+    </div>
+
+    <details class="card v1343-drawer" id="v1376AttGradingDrawer" ontoggle="if(this.open && window.renderAttendanceGradingSettingsV1376) window.renderAttendanceGradingSettingsV1376()" style="margin-bottom:12px;padding:0;overflow:hidden">
+      <summary class="v1343-drawer-sum">
+        <span>📅 نمره‌دهی اختیاری حضور و غیاب <b id="v1376AttGradeBadge" class="chip" style="font-size:10px;padding:1px 7px;margin-right:4px">خاموش</b></span>
+        <span class="v1343-chev">▼</span>
+      </summary>
+      <div class="v1343-drawer-body" id="v1376AttGradingHost">
+        <p class="muted" style="margin:2px 0 10px;font-size:11.5px;line-height:1.7">به‌صورت پیش‌فرض <b>خاموش</b> است و هیچ تغییری در نمره‌ها ایجاد نمی‌کند. در صورت تمایل می‌توانید برای همه کلاس‌ها یا هر کلاس جداگانه، کسر غیبت/تأخیر یا پاداش حضور تعریف کنید.</p>
+        <div class="formgrid" style="gap:8px">
+          <div class="field full">
+            <label style="font-size:11.5px;font-weight:800">🎯 محدوده اعمال تنظیمات:</label>
+            <select id="v1376AttScopeSel" onchange="window.renderAttendanceGradingSettingsV1376(this.value)" style="font-size:12px;font-weight:700">
+              <option value="__global__">🌐 پیش‌فرض سراسری (همه کلاس‌ها)</option>
+            </select>
+          </div>
+          <div class="field full" id="v1376ClassOverrideRow" style="display:none">
+            <label class="toggle-row" style="padding:8px 10px;border-radius:10px;background:var(--bg-panel);border:1px solid var(--border)">
+              <span style="font-size:12px;font-weight:800">🔒 قانون اختصاصی فقط برای این کلاس</span>
+              <span class="switch"><input type="checkbox" id="v1376AttClassCustomChk" onchange="window.toggleAttGradeInputsV1376()"><span class="slider"></span></span>
+            </label>
+          </div>
+          <div class="field full">
+            <label class="toggle-row" style="padding:9px 11px;border-radius:11px;background:#FFF7ED;border:1px solid #FDBA74">
+              <span style="font-size:12.5px;font-weight:900;color:#9A3412">✨ فعال‌سازی تأثیر حضور و غیاب در نمره نهایی</span>
+              <span class="switch"><input type="checkbox" id="v1376AttEnabledChk" onchange="window.toggleAttGradeInputsV1376()"><span class="slider"></span></span>
+            </label>
+          </div>
+          <div class="field">
+            <label style="font-size:11px">سقف غیبت مجاز (بدون کسر)</label>
+            <input id="v1376MaxAbsAllowed" type="number" step="1" min="0" max="30" value="0">
+          </div>
+          <div class="field">
+            <label style="font-size:11px">کسر نمره هر غیبت مازاد</label>
+            <input id="v1376PenaltyPerAbs" type="number" step="0.25" min="0" max="10" value="0">
+          </div>
+          <div class="field">
+            <label style="font-size:11px">پاداش هر جلسه حضور (+)</label>
+            <input id="v1376BonusPerPresent" type="number" step="0.05" min="0" max="5" value="0">
+          </div>
+          <div class="field">
+            <label style="font-size:11px">سقف کل پاداش جلسات حضور</label>
+            <input id="v1376BonusPerPresentCap" type="number" step="0.25" min="0" max="20" value="2">
+          </div>
+          <div class="field">
+            <label style="font-size:11px">پاداش «بدون غیبت در کل ترم» (+)</label>
+            <input id="v1376BonusNoAbs" type="number" step="0.25" min="0" max="5" value="0">
+          </div>
+          <div class="field">
+            <label style="font-size:11px">هر چند تأخیر = ۱ غیبت؟ (۰=خاموش)</label>
+            <input id="v1376LateToAbsRatio" type="number" step="1" min="0" max="20" value="0">
+          </div>
+          <div class="field full">
+            <label style="font-size:11px">یا کسر ثابت هر تأخیر (فقط وقتی نسبت بالا ۰ باشد)</label>
+            <input id="v1376PenaltyPerLate" type="number" step="0.05" min="0" max="5" value="0">
+          </div>
+        </div>
+        <div class="actions" style="margin-top:10px">
+          <button type="button" class="btn primary" style="flex:1" onclick="window.saveAttendanceGradingSettingsV1376()">💾 ذخیره تنظیمات حضور و غیاب</button>
+          <button type="button" class="btn gray" onclick="window.resetAttendanceGradingSettingsV1376()">↺ خاموش کردن</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="card v1343-drawer" style="margin-bottom:12px;padding:0;overflow:hidden"><summary class="v1343-drawer-sum"><span>🧮 شبیه‌ساز زنده فرمول نمره</span><span class="v1343-chev">▼</span></summary><div class="v1343-drawer-body">
+      <p class="muted" style="margin:4px 0 8px">اعداد آزمایشی را تغییر دهید تا ببینید نمره نهایی دانش‌آموز با ضرایب فعلی چند می‌شود:</p>
+      <div class="grid-5">
+        <div><label style="font-size:11px">کلاسی</label><input id="simClassSc" type="text" inputmode="decimal" value="15" oninput="updateLiveFormulaPreview()"></div>
+        <div><label style="font-size:11px">کتبی مستمر</label><input id="simContSc" type="text" inputmode="decimal" value="18" oninput="updateLiveFormulaPreview()"></div>
+        <div><label style="font-size:11px">پایانی ترم</label><input id="simTermSc" type="text" inputmode="decimal" value="17" placeholder="خالی=موقت" oninput="updateLiveFormulaPreview()"></div>
+        <div><label style="font-size:11px">تعداد مثبت</label><input id="simPosCnt" type="text" inputmode="numeric" value="2" oninput="updateLiveFormulaPreview()"></div>
+        <div><label style="font-size:11px">تعداد منفی</label><input id="simNegCnt" type="text" inputmode="numeric" value="0" oninput="updateLiveFormulaPreview()"></div>
+      </div>
+      <div id="liveFormulaResultBox" style="padding:10px 12px;border-radius:11px;background:var(--panel);border:1px solid var(--border);font-weight:800;text-align:center;color:var(--primary)"></div>
+    </div></details>
+
+
+
+    <!-- بخش پایین صفحه: نمره صفر + اعمال واقعی ضرایب روی کلاس‌ها + بازگشت به پیش‌فرض -->
+    <div class="card" id="v1346RulesBottomActionsCard" style="margin-bottom:12px">
+      <div class="v988-zero-score-toggle-card" style="margin-top:0">
+        <label class="v988-switch-row" for="ruleIncludeZeroScore">
+          <div style="flex:1;min-width:0">
+            <b style="font-size:13px;color:var(--text-main);display:block">🔢 لحاظ کردن نمره صفر (۰) در محاسبه میانگین و نمره نهایی</b>
+            <span class="muted" style="font-size:11.2px;display:block;margin-top:2px">در صورت خاموش بودن، نمرات صفر (۰) در میانگین مستمر، پایانی و نمره نهایی محاسبه نمی‌شوند.</span>
+          </div>
+          <span class="v988-toggle-wrap">
+            <input type="checkbox" id="ruleIncludeZeroScore" checked onchange="window.onToggleIncludeZeroScore && window.onToggleIncludeZeroScore(this.checked)">
+            <span class="v988-toggle-slider"></span>
+          </span>
+        </label>
+      </div>
+      <button type="button" class="btn primary block" style="margin-top:10px;font-weight:900" onclick="window.DamClassPicker && DamClassPicker.applyGradingRulesToClasses()">🏫 اعمال این ضرایب روی کلاس‌های انتخابی</button>
+      <div style="margin-top:10px;text-align:center">
+        <button type="button" class="btn gray btn-sm" onclick="resetGradingRulesDefaultsV1340()">↩️ بازگشت تنظیمات نمره‌دهی به حالت پیش‌فرض</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- تب ۳: کدهای اختصاری مثبت/منفی و تنظیمات نام معلم -->
+  <div id="setPane-shortcuts" class="settings-pane">
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <b style="color:var(--primary)">🔤 مدیریت کدهای اختصاری مثبت و منفی</b>
+        <button type="button" class="btn soft btn-sm" onclick="addDefaultTeacherShortcutsPreset()">⚡ افزودن کدهای پیشنهادی معلم</button>
+      </div>
+      <p class="muted" style="margin:4px 0 8px">این دکمه‌ها زیر کارت دانش‌آموز و در جدول جامع نمایش داده می‌شوند تا با ۱ لمس دلیل مثبت یا منفی ثبت شود:</p>
+      <div id="shortcutListUi" style="display:grid;gap:6px;margin:8px 0"></div>
+      <button class="btn primary block" onclick="addShortcutPrompt()">＋ افزودن کد اختصاری جدید</button>
+    </div>
+
+    
+  </div>
+
+  <!-- تب ۴: فعال و غیرفعال‌سازی بخش‌های نمایشی برنامه -->
+  <div id="setPane-modules" class="settings-pane">
+    <details class="card v950-vault-accordion" open style="padding:0;overflow:hidden;margin-bottom:10px">
+      <summary style="list-style:none;cursor:pointer;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none">
+        <div>
+          <b style="color:var(--primary);font-size:14.5px">🎛️ شخصی‌سازی کارت‌های داشبورد</b>
+          <p class="muted" style="margin:2px 0 0;font-size:11.5px">فعال یا غیرفعال کردن کارت‌های نمایشی صفحه خانه و کلاس</p>
+        </div>
+        <span style="font-size:13px;color:var(--muted);font-weight:900">▼</span>
+      </summary>
+      <div style="padding:0 14px 14px;border-top:1px solid var(--border)">
+        <div id="featureTogglesBox" style="margin-top:8px"></div>
+      </div>
+    </details>
+    <div style="margin-top:8px;text-align:center">
+      <button type="button" class="btn gray btn-sm" onclick="resetWidgetsDefaultsV1340()">↩️ بازگشت ویجت‌ها به حالت پیش‌فرض</button>
+    </div>
+  </div>
+
+  <!-- تب ۵: مرکز پیشرفته خروجی تفکیک‌شده (هر مدرسه، هر کلاس، هر دانش‌آموز، هر وضعیت) -->
+  <div id="setPane-export" class="settings-pane">
+    <div class="card" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <div>
+          <b style="color:var(--primary);font-size:15px">📤 مرکز خروجی تفکیک‌شده (مدرسه / کلاس / دانش‌آموز / وضعیت)</b>
+          <p class="muted" style="margin:3px 0 0">خروجی دقیق و جداگانه برای هر مدرسه، هر کلاس، پرونده تکی هر دانش‌آموز یا لیست تفکیکی نیازمند توجه‌ها</p>
+        </div>
+        <span class="chip" id="exportPreviewCountChip">آماده خروجی</span>
+      </div>
+
+      <div class="formgrid" style="margin-top:10px">
+        <div class="field">
+          <label>۱. سطح تفکیک خروجی (کدام بخش؟)</label>
+          <select id="expScopeType" onchange="onExportScopeChange()">
+            <option value="all">🌐 همه مدارس و کلاس‌ها (کل برنامه)</option>
+            <option value="school">🏫 فقط یک مدرسه خاص</option>
+            <option value="class">🚪 فقط یک کلاس خاص</option>
+            <option value="student">👨‍🎓 پرونده کامل یک دانش‌آموز خاص (تکی)</option>
+          </select>
+        </div>
+
+        <div class="field" id="expSchoolWrap" style="display:none">
+          <label>🏫 انتخاب مدرسه:</label>
+          <select id="expSchoolSel" onchange="onExportSchoolChange()"></select>
+        </div>
+
+        <div class="field" id="expClassWrap" style="display:none">
+          <label style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <span>🚪 انتخاب کلاس:</span>
+            <button type="button" class="btn soft btn-sm" style="padding:3px 9px;font-size:11px" onclick="window.DamClassPicker && DamClassPicker.pickForExport()">🏫 انتخاب کارت‌محور</button>
+          </label>
+          <select id="expClassSel" onchange="onExportClassChange()"></select>
+        </div>
+
+        <div class="field" id="expStudentWrap" style="display:none">
+          <label>👨‍🎓 انتخاب دانش‌آموز:</label>
+          <select id="expStudentSel" onchange="updateExportCountPreview()"></select>
+        </div>
+
+        <div class="field">
+          <label>۲. فیلتر وضعیت یا دسته نیازمند توجه:</label>
+          <select id="expStatusFilter" onchange="updateExportCountPreview()">
+            <option value="all">📋 همه دانش‌آموزان</option>
+            <option value="good">🟢 فقط وضعیت خوب و برتر</option>
+            <option value="attn_all">🔴 همه موارد نیازمند توجه</option>
+            <option value="attn_medical">🏥 فقط نیازمند توجه: بیماری و پزشکی</option>
+            <option value="attn_academic">📉 فقط نیازمند توجه: درسی و آموزشی</option>
+            <option value="attn_discipline">⚠️ فقط نیازمند توجه: انضباطی و رفتاری</option>
+            <option value="attn_absence">📅 فقط نیازمند توجه: غیبت مکرر</option>
+            <option value="attn_counseling">💜 فقط نیازمند توجه: روحی و مشاوره</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>۳. نحوه جداسازی کلاس‌ها در فایل:</label>
+          <select id="expClassSplitMode">
+            <option value="separate_sections" selected>📑 هر کلاس در جدول و صفحه مجزا (توصیه‌شده)</option>
+            <option value="single_table">📋 ادغام در یک جدول پیوسته</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <label style="font-size:11.5px;font-weight:800;color:var(--muted);display:block;margin-bottom:6px">۴. ستون‌های قابل نمایش در خروجی:</label>
+        <div class="switch-grid">
+          <label class="switch-card"><span>🔢 شماره ردیف و مشخصات پدر/تلفن</span><input type="checkbox" id="expColMeta" checked></label>
+          <label class="switch-card"><span>📅 تعداد غیبت‌ها و حضور</span><input type="checkbox" id="expColAtt" checked></label>
+          <label class="switch-card"><span>📝 کتبی مستمر و میانگین کلاسی</span><input type="checkbox" id="expColContGrades" checked></label>
+          <label class="switch-card"><span>➕➖ مثبت و منفی‌ها (تعداد و خالص)</span><input type="checkbox" id="expColBeh" checked></label>
+          <label class="switch-card"><span>🎓 نمره پایانی ترم و نمره نهایی</span><input type="checkbox" id="expColTerm" checked></label>
+          <label class="switch-card"><span>🚨 دسته‌بندی توجه و شرح بیماری/ملاحظات</span><input type="checkbox" id="expColAttn" checked></label>
+        </div>
+      </div>
+
+      <div class="formgrid" style="margin-top:12px">
+        <div class="field">
+          <label>۵. 🎨 تم رنگی و گرافیکی خروجی‌ها:</label>
+          <select id="expColorTheme" onchange="if(document.getElementById('liveExportPreviewBox')?.style.display==='block')renderLiveColorfulExportPreview()">
+            <option value="orange" selected>🍊 نارنجی و طلایی زنده (پرانرژی و گرم)</option>
+            <option value="cyan">💎 فیروزه‌ای و آبی مدرن (هوشمند تاریک)</option>
+            <option value="emerald">🌿 سبز زمردی و فیروزه‌ای (رسمی و آموزشی)</option>
+            <option value="purple">💜 بنفش و یاسی سلطنتی (ویژه و متمایز)</option>
+          </select>
+        </div>
+        <div class="field" style="display:flex;align-items:flex-end">
+          <label class="switch-card" style="width:100%">
+            <span>✨ درج نشان ظریف «دانش‌آموز من» در حاشیه خروجی‌ها</span>
+            <input type="checkbox" id="expIncludeSubtleBrand" checked onchange="saveSubtleBrandPref(this.checked)">
+          </label>
+        </div>
+      </div>
+
+      <div class="actions" style="margin-top:14px">
+        <button type="button" class="btn primary" style="flex:1" onclick="exportCustomReport('excel_color')">🎨 اکسل رنگی و زنده (.xls)</button>
+        <button type="button" class="btn soft" style="flex:1" onclick="exportCustomReport('word')">📘 دانلود Word رنگی (.doc)</button>
+        <button type="button" class="btn green" style="flex:1" onclick="exportCustomReport('print')">🖨️ چاپ / PDF رنگی</button>
+      </div>
+      <div class="actions" style="margin-top:8px">
+        <button type="button" class="btn soft" style="flex:1" onclick="renderLiveColorfulExportPreview()">👁️ پیش‌نمایش زنده و رنگی در همین صفحه</button>
+        <button type="button" class="btn gray" style="flex:1" onclick="exportCustomReport('excel')">📊 اکسل خام (.csv)</button>
+        <button type="button" class="btn gray" style="flex:1" onclick="exportEachClassAsSeparateFiles()">📦 دانلود مجزای هر کلاس</button>
+      </div>
+      <div id="liveExportPreviewBox" style="display:none;margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- تب ۶: پشتیبان‌گیری و گاوصندوق داخلی -->
+  <div id="setPane-data" class="settings-pane">
+    <div class="card" style="margin-bottom:12px;border-color:var(--neon-green);background:rgba(16,185,129,0.06)">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div>
+          <b style="color:var(--neon-green);font-size:14.5px">♻️ گاوصندوق خودکار عکس‌ها و اطلاعات</b>
+          <p class="muted" style="margin:3px 0 0;font-size:11.5px">ذخیره خودکار تغییرات در حافظه داخلی مرورگر + امکان ذخیره خودکار فایل پشتیبان روی یک فایل ثابت خارج از مرورگر</p>
+        </div>
+        <span class="chip" id="dataAutoRecoveryBadge">🟢 آماده و محافظت‌شده</span>
+      </div>
+      <div id="v1346ExternalVaultBox" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);display:grid;gap:7px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn soft btn-sm" id="v1346PickVaultFolderBtn" onclick="window.DamExternalAutoVault && DamExternalAutoVault.pickFolder()">📂 اتصال پوشه گاوصندوق خودکار (فایل ثابت)</button>
+          <button type="button" class="btn green btn-sm" id="v1346WriteVaultNowBtn" style="display:none" onclick="window.DamExternalAutoVault && DamExternalAutoVault.writeNow(true)">💾 ذخیره فوری در پوشه</button>
+          <button type="button" class="btn gray btn-sm" id="v1346DisconnectVaultBtn" style="display:none" onclick="window.DamExternalAutoVault && DamExternalAutoVault.disconnect()">✖️ قطع اتصال</button>
+        </div>
+        <div id="v1346ExternalVaultStatus" class="muted" style="font-size:11px;line-height:1.6">هر ۱۰ دقیقه (در صورت تغییر اطلاعات)، فایل واحد <code>DaneshAmoozMan_AutoBackup.json</code> روی نسخه قبلی بازنویسی می‌شود تا حافظه اشغال نشود.</div>
+      </div>
+    </div>
+
+    <!-- ۱. پوشه اختصاصی پشتیبان‌گیری (چیدمان مرتب و بدون بریدگی متن در موبایل) -->
+    <div class="card" id="v950DedicatedBackupCard" style="margin-bottom:12px;border-color:var(--primary)">
+      <b style="color:var(--primary);font-size:15px;display:block;margin-bottom:10px">📁 پشتیبان‌گیری و بازیابی آفلاین</b>
+      <div style="display:grid;grid-template-columns:1fr;gap:8px">
+        <button type="button" class="btn primary block" style="white-space:normal;line-height:1.5;padding:10px 12px" onclick="V103SelectiveRestore.openBackupDialog()">⬇️ دریافت فایل پشتیبان (با امکان رمزگذاری)</button>
+        <button type="button" class="btn green block" style="font-weight:900;white-space:normal;line-height:1.5;padding:10px 12px" onclick="V103SelectiveRestore.open()">📥 بازیابی از فایل پشتیبان (کامل یا انتخابی)</button>
+      </div>
+    </div>
+
+    <!-- ۲. گاوصندوق پشتیبان داخلی برنامه (با هشدار شفاف درباره پاک‌شدن برنامه) -->
+    <details class="card v950-vault-accordion" id="v950InternalVaultAccordion" style="margin-bottom:12px;padding:0;overflow:hidden">
+      <summary style="list-style:none;cursor:pointer;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;user-select:none">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <b style="color:var(--neon-green);font-size:14.5px">🗄️ گاوصندوق پشتیبان داخلی</b>
+          <span class="chip" id="v950VaultCountBadge" style="background:#ECFDF5;color:#047857;border-color:#A7F3D0;font-size:11px">۰ نسخه</span>
+        </div>
+        <span class="v950-vault-chevron" style="font-size:13px;color:var(--muted);font-weight:900">▼</span>
+      </summary>
+      <div style="padding:0 14px 14px;border-top:1px solid var(--border)">
+        <div style="margin:10px 0 8px;padding:9px 11px;border-radius:10px;background:rgba(245,158,11,0.12);border:1.5px solid rgba(245,158,11,0.45);color:var(--text);font-size:11.5px;line-height:1.7">
+          <b>⚠️ هشدار مهم:</b> نسخه‌های گاوصندوق داخلی فقط در حافظه‌ی مرورگر ذخیره می‌شوند. در صورت <b>پاک‌کردن برنامه یا حذف حافظه‌ی مرورگر</b>، این نسخه پاک می‌شود. برای اطمینان دائمی، از <b>ذخیره در ابر</b> یا <b>گاوصندوق خودکار JSON خارج از مرورگر</b> استفاده کنید.
+        </div>
+        <p class="muted" style="margin:6px 0 8px;font-size:11.5px">ذخیره‌سازی به‌صورت خودکار انجام می‌شود و همیشه فقط آخرین نسخه نگهداری می‌شود تا حافظه اشغال نشود.</p>
+        <div id="internalBackupVaultList" style="display:grid;gap:6px;margin-top:8px"></div>
+      </div>
+    </details>
+  </div>
+
+  <!-- زیرصفحه ۶: کمکم کنید! (عیب‌یاب هوشمند، تعمیرکار اسامی، راهنمای سریع و کلید هوش مصنوعی) -->
+  <div id="setPane-help" class="settings-pane">
+    <div class="card" style="margin-bottom:12px;border-color:var(--primary)">
+      <b style="color:var(--primary);font-size:15px">🛠️ اسکن و تعمیر هوشمند برنامه</b>
+      <p class="muted" style="margin:4px 0 12px;font-size:12px;line-height:1.7">بررسی کامل اسامی، عکس‌های ناقص، موارد تکراری و سلامت داده‌ها با امکان انتخاب و تعمیر یکجا:</p>
+      <button type="button" class="btn primary block" style="font-weight:900;padding:11px 14px" onclick="openSmartStudentRepairModal()">🛠️ اجرای اسکن و تعمیر هوشمند برنامه</button>
+    </div>
+
+    <div class="card" id="damCrashLogCard" style="margin-bottom:12px;border-color:var(--primary)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+        <b style="color:var(--primary);font-size:14.5px">🐞 گزارش خطاهای اخیر (برای ارسال به پشتیبانی)</b>
+        <span class="chip" id="damCrashCountBadge" style="background:#ECFDF5;color:#047857;border-color:#A7F3D0;font-size:11px">۰ خطا (سالم)</span>
+      </div>
+      <p class="muted" style="margin:0 0 10px;font-size:11.5px;line-height:1.7">هر خطای پنهانی که هنگام کار با برنامه رخ دهد خودکار اینجا ثبت می‌شود. کافی است دکمه زیر را بزنید و گزارش را برای بررسی ارسال کنید (بدون اطلاعات دانش‌آموزان):</p>
+      <div id="damCrashLogPreview" style="max-height:190px;overflow-y:auto;padding:6px;border-radius:10px;background:var(--bg-panel);border:1px solid var(--border);margin-bottom:10px;font-size:11.5px"></div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+        <button type="button" class="btn primary btn-sm" style="font-weight:900;grid-column:1/-1" onclick="DamCrashLogger.copyReport()">📋 کپی گزارش کامل برای ارسال</button>
+        <button type="button" class="btn soft btn-sm" onclick="DamCrashLogger.renderSettingsBox()">🔄 بروزرسانی لیست</button>
+        <button type="button" class="btn gray btn-sm" onclick="DamCrashLogger.clear()">🗑️ پاک‌سازی گزارش‌ها</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <b style="color:var(--primary);font-size:14px">💡 پاسخ به سوالات پرتکرار معلمان</b>
+      <div style="display:grid;gap:8px;margin-top:8px;font-size:12px;line-height:1.7">
+        <div style="padding:9px 11px;border-radius:10px;background:var(--bg-panel)"><b>۱. چطور اطلاعاتم روی گوشی جدید بالا بیاید؟</b><br>کافی است با همان ایمیل یا شماره همراه در صفحه ورود ۱کلیکی وارد شوید؛ تمام کلاس‌ها، نمرات و عکس‌ها خودکار بارگذاری می‌شوند.</div>
+        <div style="padding:9px 11px;border-radius:10px;background:var(--bg-panel)"><b>۲. اگر نمره امتحان را اشتباهی در ستون حضور و غیاب نوشتم چه کنم؟</b><br>در جدول جامع حضور و غیاب روی دکمه «🔄 انتقال نمره جلسه به کتبی مستمر» بزنید تا با یک کلیک منتقل شود.</div>
+        <div style="padding:9px 11px;border-radius:10px;background:var(--bg-panel)"><b>۳. چطور از دانش‌آموزان حاضری یا آزمون آنلاین با سلفی بگیرم؟</b><br>از بخش «🌐 کلاس آنلاین» لینک کوتاه فرم را بسازید و در گروه کلاس یا پیام‌رسان‌ها بفرستید.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- زیرصفحه ۷: درباره ما (معرفی سامانه، نسخه و سازنده) -->
+  <div id="setPane-about" class="settings-pane">
+    <div class="card" style="text-align:center;padding:22px 16px;border-color:var(--primary)">
+      <div class="logo" style="width:64px!important;height:64px!important;margin:0 auto 10px;border-radius:18px!important">
+        <svg viewBox="0 0 64 64" width="42" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 8.5L4.5 21.2L32 33.8L59.5 21.2L32 8.5Z" fill="#F97316"/>
+          <path d="M14.5 27.8V39.2C14.5 43.6 22.3 47.2 32 47.2C41.7 47.2 49.5 43.6 49.5 39.2V27.8L32 35.8L14.5 27.8Z" fill="#EA580C"/>
+          <path d="M32 21L53 25.5V38.5" stroke="#F59E0B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="53" cy="41.2" r="3.2" fill="#F59E0B"/>
+          <path d="M10.5 53C17 49.8 25 49.8 32 53.5C39 49.8 47 49.8 53.5 53" stroke="#EA580C" stroke-width="3.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2 style="margin:0 0 6px;color:var(--primary);font-size:16.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center"><span>دانش‌آموز من</span><span class="chip" style="font-size:11px;padding:2px 8px">نسخه ۱۳.۰.۱۰۵</span></h2>
+      <div class="muted" style="font-size:12.5px;font-weight:700">دفتر هوشمند معلم، کلاس آنلاین، کتاب‌خوان هوش مصنوعی و آزمون‌ساز هوشمند</div>
+      <div style="margin:14px auto;max-width:460px;padding:12px;border-radius:14px;background:var(--bg-panel);border:1px solid var(--border);font-size:12px;line-height:1.75;text-align:right">
+        <div>👨‍🏫 <b>طراح و صاحب امتیاز:</b> استاد رضا شهابی‌نژاد</div>
+        <div>☁️ <b>معماری ابری:</b> همگام‌سازی هوشمند GZIP همراه با تصاویر و گاوصندوق امن آفلاین</div>
+        <div>🎨 <b>طراحی ظاهری:</b> تم روشن و یکپارچه نارنجی کلاسیک</div>
+      </div>
+      <div class="actions" style="justify-content:center;max-width:420px;margin:12px auto 0">
+        <button type="button" class="btn primary" style="flex:1" onclick="shareAppPromoWithColleagues()">📤 معرفی برنامه به همکاران فرهنگی</button>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- بخش دهم: صفحه مستقل تنظیمات «ظاهر و انیمیشن‌ها» -->
+<section id="animSettingsView" class="view">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+    <div>
+      <h1 class="title">✨ ظاهر و انیمیشن‌ها</h1>
+      <p class="subtitle" style="margin:0">تنظیم جلوه‌های حرکتی، سرعت نمایش و بازخوردهای بصری برنامه</p>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="btn soft btn-sm" onclick="replayCyberIntroNow()">🎬 پیش‌نمایش ورود سینمایی</button>
+      <button type="button" class="btn gray btn-sm" onclick="showView('backup')">⚙️ بازگشت به تنظیمات کل</button>
+    </div>
+  </div>
+
+  <div id="reducedMotionNotice" class="card" style="display:none;margin-bottom:12px;border-color:var(--neon-purple);background:var(--purple-bg)">
+    <b style="color:var(--neon-purple)">ℹ️ حالت کاهش حرکت سیستم‌عامل (prefers-reduced-motion) فعال است</b>
+    <p class="muted" style="margin:4px 0 0">برنامه به صورت خودکار انیمیشن‌های پیوسته را برای راحتی چشم و صرفه‌جویی در باتری محدود کرده است.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:12px;border-color:var(--neon-cyan)">
+    <div class="toggle-row" style="padding:4px 0">
+      <div>
+        <b style="font-size:14.5px;color:var(--neon-red)">🛑 خاموش‌کردن همه انیمیشن‌ها</b>
+        <div class="muted">با فعال‌سازی این کلید، تمام ۱۰ جلوه حرکتی و تزئینی بلافاصله متوقف می‌شوند (بدون هیچ تأثیری بر داده‌ها)</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="swMasterAnimOff" onchange="toggleMasterAnimationsOff(this.checked)">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="actions" style="margin-top:10px">
+      <button type="button" class="btn primary btn-sm" onclick="setAllCyberAnimations(true)">✨ روشن‌کردن همه انیمیشن‌ها</button>
+      <button type="button" class="btn soft btn-sm" onclick="applyLowPowerAnimPreset()">🔋 حالت بهینه باتری (گوشی‌های ضعیف)</button>
+      <button type="button" class="btn danger btn-sm" onclick="setAllCyberAnimations(false)">⏹️ خاموش‌کردن همه</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <b style="color:var(--neon-cyan);display:block;margin-bottom:6px">🎛️ کلیدهای مستقل ۱۰ انیمیشن و جلوه حرکتی</b>
+    <div id="cyberAnimTogglesList"></div>
+  </div>
+</section>
+
+<!-- بخش دوازدهم: صفحه جامع «مدیریت ترم و ترم‌های گذشته» -->
+<section id="termsView" class="view">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+    <div>
+      <h1 class="title">🗂️ مدیریت ترم و آرشیو ترم‌های گذشته</h1>
+      <p class="subtitle" style="margin:0">شروع ترم جدید از صفر با بایگانی کامل و امن نمرات، حضور و غیاب و سوابق رفتاری ترم قبلی</p>
+    </div>
+    <button type="button" class="btn soft btn-sm" onclick="exportFullData()">📚 دریافت فایل پشتیبان کامل برنامه</button>
+  </div>
+
+  <div id="termsManagementOverview"></div>
+  <div id="pastTermsListContainer" style="margin-top:14px"></div>
+  <div id="archivedTermInspectorBox" style="margin-top:14px;display:none"></div>
+</section>
+
+<!-- بخش دوازدهم-ب: صفحه مستقل و متمرکز «🌐 کلاس آنلاین و لینک اختصاصی» -->
+<!-- v13.0.105: onlineClassView removed -->
+
+<!-- v13.0.105: subtleAppBrandBar removed -->
+
+<section id="v102GradedPapersView" class="view">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+    <div>
+      <h1 class="title" style="margin:0;font-size:18px;font-weight:900">📑 برگه‌های تصحیح‌شده و پاسخ به اعتراض</h1>
+      <p class="subtitle" style="margin:2px 0 0;font-size:11.5px">آرشیو هوشمند ریزنمرات دائمی + نگهداری ۱۸۰روزه تصویر برگه‌ها در حافظه محلی</p>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="btn primary btn-sm" onclick="V102PaperGrader.open()">📸 تصحیح هوشمند برگه جدید</button>
+    </div>
+  </div>
+
+  <div class="card" style="padding:11px;margin-bottom:10px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px">
+      <input type="text" id="v102GpSearchInp" placeholder="🔍 جستجو با نام دانش‌آموز..." oninput="V102GradedPapers.renderList()">
+      <select id="v102GpSchoolFilter" onchange="V102GradedPapers.onFilterChange()"><option value="">همه مدارس</option></select>
+      <div style="display:flex;gap:5px;align-items:center">
+        <select id="v102GpClassFilter" style="flex:1;min-width:0" onchange="V102GradedPapers.renderList()"><option value="">همه کلاس‌ها</option></select>
+        <button type="button" class="btn soft btn-sm" title="انتخاب شیک کلاس" onclick="window.DamClassPicker && DamClassPicker.pickForGradedPapers()">🏫</button>
+      </div>
+      <select id="v102GpSubjectFilter" onchange="V102GradedPapers.renderList()"><option value="">همه دروس</option></select>
+      <select id="v102GpExamFilter" onchange="V102GradedPapers.renderList()"><option value="">همه آزمون‌ها</option></select>
+    </div>
+    <div id="v102GpSummaryBar" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11.5px"></div>
+  </div>
+
+  <div id="v102GpListContainer"></div>
+</section>
+
+</main>
+
+<button class="fab" id="mainFabBtn" onclick="quickAdd()" title="افزودن سریع" aria-label="افزودن سریع"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<nav class="nav">
+  <div class="navin">
+    <button data-view="dashboard" class="active" onclick="showView('dashboard')"><b>⌂</b>خانه</button>
+    <button data-view="schools" onclick="showView('schools')"><b>🏫</b>مدارس</button>
+    <button data-view="termsView" onclick="showView('termsView')"><b>🗂️</b>ترم‌ها</button>
+    <button data-view="teachView" onclick="showView('teachView')"><b>📖</b>آموزش</button>
+    <button data-view="examView" onclick="showView('examView')"><b>📝</b>آزمون‌ساز</button>
+    <button data-view="statuses" onclick="showView('statuses')"><b>🟢</b>وضعیت‌ها</button>
+    <button data-view="backup" onclick="showView('backup')"><b>⚙</b>تنظیمات</button>
+  </div>
+</nav>
+
+<div id="photoViewer" class="photo-viewer" onclick="if(event.target===this)closePhotoViewer()">
+  <button class="viewer-close" onclick="closePhotoViewer()">×</button>
+  <img id="photoViewerImg" src="" alt="تصویر">
+  <div class="viewer-actions"><button class="btn primary" onclick="downloadActivePhoto()">⬇️ ذخیره در گالری گوشی</button></div>
+</div>
+
+<div class="modal-overlay" id="gradeModal">
+  <div class="modal-box">
+    <div class="modal-top">
+      <span>📸 تصحیح برگه روی عکس (شعبه <span id="gradeBranchLbl">الف</span>) + ثبت در پرونده</span>
+      <button class="btn gray btn-sm" onclick="ExamApp.closeModal('gradeModal')">✖ بستن</button>
+    </div>
+    <div class="modal-content">
+      <div class="grid-3">
+        <div><label style="font-size:11px;font-weight:bold">👤 انتخاب از لیست کلاس:</label><select id="gradeStudentSelect" onchange="ExamApp.onSelectRosterStudent(this.value)"></select></div>
+        <div><label style="font-size:11px;font-weight:bold">✍️ نام خوانده‌شده از سربرگ:</label><input type="text" id="studentNameForGrade" placeholder="خودکار از سربرگ..."></div>
+        <div>
+          <label style="font-size:11px;font-weight:bold">📥 ثبت در کدام نمره؟</label>
+          <select id="gradeTargetType"><option value="cont_exam" selected>امتحان کتبی مستمر (ضریب‌دار)</option><option value="term_exam">نمره پایانی ترم</option><option value="class_score">پرسش / فعالیت کلاسی</option></select>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:8px">
+        <label style="font-size:11px;font-weight:bold">🧠 سیاست تصحیح تشریحی دست‌نویس:</label>
+        <select id="descGradingStrictness"><option value="مفهومی و استاندارد با نمرات رند مضرب 0.25">مفهومی و استاندارد (مضارب رُند ۰.۲۵)</option><option value="همراه با ارفاق معلمانه">همراه با ارفاق معلمانه</option><option value="دقیق و سخت‌گیرانه طبق کلید">دقیق و سخت‌گیرانه طبق کلید</option></select>
+      </div>
+      <div class="box-card highlight">
+        <div class="box-header">
+          <span>📷 اسکن تکی یا دسته‌جمعی همه برگه‌های امتحانی کلاس یکجا</span>
+          <button type="button" class="btn soft btn-sm" onclick="ExamApp.openBatchDeepSeekGradingModal()">🪄 تصحیح دسته‌جمعی با هوش‌واره (بدون کلید)</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <label class="btn primary" style="flex:1;cursor:pointer;margin:0">📷 عکس از برگه (تکی)<input type="file" accept="image/*" capture="environment" hidden onchange="ExamApp.gradeByPhotoAI(event)"></label>
+          <label class="btn green" style="flex:1.3;cursor:pointer;margin:0">📚 آپلود یکجای همه برگه‌ها (دسته‌جمعی)<input type="file" accept="image/*" multiple hidden onchange="ExamApp.gradeBatchPhotosAI(event)"></label>
+        </div>
+        <div id="aiGradeResultWrap" style="margin-top:10px;display:none"></div>
+      </div>
+      <div class="box-card">
+        <div class="box-header"><span>⚡ پنل تصحیح سرعتی لمسی (گام قابل تنظیم)</span><div style="display:flex;gap:5px;align-items:center"><select id="gradeModalStepSel" onchange="setGlobalScoreRoundStep(this.value)" style="width:auto;height:28px;font-size:11px;padding:2px 6px"><option value="0.25">گام ۰.۲۵</option><option value="0.5">گام ۰.۵</option><option value="0.75">گام ۰.۷۵</option><option value="1">گام ۱</option></select><span id="speedScoreBadge" class="chip">نمره: ۰</span></div></div>
+        <div id="speedGraderList"></div>
+        <button class="btn green block" style="margin-top:8px" onclick="ExamApp.saveCurrentScoreToClassList()">✅ تایید نهایی معلم و ثبت مستقیم در پرونده دانش‌آموز</button>
+      </div>
+      <div class="box-card">
+        <div class="box-header">
+          <span>📊 آرشیو برگه‌های تصحیح‌شده</span>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            <button class="btn primary btn-sm" onclick="ExamApp.exportAllGradedPapersPDF()">📕 PDF همه</button>
+            <button class="btn soft btn-sm" onclick="ExamApp.backupGradedPapersJSON()">💾 پشتیبان</button>
+            <button class="btn gray btn-sm" onclick="ExamApp.copyClassGrades()">📋 کپی</button>
+          </div>
+        </div>
+        <div id="classGradesTableWrap"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="projectorModal">
+  <div class="modal-box" style="max-width:760px">
+    <div class="modal-top"><span>🖥️ نمایش اسلایدی سوالات (شعبه <span id="projBranchLbl">الف</span>)</span><button class="btn gray btn-sm" onclick="ExamApp.closeModal('projectorModal')">✖ خروج</button></div>
+    <div class="modal-content" style="text-align:center;padding:22px 16px">
+      <div id="projSlideCounter" style="font-weight:800;color:var(--primary);margin-bottom:10px"></div>
+      <div id="projSlideBody" style="font-size:1.1rem;font-weight:800;background:var(--panel);border:2px solid var(--border);border-radius:14px;padding:20px;min-height:160px;display:flex;flex-direction:column;justify-content:center;gap:12px"></div>
+      <div id="projAnswerBox" style="display:none;margin-top:12px;padding:10px;background:#dcfce7;color:#15803d;border-radius:10px;font-weight:800"></div>
+      <div style="display:flex;justify-content:center;gap:10px;margin-top:16px">
+        <button class="btn gray" onclick="ExamApp.StepProjector(-1)">➡️ قبلی</button>
+        <button class="btn green" onclick="ExamApp.toggleProjectorAnswer()">👁️ پاسخ</button>
+        <button class="btn primary" onclick="ExamApp.StepProjector(1)">بعدی ⬅️</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="noApiModal">
+  <div class="modal-box" style="max-width:540px">
+    <div class="modal-top" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <span style="min-width:0;text-align:right;font-weight:900">🪄 پرامت آماده آزمون</span>
+      <button class="btn gray btn-sm" style="flex-shrink:0;white-space:nowrap" onclick="ExamApp.closeModal('noApiModal')">✖ بستن</button>
+    </div>
+    <div class="modal-content" style="display:flex;flex-direction:column;gap:10px">
+      <div id="noApiPrecisionSummary" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+
+      <div style="font-size:11.5px;line-height:1.7;color:var(--muted);background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;padding:8px 10px">
+        💡 پرامت زیر دقیقاً طبق تنظیمات آزمون شما آماده شده است؛ هنگام ارسال در هوش مصنوعی، <b>عکس صفحات کتاب یا فایل PDF</b> را هم همراه آن بفرستید.
+      </div>
+
+      <button type="button" id="noApiSavePdfImgsBtn" class="btn soft block" style="display:none;padding:9px;font-weight:800;font-size:12px" onclick="ExamApp.saveSelectedPdfPagesToGallery()">💾 ذخیره عکس صفحات انتخاب‌شده در گالری</button>
+
+      <button type="button" class="btn primary block" style="padding:12px;font-weight:900;font-size:13px" onclick="ExamApp.copyNoApiPrompt()">📋 کپی پرامت دقیق</button>
+
+      <details style="border:1px solid var(--border);border-radius:12px;padding:6px 10px;background:var(--panel)">
+        <summary style="cursor:pointer;font-size:11.5px;font-weight:800;color:var(--muted)">👁️ مشاهده متن پرامت (اختیاری)</summary>
+        <textarea id="noApiPromptText" readonly style="min-height:120px;margin-top:8px;background:var(--bg-panel);font-size:11px;line-height:1.65;font-family:Tahoma,sans-serif"></textarea>
+      </details>
+
+      <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px">
+        <textarea id="noApiPasteBox" placeholder="پاسخ هوش مصنوعی را اینجا جای‌گذاری کنید (یا مستقیم دکمه سبز زیر را بزنید)..." style="min-height:92px;font-size:12px"></textarea>
+        <button type="button" class="btn green block" style="padding:12px;font-weight:900;font-size:13px" onclick="ExamApp.pasteAndImportNoApiJSON()">📥 جای‌گذاری و ورود فوری سؤالات به آزمون</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="undoBar" class="undo-bar"><span id="undoText">انجام شد</span><button onclick="performUndo()">↩️ واگرد</button></div>
+<div id="modal" class="modal" onclick="if(event.target===this&&!this.dataset.lockBackdrop)closeModal(true)"><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="toast"></div>
+</div>
+
+<!-- ==================== START V8.4.0 PRO MASTER UPGRADE ==================== -->
+
+
+
+<!-- ==================== END V8.4.0 PRO MASTER UPGRADE ==================== -->
+
+<!-- ==================== START V8.6.0 ORIGINAL PRO ==================== -->
+
+
+
+<!-- ==================== END V8.6.0 ORIGINAL PRO ==================== -->
+
+<!-- ==================== START V8.7.0 COUNSELOR PRO ==================== -->
+
+
+
+<!-- ==================== END V8.7.0 COUNSELOR PRO ==================== -->
+
+<!-- ==================== START V8.8.0 ANIMATED BORDERS PRO ==================== -->
+<style id="v88AnimatedBordersAllStyle"></style>
+<!-- ==================== END V8.8.0 ANIMATED BORDERS PRO ==================== -->
+
+<!-- ==================== START V8.9.0 AI & GRADES PRO ==================== -->
+
+
+
+<!-- ==================== END V8.9.0 AI & GRADES PRO ==================== -->
+
+<!-- ==================== START V8.9.1 CLEAN REQUESTED UPGRADE ==================== -->
+
+
+
+<!-- ==================== END V8.9.1 CLEAN REQUESTED UPGRADE ==================== -->
+
+
+<!-- ==================== START V8.9.3 SENIOR AUDIT, SECURITY & STORAGE HARDENING ==================== -->
+
+
+
+<!-- ==================== END V8.9.3 SENIOR AUDIT, SECURITY & STORAGE HARDENING ==================== -->
+
+
+<!-- ==================== START V8.9.3 UNIFIED AI ENGINE (EXAM-BUILDER INSPIRED) & SETTINGS ARCHITECTURE ==================== -->
+
+<!-- ==================== END V8.9.3 UNIFIED AI ENGINE & SETTINGS ARCHITECTURE ==================== -->
+
+
+<!-- ==================== START V8.9.3 FINAL STORAGE, CLOUD SECURITY, FULL BACKUP & SW UPDATE ENGINE ==================== -->
+
+
+<div id="damRestoreConfirmModalOverlay" role="dialog" aria-modal="true" aria-labelledby="damRestoreConfirmTitle">
+  <div class="dam-restore-confirm-dialog">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;border-bottom:1px solid var(--border-subtle,#fed7aa);padding-bottom:8px">
+      <b id="damRestoreConfirmTitle" style="font-size:15px;color:#ea580c">🛡️ تأیید عملیات و حفاظت از اطلاعات</b>
+      <span class="chip v1350-auto-backup-chip" style="font-size:10.5px;background:#fff7ed;color:#c2410c;border:1px solid #fdba74">پشتیبان خودکار فعال</span>
+    </div>
+    <div id="damRestoreConfirmBody" style="font-size:12.5px;line-height:1.75;color:var(--text-main,#334155);margin-bottom:14px;max-height:55vh;overflow-y:auto"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+      <button type="button" id="btnCancelRestoreExecute" class="btn gray" style="min-width:100px">❌ انصراف</button>
+      <button type="button" id="btnConfirmRestoreExecute" class="btn primary" style="min-width:170px;font-weight:900">✅ تأیید و ادامه عملیات</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ==================== END V8.9.3 FINAL STORAGE, CLOUD SECURITY, FULL BACKUP & SW UPDATE ENGINE ==================== -->
+
+
+
+<!-- ==================== START V9.0.0 SMART TEACHER OFFICE & AI AUDIT SUITE ==================== -->
+
+
+
+<!-- ==================== END V9.0.0 SMART TEACHER OFFICE & AI AUDIT SUITE ==================== -->
+
+
+
+
+
+
+
+<!-- ==================== START V9.1.0 FLEXIBLE GRADING & SMART BEHAVIOR ENGINE ==================== -->
+
+
+
+<!-- ==================== END V9.1.0 FLEXIBLE GRADING & SMART BEHAVIOR ENGINE ==================== -->
+
+
+<!-- ==================== START V9.2.0 COMPREHENSIVE DEFECT REMEDIATION SUITE ==================== -->
+
+
+
+
+<!-- ==================== END V9.2.0 COMPREHENSIVE DEFECT REMEDIATION SUITE ==================== -->
+
+
+<!-- ==================== START V9.2.1 ROOT-CAUSE UPDATE & AI ARCHITECTURE SUITE ==================== -->
+<style id="v921UpdateAndAiSuiteStyles">
+  .dam-ai-perm-card {
+    background: var(--bg-panel, #FFFBF5);
+    border: 1px solid var(--border, #FED7AA);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .dam-ai-perm-card.perm-active {
+    border-color: #16A34A;
+    background: #F0FDF4;
+  }
+  .dam-ai-perm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--text, #1E293B);
+  }
+  .dam-ai-perm-meta {
+    margin-top: 6px;
+    font-size: 11.5px;
+    line-height: 1.75;
+    color: var(--muted, #475569);
+  }
+  .dam-ai-perm-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    margin-top: 4px;
+  }
+  .dam-ai-perm-badge.ext-yes {
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FDE68A;
+  }
+  .dam-ai-perm-badge.ext-no {
+    background: #DCFCE7;
+    color: #166534;
+    border: 1px solid #BBF7D0;
+  }
+  .sw-update-banner {
+    z-index: 99999 !important;
+  }
+</style>
+
+
+<!-- ==================== END V9.2.1 ROOT-CAUSE UPDATE & AI ARCHITECTURE SUITE ==================== -->
+
+
+<!-- ==================== START V9.2.1 MASTER ARCHITECTURAL & QA REMEDIATION SUITE ==================== -->
+
+
+
+<!-- ==================== END V9.2.1 MASTER ARCHITECTURAL & QA REMEDIATION SUITE ==================== -->
+
+<!-- ==================== START V9.3.0 ULTIMATE MASTER SUITE ==================== -->
+
+
+
+<!-- ==================== END V9.3.0 ULTIMATE MASTER SUITE ==================== -->
+
+<!-- ==================== START V9.8.1 ROOT-CAUSE AUDIT REMEDIATION & UNIFICATION SUITE ==================== -->
+
+
+<!-- ==================== END V9.8.1 ROOT-CAUSE AUDIT REMEDIATION & UNIFICATION SUITE ==================== -->
+
+
+<!-- ==================== V9.8.1 MASTER ENGINEERING UPGRADE SUITE (23 FIXES) ==================== -->
+<style id="v950MasterStyles">
+/* Req 1: Clean Fullscreen Mode for Comprehensive Student List (#attendance) */
+body.v950-att-fullscreen .topbar,
+body.v950-att-fullscreen .nav,
+body.v950-att-fullscreen .fab,
+body.v950-att-fullscreen #attendance .breadcrumb,
+body.v950-att-fullscreen #attendance .detailhead {
+  display: none !important;
+}
+body.v950-att-fullscreen main.container {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.v950-att-fullscreen #attendance {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9500 !important;
+  background: var(--bg, #FFF7ED) !important;
+  overflow: auto !important;
+  padding: 0 10px 20px !important;
+  margin: 0 !important;
+}
+.v950-att-fs-topbar {
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 9600;
+  background: linear-gradient(135deg, #EA580C, #F97316);
+  color: #FFFFFF;
+  padding: 10px 14px;
+  margin: 0 -10px 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 4px 14px rgba(234,88,12,0.22);
+}
+body.v950-att-fullscreen .v950-att-fs-topbar {
+  display: flex !important;
+}
+body.v950-att-fullscreen .att-table-wrap,
+body.v950-att-fullscreen .table-wrap {
+  max-height: calc(100vh - 130px) !important;
+  overflow: auto !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--border, #FED7AA) !important;
+  background: var(--card, #FFFFFF) !important;
+}
+body.v950-att-fullscreen #attMainTable thead th {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 25 !important;
+  background: #FFF7ED !important;
+  color:var(--primary) !important;
+  box-shadow: 0 2px 4px rgba(15,23,42,0.08) !important;
+}
+body.v950-att-fullscreen #attMainTable thead th:first-child {
+  z-index: 30 !important;
+}
+
+/* Req 14: Collapsible Internal Vault Accordion */
+details.v950-vault-accordion[open] .v950-vault-chevron {
+  transform: rotate(180deg);
+}
+.v950-vault-chevron {
+  transition: transform 0.2s ease;
+  display: inline-block;
+}
+
+/* Req 12: Modern Minimal Orange Login Screen */
+#cyberIntroOverlay.v950-modern-login {
+  background: linear-gradient(160deg, #FFF7ED 0%, #FFEDD5 55%, #FED7AA 100%) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 18px !important;
+  overflow-y: auto !important;
+}
+#cyberIntroOverlay.v950-modern-login.intro-hidden {
+  display: none !important;
+}
+.v950-login-card {
+  width: 100%;
+  max-width: 410px;
+  background: #FFFFFF;
+  border: 1.5px solid #FED7AA;
+  border-radius: 24px;
+  padding: 26px 22px 22px;
+  box-shadow: 0 20px 50px rgba(234,88,12,0.14);
+  text-align: center;
+  color:var(--text);
+}
+.v950-login-logo {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 12px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #FFF7ED, #FFEDD5);
+  border: 1.5px solid #FDBA74;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(234,88,12,0.12);
+}
+.v950-login-oauth-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  border: 1.5px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #0F172A;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+.v950-login-oauth-btn:hover {
+  border-color: #F97316;
+  background: #FFF7ED;
+}
+.v950-login-oauth-btn.primary-google {
+  background: linear-gradient(135deg, #EA580C, #F97316);
+  border-color: #EA580C;
+  color: #FFFFFF;
+}
+.v950-login-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  color: #94A3B8;
+  font-size: 12px;
+  font-weight: 800;
+}
+.v950-login-divider::before,
+.v950-login-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #E2E8F0;
+}
+
+/* Req 21: Class Max Average Cap Bar */
+.v950-class-cap-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  margin: 8px 0 10px;
+  background: linear-gradient(135deg, #FFF7ED, #FFEDD5);
+  border: 1.5px solid #FDBA74;
+  border-radius: 14px;
+}
+.v950-cap-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid #FDBA74;
+  background: #FFFFFF;
+  color:var(--primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.v950-cap-pill.active {
+  background: #EA580C;
+  border-color: #EA580C;
+  color: #FFFFFF;
+}
+
+/* Req 23: Clean Printable Report Styling */
+.v950-report-wrap {
+  direction: rtl;
+  font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+  color: #0F172A;
+  background: #FFFFFF;
+}
+.v950-rep-legend {
+  background: #FFF7ED;
+  border: 1px solid #FDBA74;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 11px;
+  color:var(--primary);
+  margin-bottom: 10px;
+  line-height: 1.7;
+}
+.v950-rep-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #EA580C;
+}
+.v950-rep-kpi-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.v950-rep-kpi {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #FFF7ED;
+  border: 1px solid #FED7AA;
+  color:var(--primary);
+}
+.v950-rep-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  background: #FFFFFF;
+}
+.v950-rep-table thead th {
+  background: #EA580C;
+  color: #FFFFFF;
+  padding: 7px 5px;
+  font-weight: 800;
+  text-align: center;
+  border: 1px solid #C2410C;
+  white-space: nowrap;
+}
+.v950-rep-table tbody td {
+  padding: 6px 5px;
+  border: 1px solid #E2E8F0;
+  text-align: center;
+  vertical-align: middle;
+}
+.v950-rep-stu-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: right;
+  font-weight: 800;
+}
+.v950-rep-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #FDBA74;
+  flex-shrink: 0;
+  background: #FFF7ED;
+}
+.v950-rep-subrow td {
+  text-align: right !important;
+  background: #FFFBF7;
+  font-size: 10.5px;
+  color: #475569;
+  padding: 4px 10px !important;
+  line-height: 1.6;
+}
+.v950-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.v950-badge-normal { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+.v950-badge-disc { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+.v950-badge-attn { background: #FFEDD5; color:var(--primary); border: 1px solid #FDBA74; }
+.v950-badge-drop { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+.v950-badge-top { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+
+/* Hide any leftover AI permission buttons/tabs/creator buttons */
+[data-stab="aiperm"], [data-stab="modules"], #setPane-aiperm { display: none !important; }
+</style>
+
+
+<!-- ==================== END V9.8.1 MASTER ENGINEERING UPGRADE SUITE ==================== -->
+
+
+<!-- ==================== V9.8.1 MASTER ENGINEERING UPGRADE SUITE ==================== -->
+
+<!-- ==================== END V9.8.1 MASTER ENGINEERING UPGRADE SUITE ==================== -->
+
+
+<!-- ==================== V9.8.1 MASTER ENGINEERING UPGRADE STYLES ==================== -->
+<style id="v970MasterStyles"></style>
+
+
+<!-- ==================== V9.8.1 MASTER ENGINEERING UPGRADE SUITE ==================== -->
+
+<!-- ==================== END V9.8.1 MASTER ENGINEERING UPGRADE SUITE ==================== -->
+
+
+<!-- ==================== V9.8.1 MASTER ENGINEERING UPGRADE STYLES ==================== -->
+
+
+<!-- ==================== V9.8.1 MASTER ENGINEERING UPGRADE SUITE ==================== -->
+
+<!-- ==================== END V9.8.1 MASTER ENGINEERING UPGRADE SUITE ==================== -->
+
+
+<!-- ==================== START V9.8.0 TEACH VISION & AI ENGINE UPGRADE ==================== -->
+
+
+
+<!-- ==================== END V9.8.0 TEACH VISION & AI ENGINE UPGRADE ==================== -->
+
+
+<!-- ==================== V9.8.2 UNIFIED AI MASTER ENGINE (INSPIRED BY EXAM BUILDER) ==================== -->
+
+
+
+<!-- ==================== END V9.8.2 UNIFIED AI MASTER ENGINE ==================== -->
+
+<!-- ==================== V9.9.9 COMPLETE SUPABASE CLOUD, GOOGLE OAUTH PKCE, SETTINGS, PHOTO & PRO AUTH ENGINE ==================== -->
+
+
+
+<!-- ==================== END V9.9.9 COMPLETE SUPABASE CLOUD, GOOGLE OAUTH PKCE, SETTINGS, PHOTO & PRO AUTH ENGINE ==================== -->
+
+
+
+
+
+
+
+<!-- ==========================================================================
+     دانش‌آموز من · نسخه 13.0.105 — فاز اول (تم کرنوگراف مسی لوکس، جستجوی لیست امروز،
+     کیفیت تصاویر و بکاپ هوشمند، دکمه رفت‌وبرگشت آموزش ↔ لیست امروز)
+     ========================================================================== -->
+
+
+
+
+
+<!-- ==========================================================================
+     دانش‌آموز من · نسخه 13.0.105 — فاز دوم (پاکسازی آزمون‌ساز، ارتقای حالت بدون API
+     با پارسر هوشمند و پیش‌نمایش قابل ویرایش، بانک نمونه سؤالات کامل)
+     ========================================================================== -->
+
+
+
+
+
+<!-- ==========================================================================
+     دانش‌آموز من · نسخه 13.0.105 — فاز سوم:
+     ۱. جادوگر ورود کلاس از عکس دفتر میانه سال
+     ۲. تصحیح هوشمند برگه‌های امتحانی با راستی‌آزمایی جمع نمرات و ثبت مستقیم در دفتر
+     ۳. بخش مستقل «برگه‌های تصحیح‌شده» + نمایش در پروفایل دانش‌آموز
+     ۴. گزارش رسمی پاسخ به اعتراض (چاپ A4 + اشتراک‌گذاری)
+     ۵. بایگانی هوشمند ۱۸۰روزه تصاویر در IndexedDB (ASSET_STORE)
+     ========================================================================== -->
+
+
+
+
+
+<!-- ==========================================================================
+     دانش‌آموز من · نسخه 13.0.105 — بازیابی انتخابی از فایل پشتیبان آفلاین
+     (استخراج جداگانه عکس‌ها، نمرات، آزمون‌ها و انتخاب/دانلود تکی هر عکس)
+     ========================================================================== -->
+
+
+
+
+
+<!-- ==========================================================================
+     دانش‌آموز من · نسخه 13.0.105 — نسخه هنری «کرنوگراف مسی لوکس» (Atelier Copper)
+     ۱۰۰٪ ایزوله روی body.theme-copper-chronograph بدون کوچک‌ترین تغییر در سایر تم‌ها
+     ========================================================================== -->
+
+
+
+<!-- ==========================================================================
+     دانش‌آموز من · نسخه 13.0.105 — شبیه‌ساز دقیق نمره + هماهنگی قرص‌های سریع تم مسی
+     ========================================================================== -->
+
+
+
+
+
+<!-- ==========================================================================
+     دانش‌آموز من · نسخه 13.0.105 — موتور ضدکش بررسی و نصب قطعی به‌روزرسانی PWA
+     ========================================================================== -->
+
+
+
+<!-- ==========================================================================
+     دانش‌آموز من · نسخه 13.0.105 — اصلاح ریشه‌ای و جامع موتور آزمون‌ساز
+     ۱. تشخیص ۱۰۰٪ دقیق نوع سؤالات (تستی، ص/غ، جاخالی، وصل‌کردنی، تشریحی) بدون افتادن در تشریحی
+     ۲. پرامپت استاندارد با اسکیما و مثال دقیق برای هر ۵ نوع سؤال (بدون لو دادن شماره صفحه در hint)
+     ۳. شماره‌گذاری پویا و پیوسته بخش‌ها (بخش اول، دوم، سوم... بدون پرش به بخش پنجم)
+     ۴. همگام‌سازی ۱۰۰٪ شماره سؤالات جدول پاسخنامه OMR با ردیف چاپی برگه
+     ۵. پاک‌سازی پیشوندهای تکراری گزینه‌ها (الف)، ۱.) و تراز دقیق بارم مضرب ۰.۲۵ بدون خطای اعشاری
+     ۶. رفع هم‌پوشانی خط راهنمای پایان صفحه A4 روی متن سؤال + مخفی‌سازی خودکار هنگام چاپ/PDF
+     ========================================================================== -->
+
+
+
+
+
+<!-- ==========================================================================
+     دانش‌آموز من · نسخه 13.0.105 — ارتقای هوشمند آزمون‌ساز به استاندارد آزمون‌های هماهنگ
+     ۱. سطوح استاندارد سه‌گانه: آسان، استاندارد (هماهنگ)، سخت
+     ۲. پالایش هوشمند صفحات زیاد (حذف شناسنامه/جلد/فهرست و نمونه‌برداری متوازن از همه صفحات انتخاب‌شده)
+     ۳. الگوی تخصصی آزمون‌های هماهنگ هر درس + مسدودسازی خودکار سؤالات نامربوط و بی‌ربط
+     ۴. حفظ ۱۰۰٪ تمام اتصالات بخش آموزش و کتاب‌خوان
+     ========================================================================== -->
+
+
+
+<!-- ==========================================================================
+     دانش‌آموز من · نسخه 13.0.105 — توزیع متوازن سؤالات بین همه صفحات انتخابی +
+     جلوگیری از سؤالات تکراری + جایگزینی زنده سؤال از هوش مصنوعی
+     ========================================================================== -->
+
+
+
+<!-- ==========================================================================
+     دانش‌آموز من · نسخه 13.0.105 — ابزارهای حرفه‌ای معلم در آزمون‌ساز:
+     ۱. دکمه‌های تک‌لمسی «⬆️سخت‌تر» و «⬇️ساده‌تر» برای تغییر زنده سطح هر سؤال
+     ۲. کلید پاسخنامه تشریحی آماده چاپ A4 با ریزبارم هر قسمت (برای تصحیح و پاسخ به اعتراض)
+     ۳. برچسب غیرقابل‌چاپ «📄 منبع: صفحه ...» در پیش‌نمایش معلم (خودکار مخفی در چاپ و PDF)
+     ========================================================================== -->
+
+
+
+
+
+<!-- ==========================================================================
+     دانش‌آموز من · نسخه 13.0.105 — تشخیص خودکار صفحات آموزشی + نمونه‌برداری تصادفی هوشمند
+     (در بازه‌های بزرگ مثل ۸۰ صفحه: انتخاب تصادفی لایه‌ای بدون اسکن همه صفحات + جایگزینی خودکار صفحات غیرآموزشی؛
+      در بازه‌های کوچک مثل ۱ درس: پوشش متوازن همه صفحات آموزشی)
+     ========================================================================== -->
+
+
+
+
+
+<!-- ==========================================================================
+     دانش‌آموز من · نسخه 13.0.105 — حذف کادر بازه صفحات + تنظیم سریع نوع و بارم هر صفحه
+     + قفل بارم واقعی + جبران خودکار سؤال حذف‌شده + نوار آمار پوشش صفحات معلم
+     ========================================================================== -->
+
+
+
+
+
+<!-- ==========================================================================
+     دانش‌آموز من · نسخه 13.0.105 — موتور واحد، شفاف و تصویرمحور آزمون‌ساز
+     الهام‌گرفته از سادگی و دقت gemini-code + حفظ کامل بارم صفحه‌به‌صفحه، قفل بارم و فیلتر صفحات آموزشی
+     ========================================================================== -->
+<script src="./shared-utils.js?v=13.0.105"></script>
+<script src="./core-engines.js?v=13.0.105"></script>
+<script src="./core-ai-classroom.js?v=13.0.105"></script>
+<script src="./core-storage-gradebook.js?v=13.0.105"></script>
+<script src="./core-v13-runtime.js?v=13.0.105"></script>
+<script src="./reports-pdf.js?v=13.0.105"></script>
+<script src="./ai-cloud-sync.js?v=13.0.105"></script>
+<script src="./v10-enhancements.js?v=13.0.105"></script>
+<!-- v13.0.105 Phase 2: exam-studio.js به‌صورت خودکار هنگام ورود به تب آزمون‌ساز بارگذاری می‌شود -->
+
+
+<!-- ==========================================================================
+     دانش‌آموز من · نسخه 13.0.105 — پنل اختصاصی «📡 حضور و غیاب مجازی» داخل هر کلاس
+     الهام‌گرفته از سادگی دیجی‌فرم + لینک ثابت کلاس + جدول روزمحور با ساعت دقیق تا ثانیه
+     + «اطلاعات روزهای قبل» + اتصال مستقیم به «لیست امروز» و «جدول جامع»
+     ========================================================================== -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script src="./virtual-class.js?v=13.0.105"></script>
+<script src="./term-picker-modules.js?v=13.0.105"></script>
+
+
+
+
+
+
+
 </body>
 </html>
