@@ -12662,14 +12662,9 @@ box-shadow: none !important;
 #modal #sheet { max-width: calc(100vw - 24px) !important; box-sizing: border-box !important; }
 .v1394-stu-kpi-strip {
 display: grid;
-grid-template-columns: repeat(4, minmax(0, 1fr));
+grid-template-columns: repeat(3, minmax(0, 1fr));
 gap: 8px;
 margin-top: 12px;
-}
-@media (max-width: 520px) {
-.v1394-stu-kpi-strip {
-grid-template-columns: repeat(2, minmax(0, 1fr));
-}
 }
 .v1394-stu-kpi-card {
 background: var(--bg-soft, #FFF8F1);
@@ -13009,4 +13004,46 @@ border: 1px solid var(--border, #E2E8F0);
 border-radius: 11px;
 background: var(--bg-card, #FFFFFF);
 cursor: pointer;
+}
+:root, html, body {
+color-scheme: only light;
+accent-color: #EA580C;
+background-color: #FFF7ED;
+}
+::selection {
+background: rgba(234, 88, 12, 0.22);
+color: #7C2D12;
+}
+input, select, textarea, button, dialog {
+color-scheme: only light;
+accent-color: #EA580C;
+}
+dialog {
+background: #FFFBF7;
+color: #1E293B;
+border: 1px solid #FDBA74;
+border-radius: 18px;
+}
+.dam-vc-more-box,
+.dam-settings-more-box {
+border: 1px solid var(--border);
+border-radius: 14px;
+padding: 8px 10px;
+background: var(--bg-card);
+margin-top: 8px;
+}
+.dam-vc-more-box > summary,
+.dam-settings-more-box > summary {
+cursor: pointer;
+font-size: 12px;
+font-weight: 800;
+color: var(--primary-dark);
+list-style: none;
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
+.dam-vc-more-box > summary::-webkit-details-marker,
+.dam-settings-more-box > summary::-webkit-details-marker {
+display: none;
 }
