@@ -1,4 +1,4 @@
-/* دانش‌آموز من — ماژول هوش مصنوعی، آزمون‌ساز و مشاوره کلاسی (v13.0.116 - فاز ۲ ریفکتور) */
+/* دانش‌آموز من — ماژول هوش مصنوعی، آزمون‌ساز و مشاوره کلاسی (v13.0.117 - فاز ۲ ریفکتور) */
 /* --- Block #5 (id="v77ProMasterEngine") --- */
 /* ==================== موتور جامع باگ‌گیری عمیق و ارتقای نسخه v7.8.0 Pro ==================== */
 (function initV78ProMasterFixes() {
@@ -1564,7 +1564,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.116: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
+            // v13.0.117: عدم انتخاب خودکار ۳ صفحه (دقیقاً به سبک آزمون‌ساز مرجع؛ انتخاب کاملاً در اختیار معلم است)
           }
           await this.renderPdfGallery();
           return true;
@@ -1581,7 +1581,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             const tEl = document.getElementById('pdfRangeTo');
             if (fEl) fEl.value = curTeachPage;
             if (tEl) tEl.value = curTeachPage;
-            // v13.0.116: عدم انتخاب خودکار ۳ صفحه
+            // v13.0.117: عدم انتخاب خودکار ۳ صفحه
           }
           await this.renderPdfGallery();
           return true;
@@ -3315,7 +3315,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
         const tEl = document.getElementById('pdfRangeTo');
         if (fEl) fEl.value = 1;
         if (tEl) tEl.value = 1;
-        // v13.0.116: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
+        // v13.0.117: ذخیره خودکار کتاب انتخاب‌شده در کتابخانه دائمی و IndexedDB تا بعد از بروزرسانی گم نشود
         try {
           const bookName = String(f.name || 'کتاب درسی').replace(/\.pdf$/i, '').trim() || 'کتاب درسی';
           if (typeof db !== 'undefined' && db) {
@@ -3353,7 +3353,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
             }
           }
         } catch (_) {}
-        // v13.0.116+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
+        // v13.0.117+: بدون انتخاب خودکار ۳ صفحه؛ معلم دقیقاً صفحات دلخواه خودش را انتخاب می‌کند
         await this.renderPdfGallery();
         toast(`کتاب «${String(f.name || '').replace(/\.pdf$/i, '')}» (${this.toFa(this.pdfDoc.numPages)} صفحه) در کتابخانه ذخیره شد و آماده انتخاب است 📚`);
       } catch (err) {
@@ -4086,7 +4086,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2400)}\n---\n` : ''}
     return null;
   };
 
-  /* v13.0.116 UX Polish Phase 2: مودال‌های تأیید و ورودی هم‌تم به‌جای پنجره‌های خام مرورگر */
+  /* v13.0.117 UX Polish Phase 2: مودال‌های تأیید و ورودی هم‌تم به‌جای پنجره‌های خام مرورگر */
   window.damConfirmModal = function(msg, opts = {}) {
     return new Promise(resolve => {
       if (typeof document === 'undefined' || !document.body) { resolve(false); return; }
@@ -6478,7 +6478,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
         }
       }
 
-      // v13.0.116: statusesDignityBanner removed from #statuses (classroom guidance stays in each class header)
+      // v13.0.117: statusesDignityBanner removed from #statuses (classroom guidance stays in each class header)
 
       const subnav = document.querySelector('#examView .exam-subnav');
       if (subnav) {
@@ -8105,7 +8105,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
       <div class="dam-settings-wrap">
         <div class="dam-settings-header-row">
           <h1 class="dam-settings-main-title">تنظیمات</h1>
-          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.116</span>
+          <span class="chip" style="font-weight:900">دانش‌آموز من v13.0.117</span>
         </div>
 
         <!-- کادر جستجوی سریع در تنظیمات (به سبک تنظیمات گوشی) -->
@@ -8211,7 +8211,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
                 <span class="dam-3d-orb orb-purple">🎓</span>
                 <div class="dam-settings-row-texts">
                   <b>درباره سامانه «دانش‌آموز من»</b>
-                  <span>نسخه 13.0.116 Pro · اورجینال و اختصاصی</span>
+                  <span>نسخه 13.0.117 Pro · اورجینال و اختصاصی</span>
                 </div>
               </div>
               <div class="dam-settings-row-left"><span>مشاهده ‹</span></div>
@@ -11228,7 +11228,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
 (function() {
   'use strict';
 
-  window.DAM_AUDIT_VERSION = '13.0.116';
+  window.DAM_AUDIT_VERSION = '13.0.117';
 
   /* ==========================================================================================
      ۱. رمزنگاری سرتاسری (End-to-End Encryption) با استاندارد AES-GCM 256-bit و PBKDF2-SHA256
@@ -11517,7 +11517,7 @@ ${pageTxt ? `---\n${pageTxt.slice(0, 2600)}\n---\n` : ''}
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.116';
+  window.DANESH_APP_VERSION = '13.0.117';
 
   /* ==========================================================================================
      ۱. معماری یکپارچه هوش مصنوعی با الهام مستقیم از آزمون‌ساز (gemini-code-1792066709047.html)
@@ -12460,7 +12460,7 @@ ${JSON.stringify(batch, null, 2)}
       }
     }
 
-    // دکمه تکراری بازنشانی در زیرصفحه ضرایب در نسخه ۱۳.۰.۱۱۶ حذف شد (ردیف اصلی در صفحه تنظیمات موجود است)
+    // دکمه تکراری بازنشانی در زیرصفحه ضرایب در نسخه ۱۳.۰.۱۱۷ حذف شد (ردیف اصلی در صفحه تنظیمات موجود است)
   };
 
   const syncAllV893Architecture = function() {

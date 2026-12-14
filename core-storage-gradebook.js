@@ -1,4 +1,4 @@
-/* دانش‌آموز من — ماژول ذخیره‌سازی IndexedDB، همگام‌سازی و دفتر نمره پیشرفته (v13.0.116 - فاز ۲ ریفکتور) */
+/* دانش‌آموز من — ماژول ذخیره‌سازی IndexedDB، همگام‌سازی و دفتر نمره پیشرفته (v13.0.117 - فاز ۲ ریفکتور) */
 /* --- Block #15 (id="v893FinalStorageCloudSwEngine") --- */
 (function() {
   'use strict';
@@ -580,7 +580,7 @@
       let localStorageOk = false;
       let indexedDbOk = false;
 
-      // ۱. ذخیره فوق‌سریع نسخه سبک (بدون عکس‌های حجیم) در localStorage — عکس‌ها امن در IndexedDB نگهداری می‌شوند (v13.0.116)
+      // ۱. ذخیره فوق‌سریع نسخه سبک (بدون عکس‌های حجیم) در localStorage — عکس‌ها امن در IndexedDB نگهداری می‌شوند (v13.0.117)
       try {
         const slimSnapshot = window.buildFastMetadataOnlyDb(db, true);
         localStorage.setItem(KEY, JSON.stringify(slimSnapshot));
@@ -4125,7 +4125,7 @@
     return {
       version: 91,
       totalMaxScore: 20,
-      calculationMode: 'weighted_average', // استاندارد یکپارچه v13.0.116: فقط میانگین وزنی با ضریب هر بخش
+      calculationMode: 'weighted_average', // استاندارد یکپارچه v13.0.117: فقط میانگین وزنی با ضریب هر بخش
       allowDecimals: true,
       decimalPrecision: 2,
       roundToQuarterStep: false,
@@ -4167,7 +4167,7 @@
         positiveValue: Number(safeGetLS('behavior_positive_value') ?? 0.25),
         negativeValue: Number(safeGetLS('rule_penalty_per_neg') ?? 0.25),
         enableNetting: true,
-        evaluationBasis: 'net_value', // استاندارد یکپارچه v13.0.116: فقط مقدار واقعی امتیازات
+        evaluationBasis: 'net_value', // استاندارد یکپارچه v13.0.117: فقط مقدار واقعی امتیازات
         maxNegAllowed: Number(safeGetLS('rule_max_neg_allowed') ?? 2),
         bonusNoNeg: Number(safeGetLS('rule_bonus_no_neg') ?? 0)
       },
@@ -5943,13 +5943,13 @@
 (function() {
   'use strict';
 
-  window.DANESH_APP_VERSION = '13.0.116';
-  window.DAM_AUDIT_VERSION = '13.0.116';
+  window.DANESH_APP_VERSION = '13.0.117';
+  window.DAM_AUDIT_VERSION = '13.0.117';
   try {
     const topVerEl = document.getElementById('topVersion');
-    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۱۱۶';
+    if (topVerEl) topVerEl.textContent = 'نسخه ۱۳.۰.۱۱۷';
     const metaVer = document.querySelector('meta[name="version"]');
-    if (metaVer) metaVer.setAttribute('content', '13.0.116');
+    if (metaVer) metaVer.setAttribute('content', '13.0.117');
   } catch (_) {}
 
   /* ==========================================================================================
@@ -8612,7 +8612,7 @@
      بخش ۴: تعمیر کامل کتاب‌خوان PDF، موتور PDF بومی آفلاین، تشخیص صفحات اسکن‌شده + OCR و اتصال به CentralAiEngine
      ========================================================================================== */
   // ۱. موتور بومی پردازش و رندر PDF در حالت آفلاین (هنگامی که اسکریپت CDN pdf.js در دسترس نیست)
-  /* NativeOfflinePdfEngine (fake gray scanned-page fallback) removed in v13.0.116 */
+  /* NativeOfflinePdfEngine (fake gray scanned-page fallback) removed in v13.0.117 */
 
   // ۲. اعتبارسنجی فایل PDF، استخراج پیشرفته محتوا (متن، جدول، تصویر، صفحات اسکن‌شده + OCR) و اتصال کامل به CentralAiEngine
   if (window.TeachAssistant) {
@@ -10092,7 +10092,7 @@
       }
       payload.bookPdfBase64 = window._cachedBookPdfBase64 || null;
       payload.hasBookPdfBinary = Boolean(payload.bookPdfBase64);
-      payload.appVersion = '13.0.116';
+      payload.appVersion = '13.0.117';
     }
     return payload;
   };
@@ -10608,14 +10608,14 @@
 (function() {
   'use strict';
 
-  const V921_VERSION = '13.0.116';
-  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.116-orange';
+  const V921_VERSION = '13.0.117';
+  const V921_CACHE_NAME = 'danesh-amooz-man-v13.0.117-orange';
   window.DANESH_APP_VERSION = V921_VERSION;
   window.DAM_AUDIT_VERSION = V921_VERSION;
 
   function syncVersionDisplaysV921() {
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۱۱۶';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۱۱۷';
     const metaVer = document.querySelector('meta[name="version"]');
     if (metaVer) metaVer.setAttribute('content', V921_VERSION);
   }
@@ -13141,8 +13141,8 @@
 (function() {
   'use strict';
 
-  const UNIFIED_VERSION = '13.0.116';
-  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.116-orange';
+  const UNIFIED_VERSION = '13.0.117';
+  const UNIFIED_CACHE_NAME = 'danesh-amooz-man-v13.0.117-orange';
   window.DANESH_APP_VERSION = UNIFIED_VERSION;
   window.DAM_AUDIT_VERSION = UNIFIED_VERSION;
   window.APP_VERSION = UNIFIED_VERSION;
@@ -13198,7 +13198,7 @@
      ========================================================================================== */
   const LS_META_KEY = 'danesh_amooz_man_v1_meta';
 
-  // v13.0.116 (فاز ۳): اثرانگشت سریع برای تشخیص تغییر عکس‌ها و کتاب درسی (جلوگیری از بازنویسی چندمگابایتی در هر کلیک)
+  // v13.0.117 (فاز ۳): اثرانگشت سریع برای تشخیص تغییر عکس‌ها و کتاب درسی (جلوگیری از بازنویسی چندمگابایتی در هر کلیک)
   window.computePhotoVaultSignatureV1392 = function(vault) {
     if (!vault || typeof vault !== 'object') return 'empty:0';
     const keys = Object.keys(vault).sort();

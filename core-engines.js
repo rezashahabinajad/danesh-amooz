@@ -1,4 +1,4 @@
-/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.116 - فاز ج) */
+/* دانش‌آموز من — هسته اصلی و موتورهای پایه (v13.0.117 - فاز ج) */
 
 
 /* --- Block #4 (inline) --- */
@@ -78,7 +78,7 @@ const KEY = 'danesh_amooz_man_v1';
   } catch (e) {}
 })();
 
-const APP_VERSION = '13.0.116';
+const APP_VERSION = '13.0.117';
 window.damSafeBlobUrl = function(blob, ttlMs = 15000) {
   const url = URL.createObjectURL(blob);
   setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, ttlMs);
@@ -341,7 +341,7 @@ function counts() { let c = 0, st = 0; db.schools.forEach(s => { c += s.classes.
 
 function formHeader(t) { return `<div class="sheethead"><h2>${esc(t)}</h2><button type="button" class="close" onclick="closeModal()">×</button></div>`; }
 function openModal(h) { const m = document.getElementById('modal'), s = document.getElementById('sheet'); if (!m || !s) return; s.innerHTML = h; m.classList.add('show'); document.body.style.overflow = 'hidden'; }
-function closeModal() { document.getElementById('modal')?.classList.remove('show'); document.body.style.overflow = ''; }
+function closeModal() { if (typeof window.stopSidaCompactV13117 === 'function') window.stopSidaCompactV13117(); if (window.DamStudentMemory && typeof window.DamStudentMemory.stopBgCueQueue === 'function') window.DamStudentMemory.stopBgCueQueue(); document.getElementById('modal')?.classList.remove('show'); document.body.style.overflow = ''; }
 function empty(i, t, s, ctaHtml = '') { return `<div class="empty"><div class="big">${i}</div><b>${t}</b><div class="muted" style="margin-top:4px">${s}</div>${ctaHtml ? `<div class="empty-cta">${ctaHtml}</div>` : ''}</div>`; }
 function renderQuickOnboardingCard() {
   let dismissed = false;
@@ -458,7 +458,7 @@ function renderDashboard() {
       </details>`;
     }
   }
-  renderDashBirthdays(); renderTodayClasses(); renderTodayAbsences(); renderSchoolProgressChart();
+  renderDashBirthdays(); renderTodayClasses(); renderTodayAbsences(); if (typeof renderHomeSmartAlertsV13117 === 'function') renderHomeSmartAlertsV13117(); renderSchoolProgressChart();
   setTimeout(() => ScrollFX.refresh(), 40);
 }
 function formatFullClassDotTitle(c) {
@@ -639,23 +639,134 @@ window.v991CopyTodayClasses = function(sid = null, cid = null) {
   window.v991CopyTextSafe(txt, cid ? 'اطلاعات این کلاس کپی شد 📋' : 'برنامه امروز کلاس‌ها کپی شد 📋');
 };
 
+function initTodayClassesLongPressDragV13117(container, todayISO) {
+  if (!container || container.dataset.v13117DragBound === '1') return;
+  container.dataset.v13117DragBound = '1';
+  let holdTimer = null;
+  let draggingCard = null;
+  let startX = 0, startY = 0;
+
+  const clearDrag = (commit) => {
+    if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    if (!draggingCard) return;
+    const listWrap = container.querySelector('.v13117-today-list-wrap');
+    draggingCard.classList.remove('v13117-dragging');
+    container.classList.remove('v13117-drag-active');
+    const finalCards = listWrap ? Array.from(listWrap.querySelectorAll('.today-class-card[data-cid]')) : [];
+    draggingCard = null;
+    if (commit && finalCards.length > 1) {
+      const wd = (typeof getDayOfWeekJalali === 'function') ? getDayOfWeekJalali(todayISO) : -1;
+      if (wd >= 0 && wd <= 6) {
+        finalCards.forEach((card, idx) => {
+          const c = findClass(card.dataset.sid, card.dataset.cid);
+          if (!c) return;
+          if (!c.attendanceSettings || typeof c.attendanceSettings !== 'object') {
+            c.attendanceSettings = { startDate: todayISO, intervalDays: 7, sessionCount: 16, weekDays: [], dayPeriods: {} };
+          }
+          if (!c.attendanceSettings.dayPeriods || typeof c.attendanceSettings.dayPeriods !== 'object') {
+            c.attendanceSettings.dayPeriods = {};
+          }
+          c.attendanceSettings.dayPeriods[wd] = Math.min(6, idx + 1);
+        });
+        if (typeof savePersistent === 'function') savePersistent();
+        if (typeof toast === 'function') toast('✅ ترتیب زنگ‌های امروز ذخیره شد.');
+        renderTodayClasses();
+      }
+    }
+  };
+
+  container.addEventListener('pointerdown', (e) => {
+    if (e.button && e.button !== 0) return;
+    if (e.target.closest('button, a, input, select')) return;
+    const card = e.target.closest('.today-class-card[data-cid]');
+    if (!card) return;
+    const listWrap = container.querySelector('.v13117-today-list-wrap');
+    if (!listWrap || listWrap.querySelectorAll('.today-class-card[data-cid]').length < 2) return;
+    startX = e.clientX;
+    startY = e.clientY;
+    holdTimer = setTimeout(() => {
+      holdTimer = null;
+      draggingCard = card;
+      card.classList.add('v13117-dragging');
+      container.classList.add('v13117-drag-active');
+      try { if (navigator.vibrate) navigator.vibrate(18); } catch (_) {}
+      try { card.setPointerCapture(e.pointerId); } catch (_) {}
+    }, 350);
+  });
+
+  container.addEventListener('pointermove', (e) => {
+    if (holdTimer) {
+      if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
+        clearTimeout(holdTimer);
+        holdTimer = null;
+      }
+      return;
+    }
+    if (!draggingCard) return;
+    e.preventDefault();
+    const listWrap = container.querySelector('.v13117-today-list-wrap');
+    if (!listWrap) return;
+    const siblings = Array.from(listWrap.querySelectorAll('.today-class-card[data-cid]')).filter(el => el !== draggingCard);
+    for (const sib of siblings) {
+      const rect = sib.getBoundingClientRect();
+      const midY = rect.top + rect.height / 2;
+      if (e.clientY < midY && (sib.compareDocumentPosition(draggingCard) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+        listWrap.insertBefore(draggingCard, sib);
+        break;
+      } else if (e.clientY > midY && (sib.compareDocumentPosition(draggingCard) & Node.DOCUMENT_POSITION_PRECEDING)) {
+        listWrap.insertBefore(draggingCard, sib.nextSibling);
+        break;
+      }
+    }
+  }, { passive: false });
+
+  container.addEventListener('pointerup', () => clearDrag(true));
+  container.addEventListener('pointercancel', () => clearDrag(false));
+}
+
 function renderTodayClasses() {
   const box = document.getElementById('todayClassesBox'); if (!box) return;
   if (!isFeatOn('feat_dash_today_classes')) { box.innerHTML = ''; return; }
   const todayISO = localISODate(); let list = [];
   db.schools.forEach(s => s.classes.forEach(c => { if (window.isClassScheduledOrActiveTodayV1393(c, todayISO)) list.push({ s, c }); }));
+  let backfilled = false;
+  if (typeof window.learnClassPeriodFromAttendanceV13116 === 'function') {
+    list.forEach(({ c }) => {
+      const hasTs = Number.isFinite(Number(c.attendanceSettings?.learnedAttTs?.[todayISO]));
+      const vLogs = c.virtualAttendance?.logs?.[todayISO];
+      const attDay = c.attendance?.[todayISO];
+      const earliestMs = typeof window.parseVirtualCheckedTimeMsV13117 === 'function'
+        ? window.parseVirtualCheckedTimeMsV13117(todayISO, vLogs, attDay)
+        : undefined;
+      if (earliestMs) {
+        const prevTs = Number(c.attendanceSettings?.learnedAttTs?.[todayISO]);
+        if (!hasTs || earliestMs < prevTs) {
+          window.learnClassPeriodFromAttendanceV13116(c, todayISO, earliestMs);
+          backfilled = true;
+        }
+      } else if (!hasTs && typeof window.isClassHeldTodayV1395 === 'function' && window.isClassHeldTodayV1395(c, todayISO)) {
+        window.learnClassPeriodFromAttendanceV13116(c, todayISO);
+        backfilled = true;
+      }
+    });
+    if (backfilled && typeof savePersistent === 'function') savePersistent();
+  }
   if (typeof window.sortTodayClassesByPeriodV1395 === 'function') list = window.sortTodayClassesByPeriodV1395(list, todayISO);
   box.innerHTML = list.length ? `<div style="margin-bottom:14px">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-      <b style="color:var(--primary);font-size:14px">📅 برنامه‌های امروز کلاس‌ها</b>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <b style="color:var(--primary);font-size:14px">📅 برنامه‌های امروز کلاس‌ها</b>
+        ${list.length > 1 ? '<span class="muted" style="font-size:10.5px">(نگه‌داشتن = جابه‌جایی زنگ)</span>' : ''}
+      </div>
       <button type="button" class="btn soft btn-sm v991-quick-copy-btn" onclick="v991CopyTodayClasses()">📋 کپی برنامه امروز</button>
     </div>
+    <div class="v13117-today-list-wrap">
     ${list.map(x => {
       const stuCount = (x.c.students || []).length;
       const absCount = (x.c.students || []).filter(st => attendanceStatus(x.c, todayISO, st.id) === 'absent').length;
       const todayNote = String(x.c.sessionNotes?.[todayISO] || '').trim();
       const clsTitle = formatFullClassDotTitle(x.c);
-      return `<div class="today-class-card v988-today-class-card">
+      return `<div class="today-class-card v988-today-class-card" data-sid="${esc(x.s.id)}" data-cid="${esc(x.c.id)}">
         <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">
           <div class="icon-box" style="flex-shrink:0">🎒</div>
           <div style="min-width:0;flex:1">
@@ -679,7 +790,8 @@ function renderTodayClasses() {
           <button class="btn primary btn-sm" style="flex-shrink:0;min-height:36px;padding:0 11px" onclick="openClass('${x.s.id}','${x.c.id}');setTimeout(()=>openTodayList('${x.s.id}','${x.c.id}'),60)">لیست امروز ←</button>
         </div>
       </div>`;
-    }).join('')}</div>` : '';
+    }).join('')}</div></div>` : '';
+  if (list.length > 1) initTodayClassesLongPressDragV13117(box, todayISO);
 }
 function renderTodayAbsences() {
   const box = document.getElementById('todayAbsencesBox'); if (!box) return;
@@ -725,6 +837,176 @@ function renderTodayAbsences() {
 }
 
 /* مدارس و کلاس‌ها */
+
+function computeHomeSmartAlertsV13117() {
+  const todayISO = localISODate();
+  const alerts = [];
+  (db.schools || []).forEach(s => {
+    (s.classes || []).forEach(c => {
+      const att = c.attendance && typeof c.attendance === 'object' ? c.attendance : {};
+      const validDates = Object.keys(att)
+        .filter(d => d <= todayISO && att[d] && typeof att[d] === 'object' && Object.keys(att[d]).length > 0)
+        .sort((a, b) => b.localeCompare(a));
+
+      (c.students || []).forEach(st => {
+        // ۱) تشخیص ۲ غیبت متوالی یا بیشتر
+        let streak = 0;
+        for (let i = 0; i < validDates.length; i++) {
+          const rec = att[validDates[i]]?.[st.id];
+          if (rec && rec.status === 'absent') streak++;
+          else break;
+        }
+        if (streak >= 2) {
+          alerts.push({
+            type: 'abs',
+            severity: streak >= 3 ? 2 : 1,
+            streak,
+            s, c, st,
+            label: `${fa(streak)} غیبت متوالی`
+          });
+        }
+
+        // ۲) تشخیص افت ناگهانی نمره (بیش از ۴ نمره زیر میانگین قبلی خود دانش‌آموز)
+        const numGrades = (st.grades || [])
+          .filter(g => g && Number.isFinite(Number(g.score)))
+          .slice()
+          .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+        if (numGrades.length >= 3) {
+          const prevList = numGrades.slice(0, -1);
+          const prevAvg = prevList.reduce((sum, g) => sum + Number(g.score), 0) / prevList.length;
+          const lastScore = Number(numGrades[numGrades.length - 1].score);
+          const drop = prevAvg - lastScore;
+          if (drop > 4) {
+            alerts.push({
+              type: 'drop',
+              severity: drop >= 6 ? 2 : 1,
+              drop: Math.round(drop * 10) / 10,
+              prevAvg: Math.round(prevAvg * 10) / 10,
+              lastScore,
+              s, c, st,
+              label: `افت ${fmtScore(Math.round(drop * 10) / 10)} نمره (${fmtScore(lastScore)} از ${fmtScore(Math.round(prevAvg * 10) / 10)})`
+            });
+          }
+        }
+      });
+    });
+  });
+  alerts.sort((a, b) => b.severity - a.severity || (a.type === 'abs' ? -1 : 1));
+  return alerts;
+}
+
+function renderHomeSmartAlertsV13117() {
+  const box = document.getElementById('homeSmartAlertsBox');
+  if (!box) return;
+  const alerts = computeHomeSmartAlertsV13117();
+  if (!alerts.length) { box.innerHTML = ''; return; }
+
+  const renderItem = (al) => {
+    const clsName = window.cleanClassDisplayName ? window.cleanClassDisplayName(al.c.name) : al.c.name;
+    const icon = al.type === 'abs' ? '🚨' : '📉';
+    return `<button type="button" class="v13117-alert-chip ${al.type === 'abs' ? 'is-abs' : 'is-drop'}" onclick="openStudent('${al.s.id}','${al.c.id}','${al.st.id}')">
+      <span class="v13117-alert-ico">${icon}</span>
+      <span class="v13117-alert-main"><b>${esc(formatStudentPlainName(al.st))}</b><small>${esc(clsName)} · ${al.label}</small></span>
+    </button>`;
+  };
+
+  const first = alerts.slice(0, 6);
+  const rest = alerts.slice(6);
+  box.innerHTML = `<div class="card v13117-smart-alerts-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+      <b style="color:#B45309;font-size:13.5px">🔔 هشدارهای هوشمند پیگیری</b>
+      <span class="chip" style="background:#FEF3C7;color:#92400E;border-color:#FCD34D">${fa(alerts.length)} مورد</span>
+    </div>
+    <div class="v13117-alerts-grid">${first.map(renderItem).join('')}</div>
+    ${rest.length ? `<details style="margin-top:8px"><summary class="muted" style="font-size:11.5px;font-weight:800;cursor:pointer">مشاهده ${fa(rest.length)} هشدار دیگر...</summary><div class="v13117-alerts-grid" style="margin-top:6px">${rest.map(renderItem).join('')}</div></details>` : ''}
+  </div>`;
+}
+
+window.buildWeeklyClassReportTextV13117 = function(s, c) {
+  if (!c) return '';
+  const todayISO = localISODate();
+  const p = todayISO.split('-').map(Number);
+  const endDt = new Date(p[0], p[1] - 1, p[2]);
+  const startDt = new Date(endDt.getTime() - 6 * 86400000);
+  const startISO = startDt.getFullYear() + '-' + String(startDt.getMonth() + 1).padStart(2, '0') + '-' + String(startDt.getDate()).padStart(2, '0');
+
+  const att = c.attendance && typeof c.attendance === 'object' ? c.attendance : {};
+  const weekDates = Object.keys(att)
+    .filter(d => d >= startISO && d <= todayISO && att[d] && typeof att[d] === 'object' && Object.keys(att[d]).length > 0)
+    .sort();
+
+  let absTotal = 0, lateTotal = 0;
+  weekDates.forEach(d => {
+    Object.values(att[d] || {}).forEach(rec => {
+      if (rec && rec.status === 'absent') absTotal++;
+      else if (rec && rec.status === 'late') lateTotal++;
+    });
+  });
+
+  const posMap = [];
+  let sumFin = 0, cntFin = 0;
+  (c.students || []).forEach(st => {
+    const fin = calculateFinalStudentScore(c, st);
+    if (Number.isFinite(Number(fin))) { sumFin += Number(fin); cntFin++; }
+    const posWeek = (st.behavior?.positives || []).filter(x => {
+      const iso = String(x.date || '').slice(0, 10);
+      return iso >= startISO && iso <= todayISO;
+    }).length;
+    if (posWeek > 0) posMap.push({ name: formatStudentPlainName(st), count: posWeek });
+  });
+  posMap.sort((a, b) => b.count - a.count);
+
+  const clsName = window.cleanClassDisplayName ? window.cleanClassDisplayName(c.name) : c.name;
+  const lines = [
+    `📊 گزارش پایان هفته کلاس ${clsName}${s?.name ? ` (${s.name})` : ''}`,
+    `📅 بازه: ${formatJalaliDate(startISO)} تا ${formatJalaliDate(todayISO)}`,
+    `━━━━━━━━━━━━`,
+    `🏫 تعداد جلسات ثبت‌شده هفته: ${fa(weekDates.length)} جلسه`,
+    `👨‍🎓 تعداد دانش‌آموزان: ${fa((c.students || []).length)} نفر`,
+    `📌 آمار حضور هفته: ${fa(absTotal)} غیبت | ${fa(lateTotal)} تأخیر`
+  ];
+  if (cntFin > 0) {
+    lines.push(`⭐ میانگین فعلی کلاس: ${fmtScore(Math.round((sumFin / cntFin) * 100) / 100)}`);
+  }
+  if (posMap.length) {
+    lines.push('', '🌟 فعال‌ترین دانش‌آموزان این هفته:');
+    posMap.slice(0, 5).forEach((item, idx) => {
+      lines.push(`${fa(idx + 1)}. ${item.name} (${fa(item.count)} امتیاز مثبت)`);
+    });
+  }
+  const weekNotes = weekDates
+    .map(d => ({ d, note: String(c.sessionNotes?.[d] || '').trim() }))
+    .filter(x => x.note);
+  if (weekNotes.length) {
+    lines.push('', '📝 مباحث ثبت‌شده هفته:');
+    weekNotes.forEach(x => lines.push(`• ${formatJalaliDate(x.d)}: ${x.note}`));
+  }
+  return lines.join('\n');
+};
+
+window.copyWeeklyClassReportV13117 = function(sid, cid) {
+  const s = findSchool(sid), c = findClass(sid, cid);
+  if (!c) return;
+  const text = window.buildWeeklyClassReportTextV13117(s, c);
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    navigator.clipboard.writeText(text).then(() => {
+      toast('📋 گزارش پایان هفته کلاس کپی شد — آماده ارسال در شاد، ایتا یا واتساپ ✅');
+    }).catch(() => toast('⚠️ خطا در کپی گزارش.'));
+  } else {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      toast('📋 گزارش پایان هفته کلاس کپی شد ✅');
+    } catch (_) {
+      toast('⚠️ مرورگر اجازه کپی خودکار نداد.');
+    }
+  }
+};
+
 function schoolCard(s) {
   let n = s.classes.reduce((a, c) => a + c.students.length, 0), photos = Array.isArray(s.photos) ? s.photos : [];
   return `<div class="card"><div class="school-head"><div><h3>${esc(s.name)}</h3><div class="muted">سال تحصیلی ${esc(s.year || '—')}</div></div><div class="school-icon ${photos[0] ? 'photo-clickable' : ''}" ${photos[0] ? `onclick="openPhotoViewer('${photos[0]}','مدرسه-${safeFileName(s.name)}.jpg')"` : ''}>${photos[0] ? `<img src="${photos[0]}">` : '🏫'}</div></div><div class="chips"><span class="chip">🚪 ${fa(s.classes.length)} کلاس</span><span class="chip">👨‍🎓 ${fa(n)} دانش‌آموز</span>${photos.length ? `<span class="chip">📷 ${fa(photos.length)} عکس</span>` : ''}</div><button class="btn soft block" onclick="openSchool('${s.id}')">مشاهده و مدیریت مدرسه ←</button></div>`;
@@ -801,7 +1083,7 @@ function openClass(sid, cid) {
   const dates = attendanceDates(c), today = localISODate();
   window.currentListDate = window.currentListDate || (dates.includes(today) ? today : dates.find(d => d >= today) || today);
   let galleryHtml = photos.length ? `<div class="card" style="margin-bottom:12px"><b>📷 عکس‌های کلاس (${fa(photos.length)})</b><div class="class-gallery">${photos.map((src, i) => `<div><img src="${src}" class="photo-clickable" onclick="openPhotoViewer('${src}','کلاس-${safeFileName(c.name)}-${i+1}.jpg')"><button class="btn soft block btn-sm" style="margin-top:5px" onclick="triggerPhotoDownload('${src}','کلاس-${safeFileName(c.name)}-${i+1}.jpg')">⬇️ ذخیره در گالری</button></div>`).join('')}</div></div>` : '';
-  document.getElementById('classDetailContent').innerHTML = `<div id="classMainView"><div class="detailhead"><div class="school-head"><div><h1 class="title">${esc(c.name)}</h1><div class="muted">${esc(s.name)} · پایه ${esc(c.grade || '—')}</div></div><div class="school-icon">🚪</div></div><div class="actions v1394-class-actions"><button class="btn primary" style="flex:1" onclick="openTodayList('${sid}','${cid}')">📄 لیست امروز</button><button class="btn soft" style="flex:1" onclick="openAttendance('${sid}','${cid}')">📋 جدول جامع</button><button class="btn green" style="flex:1" onclick="V1050VirtualAttendance.open('${sid}','${cid}')">📡 کلاس مجازی</button></div></div>${galleryHtml}<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0 12px"><button class="btn primary btn-sm" onclick="addStudent('${sid}','${cid}')">＋ دانش‌آموز جدید</button><button class="btn soft btn-sm" onclick="collectiveBehavior('${sid}','${cid}','positive')">➕ مثبت جمعی</button><button class="btn danger btn-sm" onclick="collectiveBehavior('${sid}','${cid}','negative')">➖ منفی جمعی</button><button class="btn soft btn-sm" onclick="window.DamStudentMemory?.open('${sid}','${cid}')">🧠 حفظ دانش‌آموزان</button><button class="btn gray btn-sm" style="margin-right:auto" onclick="openClassManageMenuV1394('${sid}','${cid}')">⚙️ مدیریت کلاس</button></div>${isFeatOn('feat_class_chart') ? renderClassLineChart(c) : ''}${isFeatOn('feat_class_leaders') ? renderTopStudents(c) + renderBehaviorLeaders(c) : ''}<div style="margin:14px 0 8px"><b>👨‍🎓 دانش‌آموزان کلاس (${fa(c.students.length)} نفر)</b></div><div class="grid">${c.students.length ? sortStudents(c.students).map(st => studentCard(s, c, st)).join('') : empty('👨‍🎓', 'هنوز دانش‌آموزی اضافه نشده', 'روی «＋ دانش‌آموز جدید» بزنید.')}</div></div><div id="classTodayListContainer" style="display:none"></div>`;
+  document.getElementById('classDetailContent').innerHTML = `<div id="classMainView"><div class="detailhead"><div class="school-head"><div><h1 class="title">${esc(c.name)}</h1><div class="muted">${esc(s.name)} · پایه ${esc(c.grade || '—')}</div></div><div class="school-icon">🚪</div></div><div class="actions v1394-class-actions"><button class="btn primary" style="flex:1" onclick="openTodayList('${sid}','${cid}')">📄 لیست امروز</button><button class="btn soft" style="flex:1" onclick="openAttendance('${sid}','${cid}')">📋 جدول جامع</button><button class="btn green" style="flex:1" onclick="V1050VirtualAttendance.open('${sid}','${cid}')">📡 کلاس مجازی</button></div></div>${galleryHtml}<div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0 12px"><button class="btn primary btn-sm" onclick="addStudent('${sid}','${cid}')">＋ دانش‌آموز جدید</button><button class="btn soft btn-sm" onclick="collectiveBehavior('${sid}','${cid}','positive')">➕ مثبت جمعی</button><button class="btn danger btn-sm" onclick="collectiveBehavior('${sid}','${cid}','negative')">➖ منفی جمعی</button><button class="btn soft btn-sm" onclick="window.DamStudentMemory?.open('${sid}','${cid}')">🧠 حفظ دانش‌آموزان</button><button class="btn soft btn-sm" onclick="copyWeeklyClassReportV13117('${sid}','${cid}')">📊 گزارش هفته</button><button class="btn gray btn-sm" style="margin-right:auto" onclick="openClassManageMenuV1394('${sid}','${cid}')">⚙️ مدیریت کلاس</button></div>${isFeatOn('feat_class_chart') ? renderClassLineChart(c) : ''}${isFeatOn('feat_class_leaders') ? renderTopStudents(c) + renderBehaviorLeaders(c) : ''}<div style="margin:14px 0 8px"><b>👨‍🎓 دانش‌آموزان کلاس (${fa(c.students.length)} نفر)</b></div><div class="grid">${c.students.length ? sortStudents(c.students).map(st => studentCard(s, c, st)).join('') : empty('👨‍🎓', 'هنوز دانش‌آموزی اضافه نشده', 'روی «＋ دانش‌آموز جدید» بزنید.')}</div></div><div id="classTodayListContainer" style="display:none"></div>`;
   showView('classDetail');
   setTimeout(() => ScrollFX.refresh(), 50);
 }
@@ -830,7 +1112,7 @@ function renderTodayListInner(sid, cid) {
   const dateOptions = allDates.map(d => `<option value="${d}" ${d === dateISO ? 'selected' : ''}>${formatJalaliDate(d)}</option>`).join('');
   document.getElementById('classTodayListContainer').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap"><button class="btn gray" onclick="closeTodayList()">← بازگشت به کلاس</button><div style="display:flex;gap:6px"><button class="btn soft" onclick="pickRandomStudent('${sid}','${cid}')">🎲 قرعه‌کشی پرسش</button><button class="btn soft" onclick="openAttendance('${sid}','${cid}')">📋 جدول جامع</button></div></div><div class="td-list-card" id="todayListCardBox"><div class="td-sticky-header-group"><div class="td-list-head"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b>📅 تاریخ جلسه:</b>${window.isVirtualSessionDateV1060?.(c, dateISO) ? '<span class="v1060-virt-col-tag">📡 جلسه مجازی</span>' : ''}<input id="todayDateJalaliInput" type="text" value="${formatJalaliDate(dateISO)}" onchange="changeListDate('${sid}','${cid}',this.value)" style="width:108px;padding:5px 8px;font-weight:bold;text-align:center;font-size:12.5px" title="ویرایش تاریخ شمسی">${allDates.length ? `<select onchange="selectListDateISO('${sid}','${cid}',this.value)" style="width:auto;padding:4px 8px;font-size:11.5px" title="انتخاب از جلسات تقویم"><option value="${dateISO}">انتخاب جلسه...</option>${dateOptions}</select>` : ''}</div></div><div style="padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--border-subtle)"><input type="text" value="${esc(noteVal)}" placeholder="📝 یادداشت یا مبحث تدریس‌شده در تاریخ ${formatJalaliDate(dateISO)}..." onchange="saveSessionNote('${sid}','${cid}','${dateISO}',this.value)" style="font-size:12px;padding:6px 10px"></div><div class="td-col-headers"><span>وضعیت حضور و نام دانش‌آموز (${fa(c.students.length)} نفر)</span><span>نمره جلسه · امتیاز (+ / −)</span></div></div><div class="td-scroll-body" id="tdScrollBody">${rows || '<div class="muted" style="padding:20px;text-align:center">دانش‌آموزی ثبت نشده است.</div>'}</div></div>`;
 }
-window.saveSessionNote = function(sid, cid, d, t) { const c = findClass(sid, cid); if (!c) return; c.sessionNotes[d] = t.trim(); savePersistent(); toast('یادداشت ذخیره شد 📝'); };
+window.saveSessionNote = function(sid, cid, d, t) { const c = findClass(sid, cid); if (!c) return; c.sessionNotes[d] = t.trim(); if (t.trim() && typeof window.learnClassPeriodFromAttendanceV13116 === 'function') window.learnClassPeriodFromAttendanceV13116(c, d); savePersistent(); toast('یادداشت ذخیره شد 📝'); };
 window._patchTodayRowInPlaceV1390 = function(c, st, dateISO) {
   try {
     if (!c || !st) return false;
@@ -1413,8 +1695,19 @@ function editAttendanceSettings(sid, cid) {
         ${pLabel}
       </div>`;
     }).join('')}</div>
+    ${Object.keys(periods).length ? `<div style="margin-top:10px;text-align:left"><button type="button" class="btn gray btn-sm" style="font-size:11px;padding:4px 9px" onclick="resetLearnedPeriodsV13117('${sid}','${cid}')">🔄 پاک‌کردن زنگ‌های یادگرفته‌شده</button></div>` : ''}
     <div class="formactions" style="margin-top:14px"><button class="btn primary" onclick="saveAttSettings('${sid}','${cid}')">💾 ذخیره روزهای کلاس</button><button class="btn gray" onclick="closeModal()">انصراف</button></div>
   `);
+}
+function resetLearnedPeriodsV13117(sid, cid) {
+  const c = findClass(sid, cid); if (!c) return;
+  if (!c.attendanceSettings || typeof c.attendanceSettings !== 'object') c.attendanceSettings = {};
+  c.attendanceSettings.dayPeriods = {};
+  c.attendanceSettings.learnedAttTs = {};
+  savePersistent();
+  if (typeof renderTodayClasses === 'function') renderTodayClasses();
+  editAttendanceSettings(sid, cid);
+  toast('🔄 زنگ‌های یادگرفته‌شده پاک شدند.');
 }
 function saveAttSettings(sid, cid) {
   const c = findClass(sid, cid); if (!c) return;
@@ -1461,6 +1754,7 @@ function saveAttendanceGrade(sid, cid, stid, d, val) {
     let ex = (st.grades || []).find(g => g.source === 'attendance' && g.attendanceDate === d);
     if (ex) ex.score = n; else gradesData(st).push({ id: uid(), date: new Date().toISOString(), subject: `جلسه ${formatAttendanceDate(d)}`, score: n, source: 'attendance', gradeType: 'class_score', attendanceDate: d });
   }
+  if (n !== null && typeof window.learnClassPeriodFromAttendanceV13116 === 'function') window.learnClassPeriodFromAttendanceV13116(c, d);
   evaluateAutoStatus(c, st); savePersistent(); toast('نمره ذخیره شد ✅');
 }
 
@@ -1498,7 +1792,7 @@ function getRules() {
   };
 }
 
-// ==================== v13.0.116: موتور اختیاری نمره‌دهی حضور و غیاب (پیش‌فرض خاموش = ۰ تغییر) ====================
+// ==================== v13.0.117: موتور اختیاری نمره‌دهی حضور و غیاب (پیش‌فرض خاموش = ۰ تغییر) ====================
 window.DEFAULT_ATT_GRADING_V1376 = Object.freeze({
   enabled: false,
   maxAbsAllowed: 0,
@@ -1848,7 +2142,7 @@ function personalBirthdayMessage(st) {
   return _sanitizeBirthdayMessageV1370(tpl, sigLine);
 }
 
-// v13.0.116: ذخیره هوشمند غیرمسدودکننده برای ورود سریع نمره و حضور و غیاب (بدون هنگ در لیست جامع و تمام‌صفحه)
+// v13.0.117: ذخیره هوشمند غیرمسدودکننده برای ورود سریع نمره و حضور و غیاب (بدون هنگ در لیست جامع و تمام‌صفحه)
 window._damFastSaveTimerV1371 = null;
 window._damFastSavePendingV1371 = false;
 window.scheduleFastGradeSave = function(delayMs = 600) {
@@ -1871,7 +2165,7 @@ if (typeof window !== 'undefined' && !window._damFastSaveFlushBoundV1371) {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') window.flushFastGradeSave(); });
 }
 
-// v13.0.116: چرخه ۳ حالته حضور و غیاب (✓ حاضر -> ✖ غایب -> ⏰ حاضر با تأخیر -> ✓ حاضر)
+// v13.0.117: چرخه ۳ حالته حضور و غیاب (✓ حاضر -> ✖ غایب -> ⏰ حاضر با تأخیر -> ✓ حاضر)
 window.getNextAttendanceStatusV1371 = function(curStatus) {
   if (curStatus === 'absent') return 'late';
   if (curStatus === 'late') return 'present';
@@ -1910,7 +2204,7 @@ window.countStudentLatesV1371 = function(c, stid) {
   return window.getStudentLateStatsV1372(c, stid).count;
 };
 
-// v13.0.116: پنجره شیک ثبت/مشاهده دقیقه تأخیر با نگه‌داشتن روی دکمه حضور و غیاب
+// v13.0.117: پنجره شیک ثبت/مشاهده دقیقه تأخیر با نگه‌داشتن روی دکمه حضور و غیاب
 window.openLateMinutesModalV1372 = function(sid, cid, stid, dateISO, btnId = '') {
   const c = findClass(sid, cid), st = findStudent(sid, cid, stid);
   if (!c || !st) return;
@@ -1998,7 +2292,7 @@ window.clearLateToPresentV1372 = function(sid, cid, stid, dateISO, btnId = '') {
   if (typeof toast === 'function') toast(meta.toast);
 };
 
-// v13.0.116: شنونده سبک Long-Press (نگه‌داشتن ۴۵۰ میلی‌ثانیه) برای همه دکمه‌های حضور و غیاب (لیست امروز و جدول جامع)
+// v13.0.117: شنونده سبک Long-Press (نگه‌داشتن ۴۵۰ میلی‌ثانیه) برای همه دکمه‌های حضور و غیاب (لیست امروز و جدول جامع)
 if (typeof document !== 'undefined' && !window._damLateLongPressBoundV1372) {
   window._damLateLongPressBoundV1372 = true;
   let _lpTimer = null, _lpBtn = null, _lpStartX = 0, _lpStartY = 0;
@@ -2057,8 +2351,8 @@ if (typeof document !== 'undefined' && !window._damLateLongPressBoundV1372) {
   });
 }
 
-// v13.0.116: به‌روزرسانی نقطه‌ای فقط یک ردیف جدول جامع بدون بازسازی کل جدول
-// v13.0.116: انتخاب‌گر نوبت کتبی مستمر (میانگین کل / نوبت ۱، ۲، ۳... / نوبت جدید) + پرش خودکار با Enter
+// v13.0.117: به‌روزرسانی نقطه‌ای فقط یک ردیف جدول جامع بدون بازسازی کل جدول
+// v13.0.117: انتخاب‌گر نوبت کتبی مستمر (میانگین کل / نوبت ۱، ۲، ۳... / نوبت جدید) + پرش خودکار با Enter
 window._attActiveContRoundV1374 = 'avg';
 window._attExtraContRoundsV1374 = {};
 window._attShowAllDatesV1374 = false;
@@ -3989,7 +4283,7 @@ const ExamApp = {
   },
   syncDurationToHeader(v) { this.state.header.time = this.toFa(parseInt(enDigits(v)) || 20) + ' دقیقه'; this.syncHeaderToInputs(); this.save(); this.renderAll(); },
   suggestQuestionCountsByTime() {
-    // v13.0.116: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
+    // v13.0.117: احترام کامل به نوع سؤالات فعالِ معلم و حفظ جمع کل بارم انتخابی
     const m = Math.max(5, Math.min(180, parseInt(enDigits(document.getElementById('aiExamDuration')?.value)) || 20));
     const fields = [
       { id: 'aiCountMcq', minPerQ: 1.0, maxQ: 30, defRatio: 0.35 },
@@ -8111,14 +8405,14 @@ window.exportSingleStudentFullDossier = function(s, c, item, kind) {
 
 
 /* افزودن دکمه‌های خروجی مستقیم در صفحه مدرسه، کلاس و پرونده فردی دانش‌آموز */
-// v13.0.116: دکمه اضافی استودیو گزارش در صفحه جزئیات مدرسه حذف شد (استودیو گزارش اصلی در دسترس است)
+// v13.0.117: دکمه اضافی استودیو گزارش در صفحه جزئیات مدرسه حذف شد (استودیو گزارش اصلی در دسترس است)
 
 const _origOpenClassV54 = openClass;
 openClass = function(sid, cid) {
   _origOpenClassV54(sid, cid);
   const box = document.querySelector('#classMainView .detailhead .actions:nth-of-type(2)');
   if (box && !box.querySelector('.btn-quick-export-cls')) {
-    // v13.0.116: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
+    // v13.0.117: دکمه‌های قدیمی لینک اختصاصی و ثبت‌نام حذف و در «📡 کلاس مجازی (حضور، تکلیف، ثبت‌نام)» یکپارچه شدند
 
     const btnExp = document.createElement('button');
     btnExp.className = 'btn soft btn-quick-export-cls';
@@ -10948,7 +11242,7 @@ openClass = function(sid, cid) {
     btnGrp.onclick = () => window.openClassGroupsModal(sid, cid);
     actionsRow.appendChild(btnGrp);
 
-    // v13.0.116: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
+    // v13.0.117: دکمه تعمیر هوشمند اسامی از صفحه کلاس حذف شد (در بخش تنظیمات موجود است)
   }
 
   // v9.9.9: کادر جستجوی تکراری اول حذف شد؛ فقط یک کادر جستجوی یکپارچه بالای لیست دانش‌آموزان نمایش داده می‌شود.
@@ -13085,13 +13379,13 @@ if (window.ExamApp) {
         }
       }
       // نمایش نوار وضعیت انتقال خودکار در بالای آزمون‌ساز
-      // v13.0.116: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
+      // v13.0.117: حذف باکس سبز تکراری از کادر نارنجی (دکمه «📡 آزمون آنلاین» بالا کافی است)
       const oldBanner = document.getElementById('autoOnlineExamSyncBanner');
       if (oldBanner) oldBanner.remove();
     } catch (_) {}
   };
 
-  /* ۳. استودیوی فوق‌دقیق و خلوت «پرامت آماده آزمون» (v13.0.116 — سازگار با همه هوش مصنوعی‌ها) */
+  /* ۳. استودیوی فوق‌دقیق و خلوت «پرامت آماده آزمون» (v13.0.117 — سازگار با همه هوش مصنوعی‌ها) */
   ExamApp.refreshPreciseNoApiPrompt = function() {
     const step = (typeof window.getScoreRoundStep === 'function' ? window.getScoreRoundStep() : 0.25) || 0.25;
     const targetScore = parseFloat(document.getElementById('aiTotalTarget')?.value || 10) || 10;
@@ -15243,11 +15537,17 @@ window.renderSmartCommandPaletteResults = function(query = '') {
         const full = _normQ(`${st.lastName || ''} ${st.name || ''} ${st.fatherName || ''}`);
         if (full.includes(q)) {
           const fin = calculateFinalStudentScore(c, st);
-          results.push(`<button type="button" class="v1362-qs-row" onclick="closeModal();openStudent('${s.id}','${c.id}','${st.id}')">
+          const cleanTel = String(st.phone || '').replace(/[۰-۹]/g, ch => '0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(ch)]).replace(/[^0-9+]/g, '');
+          results.push(`<div class="v1362-qs-row v13117-qs-stu-row" role="button" tabindex="0" onclick="closeModal();openStudent('${s.id}','${c.id}','${st.id}')">
             <span class="v1362-qs-ico">👨‍🎓</span>
             <span class="v1362-qs-main"><b>${formatStudentName(st)}</b><small>${esc(s.name)} · ${esc(cNameClean)}</small></span>
+            <span class="v13117-qs-actions">
+              ${cleanTel.length >= 7 ? `<a class="v13117-qs-act call" href="tel:${esc(cleanTel)}" title="تماس با ولی" onclick="event.stopPropagation()">📞</a>` : ''}
+              <button type="button" class="v13117-qs-act pos" title="ثبت مثبت سریع" onclick="event.stopPropagation();quickSearchBehaviorV13117('${s.id}','${c.id}','${st.id}','positive')">➕</button>
+              <button type="button" class="v13117-qs-act neg" title="ثبت منفی سریع" onclick="event.stopPropagation();quickSearchBehaviorV13117('${s.id}','${c.id}','${st.id}','negative')">➖</button>
+            </span>
             <span class="v1362-qs-tag stu">${fmtScore(fin)}</span>
-          </button>`);
+          </div>`);
         }
       });
     });
@@ -15256,6 +15556,31 @@ window.renderSmartCommandPaletteResults = function(query = '') {
   box.innerHTML = results.length
     ? `<div class="v1362-qs-list">${results.slice(0, 25).join('')}</div>`
     : '<div class="muted" style="padding:18px;text-align:center;font-size:12.5px">موردی یافت نشد.</div>';
+};
+
+window.quickSearchBehaviorV13117 = function(sid, cid, stid, type) {
+  const c = findClass(sid, cid), st = findStudent(sid, cid, stid);
+  if (!c || !st) return;
+  const r = typeof getRules === 'function' ? getRules() : { positiveValue: 0.25, penaltyPerNeg: 0.25 };
+  const isPos = type === 'positive';
+  const b = behaviorData(st);
+  const entry = {
+    id: typeof uid === 'function' ? uid() : ('qb_' + Date.now()),
+    date: new Date().toISOString(),
+    reason: isPos ? 'امتیاز مثبت سریع (جستجو)' : 'تذکر سریع (جستجو)',
+    value: isPos ? (Number(r.positiveValue) || 0.25) : (Number(r.penaltyPerNeg) || 0.25),
+    code: ''
+  };
+  if (isPos) b.positives.push(entry); else b.negatives.push(entry);
+  if (typeof evaluateAutoStatus === 'function') evaluateAutoStatus(c, st);
+  if (typeof savePersistent === 'function') savePersistent();
+  const inp = document.getElementById('cmdPaletteSearchInp');
+  if (inp && typeof window.renderSmartCommandPaletteResults === 'function') {
+    window.renderSmartCommandPaletteResults(inp.value);
+  }
+  if (typeof toast === 'function') {
+    toast(`${isPos ? '➕ مثبت سریع' : '➖ منفی سریع'} برای ${formatStudentPlainName(st)} ثبت شد.`);
+  }
 };
 
 // میانبر کیبورد Ctrl+K یا / برای باز شدن پالت فرماندهی
@@ -20258,7 +20583,7 @@ window.quickUploadStudentPhotoInline = function(sid, cid, stid, ev) {
   ev.target.value = '';
 };
 
-// نسخه سبک و یکپارچه renderTodayListInner (فقط حالت لیستی؛ حالت کتابی در v13.0.116 کامل پاکسازی شد)
+// نسخه سبک و یکپارچه renderTodayListInner (فقط حالت لیستی؛ حالت کتابی در v13.0.117 کامل پاکسازی شد)
 renderTodayListInner = function(sid, cid) {
   const c = findClass(sid, cid);
   if (!c) return;
@@ -20381,7 +20706,7 @@ openAttendance = function(sid, cid) {
     topBar.prepend(prBtn);
   }
 
-  // ۲. تزریق عکس قابل تشخیص کنار نام دانش‌آموز در جدول جامع (ستون پیگیری تکالیف در v13.0.116 حذف شد؛ +ت در مثبت/منفی کافی است)
+  // ۲. تزریق عکس قابل تشخیص کنار نام دانش‌آموز در جدول جامع (ستون پیگیری تکالیف در v13.0.117 حذف شد؛ +ت در مثبت/منفی کافی است)
   const tbl = document.getElementById('attMainTable');
   if (!tbl) return;
 
@@ -20412,7 +20737,7 @@ openAttendance = function(sid, cid) {
 
 window._proCalcExpr = '';
 window._proTimerSec = 0;
-/* ==================== v13.0.116: فشرده‌ساز ویدیوی آفلاین (جایگزین کامل جعبه ابزار قدیمی) ==================== */
+/* ==================== v13.0.117: فشرده‌ساز ویدیوی آفلاین (پیشنهادی هوشمند + H.264/VP9 + Wake Lock) ==================== */
 (function() {
   function fmtBytesFa(bytes) {
     const b = Math.max(0, Number(bytes) || 0);
@@ -20434,6 +20759,8 @@ window._proTimerSec = 0;
     }
     const candidates = withAudio
       ? [
+          { mime: 'video/mp4;codecs=avc1.64001F,mp4a.40.2', ext: 'mp4', label: 'MP4 (H.264 High)' },
+          { mime: 'video/mp4;codecs=avc1.4D401F,mp4a.40.2', ext: 'mp4', label: 'MP4 (H.264 Main)' },
           { mime: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4', label: 'MP4 (H.264)' },
           { mime: 'video/mp4;codecs=h264,aac', ext: 'mp4', label: 'MP4 (H.264)' },
           { mime: 'video/mp4', ext: 'mp4', label: 'MP4' },
@@ -20442,6 +20769,8 @@ window._proTimerSec = 0;
           { mime: 'video/webm', ext: 'webm', label: 'WebM' }
         ]
       : [
+          { mime: 'video/mp4;codecs=avc1.64001F', ext: 'mp4', label: 'MP4 (H.264 High)' },
+          { mime: 'video/mp4;codecs=avc1.4D401F', ext: 'mp4', label: 'MP4 (H.264 Main)' },
           { mime: 'video/mp4;codecs=avc1.42E01E', ext: 'mp4', label: 'MP4 (H.264)' },
           { mime: 'video/mp4', ext: 'mp4', label: 'MP4' },
           { mime: 'video/webm;codecs=vp9', ext: 'webm', label: 'WebM (VP9)' },
@@ -20467,16 +20796,22 @@ window._proTimerSec = 0;
   }
 
   function computeEffectiveParams(st) {
-    const dur = Math.max(1, (st.trimEnd || st.duration || 1) - (st.trimStart || 0));
-    const audioKbps = st.removeAudio ? 0 : (Number(st.audioKbps) || 96);
+    const dur = Math.max(1, Number(st.duration) || 1);
+    const audioKbps = st.removeAudio ? 0 : (st.preset === 'recommended' ? 64 : (Number(st.audioKbps) || 64));
+    if (st.preset === 'recommended') {
+      const srcH = Number(st.height) || 720;
+      const maxH = Math.min(srcH, 540);
+      const videoKbps = srcH <= 480 ? 620 : 760;
+      return { maxH, fps: 24, videoKbps, audioKbps };
+    }
     if (st.preset === 'small') {
-      return { maxH: 360, fps: 24, videoKbps: 500, audioKbps };
+      return { maxH: 360, fps: 24, videoKbps: 480, audioKbps };
     }
     if (st.preset === 'medium') {
-      return { maxH: 480, fps: 24, videoKbps: 900, audioKbps };
+      return { maxH: 480, fps: 24, videoKbps: 880, audioKbps };
     }
     if (st.preset === 'large') {
-      return { maxH: 720, fps: 30, videoKbps: 1800, audioKbps };
+      return { maxH: 720, fps: 30, videoKbps: 1750, audioKbps };
     }
     if (st.preset === 'target') {
       const targetMB = Math.max(1, Math.min(500, Number(st.targetMB) || 16));
@@ -20494,6 +20829,13 @@ window._proTimerSec = 0;
     };
   }
 
+  function estimateOutputBytes(st, presetOverride) {
+    const mock = presetOverride ? { ...st, preset: presetOverride } : st;
+    const p = computeEffectiveParams(mock);
+    const dur = Math.max(1, Number(st.duration) || 1);
+    return Math.round(((p.videoKbps + p.audioKbps) * 1000 / 8) * dur * 1.05);
+  }
+
   window.DamVideoCompressor = {
     pickBestVideoMime,
     computeTargetDims,
@@ -20503,7 +20845,7 @@ window._proTimerSec = 0;
 
     _defaultState() {
       return {
-        step: 'pick',       // 'pick' | 'config' | 'settings' | 'progress' | 'compare' | 'done'
+        step: 'pick',
         file: null,
         fileUrl: '',
         thumbUrl: '',
@@ -20513,16 +20855,13 @@ window._proTimerSec = 0;
         width: 0,
         height: 0,
         duration: 0,
-        trimOpen: false,
-        trimStart: 0,
-        trimEnd: 0,
-        preset: 'medium',   // 'small' | 'medium' | 'large' | 'target' | 'custom'
+        preset: 'recommended',
         targetMB: 16,
         customMaxH: 480,
         customFps: 24,
         customBitrateKbps: 850,
         removeAudio: false,
-        audioKbps: 96,
+        audioKbps: 64,
         progressPct: 0,
         liveBytes: 0,
         elapsedSec: 0,
@@ -20581,8 +20920,6 @@ window._proTimerSec = 0;
         st.width = meta.width;
         st.height = meta.height;
         st.duration = meta.duration;
-        st.trimStart = 0;
-        st.trimEnd = Math.max(0.5, Number(meta.duration.toFixed(1)));
         st.thumbUrl = meta.thumbUrl;
         st.step = 'config';
       } catch (_) {
@@ -20597,17 +20934,19 @@ window._proTimerSec = 0;
         const v = document.createElement('video');
         v.muted = true;
         v.playsInline = true;
-        v.preload = 'metadata';
+        v.preload = 'auto';
         v.src = url;
         let settled = false;
-        const fail = () => { if (!settled) { settled = true; reject(new Error('META_ERR')); } };
+        const cleanup = () => { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (_) {} };
+        const fail = () => { if (!settled) { settled = true; cleanup(); reject(new Error('META_ERR')); } };
         v.onerror = fail;
         v.onloadedmetadata = () => {
           const width = v.videoWidth || 640;
           const height = v.videoHeight || 360;
           const duration = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 1;
-          const seekTo = Math.min(0.5, duration * 0.15);
-          v.onseeked = () => {
+          const seekTo = Math.min(1.0, Math.max(0.15, duration * 0.12));
+
+          const captureFrame = () => {
             if (settled) return;
             settled = true;
             let thumbUrl = '';
@@ -20617,16 +20956,38 @@ window._proTimerSec = 0;
               const th = Math.max(90, Math.round((height / width) * tw));
               cv.width = tw;
               cv.height = th;
-              cv.getContext('2d').drawImage(v, 0, 0, tw, th);
-              thumbUrl = cv.toDataURL('image/jpeg', 0.72);
+              const c2 = cv.getContext('2d');
+              c2.imageSmoothingEnabled = true;
+              c2.imageSmoothingQuality = 'high';
+              c2.drawImage(v, 0, 0, tw, th);
+              thumbUrl = cv.toDataURL('image/jpeg', 0.78);
             } catch (_) {}
+            cleanup();
             resolve({ width, height, duration, thumbUrl });
           };
+
+          v.onseeked = () => {
+            if (settled) return;
+            if (typeof v.requestVideoFrameCallback === 'function') {
+              let doneFrame = false;
+              v.requestVideoFrameCallback(() => { if (!doneFrame) { doneFrame = true; captureFrame(); } });
+              v.play().then(() => { setTimeout(() => { try { v.pause(); } catch (_) {} if (!doneFrame) { doneFrame = true; captureFrame(); } }, 180); }).catch(() => {
+                setTimeout(() => { if (!doneFrame) { doneFrame = true; captureFrame(); } }, 180);
+              });
+            } else {
+              v.play().then(() => {
+                setTimeout(() => { try { v.pause(); } catch (_) {} captureFrame(); }, 180);
+              }).catch(() => {
+                setTimeout(captureFrame, 180);
+              });
+            }
+          };
+
           try { v.currentTime = seekTo; } catch (_) {
-            if (!settled) { settled = true; resolve({ width, height, duration, thumbUrl: '' }); }
+            if (!settled) { settled = true; cleanup(); resolve({ width, height, duration, thumbUrl: '' }); }
           }
         };
-        setTimeout(() => { if (!settled) fail(); }, 10000);
+        setTimeout(() => { if (!settled) fail(); }, 12000);
       });
     },
 
@@ -20636,21 +20997,9 @@ window._proTimerSec = 0;
       this.render();
     },
 
-    toggleTrim() {
-      if (!this._state) return;
-      this._state.trimOpen = !this._state.trimOpen;
-      this.render();
-    },
-
     updateField(key, val) {
       if (!this._state) return;
-      if (key === 'trimStart') {
-        const v = Math.max(0, Math.min((this._state.trimEnd || this._state.duration) - 0.5, Number(val) || 0));
-        this._state.trimStart = Number(v.toFixed(1));
-      } else if (key === 'trimEnd') {
-        const v = Math.max((this._state.trimStart || 0) + 0.5, Math.min(this._state.duration || 1, Number(val) || 1));
-        this._state.trimEnd = Number(v.toFixed(1));
-      } else if (key === 'targetMB') {
+      if (key === 'targetMB') {
         this._state.targetMB = Math.max(1, Math.min(500, Number(val) || 16));
       } else if (key === 'customMaxH') {
         this._state.customMaxH = Number(val) || 480;
@@ -20667,7 +21016,7 @@ window._proTimerSec = 0;
       } else if (key === 'removeAudio') {
         this._state.removeAudio = !!val;
       } else if (key === 'audioKbps') {
-        this._state.audioKbps = Number(val) || 96;
+        this._state.audioKbps = Number(val) || 64;
         return;
       }
       this.render();
@@ -20693,9 +21042,19 @@ window._proTimerSec = 0;
       this._runEncode(false);
     },
 
+    _releaseWakeLock(job) {
+      try {
+        if (job && job.wakeLock && typeof job.wakeLock.release === 'function') {
+          job.wakeLock.release().catch(() => {});
+          job.wakeLock = null;
+        }
+      } catch (_) {}
+    },
+
     stopCompression(silent = false) {
       if (this._activeJob) {
         this._activeJob.aborted = true;
+        this._releaseWakeLock(this._activeJob);
         try { if (this._activeJob.rafId) cancelAnimationFrame(this._activeJob.rafId); } catch (_) {}
         try { if (this._activeJob.timerId) clearInterval(this._activeJob.timerId); } catch (_) {}
         try { if (this._activeJob.recorder && this._activeJob.recorder.state !== 'inactive') this._activeJob.recorder.stop(); } catch (_) {}
@@ -20721,10 +21080,9 @@ window._proTimerSec = 0;
 
       const params = computeEffectiveParams(st);
       const dims = computeTargetDims(st.width, st.height, params.maxH);
-      const startSec = Math.max(0, Number(st.trimStart) || 0);
-      const fullEndSec = Math.max(startSec + 0.5, Number(st.trimEnd) || st.duration || 1);
-      const endSec = isPreview ? Math.min(fullEndSec, startSec + 10) : fullEndSec;
-      const spanSec = Math.max(0.5, endSec - startSec);
+      const fullEndSec = Math.max(0.5, Number(st.duration) || 1);
+      const endSec = isPreview ? Math.min(fullEndSec, 10) : fullEndSec;
+      const spanSec = Math.max(0.5, endSec);
 
       const formatInfo = pickBestVideoMime(!st.removeAudio);
       st.isPreviewRun = !!isPreview;
@@ -20734,11 +21092,15 @@ window._proTimerSec = 0;
       st.elapsedSec = 0;
       this.render();
 
-      const job = { aborted: false, rafId: 0, timerId: 0, recorder: null, video: null, audioCtx: null };
+      const job = { aborted: false, rafId: 0, timerId: 0, recorder: null, video: null, audioCtx: null, wakeLock: null };
       this._activeJob = job;
       const startedAt = Date.now();
 
       try {
+        if (typeof navigator !== 'undefined' && navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
+          try { job.wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
+        }
+
         const video = document.createElement('video');
         job.video = video;
         video.src = st.fileUrl;
@@ -20752,14 +21114,16 @@ window._proTimerSec = 0;
         });
         if (job.aborted) return;
 
-        video.currentTime = startSec;
-        await new Promise(res => { video.onseeked = res; });
+        video.currentTime = 0;
+        await new Promise(res => { video.onseeked = res; setTimeout(res, 300); });
         if (job.aborted) return;
 
         const canvas = document.createElement('canvas');
         canvas.width = dims.width;
         canvas.height = dims.height;
         const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
         const stream = canvas.captureStream(params.fps);
 
         if (!st.removeAudio) {
@@ -20825,7 +21189,7 @@ window._proTimerSec = 0;
             return;
           }
           ctx.drawImage(video, 0, 0, dims.width, dims.height);
-          st.progressPct = Math.min(99, Math.max(0, ((video.currentTime - startSec) / spanSec) * 100));
+          st.progressPct = Math.min(99, Math.max(0, (video.currentTime / spanSec) * 100));
           job.rafId = requestAnimationFrame(drawLoop);
         };
 
@@ -20835,6 +21199,7 @@ window._proTimerSec = 0;
 
         const blob = await donePromise;
         clearInterval(job.timerId);
+        this._releaseWakeLock(job);
         try { if (job.audioCtx) job.audioCtx.close(); } catch (_) {}
         if (job.aborted) return;
 
@@ -20846,8 +21211,7 @@ window._proTimerSec = 0;
           try { if (st.previewBlobUrl) URL.revokeObjectURL(st.previewBlobUrl); } catch (_) {}
           st.previewBlobUrl = URL.createObjectURL(blob);
           st.previewBytes = blob.size;
-          const fullDur = Math.max(0.5, fullEndSec - startSec);
-          st.previewEstFullBytes = Math.round(blob.size * (fullDur / spanSec));
+          st.previewEstFullBytes = Math.round(blob.size * (fullEndSec / spanSec));
           st.step = 'compare';
         } else {
           try { if (st.resultUrl) URL.revokeObjectURL(st.resultUrl); } catch (_) {}
@@ -20861,6 +21225,7 @@ window._proTimerSec = 0;
         }
         this.render();
       } catch (err) {
+        this._releaseWakeLock(job);
         this.stopCompression(true);
         if (this._state) {
           this._state.step = 'config';
@@ -20918,8 +21283,8 @@ window._proTimerSec = 0;
           </div>
         `;
       } else if (st.step === 'config') {
-        const isHeavy = st.sizeBytes > 150 * 1024 * 1024 || st.duration > 600;
-        const trimDur = Math.max(0.5, (st.trimEnd || st.duration) - (st.trimStart || 0));
+        const isLongVideo = st.duration > 600;
+        const estSmartBytes = estimateOutputBytes(st, 'recommended');
         bodyHtml = `
           <div class="v13116-vc-summary">
             ${st.thumbUrl ? `<img src="${st.thumbUrl}" class="v13116-vc-thumb" alt="پیش‌نمایش">` : '<div class="v13116-vc-thumb-ph">🎬</div>'}
@@ -20927,33 +21292,20 @@ window._proTimerSec = 0;
               <b style="font-size:12.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(st.origName)}</b>
               <div class="muted" style="font-size:11.5px;margin-top:3px">📐 ${fa(st.width)}×${fa(st.height)} · ⏱️ ${fmtSecClockFa(st.duration)} · 📦 ${fmtBytesFa(st.sizeBytes)}</div>
               <div style="display:flex;gap:6px;margin-top:7px;flex-wrap:wrap">
-                <button type="button" class="btn soft btn-sm" onclick="window.DamVideoCompressor.toggleTrim()">✂️ اصلاح (برش)</button>
                 <button type="button" class="btn gray btn-sm" onclick="window.DamVideoCompressor.resetToPick()">🔄 تعویض ویدیو</button>
               </div>
             </div>
           </div>
 
-          ${isHeavy ? '<div class="v13116-vc-warn">⚠️ این ویدیو حجیم یا طولانی است؛ برای جلوگیری از کمبود حافظه مرورگر موبایل، پیشنهاد می‌شود با «✂️ اصلاح» آن را کوتاه‌تر کنید یا کیفیت «کوچک / متوسط» را انتخاب نمایید.</div>' : ''}
-
-          ${st.trimOpen ? `
-            <div class="v13116-vc-box">
-              <b style="font-size:12px;color:#C2410C;display:block;margin-bottom:6px">✂️ برش بازه ویدیو (مدت انتخابی: ${fmtSecClockFa(trimDur)})</b>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-                <div>
-                  <label style="font-size:11px;font-weight:800">شروع (ثانیه):</label>
-                  <input type="number" step="0.5" min="0" max="${Math.max(0, st.duration - 0.5)}" value="${st.trimStart}" onchange="window.DamVideoCompressor.updateField('trimStart', this.value)">
-                </div>
-                <div>
-                  <label style="font-size:11px;font-weight:800">پایان (ثانیه):</label>
-                  <input type="number" step="0.5" min="0.5" max="${st.duration}" value="${st.trimEnd}" onchange="window.DamVideoCompressor.updateField('trimEnd', this.value)">
-                </div>
-              </div>
-            </div>
-          ` : ''}
+          ${isLongVideo ? '<div class="v13116-vc-warn">⚠️ این ویدیو طولانی است (بیش از ۱۰ دقیقه)؛ برای سرعت و پایداری بهتر، حالت «⭐ پیشنهادی هوشمند» یا «کوچک (360p)» را انتخاب کنید.</div>' : ''}
 
           <div class="v13116-vc-presets">
+            <button type="button" class="v13116-preset-btn v13117-preset-smart ${st.preset === 'recommended' ? 'active' : ''}" style="grid-column:1/-1" onclick="window.DamVideoCompressor.setPreset('recommended')">
+              <b>⭐ پیشنهادی هوشمند (حجم کمتر + کیفیت مطلوب)</b>
+              <small>تنظیم بهینه ۵۴۰p | ۲۴ فریم | تخمین خروجی: حدود ${fmtBytesFa(estSmartBytes)}</small>
+            </button>
             <button type="button" class="v13116-preset-btn ${st.preset === 'small' ? 'active' : ''}" onclick="window.DamVideoCompressor.setPreset('small')"><b>کوچک (360p)</b><small>کمترین حجم برای ارسال سریع</small></button>
-            <button type="button" class="v13116-preset-btn ${st.preset === 'medium' ? 'active' : ''}" onclick="window.DamVideoCompressor.setPreset('medium')"><b>متوسط (480p)</b><small>تعادل عالی کیفیت و حجم</small></button>
+            <button type="button" class="v13116-preset-btn ${st.preset === 'medium' ? 'active' : ''}" onclick="window.DamVideoCompressor.setPreset('medium')"><b>متوسط (480p)</b><small>تعادل خوب کیفیت و حجم</small></button>
             <button type="button" class="v13116-preset-btn ${st.preset === 'large' ? 'active' : ''}" onclick="window.DamVideoCompressor.setPreset('large')"><b>بزرگ (720p)</b><small>کیفیت بالا با کاهش حجم</small></button>
             <button type="button" class="v13116-preset-btn ${st.preset === 'target' ? 'active' : ''}" onclick="window.DamVideoCompressor.setPreset('target')"><b>متناسب با حجم هدف</b><small>تنظیم خودکار برای مثلاً ۱۶ MB</small></button>
             <button type="button" class="v13116-preset-btn ${st.preset === 'custom' ? 'active' : ''}" style="grid-column:1/-1" onclick="window.DamVideoCompressor.setPreset('custom')"><b>سفارشی / Lossy</b><small>کنترل دقیق وضوح، فریم‌ریت و بیت‌ریت</small></button>
@@ -20979,6 +21331,7 @@ window._proTimerSec = 0;
                   <select onchange="window.DamVideoCompressor.updateField('customMaxH', this.value)">
                     <option value="360" ${st.customMaxH === 360 ? 'selected' : ''}>360p</option>
                     <option value="480" ${st.customMaxH === 480 ? 'selected' : ''}>480p</option>
+                    <option value="540" ${st.customMaxH === 540 ? 'selected' : ''}>540p</option>
                     <option value="720" ${st.customMaxH === 720 ? 'selected' : ''}>720p</option>
                     <option value="1080" ${st.customMaxH === 1080 ? 'selected' : ''}>1080p / اصلی</option>
                   </select>
@@ -21312,7 +21665,7 @@ openSchool = function(id) {
     btn.className = 'btn soft btn-keepsake-school';
     btn.style.borderColor = '#F59E0B';
     btn.style.fontWeight = '900';
-    // v13.0.116: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
+    // v13.0.117: دکمه قدیمی گنجینه یادگاری حذف شد (جایگزین: فریز هوشمند ترم‌ها)
   }
 };
 

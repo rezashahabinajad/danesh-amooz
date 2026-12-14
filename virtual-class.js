@@ -1,7 +1,7 @@
-/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.116 - فاز ب) */
+/* دانش‌آموز من — ماژول مستقل کلاس مجازی، فریز ترم و ابزارهای هسته (v13.0.117 - فاز ب) */
 
 /* === Module: v1050VirtualAttendanceModule === */
-/* ==================== v13.0.116: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
+/* ==================== v13.0.117: کلاس مجازی حرفه‌ای (۳ لینک ثابت مجزا، زمان‌بندی تاریخ+ساعت، فامیل+نام الفبایی، بایگانی محلی IndexedDB، کار عملی فوری و رابط نرم) ==================== */
 (function() {
   'use strict';
 
@@ -96,7 +96,7 @@
     }, 100);
   }
 
-  // v13.0.116 (فاز ۲): صف همگام‌سازی آفلاین کلاس مجازی (ارسال خودکار با بازگشت اینترنت)
+  // v13.0.117 (فاز ۲): صف همگام‌سازی آفلاین کلاس مجازی (ارسال خودکار با بازگشت اینترنت)
   const DamVirtualOutbox = (function () {
     const LS_KEY = 'dam_vc_outbox_v1';
     const MAX_ITEMS = 40;
@@ -140,7 +140,7 @@
     }
 
     function updateUI() {
-      // v13.0.116: نوار صف معوق از بالای صفحه کلاس مجازی پنهان است و صف کاملاً بی‌صدا در پس‌زمینه عمل می‌کند
+      // v13.0.117: نوار صف معوق از بالای صفحه کلاس مجازی پنهان است و صف کاملاً بی‌صدا در پس‌زمینه عمل می‌کند
       try {
         const pill = document.getElementById('v1391OutboxPill');
         if (pill) pill.style.display = 'none';
@@ -659,7 +659,15 @@
         absentCount++;
       }
     });
-    if (presentCount > 0 || lateCount > 0 || absentCount > 0) tagVirtualSessionNote(c, dateISO);
+    if (presentCount > 0 || lateCount > 0 || absentCount > 0) {
+      tagVirtualSessionNote(c, dateISO);
+      if (typeof window.learnClassPeriodFromAttendanceV13116 === 'function') {
+        const earliestMs = typeof window.parseVirtualCheckedTimeMsV13117 === 'function'
+          ? window.parseVirtualCheckedTimeMsV13117(dateISO, logs, c.attendance[dateISO])
+          : undefined;
+        window.learnClassPeriodFromAttendanceV13116(c, dateISO, earliestMs);
+      }
+    }
     return { presentCount, lateCount, absentCount };
   }
 
@@ -1163,7 +1171,7 @@
           }
         }
 
-        // v13.0.116: تفکیک دقیق امتحانات مجازی (آنلاین) از حضوری و افزودن جزئیات کامل آزمون‌های آنلاین به کارنامه
+        // v13.0.117: تفکیک دقیق امتحانات مجازی (آنلاین) از حضوری و افزودن جزئیات کامل آزمون‌های آنلاین به کارنامه
         const normTxtCmp = (x) => String(x ?? '').normalize('NFKC').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/\s+/g, ' ').trim().toLowerCase();
         const stFullNorm = normTxtCmp(formatLastFirstNameV1090(st));
         const stAltNorm = normTxtCmp(`${st.name || ''} ${st.lastName || ''}`);
@@ -1590,7 +1598,15 @@
               autoSynced++;
             }
           });
-          if (va.logs[dateISO].length > 0) tagVirtualSessionNote(c, dateISO);
+          if (va.logs[dateISO].length > 0) {
+            tagVirtualSessionNote(c, dateISO);
+            if (typeof window.learnClassPeriodFromAttendanceV13116 === 'function') {
+              const earliestMs = typeof window.parseVirtualCheckedTimeMsV13117 === 'function'
+                ? window.parseVirtualCheckedTimeMsV13117(dateISO, va.logs[dateISO], c.attendance[dateISO])
+                : undefined;
+              window.learnClassPeriodFromAttendanceV13116(c, dateISO, earliestMs);
+            }
+          }
           persistPhoneSafe();
           if (autoSynced > 0) this.refreshBackgroundTodayList();
           if (!silent && typeof toast === 'function') {
@@ -5444,7 +5460,7 @@ ${JSON.stringify(items)}`;
   window.detectDuplicatePhotoOwnersV1060 = detectDuplicatePhotoOwnersV1060;
   window.parseBulkReceiptsV1050 = parseBulkReceiptsV1050;
 
-  // v13.0.116: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
+  // v13.0.117: ورود خودکار و بلافاصله حاضری‌های مجازی هنگام باز کردن «لیست امروز»
   if (typeof window.openTodayList === 'function' && !window.__v1121TodayAutoSyncHooked) {
     const _origOpenTodayV1121 = window.openTodayList;
     window.openTodayList = function(sid, cid) {

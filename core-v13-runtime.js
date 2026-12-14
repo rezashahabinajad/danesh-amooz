@@ -1,10 +1,10 @@
-/* دانش‌آموز من — ماژول رابط کاربری و هسته اجرایی نسخه ۱۳ (v13.0.116 - فاز ۲ ریفکتور) */
+/* دانش‌آموز من — ماژول رابط کاربری و هسته اجرایی نسخه ۱۳ (v13.0.117 - فاز ۲ ریفکتور) */
 /* --- Block #21 (id="v930UltimateMasterSuite") --- */
 (function() {
   'use strict';
 
-  const V930_VERSION = '13.0.116';
-  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.116-orange';
+  const V930_VERSION = '13.0.117';
+  const V930_CACHE_NAME = 'danesh-amooz-man-v13.0.117-orange';
   window.DANESH_APP_VERSION = V930_VERSION;
   window.DAM_AUDIT_VERSION = V930_VERSION;
   window.APP_VERSION = V930_VERSION;
@@ -14,7 +14,7 @@
     const meta = document.querySelector('meta[name="danesh-app-version"]');
     if (meta) meta.setAttribute('content', V930_VERSION);
     const topVer = document.getElementById('topVersion');
-    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۱۱۶';
+    if (topVer) topVer.textContent = 'نسخه ۱۳.۰.۱۱۷';
     document.querySelectorAll('[data-app-version-label], .app-version-badge').forEach(el => {
       el.textContent = '۹.۸.۱';
     });
@@ -1126,7 +1126,7 @@
         hdrOutro.after(c3);
       }
 
-      /* v13.0.116: باکس قدیمی بانک سؤالات محلی از تب آرشیو حذف و با کارت «بانک سؤالات اشتراکی معلمان — به‌زودی» جایگزین شد */
+      /* v13.0.117: باکس قدیمی بانک سؤالات محلی از تب آرشیو حذف و با کارت «بانک سؤالات اشتراکی معلمان — به‌زودی» جایگزین شد */
       const oldBankCard = document.getElementById('examQuestionBankCardV930');
       if (oldBankCard) oldBankCard.remove();
     };
@@ -1143,9 +1143,9 @@
 (function() {
   'use strict';
 
-  const V940_VERSION = '13.0.116';
-  const V940_VERSION_FA = '۱۳.۰.۱۱۶';
-  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.116-orange';
+  const V940_VERSION = '13.0.117';
+  const V940_VERSION_FA = '۱۳.۰.۱۱۷';
+  const V940_CACHE_NAME = 'danesh-amooz-man-v13.0.117-orange';
   const POST_UPDATE_SESSION_KEY = 'dam_post_update_verify_v940';
 
   window.APP_VERSION = V940_VERSION;
@@ -2447,7 +2447,7 @@
 })();
 ;
 
-/* ==================== v13.0.116: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
+/* ==================== v13.0.117: Sleek Multi-Stage Progress Overlay (Live Steps + Real Cancel) + Native Back Manager ==================== */
 window.DamProgress = (function() {
   let _el = null, _timer = null, _pct = 0, _startedAt = 0, _estMs = 15000, _onCancel = null, _active = false;
   let _steps = [], _activeStep = 0;
@@ -2769,7 +2769,7 @@ window.DamBackManager = (function() {
   return api;
 })();
 
-/* v13.0.116: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
+/* v13.0.117: ذخیره خودکار و بی‌وقفه تنظیمات عمومی و ضرایب روی تغییر فیلدها */
 (function initAutoSaveGeneralSettingsV1316() {
   const MAP = [
     ['weightClassScore', 'weight_class_score'],
@@ -2810,7 +2810,7 @@ window.DamBackManager = (function() {
 })();
 
 
-/* ==================== v13.0.116: Surgical UI Helpers (Report Class Picker + Section Defaults + Clean Toggles) ==================== */
+/* ==================== v13.0.117: Surgical UI Helpers (Report Class Picker + Section Defaults + Clean Toggles) ==================== */
 (function initV1340SurgicalHelpers() {
   window.syncReportClassPrettyLabelV1340 = function() {
     const sel = document.getElementById('repModClassSel');
@@ -2918,7 +2918,7 @@ window.DamBackManager = (function() {
 
 
 /* ============================================================================
-   v13.0.116: درجه سخت‌گیری تصحیح هوشمند + حالت شب خودکار بر اساس غروب آفتاب ایران
+   v13.0.117: درجه سخت‌گیری تصحیح هوشمند + حالت شب خودکار بر اساس غروب آفتاب ایران
    ============================================================================ */
 (function () {
   'use strict';
@@ -3244,7 +3244,7 @@ window.DamBackManager = (function() {
 })();
 
 
-/* ==================== انتخاب‌گر شیک و هم‌تم یکپارچه (DamSelect — v13.0.116، بدون MutationObserver) ==================== */
+/* ==================== انتخاب‌گر شیک و هم‌تم یکپارچه (DamSelect — v13.0.117، بدون MutationObserver) ==================== */
 (function() {
   if (window.DamSelect) return;
   let _overlay = null;
@@ -3416,7 +3416,7 @@ window.DamBackManager = (function() {
 })();
 
 
-/* v13.0.116 Phase 2: پنجره شیک و هم‌تم ثبت سریع «نیازمند توجه» از لیست امروز */
+/* v13.0.117 Phase 2: پنجره شیک و هم‌تم ثبت سریع «نیازمند توجه» از لیست امروز */
 (function initQuickStudentAttentionV1346() {
   const CATS = [
     { id: 'academic', icon: '📉', label: 'افت درسی / نیاز به تمرین' },
@@ -3435,7 +3435,7 @@ window.DamBackManager = (function() {
       return;
     }
     const existingCats = new Set(Array.isArray(st.attnCategories) ? st.attnCategories : []);
-    const fullName = typeof formatStudentName === 'function' ? formatStudentName(st) : `${st.name || ''} ${st.lastName || ''}`.trim();
+    const fullName = typeof formatStudentPlainName === 'function' ? formatStudentPlainName(st) : (`${st.lastName || ''} ${st.name || ''}`.trim() + (st.fatherName ? ` (${st.fatherName})` : ''));
     const noteVal = st.attnNote || '';
 
     const chipsHtml = CATS.map(cat => {
@@ -3500,7 +3500,7 @@ window.DamBackManager = (function() {
 })();
 
 
-/* v13.0.116 Phase 3: گاوصندوق خودکار فایل JSON خارج از مرورگر (بازنویسی فایل ثابت هر ۱۰ دقیقه) + اتصال DamSelect آزمون‌ساز */
+/* v13.0.117 Phase 3: گاوصندوق خودکار فایل JSON خارج از مرورگر (بازنویسی فایل ثابت هر ۱۰ دقیقه) + اتصال DamSelect آزمون‌ساز */
 (function initPhase3V1346() {
   const FILE_NAME = 'DaneshAmoozMan_AutoBackup.json';
   const INTERVAL_MS = 10 * 60 * 1000;
@@ -3522,7 +3522,7 @@ window.DamBackManager = (function() {
     if (typeof window.buildFullBackupPayload === 'function') return window.buildFullBackupPayload();
     return {
       app: 'DaneshAmoozMan',
-      version: '13.0.116',
+      version: '13.0.117',
       exportedAt: new Date().toISOString(),
       db: window.db || {}
     };
@@ -3645,7 +3645,7 @@ window.DamBackManager = (function() {
 })();
 
 
-/* v13.0.116 Phase 1: پیش‌بارگذاری هوشمند pdf.js فقط هنگام ورود به آموزش، آزمون‌ساز یا باز کردن PDF */
+/* v13.0.117 Phase 1: پیش‌بارگذاری هوشمند pdf.js فقط هنگام ورود به آموزش، آزمون‌ساز یا باز کردن PDF */
 (function initLazyPdfTriggersV1347() {
   if (!window.DamLazyLoader) return;
   if (typeof window.showView === 'function') {
@@ -3703,7 +3703,7 @@ window.DamBackManager = (function() {
   }
 })();
 
-/* === V13.0.116 SINGLE CLASSIC-ORANGE THEME ENFORCER (DARK MODE & AUTO-NIGHT REMOVED) === */
+/* === V13.0.117 SINGLE CLASSIC-ORANGE THEME ENFORCER (DARK MODE & AUTO-NIGHT REMOVED) === */
 (function enforceSingleClassicThemeV1367() {
   const applyClassicOnly = function() {
     try { localStorage.setItem('danesh_theme_v5', 'classic-orange'); } catch (_) {}
@@ -3735,7 +3735,7 @@ window.DamBackManager = (function() {
 })();
 
 
-/* v13.0.116 (فاز ۱): ثبت خودکار خطاهای فنی و گزارش آماده کپی برای پشتیبانی */
+/* v13.0.117 (فاز ۱): ثبت خودکار خطاهای فنی و گزارش آماده کپی برای پشتیبانی */
 window.DamCrashLogger = (function () {
   const LS_KEY = 'dam_crash_logs_v1';
   const MAX_LOGS = 40;
@@ -3813,7 +3813,7 @@ window.DamCrashLogger = (function () {
           ...prev,
           ts: nowIso,
           jalali,
-          ver: '13.0.116',
+          ver: '13.0.117',
           view,
           count: (Number(prev.count) || 1) + 1,
           stack: stack || prev.stack
@@ -3823,7 +3823,7 @@ window.DamCrashLogger = (function () {
           sig,
           ts: nowIso,
           jalali,
-          ver: '13.0.116',
+          ver: '13.0.117',
           type: String(type || 'error'),
           msg,
           src: srcShort,
@@ -3846,7 +3846,7 @@ window.DamCrashLogger = (function () {
     const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent.slice(0, 140) : 'نامشخص';
     const lines = [
       '📋 گزارش خطای فنی «دانش‌آموز من»',
-      `نسخه برنامه: 13.0.116 | زمان گزارش: ${getJalaliNow()}`,
+      `نسخه برنامه: 13.0.117 | زمان گزارش: ${getJalaliNow()}`,
       `صفحه فعلی: ${getActiveViewName()} | اینترنت: ${online} | صفحه‌نمایش: ${scr}`,
       `مرورگر/دستگاه: ${ua}`,
       `تعداد خطاهای ثبت‌شده: ${logs.length}`,
@@ -3958,7 +3958,7 @@ window.DamCrashLogger = (function () {
 })();
 
 
-/* ==================== v13.0.116: گام ۲ — ۵ ارتقای تجربه کاربری کل برنامه ==================== */
+/* ==================== v13.0.117: گام ۲ — ۵ ارتقای تجربه کاربری کل برنامه ==================== */
 
 // ۱. پرش خودکار با Enter/Next به نمره دانش‌آموز بعدی (لیست سریع، جدول جامع و پنجره نمرات کتبی)
 window.handleFastScoreJumpKeydownV1394 = function(e) {
@@ -4126,7 +4126,7 @@ window.openClassManageMenuV1394 = function(sid, cid) {
 };
 
 
-/* ==================== v13.0.116: مرتب‌سازی خودکار زنگ‌ها در خانه + حالت خوانش سریع برای سیدا ==================== */
+/* ==================== v13.0.117: مرتب‌سازی خودکار زنگ‌ها در خانه + حالت خوانش سریع برای سیدا ==================== */
 
 window.PERIOD_LABELS_V1395 = ['', 'زنگ اول', 'زنگ دوم', 'زنگ سوم', 'زنگ چهارم', 'زنگ پنجم', 'زنگ ششم'];
 
@@ -4173,6 +4173,36 @@ window.sortTodayClassesByPeriodV1395 = function(list, isoDate) {
   });
 };
 
+window.parseVirtualCheckedTimeMsV13117 = function(dateISO, logsArr, attDayObj) {
+  const iso = String(dateISO || '').trim();
+  const dp = iso.split('-').map(Number);
+  if (dp.length !== 3 || !dp.every(Number.isFinite)) return undefined;
+  const toEn = (s) => String(s || '').replace(/[۰-۹]/g, ch => '0123456789'['۰۱۲۳۴۵۶۷۸۹'.indexOf(ch)]).replace(/[٠-٩]/g, ch => '0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(ch)]);
+  let earliest = Infinity;
+  const consider = (raw) => {
+    const str = toEn(raw).trim();
+    if (!str) return;
+    if (/^\d{4}-\d{2}-\d{2}T/.test(str)) {
+      const parsed = Date.parse(str);
+      if (Number.isFinite(parsed) && parsed > 0 && parsed < earliest) earliest = parsed;
+      return;
+    }
+    const m = str.match(/(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (m) {
+      const hh = Number(m[1]), mm = Number(m[2]), ss = Number(m[3] || 0);
+      if (hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+        const dt = new Date(dp[0], dp[1] - 1, dp[2], hh, mm, ss).getTime();
+        if (Number.isFinite(dt) && dt < earliest) earliest = dt;
+      }
+    }
+  };
+  if (Array.isArray(logsArr)) logsArr.forEach(l => l && consider(l.checkedTime || l.checked_time));
+  if (attDayObj && typeof attDayObj === 'object') {
+    Object.values(attDayObj).forEach(rec => rec && typeof rec === 'object' && consider(rec.virtualTime));
+  }
+  return Number.isFinite(earliest) ? earliest : undefined;
+};
+
 window.learnClassPeriodFromAttendanceV13116 = function(c, dateISO, nowMs) {
   if (!c) return 0;
   const todayISO = (typeof localISODate === 'function') ? localISODate() : '';
@@ -4189,8 +4219,9 @@ window.learnClassPeriodFromAttendanceV13116 = function(c, dateISO, nowMs) {
     c.attendanceSettings.learnedAttTs = {};
   }
 
-  const ts = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
-  if (!Number.isFinite(Number(c.attendanceSettings.learnedAttTs[todayISO]))) {
+  const ts = Number.isFinite(Number(nowMs)) && Number(nowMs) > 0 ? Number(nowMs) : Date.now();
+  const prevTs = Number(c.attendanceSettings.learnedAttTs[todayISO]);
+  if (!Number.isFinite(prevTs) || prevTs <= 0 || ts < prevTs) {
     c.attendanceSettings.learnedAttTs[todayISO] = ts;
   }
 
@@ -4259,9 +4290,9 @@ window.buildSidaRowsV1395 = function(c, scoreType = 'final', roundStep = 0.25) {
       raw = (typeof calculateFinalStudentScore === 'function') ? calculateFinalStudentScore(c, st) : null;
     }
     const rounded = window.roundScoreForSidaV1395(raw, roundStep);
-    const fullName = (typeof formatStudentName === 'function')
-      ? formatStudentName(st)
-      : [st.lastName || '', st.name || ''].filter(Boolean).join(' ');
+    const fullName = (typeof formatStudentPlainName === 'function')
+      ? formatStudentPlainName(st)
+      : ([st.lastName || '', st.name || ''].filter(Boolean).join(' ') + (st.fatherName ? ` (${st.fatherName})` : ''));
     return { rowNum: idx + 1, id: st.id, fullName, score: rounded };
   });
 };
@@ -4320,7 +4351,257 @@ window.copySidaScoresColumnV1395 = function(sid, cid) {
   }
 };
 
+window._sidaCompactStateV13117 = {
+  timerId: null,
+  sid: '',
+  cid: '',
+  className: '',
+  scoreType: 'final',
+  roundStep: 0.25,
+  rows: [],
+  page: 0,
+  pageSize: 4,
+  autoOn: false,
+  paused: false,
+  sec: 12,
+  elapsedMs: 0
+};
+
+window.stopSidaCompactV13117 = function() {
+  const st = window._sidaCompactStateV13117;
+  if (st && st.timerId) {
+    clearInterval(st.timerId);
+    st.timerId = null;
+  }
+  if (st) {
+    st.autoOn = false;
+    st.paused = false;
+    st.elapsedMs = 0;
+  }
+  const modal = document.getElementById('modal');
+  if (modal) modal.classList.remove('sida-compact-modal');
+};
+
+window._getSidaCompactSecV13117 = function() {
+  try {
+    const v = Number(localStorage.getItem('dam_sida_compact_sec_v13117'));
+    if ([8, 12, 15, 20].includes(v)) return v;
+  } catch (_) {}
+  return 12;
+};
+
+window._renderSidaCompactViewV13117 = function() {
+  const st = window._sidaCompactStateV13117;
+  const root = document.getElementById('v13117SidaCompactRoot');
+  if (!root || !st) return;
+
+  const total = st.rows.length;
+  const pageSize = st.pageSize || 4;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  if (st.page >= totalPages) st.page = 0;
+  if (st.page < 0) st.page = totalPages - 1;
+
+  const startIdx = st.page * pageSize;
+  const slice = st.rows.slice(startIdx, startIdx + pageSize);
+  const fromNum = total ? (startIdx + 1) : 0;
+  const toNum = total ? Math.min(startIdx + slice.length, total) : 0;
+  const isLastPage = st.page >= totalPages - 1;
+
+  const rangeEl = document.getElementById('v13117SidaRange');
+  if (rangeEl) rangeEl.textContent = total ? `${fa(fromNum)} تا ${fa(toNum)} از ${fa(total)}` : 'خالی';
+
+  const autoBtn = document.getElementById('v13117SidaAutoBtn');
+  if (autoBtn) {
+    if (!st.autoOn) {
+      autoBtn.textContent = '⏱️ خودکار';
+      autoBtn.classList.remove('is-active', 'is-paused');
+    } else if (st.paused) {
+      autoBtn.textContent = '▶️ ادامه';
+      autoBtn.classList.remove('is-active');
+      autoBtn.classList.add('is-paused');
+    } else {
+      autoBtn.textContent = '⏸️ مکث';
+      autoBtn.classList.add('is-active');
+      autoBtn.classList.remove('is-paused');
+    }
+  }
+
+  const hintEl = document.getElementById('v13117SidaTapHint');
+  if (hintEl) {
+    if (!st.autoOn) {
+      hintEl.textContent = 'با لمس روی لیست به ۴ نفر بعدی بروید';
+    } else if (st.paused) {
+      hintEl.textContent = '⏸️ تایمر متوقف شد — برای ادامه روی لیست لمس کنید';
+    } else {
+      hintEl.textContent = `⏱️ حرکت خودکار هر ${fa(st.sec)} ثانیه — برای مکث لمس کنید`;
+    }
+  }
+
+  const nextBtn = document.getElementById('v13117SidaNextBtn');
+  if (nextBtn) {
+    nextBtn.textContent = (totalPages > 1 && isLastPage) ? '🔄 برگشت به نفر ۱–۴' : '۴ نفر بعدی ⬅️';
+  }
+
+  const gridEl = document.getElementById('v13117SidaGrid');
+  if (gridEl) {
+    if (!total) {
+      gridEl.innerHTML = '<div class="muted" style="text-align:center;padding:18px;grid-row:1/-1;display:flex;align-items:center;justify-content:center">دانش‌آموزی ثبت نشده است.</div>';
+    } else {
+      let cardsHtml = slice.map(r => {
+        const scTxt = r.score === null ? '—' : fmtScore(r.score);
+        return `<div class="v13117-sida-card">
+          <span class="v13117-sida-num">${fa(r.rowNum)}</span>
+          <span class="v13117-sida-name">${esc(r.fullName)}</span>
+          <span class="v13117-sida-score">${scTxt}</span>
+        </div>`;
+      }).join('');
+      for (let i = slice.length; i < pageSize; i++) {
+        cardsHtml += '<div class="v13117-sida-card is-placeholder" aria-hidden="true"></div>';
+      }
+      gridEl.innerHTML = cardsHtml;
+    }
+  }
+
+  const bar = document.getElementById('v13117SidaTimerBar');
+  if (bar) {
+    const pct = st.autoOn ? Math.max(0, Math.min(100, (st.elapsedMs / (st.sec * 1000)) * 100)) : 0;
+    bar.style.width = pct.toFixed(1) + '%';
+    bar.classList.toggle('is-paused', st.paused);
+  }
+};
+
+window._startSidaCompactTimerV13117 = function() {
+  const st = window._sidaCompactStateV13117;
+  if (!st) return;
+  if (st.timerId) {
+    clearInterval(st.timerId);
+    st.timerId = null;
+  }
+  st.timerId = setInterval(() => {
+    const modal = document.getElementById('modal');
+    const root = document.getElementById('v13117SidaCompactRoot');
+    if (!modal || !modal.classList.contains('show') || !root) {
+      window.stopSidaCompactV13117();
+      return;
+    }
+    if (!st.autoOn || st.paused || st.rows.length <= st.pageSize) return;
+    st.elapsedMs += 100;
+    const targetMs = st.sec * 1000;
+    if (st.elapsedMs >= targetMs) {
+      st.elapsedMs = 0;
+      const totalPages = Math.max(1, Math.ceil(st.rows.length / st.pageSize));
+      st.page = (st.page + 1) % totalPages;
+      window._renderSidaCompactViewV13117();
+    } else {
+      const bar = document.getElementById('v13117SidaTimerBar');
+      if (bar) bar.style.width = Math.min(100, (st.elapsedMs / targetMs) * 100).toFixed(1) + '%';
+    }
+  }, 100);
+};
+
+window.sidaCompactStepV13117 = function(delta) {
+  const st = window._sidaCompactStateV13117;
+  if (!st || !st.rows.length) return;
+  const totalPages = Math.max(1, Math.ceil(st.rows.length / st.pageSize));
+  st.page = ((st.page + Number(delta || 1)) % totalPages + totalPages) % totalPages;
+  st.elapsedMs = 0;
+  window._renderSidaCompactViewV13117();
+};
+
+window.sidaCompactCardTapV13117 = function() {
+  const st = window._sidaCompactStateV13117;
+  if (!st || !st.rows.length) return;
+  if (st.autoOn) {
+    st.paused = !st.paused;
+    window._renderSidaCompactViewV13117();
+  } else {
+    window.sidaCompactStepV13117(1);
+  }
+};
+
+window.sidaCompactToggleAutoV13117 = function() {
+  const st = window._sidaCompactStateV13117;
+  if (!st) return;
+  if (!st.autoOn) {
+    st.autoOn = true;
+    st.paused = false;
+    st.elapsedMs = 0;
+    window._startSidaCompactTimerV13117();
+  } else if (st.paused) {
+    st.paused = false;
+  } else {
+    st.autoOn = false;
+    st.paused = false;
+    st.elapsedMs = 0;
+    if (st.timerId) {
+      clearInterval(st.timerId);
+      st.timerId = null;
+    }
+  }
+  window._renderSidaCompactViewV13117();
+};
+
+window.sidaCompactSetSecV13117 = function(sec) {
+  const n = Number(sec);
+  const valid = [8, 12, 15, 20].includes(n) ? n : 12;
+  const st = window._sidaCompactStateV13117;
+  if (!st) return;
+  st.sec = valid;
+  st.elapsedMs = 0;
+  try { localStorage.setItem('dam_sida_compact_sec_v13117', String(valid)); } catch (_) {}
+  window._renderSidaCompactViewV13117();
+};
+
+window.openSidaCompactModeV13117 = function(sid, cid, scoreType = 'final', roundStep = 0.25, startPage = 0) {
+  const c = findClass(sid, cid); if (!c) return;
+  window.stopSidaCompactV13117();
+  const rows = window.buildSidaRowsV1395(c, scoreType, roundStep);
+  const st = window._sidaCompactStateV13117;
+  st.sid = sid;
+  st.cid = cid;
+  st.className = c.name || '';
+  st.scoreType = scoreType;
+  st.roundStep = roundStep;
+  st.rows = rows;
+  st.page = Math.max(0, Number(startPage || 0));
+  st.pageSize = 4;
+  st.autoOn = false;
+  st.paused = false;
+  st.sec = window._getSidaCompactSecV13117();
+  st.elapsedMs = 0;
+
+  const html = `
+    <div id="v13117SidaCompactRoot" class="v13117-sida-compact-wrap">
+      <div class="v13117-sida-timer-track"><div id="v13117SidaTimerBar" class="v13117-sida-timer-bar"></div></div>
+      <div class="v13117-sida-topbar">
+        <span id="v13117SidaRange" class="v13117-sida-range"></span>
+        <button type="button" id="v13117SidaAutoBtn" class="v13117-sida-chip" onclick="sidaCompactToggleAutoV13117()">⏱️ خودکار</button>
+        <select id="v13117SidaSec" class="v13117-sida-sec" aria-label="زمان هر ۴ نفر" onchange="sidaCompactSetSecV13117(this.value)">
+          <option value="8" ${st.sec === 8 ? 'selected' : ''}>۸ ثانیه</option>
+          <option value="12" ${st.sec === 12 ? 'selected' : ''}>۱۲ ثانیه</option>
+          <option value="15" ${st.sec === 15 ? 'selected' : ''}>۱۵ ثانیه</option>
+          <option value="20" ${st.sec === 20 ? 'selected' : ''}>۲۰ ثانیه</option>
+        </select>
+        <button type="button" class="v13117-sida-chip" title="بازگشت به نمای کامل" onclick="openSidaReadModeV1395('${sid}','${cid}','${scoreType}',${Number(roundStep)})">📋 کامل</button>
+        <button type="button" class="v13117-sida-close" aria-label="بستن" onclick="closeModal()">✕</button>
+      </div>
+      <div id="v13117SidaTapHint" class="v13117-sida-hint"></div>
+      <div id="v13117SidaGrid" class="v13117-sida-grid" onclick="sidaCompactCardTapV13117()"></div>
+      <div class="v13117-sida-nav">
+        <button type="button" class="btn gray v13117-sida-prev" onclick="sidaCompactStepV13117(-1)">➡️ قبلی</button>
+        <button type="button" id="v13117SidaNextBtn" class="btn primary v13117-sida-next" onclick="sidaCompactStepV13117(1)">۴ نفر بعدی ⬅️</button>
+      </div>
+    </div>
+  `;
+
+  openModal(html);
+  const modal = document.getElementById('modal');
+  if (modal) modal.classList.add('sida-compact-modal');
+  window._renderSidaCompactViewV13117();
+};
+
 window.openSidaReadModeV1395 = function(sid, cid, scoreType = 'final', roundStep = 0.25) {
+  window.stopSidaCompactV13117();
   const c = findClass(sid, cid); if (!c) return;
   const rows = window.buildSidaRowsV1395(c, scoreType, roundStep);
   const doneSet = window._getSidaDoneSetV1395(cid);
@@ -4336,6 +4617,9 @@ window.openSidaReadModeV1395 = function(sid, cid, scoreType = 'final', roundStep
   }).join('');
 
   openModal(formHeader('📤 خوانش سریع نمرات برای سیدا — ' + esc(c.name)) + `
+    <div style="margin-bottom:8px">
+      <button type="button" class="btn primary block" style="font-size:13px;padding:9px 12px" onclick="openSidaCompactModeV13117('${sid}','${cid}',document.getElementById('v1395SidaType')?.value||'final',Number(document.getElementById('v1395SidaRound')?.value??0.25),0)">🪟 نمای پنجره کوچک (۴تایی — تک‌ضرب / خودکار)</button>
+    </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px">
       <select id="v1395SidaType" style="flex:1;min-width:120px;height:36px;font-size:12px" onchange="openSidaReadModeV1395('${sid}','${cid}',this.value,Number(document.getElementById('v1395SidaRound')?.value??0.25))">
         <option value="final" ${scoreType === 'final' ? 'selected' : ''}>⭐ نمره نهایی</option>
@@ -4361,9 +4645,10 @@ window.openSidaReadModeV1395 = function(sid, cid, scoreType = 'final', roundStep
 };
 
 
-/* ==================== v13.0.116: ماژول حفظ نام و چهره دانش‌آموزان (جعبه لایتنر ۵ خانه + رمز AI) ==================== */
+/* ==================== v13.0.117: ماژول حفظ نام و چهره دانش‌آموزان (لایتنر ۵ خانه + تداعی تصویری خودکار) ==================== */
 (function() {
   const LEITNER_INTERVALS = [0, 1, 2, 4, 8, 16];
+  const BG_CUE_INTERVAL_MS = 12000;
 
   function normFaMem(s) {
     return String(s || '')
@@ -4371,7 +4656,7 @@ window.openSidaReadModeV1395 = function(sid, cid, scoreType = 'final', roundStep
       .replace(/[يى]/g, 'ی')
       .replace(/ك/g, 'ک')
       .replace(/[أإآ]/g, 'ا')
-      .replace(/[\u200B-\u200D\uFEFF\s]+/g, ' ')
+      .replace(/[​-‍﻿\s]+/g, ' ')
       .trim()
       .toLowerCase();
   }
@@ -4391,8 +4676,9 @@ window.openSidaReadModeV1395 = function(sid, cid, scoreType = 'final', roundStep
 
   function fullNameOf(st) {
     if (!st) return '';
-    if (typeof formatStudentName === 'function') return formatStudentName(st);
-    return [st.lastName || '', st.name || ''].filter(Boolean).join(' ').trim() || String(st.id || '');
+    if (typeof formatStudentPlainName === 'function') return formatStudentPlainName(st);
+    const baseName = [st.lastName || '', st.name || ''].filter(Boolean).join(' ').trim();
+    return (baseName + (st.fatherName ? ` (${st.fatherName})` : '')).trim() || String(st.id || '');
   }
 
   function getPhotoOf(st) {
@@ -4484,11 +4770,130 @@ window.openSidaReadModeV1395 = function(sid, cid, scoreType = 'final', roundStep
     _flipped: false,
     _answeredId: null,
     _options: [],
-    _aiLoadingId: null,
+    _bgTimer: null,
+    _bgRunning: false,
+    _bgStopped: false,
+    _bgSessionToken: 0,
 
     buildSmartDistractors,
     findSimilarGroups,
     getStudentMem,
+
+    stopBgCueQueue() {
+      this._bgSessionToken++;
+      this._bgStopped = true;
+      this._bgRunning = false;
+      if (this._bgTimer) {
+        clearTimeout(this._bgTimer);
+        this._bgTimer = null;
+      }
+    },
+
+    _countPhotoCueStats(c) {
+      const students = Array.isArray(c?.students) ? c.students : [];
+      let withPhoto = 0, ready = 0;
+      students.forEach(st => {
+        if (getPhotoOf(st)) {
+          withPhoto++;
+          if (getStudentMem(c, st.id).aiCue) ready++;
+        }
+      });
+      return { withPhoto, ready };
+    },
+
+    _updateBgProgressLine(c) {
+      const el = document.getElementById('v13117MemCueProgress');
+      if (!el || !c) return;
+      const { withPhoto, ready } = this._countPhotoCueStats(c);
+      if (!withPhoto) {
+        el.style.display = 'none';
+        return;
+      }
+      el.style.display = '';
+      el.textContent = ready >= withPhoto
+        ? `✨ تداعی تصویری آماده: ${fa(ready)} از ${fa(withPhoto)} (تکمیل)`
+        : `✨ تداعی تصویری آماده: ${fa(ready)} از ${fa(withPhoto)}`;
+    },
+
+    _startBgCueQueue() {
+      this.stopBgCueQueue();
+      if (!window.CentralAiEngine || typeof window.CentralAiEngine.generate !== 'function') return;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      const { c } = this._getContext();
+      if (!c) return;
+      const { withPhoto, ready } = this._countPhotoCueStats(c);
+      if (!withPhoto || ready >= withPhoto) return;
+
+      this._bgStopped = false;
+      const token = this._bgSessionToken;
+
+      const scheduleNext = (delayMs) => {
+        if (this._bgStopped || token !== this._bgSessionToken) return;
+        this._bgTimer = setTimeout(() => this._runOneBgCue(token, scheduleNext), delayMs);
+      };
+      // شروع آرام پس از ۲.۵ ثانیه تا رابط کاربری کاملاً روان باشد، سپس هر ۱۲ ثانیه ۱ دانش‌آموز
+      scheduleNext(2500);
+    },
+
+    async _runOneBgCue(token, scheduleNext) {
+      if (this._bgStopped || token !== this._bgSessionToken || this._bgRunning) return;
+      const modal = document.getElementById('modal');
+      const root = document.getElementById('v13117MemRoot');
+      if (!modal || !modal.classList.contains('show') || !root) {
+        this.stopBgCueQueue();
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        this.stopBgCueQueue();
+        return;
+      }
+      const { c } = this._getContext();
+      if (!c) { this.stopBgCueQueue(); return; }
+
+      // اولویت با دانش‌آموزان صف فعلی و سپس بقیه عکس‌دارها
+      const students = Array.isArray(c.students) ? c.students : [];
+      const ordered = [];
+      const seen = new Set();
+      this._queue.forEach(id => {
+        const st = students.find(x => x && x.id === id);
+        if (st && !seen.has(st.id)) { seen.add(st.id); ordered.push(st); }
+      });
+      students.forEach(st => {
+        if (st && !seen.has(st.id)) { seen.add(st.id); ordered.push(st); }
+      });
+
+      const target = ordered.find(st => getPhotoOf(st) && !getStudentMem(c, st.id).aiCue);
+      if (!target) {
+        this._updateBgProgressLine(c);
+        this.stopBgCueQueue();
+        return;
+      }
+
+      this._bgRunning = true;
+      try {
+        const ok = await this.generateAiCue(target.id, { silent: true });
+        if (this._bgStopped || token !== this._bgSessionToken) return;
+        if (!ok) {
+          this.stopBgCueQueue();
+          return;
+        }
+        this._updateBgProgressLine(c);
+        // اگر دانش‌آموز فعلی همین الان تداعی گرفت و کارت در حالت نمایش پاسخ است، جعبه تداعی را زنده اضافه کن
+        const cur = this._getCurrentStudent(c);
+        if (cur && String(cur.id) === String(target.id) && (this._answeredId || this._flipped)) {
+          const slot = document.getElementById('v13117LiveCueSlot');
+          if (slot) slot.innerHTML = this._renderAiCueBlock(c, cur);
+        }
+        const stats = this._countPhotoCueStats(c);
+        if (stats.ready < stats.withPhoto) {
+          scheduleNext(BG_CUE_INTERVAL_MS);
+        } else {
+          this.stopBgCueQueue();
+        }
+      } finally {
+        this._bgRunning = false;
+      }
+    },
 
     recordResult(c, stId, isCorrect, todayIsoOverride) {
       const today = todayIsoOverride || getTodayIsoMem();
@@ -4550,11 +4955,11 @@ window.openSidaReadModeV1395 = function(sid, cid, scoreType = 'final', roundStep
       this._cid = cid;
       this._tab = 'quiz';
       this._freePractice = false;
-      this._aiLoadingId = null;
       const { c } = this._getContext();
       if (!c) return;
       this._rebuildQueue(c);
       this.render();
+      this._startBgCueQueue();
     },
 
     switchTab(tab) {
@@ -4629,77 +5034,61 @@ window.openSidaReadModeV1395 = function(sid, cid, scoreType = 'final', roundStep
       this.render();
     },
 
-    async generateAiCue(stId) {
+    async generateAiCue(stId, opts = {}) {
       const { c } = this._getContext();
-      if (!c) return;
+      if (!c) return false;
       const st = (c.students || []).find(x => String(x.id) === String(stId));
-      if (!st) return;
-      if (!window.CentralAiEngine || typeof window.CentralAiEngine.generate !== 'function') {
-        if (typeof toast === 'function') toast('⚠️ موتور هوش مصنوعی در دسترس نیست.');
-        return;
-      }
-      this._aiLoadingId = st.id;
-      this.render();
-      try {
-        const photo = getPhotoOf(st);
-        const imgs = photo.startsWith('data:image/') ? [photo] : [];
-        const profileFacts = [
-          `نام: ${st.name || '—'}`,
-          `نام خانوادگی: ${st.lastName || '—'}`,
-          st.fatherName ? `نام پدر: ${st.fatherName}` : '',
-          st.interests ? `علاقه‌مندی‌ها: ${st.interests}` : '',
-          st.birthDate ? `تاریخ تولد: ${st.birthDate}` : ''
-        ].filter(Boolean).join(' | ');
+      if (!st) return false;
+      const photo = getPhotoOf(st);
+      if (!photo) return false;
+      if (!window.CentralAiEngine || typeof window.CentralAiEngine.generate !== 'function') return false;
 
+      try {
+        const imgs = photo.startsWith('data:image/') ? [photo] : [];
         const prompt = [
-          'تو دستیار حرفه‌ای معلم هستی. یک «رمز یادآور کوتاه، محترمانه و خلاقانه» به زبان فارسی (حداکثر ۲ جمله کوتاه، بدون ایموجی اضافه) بساز تا معلم بتواند نام و چهره این دانش‌آموز را سریع‌تر به خاطر بسپارد.',
-          'فقط و فقط از اطلاعات زیر و تصویر پروفایل پیوست‌شده (در صورت وجود) استفاده کن و هرگز ویژگی تمسخرآمیز یا غیرمحترمانه ننویس.',
-          `اطلاعات پرونده دانش‌آموز: ${profileFacts}`
+          'تو متخصص حافظه و دستیار محرمانه معلم هستی. با تکنیک «تداعی تصویری چهره-نام» (Face-Name Visual Association)، فقط و فقط یک جمله کوتاه، مؤدبانه و به‌یادماندنی به فارسی (حداکثر ۱۸ کلمه، بدون ایموجی) بنویس.',
+          'یک ویژگی ظاهری واضح و محترمانه در چهره عکس (مثل عینک، لبخند آرام، مدل مو، ابرو یا فرم صورت) را مستقیماً به آوا یا معنای نام یا نام خانوادگی دانش‌آموز پیوند بده تا معلم با دیدن چهره، فوراً اسم او را به یاد بیاورد.',
+          'هرگز ویژگی تمسخرآمیز، منفی یا کلیشه‌ای ننویس و توضیح اضافه نده.',
+          `نام: ${st.name || '—'} | نام خانوادگی: ${st.lastName || '—'}`
         ].join('\n');
 
-        const raw = await window.CentralAiEngine.generate(prompt, imgs, { timeoutMs: 30000 });
-        const cue = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 260);
-        if (!cue) throw new Error('EMPTY_CUE');
+        const raw = await window.CentralAiEngine.generate(prompt, imgs, { timeoutMs: 25000 });
+        const cue = String(raw || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 220);
+        if (!cue) return false;
 
         const mem = ensureClassMemory(c);
         const prev = getStudentMem(c, st.id);
         mem[st.id] = { ...prev, aiCue: cue };
         if (typeof savePersistent === 'function') savePersistent();
-        if (typeof toast === 'function') toast('✨ رمز یادآور هوشمند ذخیره شد.');
+        return true;
       } catch (err) {
-        if (typeof toast === 'function') toast('⚠️ ساخت رمز AI انجام نشد؛ اتصال اینترنت را بررسی کنید.');
-      } finally {
-        this._aiLoadingId = null;
-        this.render();
+        return false;
       }
     },
 
-    _renderAvatar(st, sizePx = 148) {
+    _renderAvatar(st, sizePx = 148, boxNum = 0) {
       const src = getPhotoOf(st);
+      const pill = boxNum >= 1 && boxNum <= 5
+        ? `<span class="v13117-mem-box-pill box-${boxNum}">خانه ${fa(boxNum)}</span>`
+        : '';
       if (src) {
-        return `<img src="${src}" alt="چهره دانش‌آموز" class="v13116-mem-photo" style="width:${sizePx}px;height:${sizePx}px">`;
+        return `<div class="v13117-mem-portrait" style="width:${sizePx}px;height:${sizePx}px"><img src="${src}" alt="چهره دانش‌آموز" class="v13116-mem-photo" style="width:100%;height:100%">${pill}</div>`;
       }
       const init = esc((st?.name || st?.lastName || 'د').trim().slice(0, 1));
-      return `<div class="v13116-mem-avatar-fallback" style="width:${sizePx}px;height:${sizePx}px"><span>${init}</span><small>بدون عکس</small></div>`;
+      return `<div class="v13117-mem-portrait" style="width:${sizePx}px;height:${sizePx}px"><div class="v13116-mem-avatar-fallback" style="width:100%;height:100%"><span>${init}</span><small>بدون عکس</small></div>${pill}</div>`;
     },
 
     _renderAiCueBlock(c, st) {
       const m = getStudentMem(c, st.id);
-      const loading = this._aiLoadingId === st.id;
-      if (m.aiCue) {
-        return `<div class="v13116-ai-cue-box">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
-            <b style="font-size:11px;color:#B45309">✨ رمز یادآور هوش مصنوعی (فقط برای معلم)</b>
-            <button type="button" class="btn soft btn-sm" style="padding:2px 7px;font-size:10.5px" ${loading ? 'disabled' : ''} onclick="window.DamStudentMemory.generateAiCue('${esc(st.id)}')">${loading ? '⏳...' : '🔄 بازساخت'}</button>
-          </div>
-          <div style="font-size:12px;line-height:1.7;color:#1E293B">${esc(m.aiCue)}</div>
-        </div>`;
-      }
-      return `<button type="button" class="btn soft btn-sm block" style="margin-top:8px" ${loading ? 'disabled' : ''} onclick="window.DamStudentMemory.generateAiCue('${esc(st.id)}')">${loading ? '⏳ در حال ساخت رمز یادآور با AI...' : '✨ رمز یادآور با AI'}</button>`;
+      if (!m.aiCue) return '';
+      return `<div class="v13117-ai-cue-box">
+        <div class="v13117-ai-cue-title">💡 تداعی تصویری (محرمانه معلم)</div>
+        <div class="v13117-ai-cue-text">${esc(m.aiCue)}</div>
+      </div>`;
     },
 
     render() {
-      const { s, c } = this._getContext();
+      const { c } = this._getContext();
       if (!c) return;
       const students = Array.isArray(c.students) ? c.students : [];
       const today = getTodayIsoMem();
@@ -4711,19 +5100,27 @@ window.openSidaReadModeV1395 = function(sid, cid, scoreType = 'final', roundStep
         if (m.nextDueISO <= today) dueCount++;
       });
 
+      const curForHighlight = (this._tab === 'quiz' || this._tab === 'flash') ? this._getCurrentStudent(c) : null;
+      const activeBox = curForHighlight ? getStudentMem(c, curForHighlight.id).box : 0;
+
       const boxesBar = `<div class="v13116-leitner-bar">${[1, 2, 3, 4, 5].map(b => `
-        <div class="v13116-leitner-box">
+        <div class="v13116-leitner-box box-${b} ${activeBox === b ? 'is-active-box' : ''}">
           <span class="v13116-lb-num">خانه ${fa(b)}</span>
           <b class="v13116-lb-cnt">${fa(boxCounts[b])}</b>
           <span class="v13116-lb-days">${fa(LEITNER_INTERVALS[b])} روز</span>
         </div>
       `).join('')}</div>`;
 
-      const tabsHtml = `<div class="v13116-mem-tabs">
-        <button type="button" class="btn btn-sm ${this._tab === 'quiz' ? 'primary' : 'soft'}" onclick="window.DamStudentMemory.switchTab('quiz')">🎯 تست ۴گزینه‌ای</button>
-        <button type="button" class="btn btn-sm ${this._tab === 'flash' ? 'primary' : 'soft'}" onclick="window.DamStudentMemory.switchTab('flash')">🃏 مرور ذهنی</button>
-        <button type="button" class="btn btn-sm ${this._tab === 'similar' ? 'primary' : 'soft'}" onclick="window.DamStudentMemory.switchTab('similar')">👥 هم‌نام‌ها و هم‌فامیل‌ها</button>
+      const tabsHtml = `<div class="v13117-mem-seg">
+        <button type="button" class="v13117-mem-seg-btn ${this._tab === 'quiz' ? 'active' : ''}" onclick="window.DamStudentMemory.switchTab('quiz')">🎯 تست</button>
+        <button type="button" class="v13117-mem-seg-btn ${this._tab === 'flash' ? 'active' : ''}" onclick="window.DamStudentMemory.switchTab('flash')">🃏 کارت</button>
+        <button type="button" class="v13117-mem-seg-btn ${this._tab === 'similar' ? 'active' : ''}" onclick="window.DamStudentMemory.switchTab('similar')">👥 هم‌نام‌ها</button>
       </div>`;
+
+      const cueStats = this._countPhotoCueStats(c);
+      const cueProgressHtml = cueStats.withPhoto > 0
+        ? `<div id="v13117MemCueProgress" class="v13117-mem-cue-prog">${cueStats.ready >= cueStats.withPhoto ? `✨ تداعی تصویری آماده: ${fa(cueStats.ready)} از ${fa(cueStats.withPhoto)} (تکمیل)` : `✨ تداعی تصویری آماده: ${fa(cueStats.ready)} از ${fa(cueStats.withPhoto)}`}</div>`
+        : `<div id="v13117MemCueProgress" class="v13117-mem-cue-prog" style="display:none"></div>`;
 
       let bodyHtml = '';
       if (!students.length) {
@@ -4739,12 +5136,10 @@ window.openSidaReadModeV1395 = function(sid, cid, scoreType = 'final', roundStep
               <div class="v13116-sim-grid">
                 ${g.items.map(st => {
                   const m = getStudentMem(c, st.id);
-                  const loading = this._aiLoadingId === st.id;
                   return `<div class="v13116-sim-card">
-                    ${this._renderAvatar(st, 86)}
+                    ${this._renderAvatar(st, 86, m.box)}
                     <b style="font-size:12.5px;margin-top:6px;display:block">${esc(fullNameOf(st))}</b>
-                    ${st.fatherName ? `<div class="muted" style="font-size:10.5px">پدر: ${esc(st.fatherName)}</div>` : ''}
-                    ${m.aiCue ? `<div class="v13116-sim-cue">✨ ${esc(m.aiCue)}</div>` : `<button type="button" class="btn soft btn-sm" style="margin-top:6px;font-size:10.5px;padding:3px 7px" ${loading ? 'disabled' : ''} onclick="window.DamStudentMemory.generateAiCue('${esc(st.id)}')">${loading ? '⏳...' : '✨ رمز AI'}</button>`}
+                    ${m.aiCue ? `<div class="v13116-sim-cue">💡 ${esc(m.aiCue)}</div>` : ''}
                   </div>`;
                 }).join('')}
               </div>
@@ -4762,7 +5157,7 @@ window.openSidaReadModeV1395 = function(sid, cid, scoreType = 'final', roundStep
           </div>`;
         } else {
           const curMem = getStudentMem(c, cur.id);
-          const progTxt = `کارت ${fa(this._idx + 1)} از ${fa(this._queue.length)} · خانه ${fa(curMem.box)}`;
+          const progTxt = `کارت ${fa(this._idx + 1)} از ${fa(this._queue.length)}`;
           if (this._tab === 'quiz') {
             const optsHtml = (this._options || []).map(opt => {
               let cls = 'v13116-opt-btn';
@@ -4775,10 +5170,10 @@ window.openSidaReadModeV1395 = function(sid, cid, scoreType = 'final', roundStep
 
             bodyHtml = `<div class="v13116-card-stage">
               <div class="v13116-stage-meta"><span>${progTxt}</span><span>${dueCount > 0 ? `📌 ${fa(dueCount)} مرور امروز` : '🔁 تمرین آزاد'}</span></div>
-              <div style="display:flex;justify-content:center;margin:10px 0">${this._renderAvatar(cur, 152)}</div>
+              <div style="display:flex;justify-content:center;margin:10px 0">${this._renderAvatar(cur, 152, curMem.box)}</div>
               <div class="v13116-opt-grid">${optsHtml}</div>
               ${this._answeredId ? `
-                ${this._renderAiCueBlock(c, cur)}
+                <div id="v13117LiveCueSlot">${this._renderAiCueBlock(c, cur)}</div>
                 <button type="button" class="btn primary block" style="margin-top:10px" onclick="window.DamStudentMemory.nextCard()">➡️ دانش‌آموز بعدی</button>
               ` : ''}
             </div>`;
@@ -4786,13 +5181,13 @@ window.openSidaReadModeV1395 = function(sid, cid, scoreType = 'final', roundStep
             bodyHtml = `<div class="v13116-card-stage">
               <div class="v13116-stage-meta"><span>${progTxt}</span><span>${dueCount > 0 ? `📌 ${fa(dueCount)} مرور امروز` : '🔁 تمرین آزاد'}</span></div>
               <div class="v13116-flash-box ${this._flipped ? 'is-flipped' : ''}" onclick="window.DamStudentMemory.flipCard()">
-                <div style="display:flex;justify-content:center;margin-bottom:10px">${this._renderAvatar(cur, 152)}</div>
+                <div style="display:flex;justify-content:center;margin-bottom:10px">${this._renderAvatar(cur, 152, curMem.box)}</div>
                 ${this._flipped
-                  ? `<b style="font-size:16px;color:var(--primary);display:block">${esc(fullNameOf(cur))}</b>${cur.fatherName ? `<div class="muted" style="font-size:12px;margin-top:3px">نام پدر: ${esc(cur.fatherName)}</div>` : ''}`
+                  ? `<b style="font-size:16px;color:var(--primary);display:block">${esc(fullNameOf(cur))}</b>`
                   : '<div class="muted" style="font-size:12px;font-weight:800">👆 نام را در ذهن بیاورید و برای برگرداندن کارت لمس کنید</div>'}
               </div>
               ${this._flipped ? `
-                ${this._renderAiCueBlock(c, cur)}
+                <div id="v13117LiveCueSlot">${this._renderAiCueBlock(c, cur)}</div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
                   <button type="button" class="btn green" onclick="window.DamStudentMemory.answerFlash(true)">✅ یادم بود</button>
                   <button type="button" class="btn danger" onclick="window.DamStudentMemory.answerFlash(false)">🔄 فراموش کردم</button>
@@ -4804,9 +5199,10 @@ window.openSidaReadModeV1395 = function(sid, cid, scoreType = 'final', roundStep
       }
 
       openModal(formHeader(`🧠 حفظ دانش‌آموزان — ${esc(c.name)}`) + `
-        <div class="v13116-mem-wrap">
+        <div id="v13117MemRoot" class="v13116-mem-wrap">
           ${boxesBar}
           ${tabsHtml}
+          ${cueProgressHtml}
           ${bodyHtml}
           <div class="formactions" style="margin-top:12px"><button type="button" class="btn gray" onclick="closeModal()">بستن</button></div>
         </div>

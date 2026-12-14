@@ -1,10 +1,10 @@
-/* دانش‌آموز من — ماژول جستجوی فارسی، پارسر آزمون ۵نوعی، بازیابی رمزنگاری‌شده و آپدیت هوشمند (v13.0.116 - فاز ۳ ریفکتور) */
+/* دانش‌آموز من — ماژول جستجوی فارسی، پارسر آزمون ۵نوعی، بازیابی رمزنگاری‌شده و آپدیت هوشمند (v13.0.117 - فاز ۳ ریفکتور) */
 /* --- Block #31 (id="v10Phase1Module") --- */
 (function() {
   'use strict';
 
-  const V10_VERSION = '13.0.116';
-  const V10_VERSION_FA = '۱۳.۰.۱۱۶';
+  const V10_VERSION = '13.0.117';
+  const V10_VERSION_FA = '۱۳.۰.۱۱۷';
   const TEACH_RETURN_KEY = 'dam_v10_teach_return_state';
   const TODAY_LAST_CLASS_KEY = 'dam_v10_today_last_class';
   const BACKUP_TARGET_BYTES = 15 * 1024 * 1024; // 15 MB target guidance
@@ -1021,7 +1021,7 @@
   }
 
   function enhanceNoApiModalDOM() {
-    // v13.0.116: #noApiModal is intentionally minimal (2-button clean layout: Copy Prompt + Paste & Import).
+    // v13.0.117: #noApiModal is intentionally minimal (2-button clean layout: Copy Prompt + Paste & Import).
     // Do not inject legacy guide boxes or extra preview buttons.
   }
 
@@ -1083,7 +1083,7 @@
   }
 
   function injectFullSampleExamBankUI() {
-    /* v13.0.116: باکس تکراری بانک نمونه سؤالات کامل از تب آرشیو حذف شد تا صفحه آرشیو خلوت و یکپارچه بماند */
+    /* v13.0.117: باکس تکراری بانک نمونه سؤالات کامل از تب آرشیو حذف شد تا صفحه آرشیو خلوت و یکپارچه بماند */
     const existing = document.getElementById('v101FullSampleBankCard');
     if (existing) existing.remove();
   }
@@ -1520,7 +1520,7 @@
     return null;
   }
 
-  /* V102NotebookImportWizard removed in v13.0.116 */
+  /* V102NotebookImportWizard removed in v13.0.117 */
 
   /* ==========================================================================
      بخش د: تصحیح هوشمند برگه‌های امتحانی با راستی‌آزمایی جمع ریزنمرات و ثبت مستقیم
@@ -2382,7 +2382,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       };
     }
 
-    // v13.0.116: دکمه برگه‌های تصحیح‌شده و پاسخ به اعتراض به داخل خود مودال مصحح منتقل شد
+    // v13.0.117: دکمه برگه‌های تصحیح‌شده و پاسخ به اعتراض به داخل خود مودال مصحح منتقل شد
     const oldGradedBtn = document.getElementById('v102ExamToGradedBtn');
     if (oldGradedBtn) oldGradedBtn.remove();
 
@@ -3468,7 +3468,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
       const settingsBtn = document.getElementById('btnSettingsCheckUpdate');
       const localVer = (typeof APP_VERSION !== 'undefined' && APP_VERSION)
         ? String(APP_VERSION)
-        : (document.querySelector('meta[name="version"]')?.content || '13.0.116');
+        : (document.querySelector('meta[name="version"]')?.content || '13.0.117');
 
       if (btn) { btn.disabled = true; btn.textContent = '⏳ بررسی...'; }
       if (settingsBtn) { settingsBtn.disabled = true; settingsBtn.textContent = '⏳ در حال بررسی سرور...'; }
@@ -3563,7 +3563,7 @@ ${roster.length ? `فهرست نام دانش‌آموزان این کلاس (ن
 
 
 /* ============================================================================
-   v13.0.116: داشبورد آمار و رتبه‌بندی هوشمند در تب «وضعیت‌ها» (#statuses)
+   v13.0.117: داشبورد آمار و رتبه‌بندی هوشمند در تب «وضعیت‌ها» (#statuses)
    ============================================================================ */
 (function () {
   'use strict';
