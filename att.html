@@ -175,7 +175,7 @@
     }
     .hw-drop b { display: block; color: #0F766E; font-size: 13.5px; margin-bottom: 4px; }
     .hw-drop small { color: #475569; font-size: 11.5px; }
-    .thumb-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .thumb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
     .thumb-item { position: relative; border: 1.5px solid #CBD5E1; border-radius: 10px; overflow: hidden; background: #F8FAFC; }
     .thumb-item img { width: 100%; height: 120px; object-fit: cover; display: block; }
     .thumb-del { position: absolute; top: 5px; left: 5px; width: 24px; height: 24px; border-radius: 50%; border: none; background: rgba(220,38,38,0.92); color: #fff; font-weight: 900; cursor: pointer; font-size: 13px; }
@@ -204,14 +204,14 @@
       flex-shrink: 0;
     }
     .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .dup-warn { background: #FEF2F2; color: #B91C1C; border: 1px solid #FECACA; border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 800; margin-bottom: 10px; }
     .hidden { display: none !important; }
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   
-    /* v13.0.124: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
+    /* v13.0.125: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
     :root, body.theme-classic-orange, body.theme-cyber-orange {
       --t-bg: #FFF7ED;
       --t-card: #FFFFFF;
@@ -388,7 +388,7 @@
     .cd-num { display: block; font-size: 20px; font-weight: 900; color: var(--t-accent); line-height: 1.2; font-variant-numeric: tabular-nums; }
     .cd-lbl { display: block; font-size: 10px; font-weight: 800; color: var(--t-muted); margin-top: 2px; }
   
-    /* v13.0.124: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
+    /* v13.0.125: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
     .hero.rep-mode { background: linear-gradient(135deg, var(--t-primary), var(--t-primary2)); }
     .rep-card { background: var(--t-card); border: 1.5px solid var(--t-border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
     .rep-note-banner { background: var(--t-soft); border: 1.5px dashed var(--t-primary); border-radius: 14px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--t-text); margin-bottom: 12px; line-height: 1.8; }
@@ -398,7 +398,7 @@
     .rep-ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
     .rep-ring-val { font-size: 22px; font-weight: 900; color: var(--t-primary); line-height: 1.1; direction: ltr; }
     .rep-ring-max { font-size: 10.5px; font-weight: 700; color: var(--t-muted); }
-    .rep-kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+    .rep-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-bottom: 12px; }
     .rep-kpi { background: var(--t-soft); border: 1px solid var(--t-border); border-radius: 14px; padding: 10px 11px; }
     .rep-kpi-lbl { font-size: 11px; color: var(--t-muted); font-weight: 700; margin-bottom: 4px; }
     .rep-kpi-val { font-size: 15px; font-weight: 900; color: var(--t-text); }
@@ -412,9 +412,9 @@
       body { background: #fff !important; color: #111 !important; }
     }
   
-    /* v13.0.124: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
+    /* v13.0.125: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
     .rep-sec-title { font-size: 13px; font-weight: 900; color: var(--t-primary); display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
-    .rep-att-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 8px; }
+    .rep-att-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 8px; }
     .rep-att-pill { border-radius: 12px; padding: 8px 6px; text-align: center; border: 1px solid var(--t-border); background: var(--t-soft); }
     .rep-att-pill b { display: block; font-size: 16px; font-weight: 900; line-height: 1.2; }
     .rep-att-pill span { font-size: 10.5px; font-weight: 700; color: var(--t-muted); }
@@ -450,7 +450,7 @@
     .rep-eq-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; font-size: 12px; border-bottom: 1px dashed var(--t-border); }
     .rep-eq-row:last-child { border-bottom: none; padding-top: 7px; font-weight: 900; font-size: 13px; }
     .rep-cat-chip { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: 99px; background: var(--t-soft); border: 1px solid var(--t-border); color: var(--t-primary); margin-left: 5px; }
-    .rep-beh-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
+    .rep-beh-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 9px; }
     .rep-beh-stat { background: var(--t-soft); border: 1px solid var(--t-border); border-radius: 11px; padding: 7px 5px; text-align: center; }
     .rep-beh-stat b { display: block; font-size: 14px; font-weight: 900; direction: ltr; }
     .rep-beh-stat span { font-size: 10px; color: var(--t-muted); font-weight: 700; }
@@ -460,7 +460,7 @@
   .btn { transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, background-color 0.16s ease; }
   .btn:active:not(:disabled) { transform: scale(0.975); }
 
-    /* v13.0.124: طراحی شیک و فکرشده صفحه آزمون محیط دانش‌آموز هماهنگ با تم معلم */
+    /* v13.0.125: طراحی شیک و فکرشده صفحه آزمون محیط دانش‌آموز هماهنگ با تم معلم */
     .dam-st-entry-hdr {
       text-align: center;
       padding: 16px 14px 14px;
@@ -678,7 +678,7 @@
       box-shadow: 0 6px 18px rgba(234, 88, 12, 0.28) !important;
     }
 
-/* v13.0.124: استایل تفکیک حضوری/مجازی و جزئیات آزمون آنلاین در کارنامه دانش‌آموز */
+/* v13.0.125: استایل تفکیک حضوری/مجازی و جزئیات آزمون آنلاین در کارنامه دانش‌آموز */
 .rep-mode-chip { display:inline-block; font-size:10px; font-weight:800; padding:2px 7px; border-radius:999px; margin-left:5px; vertical-align:middle; }
 .rep-mode-chip.virtual { background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; }
 .rep-mode-chip.inperson { background:#FEF3C7; color:#92400E; border:1px solid #FDE68A; }
@@ -711,7 +711,7 @@
 .rep-oe-qa { font-size:11.5px; color:#1E293B; margin-bottom:4px; }
 .rep-oe-qk { font-size:11px; color:#15803D; background:#DCFCE7; padding:3px 7px; border-radius:7px; display:inline-block; }
 
-    /* v13.0.124 UX Polish: Toast هم‌تم و فاصله امن پایین موبایل */
+    /* v13.0.125 UX Polish: Toast هم‌تم و فاصله امن پایین موبایل */
     body { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
     .att-toast {
       position: fixed;
@@ -750,7 +750,7 @@
       color: #FFFBEB;
     }
 
-    /* v13.0.124 UX Polish: ظاهر هم‌تم و شیک برای منوهای انتخابی پورتال دانش‌آموز */
+    /* v13.0.125 UX Polish: ظاهر هم‌تم و شیک برای منوهای انتخابی پورتال دانش‌آموز */
     select.sel, #oeStuSelect, .oe-match-sel {
     color-scheme: light;
       appearance: none;
@@ -774,7 +774,7 @@
       box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.16);
     }
 
-/* === V13.0.124 ANTI-COPY / ANTI-PRINT / WATERMARK / PRIVACY CURTAIN === */
+/* === V13.0.125 ANTI-COPY / ANTI-PRINT / WATERMARK / PRIVACY CURTAIN === */
 body.dam-protected {
   user-select: none !important;
   -webkit-user-select: none !important;
@@ -799,7 +799,7 @@ body.dam-protected img {
   pointer-events: none;
   overflow: hidden;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: 78px;
   align-items: center;
   justify-items: center;
@@ -844,6 +844,18 @@ body.dam-protected img {
     color: #111;
   }
 }
+    select.att-sel-hidden { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; overflow: hidden !important; }
+    .att-sel-trigger { width: 100%; min-width: 0; height: 42px; padding: 0 11px; border-radius: 12px; border: 1.5px solid #FDBA74; background: #FFFBF7; color: #1E293B; font-family: inherit; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; text-align: right; box-sizing: border-box; }
+    .att-sel-trigger:active { background: #FFEDD5; border-color: #EA580C; }
+    .att-sel-lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .att-sel-arrow { color: #EA580C; font-size: 12px; flex-shrink: 0; }
+    .att-sel-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.52); backdrop-filter: blur(3px); z-index: 9999; display: none; align-items: flex-end; justify-content: center; padding: 12px; }
+    .att-sel-sheet { width: 100%; max-width: 440px; max-height: 72vh; background: #FFFBF7; border: 1.5px solid #FDBA74; border-radius: 18px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 16px 40px rgba(15,23,42,.22); }
+    .att-sel-hdr { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; background: linear-gradient(135deg,#FFF7ED,#FFEDD5); border-bottom: 1px solid #FED7AA; color: #9A3412; font-size: 13.5px; font-weight: 900; }
+    .att-sel-close { border: none; background: #FFF; color: #9A3412; width: 30px; height: 30px; border-radius: 9px; font-weight: 900; cursor: pointer; flex-shrink: 0; }
+    .att-sel-list { overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 5px; }
+    .att-sel-item { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 11px; border: 1.5px solid #FED7AA; background: #FFF; color: #1E293B; font-family: inherit; font-size: 13px; font-weight: 700; text-align: right; cursor: pointer; }
+    .att-sel-item.active { background: #FFF7ED; border-color: #EA580C; color: #9A3412; font-weight: 900; }
   </style>
 </head>
 <body>
@@ -984,7 +996,7 @@ body.dam-protected img {
 
       <!-- رسید موفقیت -->
       
-      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v13.0.124) -->
+      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v13.0.125) -->
       <div id="repSection" class="hidden">
         <div id="repPickerBox">
           <div id="repLockPill" class="rep-lock-pill">🔒 <b>قفل اختصاصی گوشی فعال است:</b> پس از انتخاب نام خود، این گوشی به پرونده شما متصل می‌شود و دیگران با گوشی دیگر نمی‌توانند گزارش شما را ببینند.</div>
@@ -1009,7 +1021,7 @@ body.dam-protected img {
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۱۲۴</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۱۲۵</div>
   </div>
 
 <script>
@@ -1447,7 +1459,7 @@ body.dam-protected img {
             delete _slimCfg.rep_payload;
             localStorage.setItem(_cfgCacheKeyV1398, JSON.stringify({ ts: Date.now(), cfg: _slimCfg }));
           } catch (_) {}
-          // v13.0.124: اگر لینک تکلیف است و فیلتر حاضرین روشن است، جدول حضور زنده امروز را با تایم‌اوت کوتاه بخوان
+          // v13.0.125: اگر لینک تکلیف است و فیلتر حاضرین روشن است، جدول حضور زنده امروز را با تایم‌اوت کوتاه بخوان
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
@@ -2162,7 +2174,7 @@ body.dam-protected img {
   };
 
 
-// ==================== v13.0.124: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
+// ==================== v13.0.125: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
   let repSelectedStudent = null;
 
   function isRepDeviceLockEnabled() {
@@ -2253,7 +2265,7 @@ body.dam-protected img {
       return;
     }
     const rec = payload.students[String(studentId)];
-    // v13.0.124: محافظت صفحه و پرده سیاه ضدتقلب فقط مخصوص آزمون آنلاین است، نه گزارش تصویری دانش‌آموز
+    // v13.0.125: محافظت صفحه و پرده سیاه ضدتقلب فقط مخصوص آزمون آنلاین است، نه گزارش تصویری دانش‌آموز
     document.body.classList.remove('dam-protected');
     try { document.getElementById('damPrivacyCurtain')?.classList.remove('show'); } catch (_) {}
     if (!rec) {
@@ -2645,7 +2657,7 @@ body.dam-protected img {
             }
           }
 
-          // v13.0.124: قفل گزارش تصویری کاملاً مستقل از سابقه حضور و غیاب است (فقط با اولین ورود به گزارش در virtual_student_devices قفل می‌شود)
+          // v13.0.125: قفل گزارش تصویری کاملاً مستقل از سابقه حضور و غیاب است (فقط با اولین ورود به گزارش در virtual_student_devices قفل می‌شود)
 
           const rIns = await safeFetch(`${SB_URL}/rest/v1/virtual_student_devices`, {
             method: 'POST',
@@ -2834,7 +2846,7 @@ body.dam-protected img {
     }
 
     const cfg = examRow.config || {};
-    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.124)
+    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.125)
     try {
       const rawTheme = String(cfg.themeId || formConfig?.theme_id || 'classic-orange').replace(/[^a-zA-Z0-9_-]/g, '');
       const validThemes = ['classic-orange', 'cyber-orange', 'copper-chronograph', 'amoled-black', 'emerald-luxury', 'royal-galaxy', 'cyber-dark'];
@@ -3281,7 +3293,7 @@ body.dam-protected img {
         const arr = Array.isArray(val) ? val : [];
         body = opts.map(o => `<label style="display:flex;align-items:center;gap:8px;padding:9px 10px;border:1.5px solid ${arr.includes(o)?'#EA580C':'#E2E8F0'};background:${arr.includes(o)?'#FFF7ED':'#fff'};border-radius:10px;margin-bottom:6px;cursor:pointer;font-size:13px"><input type="checkbox" value="${escHtml(o)}" ${arr.includes(o)?'checked':''} onchange="window.__oeToggleMulti('${escHtml(q.id)}', this.value, this.checked)"> <span>${escHtml(o)}</span></label>`).join('');
       } else if (q.type === 'tf') {
-        body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        body = `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
           <label style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border:1.5px solid ${val==='true'?'#16A34A':'#E2E8F0'};background:${val==='true'?'#F0FDF4':'#fff'};border-radius:10px;cursor:pointer;font-weight:800"><input type="radio" name="q_${escHtml(q.id)}" value="true" ${val==='true'?'checked':''} onchange="window.__oeSetAns('${escHtml(q.id)}','true')"> ✔️ درست (صحیح)</label>
           <label style="display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border:1.5px solid ${val==='false'?'#DC2626':'#E2E8F0'};background:${val==='false'?'#FEF2F2':'#fff'};border-radius:10px;cursor:pointer;font-weight:800"><input type="radio" name="q_${escHtml(q.id)}" value="false" ${val==='false'?'checked':''} onchange="window.__oeSetAns('${escHtml(q.id)}','false')"> ❌ نادرست (غلط)</label>
         </div>`;
@@ -3921,5 +3933,89 @@ body.dam-protected img {
     window._attToastTimer = setTimeout(() => el.classList.remove('show'), Number(ms || 3800));
   }
 </script>
+  <script>
+  (function() {
+    if (window.AttSelect) return;
+    let _ov = null;
+    function ensureOv() {
+      if (_ov && document.body.contains(_ov)) return _ov;
+      _ov = document.createElement('div');
+      _ov.id = 'attSelectOverlay';
+      _ov.className = 'att-sel-overlay';
+      _ov.addEventListener('click', (e) => { if (e.target === _ov) window.AttSelect.close(); });
+      document.body.appendChild(_ov);
+      return _ov;
+    }
+    function labelOf(sel) {
+      const o = sel && sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+      return o ? o.textContent.trim() : 'انتخاب کنید...';
+    }
+    function syncBtn(sel) {
+      if (!sel || !sel._attSelBtn) return;
+      const lbl = sel._attSelBtn.querySelector('.att-sel-lbl');
+      const txt = labelOf(sel);
+      if (lbl && lbl.textContent !== txt) lbl.textContent = txt;
+    }
+    window.AttSelect = {
+      close() { if (_ov) { _ov.style.display = 'none'; _ov.innerHTML = ''; } },
+      open(sel, title) {
+        if (!sel || !sel.options) return;
+        const ov = ensureOv();
+        const items = Array.from(sel.options).map((o, idx) => ({ idx, val: o.value, text: (o.textContent || '').trim(), disabled: o.disabled, selected: o.selected }));
+        const hdr = title || sel.getAttribute('data-att-title') || 'انتخاب گزینه';
+        ov.innerHTML = '<div class="att-sel-sheet" role="dialog" aria-modal="true"><div class="att-sel-hdr"><span>' + escHtml(hdr) + '</span><button type="button" class="att-sel-close" onclick="AttSelect.close()" aria-label="بستن">✕</button></div><div class="att-sel-list">' +
+          items.map(it => '<button type="button" class="att-sel-item ' + (it.selected ? 'active' : '') + '" data-idx="' + it.idx + '"' + (it.disabled ? ' disabled' : '') + '><span>' + escHtml(it.text) + '</span><span>' + (it.selected ? '✓' : '') + '</span></button>').join('') +
+          '</div></div>';
+        ov.querySelectorAll('.att-sel-item').forEach(b => {
+          b.onclick = () => {
+            const idx = Number(b.getAttribute('data-idx'));
+            sel.selectedIndex = idx;
+            sel.value = items[idx].val;
+            syncBtn(sel);
+            window.AttSelect.close();
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+          };
+        });
+        ov.style.display = 'flex';
+      },
+      enhance(sel, title) {
+        if (!sel || sel.tagName !== 'SELECT') return;
+        if (sel.dataset.attSelEnhanced === '1') { syncBtn(sel); return; }
+        sel.dataset.attSelEnhanced = '1';
+        sel.classList.add('att-sel-hidden');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'att-sel-trigger';
+        btn.innerHTML = '<span class="att-sel-lbl"></span><span class="att-sel-arrow">▾</span>';
+        btn.onclick = () => window.AttSelect.open(sel, title);
+        sel.parentNode.insertBefore(btn, sel.nextSibling);
+        sel._attSelBtn = btn;
+        sel.addEventListener('change', () => syncBtn(sel));
+        syncBtn(sel);
+      },
+      enhanceAll(root) {
+        (root || document).querySelectorAll('select:not([data-no-att-select])').forEach(sel => {
+          const t = sel.id === 'regBirthDay' ? '📅 روز تولد' : sel.id === 'regBirthMonth' ? '📅 ماه تولد' : sel.id === 'regBirthYear' ? '📅 سال تولد' : 'انتخاب پاسخ';
+          window.AttSelect.enhance(sel, t);
+        });
+      }
+    };
+    const intercept = (e) => {
+      const sel = e.target && e.target.tagName === 'SELECT' ? e.target : null;
+      if (!sel || sel.hasAttribute('data-no-att-select') || sel.disabled) return;
+      if (e.type === 'keydown' && !['Enter', ' ', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      try { sel.blur(); } catch (_) {}
+      const t = sel.id === 'regBirthDay' ? '📅 روز تولد' : sel.id === 'regBirthMonth' ? '📅 ماه تولد' : sel.id === 'regBirthYear' ? '📅 سال تولد' : 'انتخاب پاسخ';
+      window.AttSelect.enhance(sel, t);
+      window.AttSelect.open(sel, t);
+    };
+    document.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') intercept(e); }, true);
+    document.addEventListener('mousedown', intercept, true);
+    document.addEventListener('keydown', intercept, true);
+    setTimeout(() => window.AttSelect.enhanceAll(document), 80);
+  })();
+  </script>
 </body>
 </html>
