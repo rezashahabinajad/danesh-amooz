@@ -211,7 +211,7 @@
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   
-    /* v13.0.122: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
+    /* v13.0.124: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
     :root, body.theme-classic-orange, body.theme-cyber-orange {
       --t-bg: #FFF7ED;
       --t-card: #FFFFFF;
@@ -388,7 +388,7 @@
     .cd-num { display: block; font-size: 20px; font-weight: 900; color: var(--t-accent); line-height: 1.2; font-variant-numeric: tabular-nums; }
     .cd-lbl { display: block; font-size: 10px; font-weight: 800; color: var(--t-muted); margin-top: 2px; }
   
-    /* v13.0.122: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
+    /* v13.0.124: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
     .hero.rep-mode { background: linear-gradient(135deg, var(--t-primary), var(--t-primary2)); }
     .rep-card { background: var(--t-card); border: 1.5px solid var(--t-border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
     .rep-note-banner { background: var(--t-soft); border: 1.5px dashed var(--t-primary); border-radius: 14px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--t-text); margin-bottom: 12px; line-height: 1.8; }
@@ -412,7 +412,7 @@
       body { background: #fff !important; color: #111 !important; }
     }
   
-    /* v13.0.122: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
+    /* v13.0.124: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
     .rep-sec-title { font-size: 13px; font-weight: 900; color: var(--t-primary); display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
     .rep-att-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 8px; }
     .rep-att-pill { border-radius: 12px; padding: 8px 6px; text-align: center; border: 1px solid var(--t-border); background: var(--t-soft); }
@@ -460,7 +460,7 @@
   .btn { transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, background-color 0.16s ease; }
   .btn:active:not(:disabled) { transform: scale(0.975); }
 
-    /* v13.0.122: طراحی شیک و فکرشده صفحه آزمون محیط دانش‌آموز هماهنگ با تم معلم */
+    /* v13.0.124: طراحی شیک و فکرشده صفحه آزمون محیط دانش‌آموز هماهنگ با تم معلم */
     .dam-st-entry-hdr {
       text-align: center;
       padding: 16px 14px 14px;
@@ -678,7 +678,7 @@
       box-shadow: 0 6px 18px rgba(234, 88, 12, 0.28) !important;
     }
 
-/* v13.0.122: استایل تفکیک حضوری/مجازی و جزئیات آزمون آنلاین در کارنامه دانش‌آموز */
+/* v13.0.124: استایل تفکیک حضوری/مجازی و جزئیات آزمون آنلاین در کارنامه دانش‌آموز */
 .rep-mode-chip { display:inline-block; font-size:10px; font-weight:800; padding:2px 7px; border-radius:999px; margin-left:5px; vertical-align:middle; }
 .rep-mode-chip.virtual { background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; }
 .rep-mode-chip.inperson { background:#FEF3C7; color:#92400E; border:1px solid #FDE68A; }
@@ -711,7 +711,7 @@
 .rep-oe-qa { font-size:11.5px; color:#1E293B; margin-bottom:4px; }
 .rep-oe-qk { font-size:11px; color:#15803D; background:#DCFCE7; padding:3px 7px; border-radius:7px; display:inline-block; }
 
-    /* v13.0.122 UX Polish: Toast هم‌تم و فاصله امن پایین موبایل */
+    /* v13.0.124 UX Polish: Toast هم‌تم و فاصله امن پایین موبایل */
     body { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
     .att-toast {
       position: fixed;
@@ -750,7 +750,7 @@
       color: #FFFBEB;
     }
 
-    /* v13.0.122 UX Polish: ظاهر هم‌تم و شیک برای منوهای انتخابی پورتال دانش‌آموز */
+    /* v13.0.124 UX Polish: ظاهر هم‌تم و شیک برای منوهای انتخابی پورتال دانش‌آموز */
     select.sel, #oeStuSelect, .oe-match-sel {
     color-scheme: light;
       appearance: none;
@@ -774,7 +774,7 @@
       box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.16);
     }
 
-/* === V13.0.122 ANTI-COPY / ANTI-PRINT / WATERMARK / PRIVACY CURTAIN === */
+/* === V13.0.124 ANTI-COPY / ANTI-PRINT / WATERMARK / PRIVACY CURTAIN === */
 body.dam-protected {
   user-select: none !important;
   -webkit-user-select: none !important;
@@ -984,7 +984,7 @@ body.dam-protected img {
 
       <!-- رسید موفقیت -->
       
-      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v13.0.122) -->
+      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v13.0.124) -->
       <div id="repSection" class="hidden">
         <div id="repPickerBox">
           <div id="repLockPill" class="rep-lock-pill">🔒 <b>قفل اختصاصی گوشی فعال است:</b> پس از انتخاب نام خود، این گوشی به پرونده شما متصل می‌شود و دیگران با گوشی دیگر نمی‌توانند گزارش شما را ببینند.</div>
@@ -1009,7 +1009,7 @@ body.dam-protected img {
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۱۲۲</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۱۲۴</div>
   </div>
 
 <script>
@@ -1365,6 +1365,21 @@ body.dam-protected img {
       return;
     }
 
+    const hydrateTeacherRepPreview = () => {
+      if (!isTeacherPreview || linkModeParam !== 'rep' || formConfig.rep_payload) return;
+      try {
+        const rawRep = localStorage.getItem('dam_teacher_preview_rep_v1');
+        if (!rawRep) return;
+        const repRec = JSON.parse(rawRep);
+        if (repRec && repRec.token === previewTokenParam && String(repRec.classCode || '').trim() === classCode && Number(repRec.exp) >= Date.now() && repRec.payload) {
+          formConfig.rep_payload = repRec.payload;
+          if (repRec.repNote) formConfig.rep_note = repRec.repNote;
+          formConfig.rep_is_open = true;
+          onlineMode = true;
+        }
+      } catch (_) {}
+    };
+
     const _cfgCacheKeyV1398 = 'dam_att_cfg_v1398_' + classCode;
     let _usedCacheV1398 = false;
     let _liveFetchOkV13103 = false;
@@ -1376,6 +1391,7 @@ body.dam-protected img {
           formConfig = { ...formConfig, ..._parsedC.cfg };
           onlineMode = true;
           _usedCacheV1398 = true;
+          hydrateTeacherRepPreview();
           renderUI();
         }
       }
@@ -1431,7 +1447,7 @@ body.dam-protected img {
             delete _slimCfg.rep_payload;
             localStorage.setItem(_cfgCacheKeyV1398, JSON.stringify({ ts: Date.now(), cfg: _slimCfg }));
           } catch (_) {}
-          // v13.0.122: اگر لینک تکلیف است و فیلتر حاضرین روشن است، جدول حضور زنده امروز را با تایم‌اوت کوتاه بخوان
+          // v13.0.124: اگر لینک تکلیف است و فیلتر حاضرین روشن است، جدول حضور زنده امروز را با تایم‌اوت کوتاه بخوان
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
@@ -1461,6 +1477,7 @@ body.dam-protected img {
       }
     } catch (_) {}
 
+    hydrateTeacherRepPreview();
     renderUI();
     if (!linkModeParam && formConfig.rep_is_open && !formConfig.rep_payload && classCode) {
       safeFetch(`${SB_URL}/rest/v1/virtual_attendance_forms?class_code=eq.${encodeURIComponent(classCode)}&select=rep_payload`, {
@@ -2145,7 +2162,7 @@ body.dam-protected img {
   };
 
 
-// ==================== v13.0.122: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
+// ==================== v13.0.124: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
   let repSelectedStudent = null;
 
   function isRepDeviceLockEnabled() {
@@ -2236,7 +2253,7 @@ body.dam-protected img {
       return;
     }
     const rec = payload.students[String(studentId)];
-    // v13.0.122: محافظت صفحه و پرده سیاه ضدتقلب فقط مخصوص آزمون آنلاین است، نه گزارش تصویری دانش‌آموز
+    // v13.0.124: محافظت صفحه و پرده سیاه ضدتقلب فقط مخصوص آزمون آنلاین است، نه گزارش تصویری دانش‌آموز
     document.body.classList.remove('dam-protected');
     try { document.getElementById('damPrivacyCurtain')?.classList.remove('show'); } catch (_) {}
     if (!rec) {
@@ -2628,7 +2645,7 @@ body.dam-protected img {
             }
           }
 
-          // v13.0.122: قفل گزارش تصویری کاملاً مستقل از سابقه حضور و غیاب است (فقط با اولین ورود به گزارش در virtual_student_devices قفل می‌شود)
+          // v13.0.124: قفل گزارش تصویری کاملاً مستقل از سابقه حضور و غیاب است (فقط با اولین ورود به گزارش در virtual_student_devices قفل می‌شود)
 
           const rIns = await safeFetch(`${SB_URL}/rest/v1/virtual_student_devices`, {
             method: 'POST',
@@ -2804,13 +2821,20 @@ body.dam-protected img {
     }
 
     const isPreviewMode = isTeacherPreview;
+    if (isPreviewMode && rootWrap && !document.getElementById('oeTeacherPreviewBanner')) {
+      const pBan = document.createElement('div');
+      pBan.id = 'oeTeacherPreviewBanner';
+      pBan.style.cssText = 'background:linear-gradient(135deg,#FEF3C7,#FDE68A);border:1.5px solid #F59E0B;color:#92400E;border-radius:12px;padding:8px 12px;margin:10px 0 0;font-size:12px;font-weight:900;text-align:center;line-height:1.6';
+      pBan.textContent = '👁️ حالت پیش‌نمایش معلم — بدون قفل و بدون ثبت روی سرور';
+      rootWrap.insertBefore(pBan, root);
+    }
     if (!examRow || (!examRow.is_open && !isPreviewMode)) {
       root.innerHTML = `<div style="text-align:center;padding:28px"><div style="font-size:36px;margin-bottom:8px">🔒</div><h3 style="margin:0 0 6px">${escHtml(examRow?.title || 'آزمون آنلاین')}</h3><div style="color:#64748B;font-size:13px">این آزمون در حال حاضر بسته است.</div></div>`;
       return;
     }
 
     const cfg = examRow.config || {};
-    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.122)
+    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.124)
     try {
       const rawTheme = String(cfg.themeId || formConfig?.theme_id || 'classic-orange').replace(/[^a-zA-Z0-9_-]/g, '');
       const validThemes = ['classic-orange', 'cyber-orange', 'copper-chronograph', 'amoled-black', 'emerald-luxury', 'royal-galaxy', 'cyber-dark'];
