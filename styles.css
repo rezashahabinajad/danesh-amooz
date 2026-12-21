@@ -1,3 +1,4 @@
+/* Danesh Amooz Man v13.0.130 (۱۳.۰.۱۳۰) */
 :root {
 color-scheme: light;
 --bg-main: #FFF9F2;
@@ -4739,7 +4740,7 @@ white-space: nowrap;
 }
 .v960-final-pill.good { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
 .v960-final-pill.warn { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
-.v960-final-pill.bad { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+.v960-final-pill.bad  { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
 .v960-status-badge {
 display: inline-flex;
 align-items: center;
@@ -4754,11 +4755,11 @@ font-weight: 800;
 box-sizing: border-box;
 white-space: nowrap;
 }
-.v960-status-badge.top { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
-.v960-status-badge.normal { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+.v960-status-badge.top        { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+.v960-status-badge.normal     { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
 .v960-status-badge.discipline { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
-.v960-status-badge.attention { background: #FFEDD5; color: #9A3412; border: 1px solid #FDBA74; }
-.v960-status-badge.drop { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+.v960-status-badge.attention  { background: #FFEDD5; color: #9A3412; border: 1px solid #FDBA74; }
+.v960-status-badge.drop       { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
 .v960-rep-subrow {
 break-inside: avoid;
 page-break-inside: avoid;
@@ -10336,7 +10337,7 @@ margin-bottom: 10px;
 .v1050-link-pill {
 display: flex;
 align-items: center;
-justify-content: space-between;
+justify-content: flex-start;
 gap: 8px;
 padding: 8px 10px;
 border-radius: 10px;
@@ -10344,9 +10345,14 @@ background: var(--bg-panel, var(--panel));
 border: 1px dashed var(--primary-border, rgba(234,88,12,0.4));
 font-size: 11.5px;
 direction: ltr;
-word-break: break-all;
+white-space: nowrap;
+overflow-x: auto;
+-webkit-overflow-scrolling: touch;
+scrollbar-width: none;
 margin: 7px 0;
 }
+.v1050-link-pill::-webkit-scrollbar { display: none; }
+.v1050-link-pill span { white-space: nowrap; }
 .v1050-table {
 width: 100%;
 border-collapse: collapse;

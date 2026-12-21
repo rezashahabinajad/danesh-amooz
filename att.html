@@ -211,7 +211,7 @@
     .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-left: 6px; }
     @keyframes spin { to { transform: rotate(360deg); } }
   
-    /* v13.0.129: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
+    /* v13.0.130: یکدست‌سازی کامل هر ۳ بخش (حضور، تکلیف، ثبت‌نام) با ۶ تم برنامه «دانش‌آموز من» */
     :root, body.theme-classic-orange, body.theme-cyber-orange {
       --t-bg: #FFF7ED;
       --t-card: #FFFFFF;
@@ -388,7 +388,7 @@
     .cd-num { display: block; font-size: 20px; font-weight: 900; color: var(--t-accent); line-height: 1.2; font-variant-numeric: tabular-nums; }
     .cd-lbl { display: block; font-size: 10px; font-weight: 800; color: var(--t-muted); margin-top: 2px; }
   
-    /* v13.0.129: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
+    /* v13.0.130: گزارش تصویری و شیک دانش‌آموز + قفل اختصاصی گوشی */
     .hero.rep-mode { background: linear-gradient(135deg, var(--t-primary), var(--t-primary2)); }
     .rep-card { background: var(--t-card); border: 1.5px solid var(--t-border); border-radius: 18px; padding: 14px; margin-bottom: 12px; }
     .rep-note-banner { background: var(--t-soft); border: 1.5px dashed var(--t-primary); border-radius: 14px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--t-text); margin-bottom: 12px; line-height: 1.8; }
@@ -412,7 +412,7 @@
       body { background: #fff !important; color: #111 !important; }
     }
   
-    /* v13.0.129: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
+    /* v13.0.130: گرافیک پیشرفته کارنامه تصویری + نمودار روند + کارت هوش مصنوعی */
     .rep-sec-title { font-size: 13px; font-weight: 900; color: var(--t-primary); display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
     .rep-att-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 8px; }
     .rep-att-pill { border-radius: 12px; padding: 8px 6px; text-align: center; border: 1px solid var(--t-border); background: var(--t-soft); }
@@ -460,7 +460,7 @@
   .btn { transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, background-color 0.16s ease; }
   .btn:active:not(:disabled) { transform: scale(0.975); }
 
-    /* v13.0.129: طراحی شیک و فکرشده صفحه آزمون محیط دانش‌آموز هماهنگ با تم معلم */
+    /* v13.0.130: طراحی شیک و فکرشده صفحه آزمون محیط دانش‌آموز هماهنگ با تم معلم */
     .dam-st-entry-hdr {
       text-align: center;
       padding: 16px 14px 14px;
@@ -678,7 +678,7 @@
       box-shadow: 0 6px 18px rgba(234, 88, 12, 0.28) !important;
     }
 
-/* v13.0.129: استایل تفکیک حضوری/مجازی و جزئیات آزمون آنلاین در کارنامه دانش‌آموز */
+/* v13.0.130: استایل تفکیک حضوری/مجازی و جزئیات آزمون آنلاین در کارنامه دانش‌آموز */
 .rep-mode-chip { display:inline-block; font-size:10px; font-weight:800; padding:2px 7px; border-radius:999px; margin-left:5px; vertical-align:middle; }
 .rep-mode-chip.virtual { background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; }
 .rep-mode-chip.inperson { background:#FEF3C7; color:#92400E; border:1px solid #FDE68A; }
@@ -711,7 +711,7 @@
 .rep-oe-qa { font-size:11.5px; color:#1E293B; margin-bottom:4px; }
 .rep-oe-qk { font-size:11px; color:#15803D; background:#DCFCE7; padding:3px 7px; border-radius:7px; display:inline-block; }
 
-    /* v13.0.129 UX Polish: Toast هم‌تم و فاصله امن پایین موبایل */
+    /* v13.0.130 UX Polish: Toast هم‌تم و فاصله امن پایین موبایل */
     body { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
     .att-toast {
       position: fixed;
@@ -750,7 +750,7 @@
       color: #FFFBEB;
     }
 
-    /* v13.0.129 UX Polish: ظاهر هم‌تم و شیک برای منوهای انتخابی پورتال دانش‌آموز */
+    /* v13.0.130 UX Polish: ظاهر هم‌تم و شیک برای منوهای انتخابی پورتال دانش‌آموز */
     select.sel, #oeStuSelect, .oe-match-sel {
     color-scheme: light;
       appearance: none;
@@ -774,7 +774,7 @@
       box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.16);
     }
 
-/* === V13.0.129 ANTI-COPY / ANTI-PRINT / WATERMARK / PRIVACY CURTAIN === */
+/* === V13.0.130 ANTI-COPY / ANTI-PRINT / WATERMARK / PRIVACY CURTAIN === */
 body.dam-protected {
   user-select: none !important;
   -webkit-user-select: none !important;
@@ -996,7 +996,7 @@ body.dam-protected img {
 
       <!-- رسید موفقیت -->
       
-      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v13.0.129) -->
+      <!-- بخش ۴: گزارش تصویری و شیک دانش‌آموز با قفل دوطرفه گوشی (v13.0.130) -->
       <div id="repSection" class="hidden">
         <div id="repPickerBox">
           <div id="repLockPill" class="rep-lock-pill">🔒 <b>قفل اختصاصی گوشی فعال است:</b> پس از انتخاب نام خود، این گوشی به پرونده شما متصل می‌شود و دیگران با گوشی دیگر نمی‌توانند گزارش شما را ببینند.</div>
@@ -1021,7 +1021,7 @@ body.dam-protected img {
       </div>
     </div>
 
-    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۱۲۹</div>
+    <div class="foot">کلاس مجازی فوق‌سبک · سامانه «دانش‌آموز من» نسخه ۱۳.۰.۱۳۰</div>
   </div>
 
 <script>
@@ -1479,7 +1479,7 @@ body.dam-protected img {
             delete _slimCfg.rep_payload;
             localStorage.setItem(_cfgCacheKeyV1398, JSON.stringify({ ts: Date.now(), cfg: _slimCfg }));
           } catch (_) {}
-          // v13.0.129: اگر لینک تکلیف است و فیلتر حاضرین روشن است، جدول حضور زنده امروز را با تایم‌اوت کوتاه بخوان
+          // v13.0.130: اگر لینک تکلیف است و فیلتر حاضرین روشن است، جدول حضور زنده امروز را با تایم‌اوت کوتاه بخوان
           if ((linkModeParam === 'hw' || formConfig.hw_is_open) && formConfig.hw_present_only) {
             try {
               const tIso = getTodayIso();
@@ -2196,7 +2196,7 @@ body.dam-protected img {
   };
 
 
-// ==================== v13.0.129: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
+// ==================== v13.0.130: گزارش تصویری دانش‌آموز + قفل دوطرفه قابل تنظیم ====================
   let repSelectedStudent = null;
 
   function isRepDeviceLockEnabled() {
@@ -2287,7 +2287,7 @@ body.dam-protected img {
       return;
     }
     const rec = payload.students[String(studentId)];
-    // v13.0.129: محافظت صفحه و پرده سیاه ضدتقلب فقط مخصوص آزمون آنلاین است، نه گزارش تصویری دانش‌آموز
+    // v13.0.130: محافظت صفحه و پرده سیاه ضدتقلب فقط مخصوص آزمون آنلاین است، نه گزارش تصویری دانش‌آموز
     document.body.classList.remove('dam-protected');
     try { document.getElementById('damPrivacyCurtain')?.classList.remove('show'); } catch (_) {}
     if (!rec) {
@@ -2679,7 +2679,7 @@ body.dam-protected img {
             }
           }
 
-          // v13.0.129: قفل گزارش تصویری کاملاً مستقل از سابقه حضور و غیاب است (فقط با اولین ورود به گزارش در virtual_student_devices قفل می‌شود)
+          // v13.0.130: قفل گزارش تصویری کاملاً مستقل از سابقه حضور و غیاب است (فقط با اولین ورود به گزارش در virtual_student_devices قفل می‌شود)
 
           const rIns = await safeFetch(`${SB_URL}/rest/v1/virtual_student_devices`, {
             method: 'POST',
@@ -2868,7 +2868,7 @@ body.dam-protected img {
     }
 
     const cfg = examRow.config || {};
-    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.129)
+    // اعمال دقیق تم انتخابی معلم روی محیط آزمون دانش‌آموز (v13.0.130)
     try {
       const rawTheme = String(cfg.themeId || formConfig?.theme_id || 'classic-orange').replace(/[^a-zA-Z0-9_-]/g, '');
       const validThemes = ['classic-orange', 'cyber-orange', 'copper-chronograph', 'amoled-black', 'emerald-luxury', 'royal-galaxy', 'cyber-dark'];
@@ -3822,7 +3822,316 @@ body.dam-protected img {
     renderEntryScreen();
   }
 
-  if (linkModeParam === 'exam') {
+
+  async function initPollStudentFlow() {
+    document.body.className = 'theme-classic-orange';
+    const wrap = document.querySelector('.wrap') || document.body;
+    const hideEl = (id) => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); };
+    ['statusBar', 'closedBox', 'timerBanner', 'attSection', 'hwSection', 'regSection', 'repSection'].forEach(hideEl);
+
+    let root = document.getElementById('pollRoot');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'pollRoot';
+      root.style.marginTop = '12px';
+      wrap.appendChild(root);
+    }
+    root.innerHTML = '<div class="card" style="text-align:center;padding:24px;font-weight:800;color:#EA580C">⏳ در حال بارگذاری نظرسنجی کلاس...</div>';
+
+    let pollCfg = null;
+    let liveVotes = [];
+    if (isTeacherPreview) {
+      try {
+        const rawPrev = localStorage.getItem('dam_vc_preview_poll_' + classCode);
+        if (rawPrev) {
+          pollCfg = JSON.parse(rawPrev);
+          liveVotes = Array.isArray(pollCfg.votes) ? pollCfg.votes.slice() : [];
+        }
+      } catch (_) {}
+    }
+
+    if (!pollCfg) {
+      const pUrl = `${SB_URL}/rest/v1/virtual_polls?class_code=eq.${encodeURIComponent(classCode)}&select=*&limit=1`;
+      const pRes = await fetch(pUrl, { headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' } });
+      if (!pRes.ok) throw new Error('خطای دریافت نظرسنجی از سرور (' + pRes.status + ')');
+      const rows = await pRes.json();
+      pollCfg = Array.isArray(rows) ? rows[0] : null;
+    }
+
+    if (!pollCfg) {
+      root.innerHTML = '<div class="card" style="text-align:center;padding:26px"><div style="font-size:36px;margin-bottom:8px">🗳️</div><b style="color:#DC2626">نظرسنجی فعالی برای این کلاس ثبت نشده است.</b></div>';
+      return;
+    }
+
+    if ($('classTitle')) $('classTitle').textContent = (pollCfg.class_name || 'کلاس') + (pollCfg.subject ? ' — ' + pollCfg.subject : '');
+    if ($('schoolSub')) $('schoolSub').textContent = pollCfg.school_name || 'دانش‌آموز من';
+
+    const nowMs = Date.now();
+    const startMs = pollCfg.start_at ? new Date(pollCfg.start_at).getTime() : 0;
+    const endMs = pollCfg.end_at ? new Date(pollCfg.end_at).getTime() : 0;
+    const isScheduledFuture = !isTeacherPreview && pollCfg.is_open && startMs && nowMs < startMs;
+    const isExpired = !isTeacherPreview && endMs && nowMs > endMs;
+    const isClosed = !isTeacherPreview && (!pollCfg.is_open || isExpired);
+
+    const fetchVotesNow = async () => {
+      if (isTeacherPreview) return liveVotes;
+      try {
+        const vUrl = `${SB_URL}/rest/v1/virtual_poll_votes?class_code=eq.${encodeURIComponent(classCode)}&poll_id=eq.${encodeURIComponent(pollCfg.poll_id)}&select=voter_key,student_id,student_name,selected_options,voted_at&limit=500`;
+        const vRes = await fetch(vUrl, { headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Accept': 'application/json' } });
+        if (vRes.ok) {
+          const arr = await vRes.json();
+          if (Array.isArray(arr)) liveVotes = arr;
+        }
+      } catch (_) {}
+      return liveVotes;
+    };
+
+    await fetchVotesNow();
+
+    const devId = (function() {
+      let id = '';
+      try { id = localStorage.getItem('dam_poll_dev_id') || ''; } catch (_) {}
+      if (!id) {
+        id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+        try { localStorage.setItem('dam_poll_dev_id', id); } catch (_) {}
+      }
+      return id;
+    })();
+
+    const localVoteKey = `dam_poll_voted_${classCode}_${pollCfg.poll_id}`;
+    let myVote = null;
+    try {
+      const saved = localStorage.getItem(localVoteKey);
+      if (saved) myVote = JSON.parse(saved);
+    } catch (_) {}
+
+    let selectedStudentId = myVote?.student_id || '';
+    let selectedStudentName = myVote?.student_name || '';
+    let pickedOptions = new Set(Array.isArray(myVote?.selected_options) ? myVote.selected_options : []);
+    let hasSubmitted = Boolean(myVote && Array.isArray(myVote.selected_options) && myVote.selected_options.length);
+    let editingVote = false;
+
+    const roster = Array.isArray(pollCfg.roster) ? pollCfg.roster : [];
+    const options = Array.isArray(pollCfg.options) ? pollCfg.options : [];
+
+    const renderPoll = () => {
+      const previewBanner = isTeacherPreview
+        ? '<div style="margin-bottom:10px;padding:8px 11px;border-radius:11px;background:#FFF7ED;border:1.5px solid #FB923C;color:#9A3412;font-size:12px;font-weight:800;text-align:center">👁️ حالت پیش‌نمایش معلم — رأی‌های آزمایشی روی سرور ثبت نمی‌شوند.</div>'
+        : '';
+
+      if (isScheduledFuture) {
+        const dtTxt = new Date(startMs).toLocaleString('fa-IR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        root.innerHTML = previewBanner + `<div class="card" style="text-align:center;padding:26px"><div style="font-size:38px;margin-bottom:8px">⏳</div><h3 style="margin:0 0 8px;color:#EA580C">نظرسنجی زمان‌بندی شده است</h3><p style="font-size:13px;color:#475569;margin:0 0 14px">زمان شروع: <b>${escHtml(dtTxt)}</b></p><button type="button" class="btn primary" onclick="location.reload()">🔄 بررسی مجدد</button></div>`;
+        return;
+      }
+
+      if (isClosed && !hasSubmitted) {
+        root.innerHTML = previewBanner + `<div class="card" style="text-align:center;padding:26px"><div style="font-size:38px;margin-bottom:8px">🔒</div><h3 style="margin:0 0 8px;color:#DC2626">نظرسنجی بسته است</h3><p style="font-size:13px;color:#475569;margin:0">مهلت شرکت در این نظرسنجی به پایان رسیده یا توسط معلم بسته شده است.</p></div>`;
+        return;
+      }
+
+      const modeBadges = [
+        pollCfg.is_quiz ? '<span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#DCFCE7;color:#15803D">🧠 آزمونک</span>' : '<span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#FFEDD5;color:#C2410C">🗳️ نظرسنجی</span>',
+        pollCfg.is_anonymous ? '<span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#F1F5F9;color:#475569">🕵️ ناشناس</span>' : '<span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#DBEAFE;color:#1D4ED8">👤 با نام</span>',
+        pollCfg.allow_multiple ? '<span style="padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#FEF3C7;color:#B45309">☑️ چندگزینه‌ای</span>' : ''
+      ].join(' ');
+
+      const showResultsView = hasSubmitted && !editingVote;
+      const totalVoters = liveVotes.length;
+
+      let identityHtml = '';
+      if (!pollCfg.is_anonymous && !showResultsView) {
+        if (roster.length) {
+          identityHtml = `
+            <div style="margin-bottom:12px">
+              <label style="display:block;font-size:12px;font-weight:800;margin-bottom:5px;color:#334155">👤 نام خود را انتخاب کنید:</label>
+              <select id="pollStudentSel" style="width:100%">
+                <option value="">-- انتخاب نام از لیست کلاس --</option>
+                ${roster.map(st => `<option value="${escHtml(st.id)}" ${String(st.id) === String(selectedStudentId) ? 'selected' : ''}>${escHtml(st.n)}</option>`).join('')}
+              </select>
+            </div>`;
+        } else {
+          identityHtml = `
+            <div style="margin-bottom:12px">
+              <label style="display:block;font-size:12px;font-weight:800;margin-bottom:5px;color:#334155">👤 نام و نام خانوادگی:</label>
+              <input id="pollStudentNameInp" type="text" value="${escHtml(selectedStudentName)}" placeholder="نام و نام خانوادگی خود را بنویسید..." style="width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid #FED7AA">
+            </div>`;
+        }
+      }
+
+      const optsHtml = options.map((opt) => {
+        const isPicked = pickedOptions.has(opt.id);
+        if (showResultsView) {
+          const optCount = liveVotes.filter(v => Array.isArray(v.selected_options) && v.selected_options.includes(opt.id)).length;
+          const pct = totalVoters > 0 ? Math.round((optCount / totalVoters) * 100) : 0;
+          const isCorrect = pollCfg.is_quiz && pollCfg.correct_option_id === opt.id;
+          const isWrongPick = pollCfg.is_quiz && isPicked && !isCorrect;
+          const borderClr = isCorrect ? '#16A34A' : isWrongPick ? '#DC2626' : isPicked ? '#EA580C' : '#E2E8F0';
+          const barClr = isCorrect ? '#16A34A' : isWrongPick ? '#DC2626' : '#EA580C';
+          const icon = isCorrect ? '✅' : isWrongPick ? '❌' : isPicked ? '🔘' : '○';
+          return `
+            <div style="border:2px solid ${borderClr};border-radius:14px;padding:11px 12px;margin-bottom:8px;background:#FFFFFF">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:800;margin-bottom:${pollCfg.show_live_results ? '6px' : '0'}">
+                <span>${icon} ${escHtml(opt.text)}</span>
+                ${pollCfg.show_live_results ? `<span style="color:${barClr};white-space:nowrap">${toFa(pct)}٪ (${toFa(optCount)})</span>` : ''}
+              </div>
+              ${pollCfg.show_live_results ? `<div style="height:8px;border-radius:999px;background:#FFF7ED;overflow:hidden"><div style="height:100%;width:${pct}%;background:${barClr};border-radius:999px;transition:width 0.35s ease"></div></div>` : ''}
+            </div>`;
+        }
+        return `
+          <button type="button" data-poll-opt="${escHtml(opt.id)}" style="width:100%;text-align:right;display:flex;align-items:center;gap:10px;padding:12px 13px;margin-bottom:8px;border-radius:14px;border:2px solid ${isPicked ? '#EA580C' : '#FED7AA'};background:${isPicked ? '#FFF7ED' : '#FFFFFF'};color:#1E293B;font-size:13.5px;font-weight:800;cursor:pointer">
+            <span style="width:22px;height:22px;border-radius:${pollCfg.allow_multiple ? '6px' : '999px'};border:2px solid ${isPicked ? '#EA580C' : '#CBD5E1'};background:${isPicked ? '#EA580C' : '#FFFFFF'};color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0">${isPicked ? '✓' : ''}</span>
+            <span style="flex:1">${escHtml(opt.text)}</span>
+          </button>`;
+      }).join('');
+
+      const quizExpHtml = (showResultsView && pollCfg.is_quiz && pollCfg.quiz_explanation)
+        ? `<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:#F0FDF4;border:1.5px solid #86EFAC;color:#166534;font-size:12.5px;font-weight:700;line-height:1.7">💡 <b>توضیح معلم:</b> ${escHtml(pollCfg.quiz_explanation)}</div>`
+        : '';
+
+      const footerHtml = showResultsView
+        ? `<div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+             <span style="font-size:12px;font-weight:800;color:#64748B">✅ رأی شما ثبت شد${pollCfg.show_live_results ? ` | مجموع آرا: ${toFa(totalVoters)} نفر` : ''}</span>
+             <div style="display:flex;gap:6px">
+               ${pollCfg.show_live_results ? `<button type="button" id="pollRefreshResBtn" class="btn soft" style="padding:7px 12px;font-size:12px">🔄 بروزرسانی نتایج</button>` : ''}
+               ${pollCfg.allow_change_vote && !pollCfg.is_quiz && !isClosed ? `<button type="button" id="pollChangeVoteBtn" class="btn gray" style="padding:7px 12px;font-size:12px">✏️ تغییر رأی</button>` : ''}
+             </div>
+           </div>`
+        : `<button type="button" id="pollSubmitBtn" class="btn primary" style="width:100%;margin-top:6px;padding:13px;font-size:14px;font-weight:900">🗳️ ثبت رأی نهایی</button>`;
+
+      root.innerHTML = previewBanner + `
+        <div class="card" style="padding:16px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${modeBadges}</div>
+          <h2 style="margin:0 0 14px;font-size:16px;line-height:1.65;color:#0F172A">${escHtml(pollCfg.question || 'نظرسنجی کلاس')}</h2>
+          ${identityHtml}
+          <div>${optsHtml}</div>
+          ${quizExpHtml}
+          ${footerHtml}
+        </div>`;
+
+      if (window.AttSelect && typeof window.AttSelect.enhanceAll === 'function') {
+        window.AttSelect.enhanceAll(root);
+      }
+
+      const selEl = document.getElementById('pollStudentSel');
+      if (selEl) {
+        selEl.addEventListener('change', () => {
+          selectedStudentId = selEl.value;
+          const stObj = roster.find(x => String(x.id) === String(selectedStudentId));
+          selectedStudentName = stObj ? stObj.n : '';
+        });
+      }
+      const nmInp = document.getElementById('pollStudentNameInp');
+      if (nmInp) {
+        nmInp.addEventListener('input', () => { selectedStudentName = nmInp.value.trim(); });
+      }
+
+      root.querySelectorAll('[data-poll-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const oid = btn.getAttribute('data-poll-opt');
+          if (!oid) return;
+          if (pollCfg.allow_multiple) {
+            if (pickedOptions.has(oid)) pickedOptions.delete(oid);
+            else pickedOptions.add(oid);
+          } else {
+            pickedOptions = new Set([oid]);
+          }
+          renderPoll();
+        });
+      });
+
+      const subBtn = document.getElementById('pollSubmitBtn');
+      if (subBtn) {
+        subBtn.addEventListener('click', async () => {
+          if (!pollCfg.is_anonymous) {
+            if (roster.length && !selectedStudentId) {
+              if (typeof showAttToast === 'function') showAttToast('⚠️ لطفاً ابتدا نام خود را از لیست انتخاب کنید.');
+              return;
+            }
+            if (!roster.length && !selectedStudentName) {
+              if (typeof showAttToast === 'function') showAttToast('⚠️ لطفاً نام و نام خانوادگی خود را وارد کنید.');
+              return;
+            }
+          }
+          if (!pickedOptions.size) {
+            if (typeof showAttToast === 'function') showAttToast('⚠️ لطفاً حداقل یک گزینه انتخاب کنید.');
+            return;
+          }
+          subBtn.disabled = true;
+          subBtn.textContent = '⏳ در حال ثبت رأی...';
+          const selectedArr = Array.from(pickedOptions);
+          const voterKey = (!pollCfg.is_anonymous && selectedStudentId) ? ('stu:' + selectedStudentId) : ('dev:' + devId);
+          const voteRow = {
+            class_code: classCode,
+            poll_id: pollCfg.poll_id,
+            voter_key: voterKey,
+            student_id: pollCfg.is_anonymous ? '' : String(selectedStudentId || ''),
+            student_name: pollCfg.is_anonymous ? '' : String(selectedStudentName || ''),
+            device_id: devId,
+            selected_options: selectedArr,
+            date_iso: getTodayIso(),
+            voted_at: new Date().toISOString()
+          };
+          if (!isTeacherPreview) {
+            try {
+              const postUrl = `${SB_URL}/rest/v1/virtual_poll_votes?on_conflict=class_code,poll_id,voter_key`;
+              const pRes = await fetch(postUrl, {
+                method: 'POST',
+                headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+                body: JSON.stringify([voteRow])
+              });
+              if (!pRes.ok) throw new Error('HTTP ' + pRes.status);
+              try { localStorage.setItem(localVoteKey, JSON.stringify(voteRow)); } catch (_) {}
+              await fetchVotesNow();
+            } catch (_) {
+              subBtn.disabled = false;
+              subBtn.textContent = '🗳️ ثبت رأی نهایی';
+              if (typeof showAttToast === 'function') showAttToast('⚠️ خطا در ثبت رأی؛ اینترنت را بررسی و دوباره تلاش کنید.');
+              return;
+            }
+          } else {
+            const idx = liveVotes.findIndex(v => v.voter_key === voterKey);
+            if (idx >= 0) liveVotes[idx] = voteRow; else liveVotes.push(voteRow);
+          }
+          hasSubmitted = true;
+          editingVote = false;
+          if (typeof showAttToast === 'function') {
+            if (pollCfg.is_quiz) {
+              const ok = selectedArr.includes(pollCfg.correct_option_id);
+              showAttToast(ok ? '🎉 آفرین! پاسخ شما صحیح بود.' : '💡 رأی ثبت شد؛ گزینه صحیح با رنگ سبز مشخص شده است.');
+            } else {
+              showAttToast('✅ رأی شما با موفقیت ثبت شد.');
+            }
+          }
+          renderPoll();
+        });
+      }
+
+      const chgBtn = document.getElementById('pollChangeVoteBtn');
+      if (chgBtn) {
+        chgBtn.addEventListener('click', () => { editingVote = true; renderPoll(); });
+      }
+      const refBtn = document.getElementById('pollRefreshResBtn');
+      if (refBtn) {
+        refBtn.addEventListener('click', async () => {
+          refBtn.disabled = true;
+          await fetchVotesNow();
+          renderPoll();
+        });
+      }
+    };
+
+    renderPoll();
+  }
+
+  if (linkModeParam === 'poll') {
+    initPollStudentFlow().catch((err) => {
+      const r = document.getElementById('pollRoot') || document.querySelector('.wrap') || document.body;
+      if (r) {
+        r.innerHTML = `<div style="text-align:center;padding:24px"><div style="font-size:32px;margin-bottom:8px">⚠️</div><div style="color:#DC2626;font-weight:800;margin-bottom:10px">خطا در بارگذاری صفحه نظرسنجی. لطفاً صفحه را رفرش کنید.</div><div style="font-size:11px;color:#64748B;margin-bottom:12px;direction:ltr">${escHtml(String(err?.message || err || ''))}</div><button type="button" class="btn primary" onclick="location.reload()">🔄 تلاش مجدد</button></div>`;
+      }
+    });
+  } else if (linkModeParam === 'exam') {
     initOnlineExamStudentFlow().catch((err) => {
       const r = document.getElementById('oeRoot') || document.querySelector('.wrap') || document.body;
       if (r) {
