@@ -12,12 +12,12 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="دانش‌آموز من">
-<meta name="version" content="14.0.2">
-<meta name="danesh-app-version" content="14.0.2">
+<meta name="version" content="14.0.4">
+<meta name="danesh-app-version" content="14.0.4">
 <title>دانش‌آموز من</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" media="print" onload="this.media='all'" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<!-- v14.0.2 Phase 1: بارگذاری به موقع (Lazy Load) کتابخانه‌های سنگین بیرونی برای استارت سریع -->
+<!-- v14.0.4 Phase 1: بارگذاری به موقع (Lazy Load) کتابخانه‌های سنگین بیرونی برای استارت سریع -->
 <script>
 (function initDamLazyLoader() {
   var _cache = {};
@@ -124,7 +124,7 @@
 
   function ensureExamStudio() {
     if (window.__damExamStudioLoaded) return Promise.resolve(true);
-    return loadScript(['./exam-studio.js?v=14.0.2']).then(function() {
+    return loadScript(['./exam-studio.js?v=14.0.4']).then(function() {
       window.__damExamStudioLoaded = true;
       try {
         if (window.damRestoreExamFormPrefs) window.damRestoreExamFormPrefs();
@@ -164,7 +164,7 @@
       } catch(e){}
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=14.0.2">
+  <link rel="stylesheet" href="./styles.css?v=14.0.4">
 </head>
 <body class="theme-classic-orange" data-theme-mode="classic-orange" data-theme="classic-orange">
 <!-- انیمیشن شماره ۳: بوم شبکه سایبری زنده -->
@@ -280,7 +280,7 @@
 <!-- اعلان به‌روزرسانی نسخه PWA (مدیریت مرکزی نسخه 9.3.0) -->
 <div id="swUpdateBanner" class="sw-update-banner" role="region" aria-label="اعلان به‌روزرسانی نسخه جدید">
   <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:200px">
-    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۴.۰.۲) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
+    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۴.۰.۴) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
     <div id="swUpdateBannerError" style="display:none;font-size:11.5px;color:#FEE2E2;background:rgba(153,27,27,0.88);padding:5px 8px;border-radius:8px;border:1px solid #FCA5A5;line-height:1.6"></div>
   </div>
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -334,7 +334,7 @@
   </div>
   <div class="topbar-status-strip" id="topbarStatusStrip">
     <div class="topbar-status-right">
-      <span id="topVersion" class="tb-chip tb-chip-ver" dir="rtl">نسخه ۱۴.۰.۲</span>
+      <span id="topVersion" class="tb-chip tb-chip-ver" dir="rtl">نسخه ۱۴.۰.۴</span>
       <button type="button" id="btnTopCheckUpdate" class="tb-chip tb-chip-upd" onclick="if(window.CentralUpdateManager)CentralUpdateManager.checkForUpdatesManual()" title="بررسی به‌روزرسانی">🔄 بررسی آپدیت</button>
     </div>
     <div class="topbar-status-left" id="topbarSyncSlot"></div>
@@ -568,7 +568,7 @@
     </div>
   </div>
 
-  <!-- مرکز ساده، خلوت و کاربردی آموزش هوشمند (نسخه ۱۴.۰.۲) -->
+  <!-- مرکز ساده، خلوت و کاربردی آموزش هوشمند (نسخه ۱۴.۰.۴) -->
   <div class="card v970-teach-workbench" id="v970TeachWorkbenchCard" style="margin-bottom:12px;padding:12px">
     <span id="teachAiStatusBadge" style="display:none"></span>
     <div class="teach-wb-pane active" id="wbPane-solve">
@@ -600,7 +600,6 @@
       <button class="btn green btn-sm" onclick="ExamApp.approveAndArchiveCurrentExam()">✅ تایید و آرشیو</button>
       <button class="btn primary btn-sm" onclick="window.V1050VirtualAttendance && V1050VirtualAttendance.openOnlineExamPublishFromStudio()">📡 آزمون آنلاین</button>
       <button class="btn soft btn-sm" onclick="ExamApp.exportDirectPDF()" id="btnDirectPdf">📕 دانلود PDF</button>
-      <button class="btn gray btn-sm" onclick="V102PaperGrader.open()">📸 تصحیح برگه</button>
     </div>
   </div>
 
@@ -681,6 +680,7 @@
           <label class="switch-card" style="width:100%;background:var(--panel);border-color:var(--border)"><span>🧹 پاک شدن سوالات قبلی</span><input type="checkbox" id="swClearBeforeAi" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
         </div>
       </div>
+      <label class="switch-card" style="width:100%;margin-top:6px;background:var(--panel);border-color:var(--border)"><span>📋 رعایت اصول استاندارد آموزش و پرورش (پیش‌فرض در حالت ترکیبی استاندارد)</span><input type="checkbox" id="swMinistryStandards" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
       <button class="btn primary block" style="margin-top:8px;padding:11px" id="btnRunAi" onclick="ExamApp.generateQuestionsByAI()">✨ طراحی خودکار آزمون طبق تنظیمات بالا</button>
       <button class="btn gray block" style="margin-top:6px" onclick="ExamApp.openNoApiModal()">🪄 ساخت آزمون بدون کلید (کپی دستور و پیست سریع)</button>
     </div>
@@ -743,7 +743,7 @@
   </div>
 
   <div id="examPane-manual" class="exam-pane">
-    <!-- v14.0.2: کارت نارنجی تبدیل خودکار متن حذف شد و استودیوی طراحی دستی حفظ گردید -->
+    <!-- v14.0.4: کارت نارنجی تبدیل خودکار متن حذف شد و استودیوی طراحی دستی حفظ گردید -->
     <div class="box-card">
       <div class="box-header"><span>🎨 استودیوی طراحی دستی (با نمرات رُند مضرب ۰.۲۵)</span></div>
       <input type="hidden" id="editQId" value=""><input type="hidden" id="mQType" value="mcq">
@@ -819,6 +819,15 @@
       <input type="text" id="archiveSearchInput" class="dam-archive-search" placeholder="🔍 جستجو در آرشیو (عنوان، درس، پایه یا تاریخ)..." oninput="ExamApp.renderApprovedArchiveList()">
     </div>
     <div id="approvedArchiveList"></div>
+    <div id="onlineExamsArchiveCard" class="box-card" style="margin-top:10px">
+      <div class="box-header">
+        <span>📡 آرشیو دائمی آزمون‌های آنلاین برگزارشده</span>
+        <button type="button" class="btn soft btn-sm" onclick="ExamApp.syncAllOnlineArchivesFromServer()">☁️ بازیابی از سرور</button>
+      </div>
+      <p class="muted" style="margin:0 0 8px;font-size:11.5px">تمام آزمون‌های آنلاین کلاس‌ها با تاریخ شمسی و ذخیره دائمی روی سرور — جستجو بر اساس تاریخ، عنوان یا کلاس:</p>
+      <input type="text" id="onlineArchiveSearchInput" class="dam-archive-search" placeholder="🔍 جستجو با تاریخ شمسی (مثلاً ۱۴۰۵/۱۰)، عنوان یا نام کلاس..." oninput="ExamApp.renderOnlineExamsArchiveList()">
+      <div id="onlineExamsArchiveList" style="margin-top:8px"></div>
+    </div>
     <div id="damSharedQuestionBankCard" class="box-card dam-sbank-card">
       <div class="dam-sbank-head">
         <div class="dam-orb-title-row">
@@ -874,7 +883,7 @@
   <div id="examPane-settings" class="exam-pane">
     <details class="card v1343-drawer" id="aiGradingStrictnessCard" style="margin-bottom:12px;padding:0;overflow:hidden"><summary class="v1343-drawer-sum"><span>🎯 درجه سخت‌گیری تصحیح هوش مصنوعی</span><span class="v1343-chev">▼</span></summary><div class="v1343-drawer-body">
       <b style="color:var(--primary);font-size:14px;display:block">🎯 درجه سخت‌گیری در تصحیح هوشمند سؤالات</b>
-      <p class="muted" style="margin:4px 0 10px;font-size:11.5px">این سطح به‌صورت خودکار در تصحیح هوشمند برگه‌های امتحانی (داخلی و پرامپت بیرونی) و ارزیابی آزمون‌های آنلاین اعمال می‌شود:</p>
+      <p class="muted" style="margin:4px 0 10px;font-size:11.5px">این سطح به‌صورت خودکار در ارزیابی و تصحیح هوشمند آزمون‌های آنلاین اعمال می‌شود:</p>
       <div id="aiGradingStrictnessBtns" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
         <button type="button" class="btn gray btn-sm" data-strict="lenient" onclick="window.setAiGradingStrictnessV1341 && setAiGradingStrictnessV1341('lenient')">🟢 آسان‌گیر</button>
         <button type="button" class="btn primary btn-sm" data-strict="balanced" onclick="window.setAiGradingStrictnessV1341 && setAiGradingStrictnessV1341('balanced')">🟡 متعادل</button>
@@ -907,7 +916,6 @@
         <label class="switch-card"><span>🔄 جایگزینی خودکار سوال هنگام حذف</span><input type="checkbox" id="swAutoReplaceDelete" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
         <label class="switch-card"><span>🛡️ قفل ضد نصف شدن سوال در ۲ صفحه</span><input type="checkbox" id="swAntiSplitPage" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
         <label class="switch-card"><span>⚖️ تراز خودکار بارم بعد از تغییر</span><input type="checkbox" id="swAutoBalance" onchange="ExamApp.syncSwitchesFromUI()"></label>
-        <label class="switch-card"><span>🎯 جدول پاسخنامه مکانیزه بالای برگه</span><input type="checkbox" id="swShowOmr" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
         <label class="switch-card"><span>📂 تفکیک خودکار بخش‌های سوال</span><input type="checkbox" id="swAutoGroup" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
         <label class="switch-card"><span>📦 نمایش کادر بانک کلمات جای خالی</span><input type="checkbox" id="swShowWordBank" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
         <label class="switch-card"><span>💬 نمایش جمله راهنمای ابتدایی</span><input type="checkbox" id="swShowIntro" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
@@ -916,13 +924,29 @@
         <label class="switch-card"><span>💧 نمایش واترمارک کمرنگ پس‌زمینه</span><input type="checkbox" id="swShowWatermark" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
       </div>
     </div>
-    <!-- v14.0.2: کارت بودجه‌بندی رسمی سال تحصیلی حذف شد -->
+    <!-- v14.0.4: کارت بودجه‌بندی رسمی سال تحصیلی حذف شد -->
     <div class="box-card">
       <div class="box-header"><span>🏫 مشخصات جدول سربرگ</span></div>
+      <div id="hdrFieldTogglesBox" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;padding:8px;border-radius:11px;background:var(--bg-panel);border:1px solid var(--border)">
+        <div style="width:100%;font-size:11px;font-weight:800;color:var(--primary-dark);margin-bottom:2px">✅ نمایش یا حذف بخش‌های سربرگ (چیدمان جدول خودکار متوازن می‌ماند):</div>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;background:var(--panel);border:1px solid var(--border);cursor:pointer"><input type="checkbox" id="hdrFld_name" checked onchange="ExamApp.toggleHeaderField('name',this.checked)">نام دانش‌آموز</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;background:var(--panel);border:1px solid var(--border);cursor:pointer"><input type="checkbox" id="hdrFld_father" checked onchange="ExamApp.toggleHeaderField('father',this.checked)">نام پدر</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;background:var(--panel);border:1px solid var(--border);cursor:pointer"><input type="checkbox" id="hdrFld_subject" checked onchange="ExamApp.toggleHeaderField('subject',this.checked)">نام درس</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;background:var(--panel);border:1px solid var(--border);cursor:pointer"><input type="checkbox" id="hdrFld_grade" checked onchange="ExamApp.toggleHeaderField('grade',this.checked)">پایه و کلاس</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;background:var(--panel);border:1px solid var(--border);cursor:pointer"><input type="checkbox" id="hdrFld_date" checked onchange="ExamApp.toggleHeaderField('date',this.checked)">تاریخ آزمون</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;background:var(--panel);border:1px solid var(--border);cursor:pointer"><input type="checkbox" id="hdrFld_time" checked onchange="ExamApp.toggleHeaderField('time',this.checked)">مدت آزمون</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;background:var(--panel);border:1px solid var(--border);cursor:pointer"><input type="checkbox" id="hdrFld_term" checked onchange="ExamApp.toggleHeaderField('term',this.checked)">نوبت امتحانی</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;background:var(--panel);border:1px solid var(--border);cursor:pointer"><input type="checkbox" id="hdrFld_year" checked onchange="ExamApp.toggleHeaderField('year',this.checked)">سال تحصیلی</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;background:var(--panel);border:1px solid var(--border);cursor:pointer"><input type="checkbox" id="hdrFld_teacher" checked onchange="ExamApp.toggleHeaderField('teacher',this.checked)">نام طراح/دبیر</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;background:var(--panel);border:1px solid var(--border);cursor:pointer"><input type="checkbox" id="hdrFld_pages" checked onchange="ExamApp.toggleHeaderField('pages',this.checked)">تعداد صفحات</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;background:var(--panel);border:1px solid var(--border);cursor:pointer"><input type="checkbox" id="hdrFld_score" checked onchange="ExamApp.toggleHeaderField('score',this.checked)">بارم کل</label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;background:var(--panel);border:1px solid var(--border);cursor:pointer"><input type="checkbox" id="hdrFld_branch" checked onchange="ExamApp.toggleHeaderField('branch',this.checked)">شعبه</label>
+      </div>
       <div class="grid-2"><div><label>سرلوحه</label><input type="text" id="hdrGod" oninput="ExamApp.updateHeaderState()"></div><div><label>عنوان سربرگ</label><input type="text" id="hdrMainTitle" oninput="ExamApp.updateHeaderState()"></div></div>
       <div class="grid-2"><div><label>نام مدرسه</label><input type="text" id="hdrSchool" oninput="ExamApp.updateHeaderState()"></div><div><label>نام درس</label><input type="text" id="hdrSubject" oninput="ExamApp.updateHeaderState()"></div></div>
       <div class="grid-2"><div><label>پایه و کلاس</label><input type="text" id="hdrGrade" oninput="ExamApp.updateHeaderState()"></div><div><label>نام دبیر</label><input type="text" id="hdrTeacher" oninput="ExamApp.updateHeaderState()"></div></div>
-      <div class="grid-3"><div><label>تاریخ</label><input type="text" id="hdrDate" oninput="ExamApp.updateHeaderState()"></div><div><label>زمان</label><input type="text" id="hdrTime" oninput="ExamApp.updateHeaderState()"></div><div><label>سال تحصیلی</label><input type="text" id="hdrYear" oninput="ExamApp.updateHeaderState()"></div></div>
+      <div class="grid-2"><div><label>تاریخ آزمون</label><input type="text" id="hdrDate" oninput="ExamApp.updateHeaderState()"></div><div><label>مدت آزمون</label><input type="text" id="hdrTime" oninput="ExamApp.updateHeaderState()"></div></div>
+      <div class="grid-2"><div><label>نوبت امتحانی</label><input type="text" id="hdrTerm" placeholder="نوبت اول / مستمر / نوبت دوم" oninput="ExamApp.updateHeaderState()"></div><div><label>سال تحصیلی</label><input type="text" id="hdrYear" oninput="ExamApp.updateHeaderState()"></div></div>
       <div class="field"><label>متن اخطار مشخصات خوانا:</label><input type="text" id="hdrMandatoryWarn" oninput="ExamApp.updateHeaderState()"></div>
       <div class="field"><label>راهنمای بالای سوالات:</label><input type="text" id="hdrIntro" oninput="ExamApp.updateHeaderState()"></div>
       <div class="field"><label>جمله پایانی پایین برگه:</label><input type="text" id="hdrOutro" oninput="ExamApp.updateHeaderState()"></div>
@@ -1500,7 +1524,7 @@
           <path d="M10.5 53C17 49.8 25 49.8 32 53.5C39 49.8 47 49.8 53.5 53" stroke="#EA580C" stroke-width="3.8" stroke-linecap="round"/>
         </svg>
       </div>
-      <h2 style="margin:0 0 6px;color:var(--primary);font-size:16.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center"><span>دانش‌آموز من</span> <span class="chip" style="font-size:11px;padding:2px 8px;margin-right:4px">نسخه ۱۴.۰.۲</span></h2>
+      <h2 style="margin:0 0 6px;color:var(--primary);font-size:16.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center"><span>دانش‌آموز من</span> <span class="chip" style="font-size:11px;padding:2px 8px;margin-right:4px">نسخه ۱۴.۰.۴</span></h2>
       <div class="muted" style="font-size:12.5px;font-weight:700">دفتر هوشمند معلم، کلاس آنلاین، کتاب‌خوان هوش مصنوعی و آزمون‌ساز هوشمند</div>
       <div style="margin:14px auto;max-width:460px;padding:12px;border-radius:14px;background:var(--bg-panel);border:1px solid var(--border);font-size:12px;line-height:1.75;text-align:right">
         <div>👨‍🏫 <b>طراح و صاحب امتیاز:</b> استاد رضا شهابی‌نژاد</div>
@@ -1573,37 +1597,11 @@
 </section>
 
 <!-- بخش دوازدهم-ب: صفحه مستقل و متمرکز «🌐 کلاس آنلاین و لینک اختصاصی» -->
-<!-- v14.0.2: onlineClassView removed -->
+<!-- v14.0.4: onlineClassView removed -->
 
-<!-- v14.0.2: subtleAppBrandBar removed -->
+<!-- v14.0.4: subtleAppBrandBar removed -->
 
-<section id="v102GradedPapersView" class="view">
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-    <div>
-      <h1 class="title" style="margin:0;font-size:18px;font-weight:900">📑 برگه‌های تصحیح‌شده و پاسخ به اعتراض</h1>
-      <p class="subtitle" style="margin:2px 0 0;font-size:11.5px">آرشیو هوشمند ریزنمرات دائمی + نگهداری ۱۸۰روزه تصویر برگه‌ها در حافظه محلی</p>
-    </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <button type="button" class="btn primary btn-sm" onclick="V102PaperGrader.open()">📸 تصحیح هوشمند برگه جدید</button>
-    </div>
-  </div>
-
-  <div class="card" style="padding:11px;margin-bottom:10px">
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px">
-      <input type="text" id="v102GpSearchInp" placeholder="🔍 جستجو با نام دانش‌آموز..." oninput="V102GradedPapers.renderList()">
-      <select id="v102GpSchoolFilter" onchange="V102GradedPapers.onFilterChange()"><option value="">همه مدارس</option></select>
-      <div style="display:flex;gap:5px;align-items:center">
-        <select id="v102GpClassFilter" style="flex:1;min-width:0" onchange="V102GradedPapers.renderList()"><option value="">همه کلاس‌ها</option></select>
-        <button type="button" class="btn soft btn-sm" title="انتخاب شیک کلاس" onclick="window.DamClassPicker && DamClassPicker.pickForGradedPapers()">🏫</button>
-      </div>
-      <select id="v102GpSubjectFilter" onchange="V102GradedPapers.renderList()"><option value="">همه دروس</option></select>
-      <select id="v102GpExamFilter" onchange="V102GradedPapers.renderList()"><option value="">همه آزمون‌ها</option></select>
-    </div>
-    <div id="v102GpSummaryBar" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:11.5px"></div>
-  </div>
-
-  <div id="v102GpListContainer"></div>
-</section>
+<!-- v14.0.4: v102GradedPapersView & V102PaperGrader removed -->
 
 </main>
 
@@ -1694,29 +1692,48 @@
 </div>
 
 <div class="modal-overlay" id="noApiModal">
-  <div class="modal-box" style="max-width:540px">
+  <div class="modal-box" style="max-width:560px">
     <div class="modal-top" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-      <span style="min-width:0;text-align:right;font-weight:900">🪄 پرامت آماده آزمون</span>
+      <span style="min-width:0;text-align:right;font-weight:900">🪄 پرامت آماده آزمون (بدون متن ناقص)</span>
       <button class="btn gray btn-sm" style="flex-shrink:0;white-space:nowrap" onclick="ExamApp.closeModal('noApiModal')">✖ بستن</button>
     </div>
-    <div class="modal-content" style="display:flex;flex-direction:column;gap:10px">
-      <div id="noApiPrecisionSummary" style="display:flex;flex-wrap:wrap;gap:5px"></div>
-
-      <div style="font-size:11.5px;line-height:1.7;color:var(--muted);background:var(--bg-panel);border:1px solid var(--border);border-radius:12px;padding:8px 10px">
-        💡 پرامت زیر دقیقاً طبق تنظیمات آزمون شما آماده شده است؛ هنگام ارسال در هوش مصنوعی، <b>عکس صفحات کتاب یا فایل PDF</b> را هم همراه آن بفرستید.
+    <div class="modal-content" style="display:flex;flex-direction:column;gap:11px">
+      <div style="border:1px solid var(--border);border-radius:13px;padding:9px 10px;background:var(--bg-panel)">
+        <div style="font-size:11.5px;font-weight:900;color:var(--primary-dark);margin-bottom:6px">۱. تنظیمات فعال آزمون</div>
+        <div id="noApiPrecisionSummary" style="display:flex;flex-wrap:wrap;gap:5px"></div>
       </div>
 
-      <button type="button" id="noApiSavePdfImgsBtn" class="btn soft block" style="display:none;padding:9px;font-weight:800;font-size:12px" onclick="ExamApp.saveSelectedPdfPagesToGallery()">💾 ذخیره عکس صفحات انتخاب‌شده در گالری</button>
+      <div id="noApiGallerySection" style="border:1px solid var(--border);border-radius:13px;padding:9px 10px;background:var(--panel);display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
+          <span style="font-size:11.5px;font-weight:900;color:var(--primary-dark)">۲. عکس صفحات انتخاب‌شده کتاب</span>
+          <span id="noApiPagesBadge" style="font-size:11px;font-weight:800;color:var(--muted)"></span>
+        </div>
+        <div id="noApiNoPagesHint" style="display:none;font-size:11.5px;line-height:1.7;color:var(--muted)">
+          صفحه‌ای از کتاب PDF انتخاب نشده است. برای ذخیرهٔ تمیز عکس صفحات در گالری، ابتدا صفحات درس را انتخاب کنید:
+          <button type="button" class="btn soft btn-sm block" style="margin-top:6px;font-weight:800" onclick="ExamApp.closeModal('noApiModal');ExamApp.openTab('pdf')">📚 رفتن به تب کتاب PDF و انتخاب صفحات</button>
+        </div>
+        <div id="noApiGalleryActions" style="display:none;flex-direction:column;gap:6px">
+          <button type="button" id="noApiSavePdfImgsBtn" class="btn soft block" style="padding:10px;font-weight:900;font-size:12px" onclick="ExamApp.saveSelectedPdfPagesToGallery()">💾 ذخیره عکس صفحات انتخاب‌شده در گالری</button>
+          <button type="button" id="noApiSharePdfImgsBtn" class="btn gray block" style="display:none;padding:9px;font-weight:800;font-size:11.5px" onclick="ExamApp.shareSelectedPdfPages()">📤 اشتراک‌گذاری مستقیم تصاویر به هوش مصنوعی</button>
+        </div>
+        <div id="noApiGalleryStatus" style="display:none;font-size:11.5px;font-weight:700;color:var(--primary-dark);line-height:1.6"></div>
+        <div id="noApiRenderedPagesStrip" style="display:none;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;max-height:220px;overflow-y:auto;padding-top:4px"></div>
+      </div>
 
-      <button type="button" class="btn primary block" style="padding:12px;font-weight:900;font-size:13px" onclick="ExamApp.copyNoApiPrompt()">📋 کپی پرامت دقیق</button>
-
-      <details style="border:1px solid var(--border);border-radius:12px;padding:6px 10px;background:var(--panel)">
-        <summary style="cursor:pointer;font-size:11.5px;font-weight:800;color:var(--muted)">👁️ مشاهده متن پرامت (اختیاری)</summary>
-        <textarea id="noApiPromptText" readonly style="min-height:120px;margin-top:8px;background:var(--bg-panel);font-size:11px;line-height:1.65;font-family:Tahoma,sans-serif"></textarea>
-      </details>
+      <div style="border:1px solid var(--border);border-radius:13px;padding:9px 10px;background:var(--panel);display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:11.5px;font-weight:900;color:var(--primary-dark)">۳. کپی پرامت دقیق و ورود پاسخ هوش مصنوعی</div>
+        <div style="font-size:11px;line-height:1.65;color:var(--muted)">
+          پرامت زیر بدون متن ناقص PDF و دقیقاً مطابق تنظیمات بالا + اصول رسمی طراحی آزمون آماده شده است. در Gemini / ChatGPT عکس صفحات را پیوست کنید و پرامت را بفرستید.
+        </div>
+        <button type="button" class="btn primary block" style="padding:12px;font-weight:900;font-size:13px" onclick="ExamApp.copyNoApiPrompt()">📋 کپی پرامت دقیق</button>
+        <details style="border:1px solid var(--border);border-radius:11px;padding:6px 10px;background:var(--bg-panel)">
+          <summary style="cursor:pointer;font-size:11.5px;font-weight:800;color:var(--muted)">👁️ مشاهده متن پرامت (اختیاری)</summary>
+          <textarea id="noApiPromptText" readonly style="min-height:130px;margin-top:8px;background:var(--panel);font-size:11px;line-height:1.65;font-family:Tahoma,sans-serif"></textarea>
+        </details>
+      </div>
 
       <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px">
-        <textarea id="noApiPasteBox" placeholder="پاسخ هوش مصنوعی را اینجا جای‌گذاری کنید (یا مستقیم دکمه سبز زیر را بزنید)..." style="min-height:92px;font-size:12px"></textarea>
+        <textarea id="noApiPasteBox" placeholder="پاسخ JSON هوش مصنوعی را اینجا جای‌گذاری کنید (یا مستقیم دکمه سبز زیر را بزنید)..." style="min-height:92px;font-size:12px"></textarea>
         <button type="button" class="btn green block" style="padding:12px;font-weight:900;font-size:13px" onclick="ExamApp.pasteAndImportNoApiJSON()">📥 جای‌گذاری و ورود فوری سؤالات به آزمون</button>
       </div>
     </div>
@@ -2234,7 +2251,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 14.0.2 — فاز اول (تم کرنوگراف مسی لوکس، جستجوی لیست امروز،
+     دانش‌آموز من · نسخه 14.0.4 — فاز اول (تم کرنوگراف مسی لوکس، جستجوی لیست امروز،
      کیفیت تصاویر و بکاپ هوشمند، دکمه رفت‌وبرگشت آموزش ↔ لیست امروز)
      ========================================================================== -->
 
@@ -2243,7 +2260,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 14.0.2 — فاز دوم (پاکسازی آزمون‌ساز، ارتقای حالت بدون API
+     دانش‌آموز من · نسخه 14.0.4 — فاز دوم (پاکسازی آزمون‌ساز، ارتقای حالت بدون API
      با پارسر هوشمند و پیش‌نمایش قابل ویرایش، بانک نمونه سؤالات کامل)
      ========================================================================== -->
 
@@ -2251,21 +2268,14 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 
-<!-- ==========================================================================
-     دانش‌آموز من · نسخه 14.0.2 — فاز سوم:
-     ۱. جادوگر ورود کلاس از عکس دفتر میانه سال
-     ۲. تصحیح هوشمند برگه‌های امتحانی با راستی‌آزمایی جمع نمرات و ثبت مستقیم در دفتر
-     ۳. بخش مستقل «برگه‌های تصحیح‌شده» + نمایش در پروفایل دانش‌آموز
-     ۴. گزارش رسمی پاسخ به اعتراض (چاپ A4 + اشتراک‌گذاری)
-     ۵. بایگانی هوشمند ۱۸۰روزه تصاویر در IndexedDB (ASSET_STORE)
-     ========================================================================== -->
+<!-- v14.0.4: ماژول تصحیح برگه‌های امتحانی به‌طور کامل حذف شد -->
 
 
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 14.0.2 — بازیابی انتخابی از فایل پشتیبان آفلاین
+     دانش‌آموز من · نسخه 14.0.4 — بازیابی انتخابی از فایل پشتیبان آفلاین
      (استخراج جداگانه عکس‌ها، نمرات، آزمون‌ها و انتخاب/دانلود تکی هر عکس)
      ========================================================================== -->
 
@@ -2274,14 +2284,14 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 14.0.2 — نسخه هنری «کرنوگراف مسی لوکس» (Atelier Copper)
+     دانش‌آموز من · نسخه 14.0.4 — نسخه هنری «کرنوگراف مسی لوکس» (Atelier Copper)
      ۱۰۰٪ ایزوله روی body.theme-copper-chronograph بدون کوچک‌ترین تغییر در سایر تم‌ها
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من | نسخه 14.0.2 — دفتر هوشمند معلم
+     دانش‌آموز من | نسخه 14.0.4 — دفتر هوشمند معلم
      ========================================================================== -->
 
 
@@ -2289,13 +2299,13 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 14.0.2 — موتور ضدکش بررسی و نصب قطعی به‌روزرسانی PWA
+     دانش‌آموز من · نسخه 14.0.4 — موتور ضدکش بررسی و نصب قطعی به‌روزرسانی PWA
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 14.0.2 — اصلاح ریشه‌ای و جامع موتور آزمون‌ساز
+     دانش‌آموز من · نسخه 14.0.4 — اصلاح ریشه‌ای و جامع موتور آزمون‌ساز
      ۱. تشخیص ۱۰۰٪ دقیق نوع سؤالات (تستی، ص/غ، جاخالی، وصل‌کردنی، تشریحی) بدون افتادن در تشریحی
      ۲. پرامپت استاندارد با اسکیما و مثال دقیق برای هر ۵ نوع سؤال (بدون لو دادن شماره صفحه در hint)
      ۳. شماره‌گذاری پویا و پیوسته بخش‌ها (بخش اول، دوم، سوم... بدون پرش به بخش پنجم)
@@ -2309,7 +2319,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 14.0.2 — ارتقای هوشمند آزمون‌ساز به استاندارد آزمون‌های هماهنگ
+     دانش‌آموز من · نسخه 14.0.4 — ارتقای هوشمند آزمون‌ساز به استاندارد آزمون‌های هماهنگ
      ۱. سطوح استاندارد سه‌گانه: آسان، استاندارد (هماهنگ)، سخت
      ۲. پالایش هوشمند صفحات زیاد (حذف شناسنامه/جلد/فهرست و نمونه‌برداری متوازن از همه صفحات انتخاب‌شده)
      ۳. الگوی تخصصی آزمون‌های هماهنگ هر درس + مسدودسازی خودکار سؤالات نامربوط و بی‌ربط
@@ -2319,14 +2329,14 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 14.0.2 — توزیع متوازن سؤالات بین همه صفحات انتخابی +
+     دانش‌آموز من · نسخه 14.0.4 — توزیع متوازن سؤالات بین همه صفحات انتخابی +
      جلوگیری از سؤالات تکراری + جایگزینی زنده سؤال از هوش مصنوعی
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 14.0.2 — ابزارهای حرفه‌ای معلم در آزمون‌ساز:
+     دانش‌آموز من · نسخه 14.0.4 — ابزارهای حرفه‌ای معلم در آزمون‌ساز:
      ۱. دکمه‌های تک‌لمسی «⬆️سخت‌تر» و «⬇️ساده‌تر» برای تغییر زنده سطح هر سؤال
      ۲. کلید پاسخنامه تشریحی آماده چاپ A4 با ریزبارم هر قسمت (برای تصحیح و پاسخ به اعتراض)
      ۳. برچسب غیرقابل‌چاپ «📄 منبع: صفحه ...» در پیش‌نمایش معلم (خودکار مخفی در چاپ و PDF)
@@ -2337,7 +2347,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 14.0.2 — تشخیص خودکار صفحات آموزشی + نمونه‌برداری تصادفی هوشمند
+     دانش‌آموز من · نسخه 14.0.4 — تشخیص خودکار صفحات آموزشی + نمونه‌برداری تصادفی هوشمند
      (در بازه‌های بزرگ مثل ۸۰ صفحه: انتخاب تصادفی لایه‌ای بدون اسکن همه صفحات + جایگزینی خودکار صفحات غیرآموزشی؛
       در بازه‌های کوچک مثل ۱ درس: پوشش متوازن همه صفحات آموزشی)
      ========================================================================== -->
@@ -2347,7 +2357,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 14.0.2 — حذف کادر بازه صفحات + تنظیم سریع نوع و بارم هر صفحه
+     دانش‌آموز من · نسخه 14.0.4 — حذف کادر بازه صفحات + تنظیم سریع نوع و بارم هر صفحه
      + قفل بارم واقعی + جبران خودکار سؤال حذف‌شده + نوار آمار پوشش صفحات معلم
      ========================================================================== -->
 
@@ -2356,22 +2366,22 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 14.0.2 — موتور واحد، شفاف و تصویرمحور آزمون‌ساز
+     دانش‌آموز من · نسخه 14.0.4 — موتور واحد، شفاف و تصویرمحور آزمون‌ساز
      الهام‌گرفته از سادگی و دقت gemini-code + حفظ کامل بارم صفحه‌به‌صفحه، قفل بارم و فیلتر صفحات آموزشی
      ========================================================================== -->
-<script src="./shared-utils.js?v=14.0.2"></script>
-<script src="./core-engines.js?v=14.0.2"></script>
-<script src="./core-ai-classroom.js?v=14.0.2"></script>
-<script src="./core-storage-gradebook.js?v=14.0.2"></script>
-<script src="./core-v13-runtime.js?v=14.0.2"></script>
-<script src="./reports-pdf.js?v=14.0.2"></script>
-<script src="./ai-cloud-sync.js?v=14.0.2"></script>
-<script src="./v10-enhancements.js?v=14.0.2"></script>
-<!-- v14.0.2 Phase 2: exam-studio.js به‌صورت خودکار هنگام ورود به تب آزمون‌ساز بارگذاری می‌شود -->
+<script src="./shared-utils.js?v=14.0.4"></script>
+<script src="./core-engines.js?v=14.0.4"></script>
+<script src="./core-ai-classroom.js?v=14.0.4"></script>
+<script src="./core-storage-gradebook.js?v=14.0.4"></script>
+<script src="./core-v13-runtime.js?v=14.0.4"></script>
+<script src="./reports-pdf.js?v=14.0.4"></script>
+<script src="./ai-cloud-sync.js?v=14.0.4"></script>
+<script src="./v10-enhancements.js?v=14.0.4"></script>
+<!-- v14.0.4 Phase 2: exam-studio.js به‌صورت خودکار هنگام ورود به تب آزمون‌ساز بارگذاری می‌شود -->
 
 
 <!-- ==========================================================================
-     دانش‌آموز من · نسخه 14.0.2 — پنل اختصاصی «📡 حضور و غیاب مجازی» داخل هر کلاس
+     دانش‌آموز من · نسخه 14.0.4 — پنل اختصاصی «📡 حضور و غیاب مجازی» داخل هر کلاس
      الهام‌گرفته از سادگی دیجی‌فرم + لینک ثابت کلاس + جدول روزمحور با ساعت دقیق تا ثانیه
      + «اطلاعات روزهای قبل» + اتصال مستقیم به «لیست امروز» و «جدول جامع»
      ========================================================================== -->
@@ -2388,8 +2398,8 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 
-<script src="./virtual-class.js?v=14.0.2"></script>
-<script src="./term-picker-modules.js?v=14.0.2"></script>
+<script src="./virtual-class.js?v=14.0.4"></script>
+<script src="./term-picker-modules.js?v=14.0.4"></script>
 
 
 
