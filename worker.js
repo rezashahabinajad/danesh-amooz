@@ -1,4 +1,4 @@
-// Danesh-Amooz-Man Full-Lesson Smart Iranian Textbook AI Proxy Worker (v14.0.13)
+// Danesh-Amooz-Man Full-Lesson Smart Iranian Textbook AI Proxy Worker (v14.0.14)
 // Pipeline:
 //   0. mode === 'ocr_pages': Parallel Cloudflare Workers AI Vision OCR for up to 3 preceding lesson pages
 //      in a single call (~4-6s wall-clock), preserving Gemini free-tier quota for final solving.
@@ -156,7 +156,7 @@ async function diagnoseGeminiKeys(gKeys) {
     return {
       ok: true,
       mode: 'diagnose_keys',
-      version: '14.0.13',
+      version: '14.0.14',
       totalKeys: 0,
       workingCount: 0,
       keys: [],
@@ -248,7 +248,7 @@ async function diagnoseGeminiKeys(gKeys) {
   return {
     ok: true,
     mode: 'diagnose_keys',
-    version: '14.0.13',
+    version: '14.0.14',
     totalKeys: results.length,
     workingCount,
     keys: results,
@@ -462,7 +462,7 @@ export default {
       return jsonResp({
         ok: true,
         service: 'danesh-ai-proxy',
-        version: '14.0.13',
+        version: '14.0.14',
         status: gKeys.length ? 'ready' : 'unconfigured',
         geminiKeys: gKeys.length,
         qualityPolicy: 'gemini_high_quality_only'
@@ -497,7 +497,7 @@ export default {
         return jsonResp({ ok: false, error: 'Invalid JSON body', faError: 'بدنه درخواست نامعتبر است.' }, 400, request);
       }
 
-      // 00. Live Per-Key Gemini Health Diagnosis Mode (v14.0.13)
+      // 00. Live Per-Key Gemini Health Diagnosis Mode (v14.0.14)
       if (b.mode === 'diagnose_keys') {
         const diag = await diagnoseGeminiKeys(gKeys);
         return jsonResp(diag, 200, request);
@@ -554,7 +554,7 @@ export default {
       const temp = Number.isFinite(rawTemp) ? Math.max(0, Math.min(2, rawTemp)) : 0.2;
       const errs = [];
 
-      // 1. High-Quality Gemini-Only Pipeline (v14.0.13):
+      // 1. High-Quality Gemini-Only Pipeline (v14.0.14):
       //    Tries high-quality Gemini models in strict quality order across ALL configured keys:
       //    gemini-2.5-flash -> gemini-2.0-flash -> gemini-2.5-flash-lite
       //    NEVER falls back to weak Cloudflare Llama or Groq models that hurt exam quality.
@@ -572,11 +572,11 @@ export default {
       const orderedServerKeys = gKeys.length
         ? gKeys.map((_, idx) => gKeys[(serverStart + idx) % gKeys.length])
         : [];
-      // v14.0.13: Strict Priority #1 for user's own API key when supplied via X-Forwarded-AI-Key
+      // v14.0.14: Strict Priority #1 for user's own API key when supplied via X-Forwarded-AI-Key
       const activeKeys = (forwardedUserKey.length >= 20)
         ? [{ name: 'USER_CUSTOM_KEY', key: forwardedUserKey, isUserKey: true }, ...orderedServerKeys]
         : orderedServerKeys;
-      // v14.0.13: Uniform High-Quality Gemini Routing (no heavy/light split — all keys share the same strict quality order)
+      // v14.0.14: Uniform High-Quality Gemini Routing (no heavy/light split — all keys share the same strict quality order)
       const candidateModels = [...GEMINI_QUALITY_MODELS];
       let triedDiscovery = false;
       for (let mIdx = 0; mIdx < candidateModels.length; mIdx++) {
@@ -669,7 +669,7 @@ export default {
         }
       }
 
-      // 2. Quality-Protection Guardrail (v14.0.13):
+      // 2. Quality-Protection Guardrail (v14.0.14):
       //    Never fall back to weak Cloudflare Llama or Groq models; return a clean, respectful Persian notice instead.
       const has429 = errs.some(e => /:429|:cooldown/.test(e));
       const hasAuth = errs.some(e => /:401|:403|:auth_cooldown/.test(e));
