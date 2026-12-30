@@ -3311,7 +3311,6 @@ body.theme-classic-orange .toast.toast-success .toast-ico { background: #D1FAE5 
 body.theme-classic-orange .toast.toast-info { border-right-color: #EA580C !important; border-color: #FED7AA !important; border-right-width: 4px !important; }
 body.theme-classic-orange .toast.toast-info .toast-ico { background: #FFEDD5 !important; }
 body.theme-classic-orange .toast.toast-info .toast-bar { background: #EA580C !important; }
-/* v14.0.17: کارت هشدار شیک حفظ کیفیت آزمون و مودال سلامت کلیدها */
 .dam-alert-backdrop {
 position: fixed;
 inset: 0;
@@ -4747,7 +4746,7 @@ white-space: nowrap;
 }
 .v960-final-pill.good { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
 .v960-final-pill.warn { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
-.v960-final-pill.bad  { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+.v960-final-pill.bad { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
 .v960-status-badge {
 display: inline-flex;
 align-items: center;
@@ -4762,11 +4761,11 @@ font-weight: 800;
 box-sizing: border-box;
 white-space: nowrap;
 }
-.v960-status-badge.top        { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
-.v960-status-badge.normal     { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
+.v960-status-badge.top { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+.v960-status-badge.normal { background: #F1F5F9; color: #334155; border: 1px solid #CBD5E1; }
 .v960-status-badge.discipline { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
-.v960-status-badge.attention  { background: #FFEDD5; color: #9A3412; border: 1px solid #FDBA74; }
-.v960-status-badge.drop       { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+.v960-status-badge.attention { background: #FFEDD5; color: #9A3412; border: 1px solid #FDBA74; }
+.v960-status-badge.drop { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
 .v960-rep-subrow {
 break-inside: avoid;
 page-break-inside: avoid;
@@ -10732,7 +10731,6 @@ color: #C2410C;
 font-family: inherit;
 cursor: pointer;
 }
-/* ==================== Phase 1 (v14.0.17): Safe Mobile Smooth UX & Stable Wheel ==================== */
 button, a, .btn, .nav button, .chip, .v1110-wheel-item {
 touch-action: manipulation;
 -webkit-tap-highlight-color: transparent;
@@ -10779,7 +10777,6 @@ opacity: 1;
 transition: none !important;
 }
 }
-/* ==================== v14.0.17: Sleek Accurate Percentage Progress Overlay ==================== */
 #damProgOverlay {
 display: none;
 position: fixed;
@@ -10916,7 +10913,6 @@ transition: transform 0.1s ease, background-color 0.15s ease;
 transform: scale(0.96);
 background: rgba(239, 68, 68, 0.28);
 }
-/* ==================== v14.0.17: DamProgress Live Step-by-Step Checklist ==================== */
 .dam-prog-steps {
 display: flex;
 flex-direction: column;
@@ -10955,7 +10951,6 @@ flex-shrink: 0;
 flex: 1;
 min-width: 0;
 }
-/* ==================== v14.0.17: نوار وضعیت منظم و شیک بالای صفحه (نسخه، آپدیت و سینک) ==================== */
 .topbar-status-strip {
 max-width: 1120px;
 margin: 7px auto 0;
@@ -11047,7 +11042,6 @@ padding: 0 7px !important;
 font-size: 9.8px !important;
 }
 }
-/* v14.0.17: هدر شیک، خوانا و مینیمال آزمون‌ساز و مصحح هوشمند (سازگار با هر ۳ تم) */
 .exam-top-actions.exam-studio-hero-v1311 {
 background: var(--card) !important;
 color: var(--text) !important;
@@ -11147,7 +11141,6 @@ background: rgba(251, 146, 60, 0.16) !important;
 color: #fdba74 !important;
 border-color: rgba(251, 146, 60, 0.34) !important;
 }
-/* v14.0.17: پنجره انتخاب کلاس شیک و دسته‌بندی‌شده بر اساس مدرسه */
 .dam-cls-top-info {
 display: flex;
 align-items: center;
@@ -11326,7 +11319,6 @@ font-size: 10px;
 color: var(--muted);
 font-weight: 700;
 }
-/* v14.0.17: تکمیل جزئیات پایه و انتخاب چندکلاسه در انتخابگر شیک کلاس */
 .dam-cls-school-hdr-actions {
 display: flex;
 align-items: center;
@@ -11368,7 +11360,6 @@ color: #047857 !important;
 border-color: rgba(16, 185, 129, 0.32) !important;
 font-weight: 900;
 }
-/* v14.0.17: طراحی شیک و منظم کارت‌های تنظیمات آزمون آنلاین معلم */
 .dam-oe-card {
 background: var(--bg-card, #ffffff);
 border: 1px solid var(--border, rgba(148, 163, 184, 0.28));
@@ -11515,7 +11506,6 @@ background: #10B981;
 .dam-oe-toggle input:checked + .dam-oe-slider::before {
 transform: translateX(-18px);
 }
-/* ==================== v14.0.17: آرشیو تمیز و کارت بانک سؤالات اشتراکی معلمان (به‌زودی) ==================== */
 .dam-archive-search {
 width: 100%;
 font-size: 12.5px;
@@ -11584,7 +11574,6 @@ font-size: 12px;
 line-height: 1.75;
 color: var(--muted, #475569);
 }
-/* ==================== v14.0.17: کنترل فیلدهای هویتی دانش‌آموز (خاموش / اختیاری / اجباری) ==================== */
 .dam-gf-list {
 display: flex;
 flex-direction: column;
@@ -11628,7 +11617,6 @@ transition: background 0.15s ease, color 0.15s ease;
 background: var(--primary, #ea580c);
 color: #fff;
 }
-/* ==================== v14.0.17: رابط شیک و یکپارچه کلید سریع سؤالات (.dam-bk-*) ==================== */
 .dam-bk-shell {
 display: flex;
 flex-direction: column;
@@ -11804,7 +11792,6 @@ display: flex;
 gap: 8px;
 padding-top: 4px;
 }
-/* ==================== v14.0.17: بررسی رنگ‌بندی‌شده برگه دانش‌آموز و فیلتر غلط‌ها (.dam-sub-*) ==================== */
 .dam-sub-filters {
 display: flex;
 gap: 6px;
@@ -11925,7 +11912,6 @@ border: 1px solid #86EFAC;
 border-radius: 8px;
 padding: 5px 9px;
 }
-/* === v14.0.17: نمره نهایی قابل ویرایش + پنجره تأیید خروج + چاپ بی‌نقص PDF === */
 .dam-sub-final-box {
 display: flex;
 align-items: center;
@@ -12003,7 +11989,6 @@ box-shadow: none !important;
 .mcq-item > span:first-child, .mcq-item > b:first-child { white-space: nowrap !important; flex-shrink: 0 !important; }
 .quick-add-bar { display: none !important; }
 }
-/* ==================== v14.0.17: کنتراست حالت شب، کشوهای شیک، انتخاب‌گر هم‌تم DamSelect و تراز موبایل ==================== */
 .v1343-drawer > summary,
 .v1343-oe-drawer > summary {
 list-style: none;
@@ -12160,7 +12145,6 @@ font-weight: 900;
 }
 .dam-sel-check { font-weight: 900; color: var(--primary); flex-shrink: 0; }
 .dam-sel-empty { text-align: center; padding: 18px; color: var(--muted); font-size: 12.5px; }
-/* v14.0.17 Phase 1: نمودار گرافیکی مقایسه مدارس/کلاس‌ها + رفع کامل کنتراست حالت شب */
 .v1346-comp-legend {
 display: flex;
 flex-wrap: wrap;
@@ -12264,7 +12248,6 @@ border-color: #6EE7B7 !important;
 .v1346-noneg-card .v1346-noneg-title {
 color: #047857 !important;
 }
-/* v14.0.17 Phase 2: دکمه میانبر نیازمند توجه بالای نمره لیست امروز + پنجره شیک انتخاب علت */
 .v1346-td-score-stack {
 display: flex;
 flex-direction: column;
@@ -12326,10 +12309,8 @@ border-color: var(--primary);
 background: rgba(234, 88, 12, 0.10);
 color: var(--primary);
 }
-/* v14.0.17 UX Polish Phase 1: فاصله امن پایین موبایل + رفع کنتراست ۵ نوار/چیپ ثابت در حالت شب */
 .container { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
 .toast { bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
-/* v14.0.17 UX Polish Phase 2: مودال تأیید و ورودی هم‌تم (جایگزین پنجره‌های خام مرورگر) */
 .dam-dialog-overlay {
 position: fixed;
 inset: 0;
@@ -12385,7 +12366,6 @@ justify-content: flex-end;
 gap: 8px;
 margin-top: 2px;
 }
-/* v14.0.17 UX Polish Phase 3: کارت‌های خالی اقدام‌محور و راهنمای شروع سریع ۳ مرحله‌ای */
 .empty-cta {
 display: flex;
 flex-wrap: wrap;
@@ -12444,7 +12424,6 @@ gap: 8px;
 .v1357-sort-pill{border:1px solid var(--border);background:var(--panel);color:var(--text);font-family:inherit;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
 .v1357-sort-pill.active{background:linear-gradient(135deg,#0284C7,#0369A1);color:#FFFFFF;border-color:#0284C7}
 .v1050-box select,#oeQType,#v1060HwMaxSel,#v1060HwAutoSel,#v1080HwRewardType{appearance:none;-webkit-appearance:none;min-height:38px;padding:7px 10px 7px 30px;border-radius:10px;border:1.5px solid var(--border);background-color:var(--panel);color:var(--text);font-family:inherit;font-size:12.5px;font-weight:800;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23EA580C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 9px center;background-size:14px 14px;cursor:pointer}
-/* v14.0.17: طراحی مدرن، کشویی و حالت شب بخش تقویم هوشمند تولدها */
 .v1361-bday-settings-sum{list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:900;color:var(--primary);user-select:none}
 .v1361-bday-settings-sum::-webkit-details-marker,.v1361-bday-sum::-webkit-details-marker{display:none}
 .v1361-chev{font-size:11px;color:var(--muted);transition:transform .2s ease;flex-shrink:0}
@@ -12474,7 +12453,6 @@ details[open]>summary .v1361-chev{transform:rotate(180deg)}
 .v1361-bday-body{padding:10px 12px 12px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:10px}
 .v1361-bday-msg{white-space:pre-wrap;line-height:1.75;font-size:12.5px;padding:10px 12px;border-radius:12px;background:rgba(249,115,22,.05);border:1px solid var(--border);color:var(--text)}
 .v1361-bday-actions{display:flex;gap:6px;flex-wrap:wrap}
-/* v14.0.17: طراحی فشرده و شیک جستجوی سریع و کارت آماری مدیریت ترم‌ها */
 .v1362-qs-wrap{max-height:52vh;overflow-y:auto}
 .v1362-qs-lbl{font-size:11px;font-weight:800;color:var(--muted);margin:0 2px 7px}
 .v1362-qs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
@@ -12747,10 +12725,8 @@ background: linear-gradient(135deg, #f97316, #ea580c) !important;
 color: #ffffff !important;
 box-shadow: none !important;
 }
-/* v14.0.17 mobile overflow guard */
 #attendance { max-width: 100%; overflow-x: hidden; }
 #modal #sheet { max-width: calc(100vw - 24px) !important; box-sizing: border-box !important; }
-/* v14.0.17: نوار خلاصه ۴ شاخصه پروفایل، یادآور پشتیبان و باکس عیب‌یابی سینک */
 .v1394-stu-kpi-strip {
 display: grid;
 grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -12825,7 +12801,6 @@ display: flex;
 gap: 7px;
 flex-wrap: wrap;
 }
-/* v14.0.17: تنظیم زنگ روزها، برچسب زنگ در خانه و حالت خوانش سریع سیدا */
 .v1395-day-period-grid {
 display: grid;
 gap: 7px;
@@ -12935,9 +12910,7 @@ background: #FFF7ED;
 color: #C2410C;
 border: 1px solid #FDBA74;
 }
-/* v14.0.17: جلوگیری از برش اعشار در ستون‌های نمره جدول جامع حضور و غیاب */
 .att-table th.col-grade-summary, .att-table td.col-grade-summary { min-width: 64px; padding-left: 6px; padding-right: 6px; }
-/* === v14.0.17: Teach Tabs Distinction, .dam-3d-orb Compact Variants & Class Rules Summary === */
 .teach-wb-tab {
 width: auto !important;
 min-width: 0 !important;
@@ -13024,7 +12997,6 @@ border: 1px solid #6EE7B7;
 border-radius: 999px;
 padding: 1px 6px;
 }
-/* === v14.0.17: Shared Question Bank & Standard Archive Taxonomy === */
 .dam-share-opt-box {
 background: #FFF7ED;
 border: 1.5px solid #FDBA74;
@@ -13105,7 +13077,6 @@ border-radius: 11px;
 background: var(--bg-card, #FFFFFF);
 cursor: pointer;
 }
-/* === v14.0.17: Android Raw Surfaces Theme Lock (Principle 57) + Simplified Collapsible Boxes === */
 :root, html, body {
 color-scheme: only light;
 accent-color: #EA580C;
@@ -13148,7 +13119,6 @@ justify-content: space-between;
 .dam-settings-more-box > summary::-webkit-details-marker {
 display: none;
 }
-/* v14.0.17: ماژول حفظ دانش‌آموزان (لایتنر ۵ خانه + مقایسه هم‌نام‌ها + رمز AI) */
 .v13116-mem-wrap { display: grid; gap: 10px; }
 .v13116-leitner-bar {
 display: grid;
@@ -13289,7 +13259,6 @@ background: #FEF3C7;
 border-radius: 8px;
 padding: 4px 6px;
 }
-/* v14.0.17: فشرده‌ساز ویدیوی آفلاین (تم نارنجی کلاسیک) */
 .v13116-vc-wrap { display: grid; gap: 10px; }
 .v13116-vc-drop {
 text-align: center;
@@ -13413,7 +13382,6 @@ border: 1px solid #BBF7D0;
 }
 .v13116-size-compare small { display: block; font-size: 10.5px; color: #64748B; }
 .v13116-size-compare b { font-size: 14px; }
-/* === v14.0.17: نمای پنجره کوچک ۴تایی خوانش سریع سیدا === */
 #modal.sida-compact-modal {
 padding: 0 !important;
 align-items: stretch !important;
@@ -13610,7 +13578,6 @@ padding: 9px 12px !important;
 font-size: 13.5px !important;
 font-weight: 900 !important;
 }
-/* === v14.0.17: جابه‌جایی کارت‌های برنامه امروز (Long-Press Drag) === */
 #todayClassesBox.v13117-drag-active {
 touch-action: none;
 user-select: none;
@@ -13625,7 +13592,6 @@ position: relative;
 z-index: 5;
 transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
-/* === v14.0.17: ارتقای ظاهری ماژول حفظ دانش‌آموزان (لایتنر + تداعی تصویری) === */
 .v13116-leitner-box.box-1 { background: #FFF7ED; border-color: #FED7AA; }
 .v13116-leitner-box.box-2 { background: #FFEDD5; border-color: #FDBA74; }
 .v13116-leitner-box.box-3 { background: #FEF3C7; border-color: #FCD34D; }
@@ -13710,7 +13676,6 @@ font-weight: 700;
 line-height: 1.7;
 color: #1E293B;
 }
-/* === v14.0.17: دکمه پیشنهادی هوشمند فشرده‌ساز ویدیو === */
 .v13117-preset-smart {
 background: linear-gradient(135deg, #FFF7ED, #FFEDD5) !important;
 border-color: #FB923C !important;
@@ -13724,7 +13689,6 @@ border-color: #C2410C !important;
 .v13117-preset-smart.active small {
 color: #FFFFFF !important;
 }
-/* === v14.0.17: دکمه‌های سریع جستجو === */
 .v13117-qs-stu-row { cursor: pointer; }
 .v13117-qs-actions {
 display: inline-flex;
@@ -13750,7 +13714,6 @@ flex-shrink: 0;
 .v13117-qs-act.call { background: #ECFDF5; border-color: #86EFAC; }
 .v13117-qs-act.pos { background: #F0FDF4; border-color: #86EFAC; }
 .v13117-qs-act.neg { background: #FEF2F2; border-color: #FECACA; }
-/* === v14.0.17: دستگیره و انتقال نرم کارت‌های برنامه امروز === */
 .today-class-card[data-cid] {
 user-select: none;
 -webkit-user-select: none;
@@ -13784,7 +13747,6 @@ position: relative;
 z-index: 20;
 will-change: transform;
 }
-/* === v14.0.17: پنل تنظیمات و پرش سریع پنجره کوچک سیدا (بدون select خام) === */
 .v13117-sida-range {
 cursor: pointer;
 }
@@ -13909,7 +13871,6 @@ min-width: 22px;
 height: 22px;
 font-size: 11px;
 }
-/* v14.0.17 Phase 3: جلوگیری از هم‌پوشانی برچسب صفحه بعد روی متن سؤال و تمیزسازی پیش‌نمایش موبایل */
 .page-split-badge {
 display: block !important;
 position: static !important;
@@ -13927,7 +13888,6 @@ text-align: center !important;
 overflow: visible !important;
 margin: 0 auto !important;
 }
-/* ==================== v14.0.17 UX Polish: PDF Selected, Unified Q-Menu, Stylish PIN Keypad ==================== */
 #pdfGalleryGrid .pdf-page-card.selected,
 .pdf-page-card.selected {
 background: linear-gradient(145deg, #ECFDF5 0%, #D1FAE5 100%) !important;
@@ -13987,7 +13947,6 @@ box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28) !important;
 display: none !important;
 }
 }
-/* v14.0.17: صفحه قفل تمام‌صفحه سبک تلگرام (فوق‌العاده روان ۶۰ فریم، هم‌تم نارنجی کلاسیک) */
 .dam-lock-screen {
 position: fixed;
 inset: 0;
@@ -13995,30 +13954,119 @@ z-index: 99999;
 display: flex;
 align-items: center;
 justify-content: center;
-padding: env(safe-area-inset-top, 16px) 20px env(safe-area-inset-bottom, 20px);
-background-color: #FFF3E4;
-background-image:
-url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23EA580C' stroke-opacity='0.095' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 26l12-5 12 5-12 5z'/%3E%3Cpath d='M21 28v6c0 2 3 3.5 7 3.5s7-1.5 7-3.5v-6'/%3E%3Cpath d='M84 18l4 8 9 1.2-6.5 6.2 1.6 8.8-8.1-4.3-8.1 4.3 1.6-8.8-6.5-6.2 9-1.2z'/%3E%3Crect x='14' y='74' width='22' height='28' rx='3'/%3E%3Cpath d='M20 82h10M20 88h10M20 94h6'/%3E%3Cpath d='M74 86l24-11-9 26-5-10-10-5z'/%3E%3Ccircle cx='58' cy='58' r='5'/%3E%3Cpath d='M55 58l2 2 4-4'/%3E%3C/g%3E%3C/svg%3E"),
-radial-gradient(circle at 18% 12%, rgba(251, 146, 60, 0.28) 0%, transparent 48%),
-radial-gradient(circle at 86% 84%, rgba(234, 88, 12, 0.22) 0%, transparent 50%),
-linear-gradient(165deg, #FFFBF7 0%, #FFF3E4 52%, #FFE8CC 100%);
-background-size: 120px 120px, auto, auto, auto;
-overflow-y: auto;
+padding: env(safe-area-inset-top, 20px) 20px env(safe-area-inset-bottom, 22px);
+background: radial-gradient(circle at 50% 20%, #1F2940 0%, #121828 56%, #090D18 100%);
+overflow: hidden;
 text-align: center;
 touch-action: manipulation;
 opacity: 1;
 transform: translateY(0) scale(1);
 transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 will-change: transform, opacity;
+--orb1-c: rgba(99, 102, 241, 0.62);
+--orb2-c: rgba(56, 189, 248, 0.48);
+--orb3-c: rgba(168, 85, 247, 0.52);
+}
+.dam-lock-screen[data-aura-step="1"] {
+--orb1-c: rgba(56, 189, 248, 0.66);
+--orb2-c: rgba(129, 140, 248, 0.56);
+--orb3-c: rgba(45, 212, 191, 0.46);
+}
+.dam-lock-screen[data-aura-step="2"] {
+--orb1-c: rgba(192, 132, 252, 0.66);
+--orb2-c: rgba(244, 114, 182, 0.50);
+--orb3-c: rgba(96, 165, 250, 0.54);
+}
+.dam-lock-screen[data-aura-step="3"] {
+--orb1-c: rgba(251, 146, 60, 0.58);
+--orb2-c: rgba(168, 85, 247, 0.58);
+--orb3-c: rgba(56, 189, 248, 0.50);
+}
+.dam-lock-screen[data-aura-step="4"] {
+--orb1-c: rgba(45, 212, 191, 0.62);
+--orb2-c: rgba(59, 130, 246, 0.56);
+--orb3-c: rgba(192, 132, 252, 0.52);
+}
+.dam-lock-screen[data-aura-step="5"] {
+--orb1-c: rgba(139, 92, 246, 0.68);
+--orb2-c: rgba(236, 72, 153, 0.48);
+--orb3-c: rgba(34, 211, 238, 0.52);
+}
+.dam-lock-screen.dam-lock-state-success {
+--orb1-c: rgba(16, 185, 129, 0.78);
+--orb2-c: rgba(52, 211, 153, 0.66);
+--orb3-c: rgba(5, 150, 105, 0.62);
+}
+.dam-lock-screen.dam-lock-state-error {
+--orb1-c: rgba(239, 68, 68, 0.76);
+--orb2-c: rgba(244, 63, 94, 0.62);
+--orb3-c: rgba(220, 38, 38, 0.58);
 }
 .dam-lock-screen.dam-lock-unlocking {
 opacity: 0;
 transform: translateY(-28px) scale(1.02);
 pointer-events: none;
 }
+.dam-lock-aurora {
+position: absolute;
+inset: -20%;
+pointer-events: none;
+z-index: 0;
+transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+will-change: transform;
+}
+.dam-lock-aurora.dam-aura-pulse {
+transform: scale(1.07);
+}
+@keyframes damOrbFloatA {
+0%, 100% { transform: translate3d(-12%, -10%, 0) scale(1); }
+50% { transform: translate3d(14%, 12%, 0) scale(1.16); }
+}
+@keyframes damOrbFloatB {
+0%, 100% { transform: translate3d(14%, 10%, 0) scale(1.06); }
+50% { transform: translate3d(-14%, -12%, 0) scale(0.94); }
+}
+@keyframes damOrbFloatC {
+0%, 100% { transform: translate3d(0%, 16%, 0) scale(1); }
+50% { transform: translate3d(10%, -14%, 0) scale(1.14); }
+}
+.dam-lock-orb {
+position: absolute;
+border-radius: 50%;
+filter: blur(68px);
+opacity: 0.72;
+transition: background 0.55s ease, opacity 0.35s ease;
+will-change: transform;
+}
+.dam-lock-orb-1 {
+width: 320px;
+height: 320px;
+top: 8%;
+left: 6%;
+background: radial-gradient(circle, var(--orb1-c) 0%, transparent 70%);
+animation: damOrbFloatA 9s ease-in-out infinite;
+}
+.dam-lock-orb-2 {
+width: 340px;
+height: 340px;
+bottom: 10%;
+right: 4%;
+background: radial-gradient(circle, var(--orb2-c) 0%, transparent 70%);
+animation: damOrbFloatB 11s ease-in-out infinite;
+}
+.dam-lock-orb-3 {
+width: 280px;
+height: 280px;
+top: 42%;
+left: 26%;
+background: radial-gradient(circle, var(--orb3-c) 0%, transparent 72%);
+animation: damOrbFloatC 13s ease-in-out infinite;
+}
 .dam-lock-stage {
+position: relative;
+z-index: 1;
 width: 100%;
-max-width: 340px;
+max-width: 330px;
 margin: auto;
 display: flex;
 flex-direction: column;
@@ -14029,47 +14077,26 @@ justify-content: center;
 display: flex;
 flex-direction: column;
 align-items: center;
-margin-bottom: 18px;
-}
-.dam-lock-clock {
-font-size: 46px;
-font-weight: 900;
-line-height: 1.05;
-letter-spacing: 1px;
-color: #431407;
-font-variant-numeric: tabular-nums;
-}
-.dam-lock-date {
-margin-top: 4px;
-font-size: 12.5px;
-font-weight: 700;
-color: #9A3412;
-opacity: 0.85;
+margin-bottom: 30px;
 }
 .dam-lock-badge {
 width: 48px;
 height: 48px;
-margin-top: 16px;
-border-radius: 50%;
-background: rgba(255, 255, 255, 0.92);
-border: 1.5px solid rgba(234, 88, 12, 0.24);
-color: #EA580C;
+color: #FFFFFF;
 display: flex;
 align-items: center;
 justify-content: center;
-box-shadow: 0 8px 20px rgba(234, 88, 12, 0.14);
-transition: background-color 0.22s ease, color 0.22s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.22s ease;
+filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.32));
+transition: color 0.22s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
 will-change: transform;
 }
 .dam-lock-badge.unlocked {
-background: linear-gradient(135deg, #10B981 0%, #059669 100%);
-border-color: #059669;
-color: #FFFFFF;
-transform: scale(1.12);
+color: #34D399;
+transform: scale(1.14);
 }
 .dam-lock-svg {
-width: 23px;
-height: 23px;
+width: 40px;
+height: 40px;
 overflow: visible;
 }
 .dam-lock-shackle {
@@ -14078,119 +14105,108 @@ transform-origin: 18% 100%;
 transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .dam-lock-badge.unlocked .dam-lock-shackle {
-transform: translateY(-2.5px) rotate(-28deg);
-}
-.dam-lock-title {
-margin-top: 8px;
-font-size: 14.5px;
-font-weight: 900;
-color: #7C2D12;
-}
-.dam-lock-subtitle {
-margin-top: 2px;
-font-size: 12px;
-font-weight: 600;
-color: #9A3412;
-opacity: 0.8;
+transform: translateY(-3px) rotate(-28deg);
 }
 #damPinDots, .dam-lock-dots {
 display: flex;
 align-items: center;
 justify-content: center;
-gap: 16px;
-min-height: 24px;
-margin-bottom: 10px;
+gap: 20px;
+min-height: 28px;
+margin-bottom: 24px;
+}
+@keyframes damDotPop {
+0% { transform: scale(0.25); opacity: 0; }
+65% { transform: scale(1.22); opacity: 1; }
+100% { transform: scale(1); opacity: 1; }
 }
 .dam-pin-dot {
-width: 14px;
-height: 14px;
+width: 13px;
+height: 13px;
 border-radius: 50%;
 display: inline-block;
-border: 2px solid #EA580C;
-background: rgba(255, 255, 255, 0.8);
-transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.14s ease;
-will-change: transform;
+background: #FFFFFF;
+box-shadow: 0 0 12px rgba(255, 255, 255, 0.65);
+animation: damDotPop 0.16s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+will-change: transform, opacity;
 }
 .dam-pin-dot.filled {
-background: #EA580C;
-border-color: #C2410C;
-transform: scale(1.25);
-box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.18);
+background: #FFFFFF;
 }
 #damPinDots.pin-success .dam-pin-dot {
-background: #10B981;
-border-color: #059669;
-box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
-transform: scale(1.22);
+background: #34D399;
+box-shadow: 0 0 14px rgba(52, 211, 153, 0.78);
+transform: scale(1.18);
 }
 @keyframes damPinShake {
 0%, 100% { transform: translateX(0); }
-20% { transform: translateX(-9px); }
-40% { transform: translateX(9px); }
-60% { transform: translateX(-6px); }
-80% { transform: translateX(6px); }
+20% { transform: translateX(-10px); }
+40% { transform: translateX(10px); }
+60% { transform: translateX(-7px); }
+80% { transform: translateX(7px); }
 }
 #damPinDots.pin-shake {
 animation: damPinShake 0.36s ease-in-out;
 }
 #damPinDots.pin-shake .dam-pin-dot {
-border-color: #EF4444;
-background: #EF4444;
-box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.18);
+background: #F87171;
+box-shadow: 0 0 12px rgba(248, 113, 113, 0.72);
 }
 .dam-lock-err {
 min-height: 20px;
-margin: 0 0 12px;
+margin: -10px 0 14px;
 font-size: 12px;
 font-weight: 800;
-color: #DC2626;
+color: #FCA5A5;
 }
 .dam-lock-keypad-wrap {
 width: 100%;
-max-width: 276px;
-margin: 6px auto 0;
+max-width: 282px;
+margin: 0 auto;
 }
 .dam-lock-keypad {
 display: grid;
 grid-template-columns: repeat(3, minmax(0, 1fr));
-gap: 14px 18px;
+gap: 16px 20px;
 justify-items: center;
 direction: ltr;
 }
 .dam-pin-key {
 position: relative;
 overflow: hidden;
-width: 72px;
-height: 72px;
+width: 74px;
+height: 74px;
 border-radius: 50%;
-border: 1.5px solid rgba(234, 88, 12, 0.18);
-background: rgba(255, 255, 255, 0.90);
-color: #431407;
-font-family: inherit;
-font-size: 27px;
-font-weight: 800;
+border: 1px solid rgba(255, 255, 255, 0.28);
+background: rgba(255, 255, 255, 0.14);
+color: #FFFFFF;
+font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+font-size: 31px;
+font-weight: 600;
+letter-spacing: 0;
 display: flex;
 align-items: center;
 justify-content: center;
 cursor: pointer;
 padding: 0;
-box-shadow: 0 4px 12px rgba(154, 52, 18, 0.08);
-transition: transform 0.08s ease-out, background-color 0.09s ease-out, color 0.09s ease-out, border-color 0.09s ease-out, opacity 0.16s ease;
+box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 18px rgba(0, 0, 0, 0.22);
+transition: transform 0.08s ease-out, background-color 0.1s ease-out, border-color 0.1s ease-out, opacity 0.16s ease;
 -webkit-tap-highlight-color: transparent;
 user-select: none;
 touch-action: manipulation;
 will-change: transform;
 }
 @keyframes damKeyRipple {
-0% { transform: scale(0.25); opacity: 0.45; }
-100% { transform: scale(2.4); opacity: 0; }
+0% { transform: scale(0.25); opacity: 0.55; }
+100% { transform: scale(2.5); opacity: 0; }
 }
 .dam-pin-ripple {
 position: absolute;
 width: 36px;
 height: 36px;
 border-radius: 50%;
-background: rgba(234, 88, 12, 0.34);
+background: rgba(255, 255, 255, 0.42);
 pointer-events: none;
 animation: damKeyRipple 0.34s ease-out forwards;
 will-change: transform, opacity;
@@ -14198,20 +14214,19 @@ will-change: transform, opacity;
 .dam-pin-key.is-pressed,
 .dam-pin-key:active {
 transform: scale(0.91);
-background: #EA580C;
+background: rgba(255, 255, 255, 0.34);
+border-color: rgba(255, 255, 255, 0.65);
 color: #FFFFFF;
-border-color: #C2410C;
 }
 @keyframes damFpPulse {
-0%, 100% { transform: scale(1); opacity: 0.88; }
-50% { transform: scale(1.09); opacity: 1; }
+0%, 100% { transform: scale(1); opacity: 0.9; }
+50% { transform: scale(1.08); opacity: 1; }
 }
 .dam-pin-key-bio {
-color: #EA580C;
-background: rgba(255, 247, 237, 0.96);
+color: #FFFFFF;
 }
 .dam-pin-key-bio svg {
-animation: damFpPulse 2.4s ease-in-out infinite;
+animation: damFpPulse 2.6s ease-in-out infinite;
 will-change: transform, opacity;
 }
 .dam-pin-key-bio.is-pressed svg,
@@ -14219,26 +14234,13 @@ will-change: transform, opacity;
 animation: none;
 }
 .dam-pin-key-del {
-background: transparent;
-border-color: transparent;
-box-shadow: none;
-color: #7C2D12;
-transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.09s ease;
+color: #FFFFFF;
 }
 .dam-pin-key-del.is-dim {
-opacity: 0;
-transform: scale(0.75);
-pointer-events: none;
-}
-.dam-pin-key-del.is-pressed,
-.dam-pin-key-del:active {
-background: rgba(234, 88, 12, 0.14);
-color: #C2410C;
-border-color: transparent;
-box-shadow: none;
+opacity: 0.42;
 }
 .dam-pin-key:disabled {
-opacity: 0.42;
+opacity: 0.36;
 pointer-events: none;
 }
 .dam-lock-recovery-card {
@@ -14246,27 +14248,28 @@ width: 100%;
 margin-top: 12px;
 padding: 16px;
 border-radius: 20px;
-background: rgba(255, 255, 255, 0.96);
+background: rgba(255, 255, 255, 0.97);
 border: 1.5px solid #FDBA74;
-box-shadow: 0 14px 32px rgba(154, 52, 18, 0.12);
+box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
 text-align: right;
+color: #1E293B;
 }
 .dam-lock-forgot-link {
-margin-top: 22px;
+margin-top: 26px;
 padding: 8px 16px;
 border: none;
 background: transparent;
-color: #9A3412;
+color: rgba(255, 255, 255, 0.72);
 font-family: inherit;
 font-size: 12.5px;
-font-weight: 800;
+font-weight: 700;
 cursor: pointer;
-opacity: 0.85;
 -webkit-tap-highlight-color: transparent;
 touch-action: manipulation;
+transition: color 0.14s ease, transform 0.1s ease;
 }
 .dam-lock-forgot-link:active {
-opacity: 1;
+color: #FFFFFF;
 transform: scale(0.97);
 }
 .dam-autolock-chips {
@@ -14299,24 +14302,24 @@ color: #FFFFFF;
 position: fixed;
 inset: 0;
 z-index: 99998;
-background: rgba(255, 243, 228, 0.94);
+background: rgba(15, 23, 42, 0.94);
 backdrop-filter: blur(12px);
 -webkit-backdrop-filter: blur(12px);
 display: flex;
 align-items: center;
 justify-content: center;
-color: #9A3412;
-font-weight: 900;
+color: #FFFFFF;
+font-weight: 800;
 font-size: 15px;
 pointer-events: none;
 }
 @media (max-height: 640px) {
-.dam-lock-clock { font-size: 36px; }
-.dam-lock-header { margin-bottom: 10px; }
-.dam-lock-badge { margin-top: 8px; width: 40px; height: 40px; }
-.dam-pin-key { width: 62px; height: 62px; font-size: 24px; }
-.dam-lock-keypad { gap: 10px 14px; }
-.dam-lock-forgot-link { margin-top: 12px; }
+.dam-lock-header { margin-bottom: 16px; }
+.dam-lock-svg { width: 34px; height: 34px; }
+#damPinDots, .dam-lock-dots { margin-bottom: 16px; }
+.dam-pin-key { width: 64px; height: 64px; font-size: 27px; }
+.dam-lock-keypad { gap: 12px 16px; }
+.dam-lock-forgot-link { margin-top: 16px; }
 }
 button, .btn, .iconbtn, .bottomnav button, .tab, .chip, summary {
 touch-action: manipulation;
@@ -14328,4 +14331,306 @@ contain-intrinsic-size: auto 180px;
 .modal-box {
 transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
 will-change: transform, opacity;
+}
+.v10-chrono-date-frame {
+cursor: pointer;
+}
+.v10-chrono-hijri-mini {
+font-size: 10.5px;
+color: rgba(253, 230, 138, 0.88);
+font-weight: 700;
+}
+.v10-chrono-occ-bar {
+margin-top: 8px;
+width: 100%;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+padding: 8px 12px;
+border-radius: 13px;
+background: linear-gradient(135deg, rgba(234, 88, 12, 0.22) 0%, rgba(43, 26, 17, 0.88) 100%);
+border: 1px solid rgba(251, 146, 60, 0.42);
+color: #FFF7ED;
+font-size: 11.5px;
+font-weight: 800;
+cursor: pointer;
+touch-action: manipulation;
+transition: transform 0.12s ease, border-color 0.16s ease;
+}
+.v10-chrono-occ-bar:active {
+transform: scale(0.985);
+}
+.v10-chrono-occ-bar.is-holiday {
+background: linear-gradient(135deg, rgba(220, 38, 38, 0.34) 0%, rgba(43, 18, 18, 0.90) 100%);
+border-color: rgba(248, 113, 113, 0.58);
+}
+.v10-chrono-occ-text {
+min-width: 0;
+flex: 1;
+text-align: right;
+line-height: 1.5;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+.v10-chrono-occ-cta {
+flex-shrink: 0;
+font-size: 10.5px;
+font-weight: 900;
+color: #FDBA74;
+background: rgba(255, 255, 255, 0.08);
+padding: 3px 8px;
+border-radius: 999px;
+white-space: nowrap;
+}
+.dam-cal-root {
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+.dam-cal-topbar {
+display: grid;
+grid-template-columns: auto minmax(0, 1fr) auto;
+align-items: center;
+gap: 8px;
+}
+.dam-cal-month-lbl {
+text-align: center;
+font-size: 15px;
+font-weight: 900;
+color: #7C2D12;
+}
+.dam-cal-subbar {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+}
+.dam-cal-status {
+font-size: 11px;
+font-weight: 800;
+padding: 4px 9px;
+border-radius: 999px;
+background: #FFF7ED;
+border: 1px solid #FED7AA;
+color: #9A3412;
+}
+.dam-cal-status.online {
+background: #ECFDF5;
+border-color: #A7F3D0;
+color: #065F46;
+}
+.dam-cal-status.offline {
+background: #FEF3C7;
+border-color: #FDE68A;
+color: #92400E;
+}
+.dam-cal-weekdays {
+display: grid;
+grid-template-columns: repeat(7, minmax(0, 1fr));
+gap: 4px;
+text-align: center;
+font-size: 11px;
+font-weight: 900;
+color: #9A3412;
+}
+.dam-cal-weekdays .hol {
+color: #DC2626;
+}
+.dam-cal-grid {
+display: grid;
+grid-template-columns: repeat(7, minmax(0, 1fr));
+gap: 4px;
+}
+.dam-cal-cell {
+min-height: 42px;
+border-radius: 11px;
+border: 1px solid #FED7AA;
+background: #FFFFFF;
+color: #1E293B;
+font-family: inherit;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 2px;
+padding: 3px 2px;
+cursor: pointer;
+touch-action: manipulation;
+transition: transform 0.1s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+.dam-cal-cell.empty {
+border: none;
+background: transparent;
+pointer-events: none;
+}
+.dam-cal-cell:active {
+transform: scale(0.94);
+}
+.dam-cal-cell.is-holiday .dam-cal-num {
+color: #DC2626;
+}
+.dam-cal-cell.is-today {
+border: 2px solid #EA580C;
+background: #FFF7ED;
+}
+.dam-cal-cell.is-selected {
+background: #EA580C;
+border-color: #C2410C;
+color: #FFFFFF;
+}
+.dam-cal-cell.is-selected .dam-cal-num {
+color: #FFFFFF;
+}
+.dam-cal-num {
+font-size: 13px;
+font-weight: 800;
+line-height: 1.1;
+}
+.dam-cal-marks {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 2px;
+min-height: 8px;
+}
+.dam-cal-dot {
+width: 5px;
+height: 5px;
+border-radius: 50%;
+background: #EA580C;
+display: inline-block;
+}
+.dam-cal-cell.is-selected .dam-cal-dot {
+background: #FFFFFF;
+}
+.dam-cal-bday {
+font-size: 9px;
+line-height: 1;
+}
+.dam-cal-daycard {
+background: #FFFBF7;
+border: 1.5px solid #FED7AA;
+border-radius: 14px;
+padding: 10px 12px;
+display: flex;
+flex-direction: column;
+gap: 7px;
+}
+.dam-cal-daycard-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 6px;
+font-size: 13px;
+color: #431407;
+}
+.dam-cal-tri-dates {
+display: flex;
+align-items: center;
+justify-content: space-between;
+flex-wrap: wrap;
+gap: 6px;
+font-size: 11.5px;
+font-weight: 700;
+color: #7C2D12;
+padding-bottom: 6px;
+border-bottom: 1px dashed #FDBA74;
+}
+.dam-cal-ev-list {
+display: flex;
+flex-direction: column;
+gap: 5px;
+}
+.dam-cal-ev-row {
+display: flex;
+align-items: center;
+gap: 6px;
+font-size: 12px;
+font-weight: 700;
+color: #1E293B;
+}
+.dam-cal-tag {
+flex-shrink: 0;
+font-size: 10px;
+font-weight: 800;
+padding: 2px 7px;
+border-radius: 999px;
+}
+.dam-cal-tag.hol { background: #FEE2E2; color: #B91C1C; }
+.dam-cal-tag.iran { background: #FFEDD5; color: #C2410C; }
+.dam-cal-tag.hijri { background: #ECFDF5; color: #047857; }
+.dam-cal-tag.world { background: #EFF6FF; color: #1D4ED8; }
+.dam-cal-tag.bday { background: #FDF2F8; color: #BE185D; }
+.dam-cal-hijri-adj {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 6px;
+padding-top: 6px;
+border-top: 1px solid #FFEDD5;
+font-size: 11px;
+font-weight: 700;
+color: #9A3412;
+}
+.dam-cal-off-val {
+font-size: 11px;
+font-weight: 800;
+padding: 4px 6px;
+color: #431407;
+}
+.dam-cal-filter-row {
+display: grid;
+grid-template-columns: repeat(4, minmax(0, 1fr));
+gap: 5px;
+}
+.dam-cal-fchip {
+padding: 6px 4px;
+border-radius: 10px;
+border: 1px solid #FED7AA;
+background: #FFFFFF;
+color: #7C2D12;
+font-family: inherit;
+font-size: 11px;
+font-weight: 800;
+cursor: pointer;
+}
+.dam-cal-fchip.active {
+background: #EA580C;
+border-color: #C2410C;
+color: #FFFFFF;
+}
+.dam-cal-month-list {
+display: flex;
+flex-direction: column;
+gap: 5px;
+max-height: 190px;
+overflow-y: auto;
+}
+.dam-cal-month-item {
+display: flex;
+align-items: center;
+gap: 6px;
+padding: 6px 8px;
+border-radius: 10px;
+background: #FFFFFF;
+border: 1px solid #FFEDD5;
+font-size: 11.5px;
+cursor: pointer;
+}
+.dam-cal-month-day {
+flex-shrink: 0;
+font-weight: 900;
+color: #9A3412;
+min-width: 58px;
+}
+.dam-cal-month-day.hol {
+color: #DC2626;
+}
+.dam-cal-month-title {
+flex: 1;
+min-width: 0;
+font-weight: 700;
+color: #1E293B;
 }

@@ -12,12 +12,12 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="application-name" content="دانش‌آموز من">
-<meta name="version" content="14.0.17">
-<meta name="danesh-app-version" content="14.0.17">
+<meta name="version" content="14.0.18">
+<meta name="danesh-app-version" content="14.0.18">
 <title>دانش‌آموز من</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" media="print" onload="this.media='all'" />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<!-- v14.0.17 Phase 1: بارگذاری به موقع (Lazy Load) کتابخانه‌های سنگین بیرونی برای استارت سریع -->
+<!-- v14.0.18 Phase 1: بارگذاری به موقع (Lazy Load) کتابخانه‌های سنگین بیرونی برای استارت سریع -->
 <script>
 (function initDamLazyLoader() {
   var _cache = {};
@@ -124,7 +124,7 @@
 
   function ensureExamStudio() {
     if (window.__damExamStudioLoaded) return Promise.resolve(true);
-    return loadScript(['./exam-studio.js?v=14.0.17']).then(function() {
+    return loadScript(['./exam-studio.js?v=14.0.18']).then(function() {
       window.__damExamStudioLoaded = true;
       try {
         if (window.damRestoreExamFormPrefs) window.damRestoreExamFormPrefs();
@@ -164,7 +164,7 @@
       } catch(e){}
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=14.0.17">
+  <link rel="stylesheet" href="./styles.css?v=14.0.18">
 </head>
 <body class="theme-classic-orange" data-theme-mode="classic-orange" data-theme="classic-orange">
 <!-- انیمیشن شماره ۳: بوم شبکه سایبری زنده -->
@@ -253,12 +253,12 @@
 </div>
 
 
-<!-- تور راهنمای قدیمی حذف شد (v14.0.17 Phase 1) -->
+<!-- تور راهنمای قدیمی حذف شد (v14.0.18 Phase 1) -->
 
 <!-- اعلان به‌روزرسانی نسخه PWA (مدیریت مرکزی نسخه 9.3.0) -->
 <div id="swUpdateBanner" class="sw-update-banner" role="region" aria-label="اعلان به‌روزرسانی نسخه جدید">
   <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:200px">
-    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۴.۰.۱۷) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
+    <span id="swUpdateBannerText">🚀 نسخه جدید (۱۴.۰.۱۸) دانلود و آماده نصب است (اطلاعات شما ۱۰۰٪ محفوظ می‌ماند)</span>
     <div id="swUpdateBannerError" style="display:none;font-size:11.5px;color:#FEE2E2;background:rgba(153,27,27,0.88);padding:5px 8px;border-radius:8px;border:1px solid #FCA5A5;line-height:1.6"></div>
   </div>
   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -313,7 +313,7 @@
   </div>
   <div class="topbar-status-strip" id="topbarStatusStrip">
     <div class="topbar-status-right">
-      <span id="topVersion" class="tb-chip tb-chip-ver" dir="rtl">نسخه ۱۴.۰.۱۷</span>
+      <span id="topVersion" class="tb-chip tb-chip-ver" dir="rtl">نسخه ۱۴.۰.۱۸</span>
       <button type="button" id="btnTopCheckUpdate" class="tb-chip tb-chip-upd" onclick="if(window.CentralUpdateManager)CentralUpdateManager.checkForUpdatesManual()" title="بررسی به‌روزرسانی">🔄 بررسی آپدیت</button>
     </div>
     <div class="topbar-status-left" id="topbarSyncSlot"></div>
@@ -547,7 +547,7 @@
     </div>
   </div>
 
-  <!-- مرکز ساده، خلوت و کاربردی آموزش هوشمند (نسخه ۱۴.۰.۱۷) -->
+  <!-- مرکز ساده، خلوت و کاربردی آموزش هوشمند (نسخه ۱۴.۰.۱۸) -->
   <div class="card v970-teach-workbench" id="v970TeachWorkbenchCard" style="margin-bottom:12px;padding:12px">
     <span id="teachAiStatusBadge" style="display:none"></span>
     <div class="teach-wb-pane active" id="wbPane-solve">
@@ -725,7 +725,7 @@
   </div>
 
   <div id="examPane-manual" class="exam-pane">
-    <!-- v14.0.17: کارت نارنجی تبدیل خودکار متن حذف شد و استودیوی طراحی دستی حفظ گردید -->
+    <!-- v14.0.18: کارت نارنجی تبدیل خودکار متن حذف شد و استودیوی طراحی دستی حفظ گردید -->
     <div class="box-card">
       <div class="box-header"><span>🎨 استودیوی طراحی دستی (با نمرات رُند مضرب ۰.۲۵)</span></div>
       <input type="hidden" id="editQId" value=""><input type="hidden" id="mQType" value="mcq">
@@ -903,7 +903,7 @@
         <label class="switch-card"><span>🌱 نمایش جمله پایانی و جمع کل</span><input type="checkbox" id="swShowOutro" checked onchange="ExamApp.syncSwitchesFromUI()"></label>
       </div>
     </div>
-    <!-- v14.0.17: کارت بودجه‌بندی رسمی سال تحصیلی حذف شد -->
+    <!-- v14.0.18: کارت بودجه‌بندی رسمی سال تحصیلی حذف شد -->
     <div class="box-card">
       <div class="box-header"><span>🏫 مشخصات جدول سربرگ</span></div>
       <div id="hdrFieldTogglesBox" class="hdr-toggles-box">
@@ -1564,7 +1564,7 @@
           <path d="M10.5 53C17 49.8 25 49.8 32 53.5C39 49.8 47 49.8 53.5 53" stroke="#EA580C" stroke-width="3.8" stroke-linecap="round"/>
         </svg>
       </div>
-      <h2 style="margin:0 0 6px;color:var(--primary);font-size:16.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center"><span>دانش‌آموز من</span> <span class="chip" style="font-size:11px;padding:2px 8px;margin-right:4px">نسخه ۱۴.۰.۱۷</span></h2>
+      <h2 style="margin:0 0 6px;color:var(--primary);font-size:16.5px;font-weight:900;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center"><span>دانش‌آموز من</span> <span class="chip" style="font-size:11px;padding:2px 8px;margin-right:4px">نسخه ۱۴.۰.۱۸</span></h2>
       <div class="muted" style="font-size:12.5px;font-weight:700">دفتر هوشمند معلم، کلاس آنلاین، کتاب‌خوان هوش مصنوعی و آزمون‌ساز هوشمند</div>
       <div style="margin:14px auto;max-width:460px;padding:12px;border-radius:14px;background:var(--bg-panel);border:1px solid var(--border);font-size:12px;line-height:1.75;text-align:right">
         <div>👨‍🏫 <b>توسعه و پشتیبانی:</b> تیم دانش‌آموز من</div>
@@ -1637,11 +1637,11 @@
 </section>
 
 <!-- بخش دوازدهم-ب: صفحه مستقل و متمرکز «🌐 کلاس آنلاین و لینک اختصاصی» -->
-<!-- v14.0.17: onlineClassView removed -->
+<!-- v14.0.18: onlineClassView removed -->
 
-<!-- v14.0.17: subtleAppBrandBar removed -->
+<!-- v14.0.18: subtleAppBrandBar removed -->
 
-<!-- v14.0.17: v102GradedPapersView & V102PaperGrader removed -->
+<!-- v14.0.18: v102GradedPapersView & V102PaperGrader removed -->
 
 </main>
 
@@ -2291,7 +2291,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من | نسخه 14.0.17 — فاز اول (تم کرنوگراف مسی لوکس، جستجوی لیست امروز،
+     دانش‌آموز من | نسخه 14.0.18 — فاز اول (تم کرنوگراف مسی لوکس، جستجوی لیست امروز،
      کیفیت تصاویر و بکاپ هوشمند، دکمه رفت‌وبرگشت آموزش ↔ لیست امروز)
      ========================================================================== -->
 
@@ -2300,7 +2300,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من | نسخه 14.0.17 — فاز دوم (پاکسازی آزمون‌ساز، ارتقای حالت بدون API
+     دانش‌آموز من | نسخه 14.0.18 — فاز دوم (پاکسازی آزمون‌ساز، ارتقای حالت بدون API
      با پارسر هوشمند و پیش‌نمایش قابل ویرایش، بانک نمونه سؤالات کامل)
      ========================================================================== -->
 
@@ -2308,14 +2308,14 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 
-<!-- v14.0.17: ماژول تصحیح برگه‌های امتحانی به‌طور کامل حذف شد -->
+<!-- v14.0.18: ماژول تصحیح برگه‌های امتحانی به‌طور کامل حذف شد -->
 
 
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من | نسخه 14.0.17 — بازیابی انتخابی از فایل پشتیبان آفلاین
+     دانش‌آموز من | نسخه 14.0.18 — بازیابی انتخابی از فایل پشتیبان آفلاین
      (استخراج جداگانه عکس‌ها، نمرات، آزمون‌ها و انتخاب/دانلود تکی هر عکس)
      ========================================================================== -->
 
@@ -2324,14 +2324,14 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من | نسخه 14.0.17 — نسخه هنری «کرنوگراف مسی لوکس» (Atelier Copper)
+     دانش‌آموز من | نسخه 14.0.18 — نسخه هنری «کرنوگراف مسی لوکس» (Atelier Copper)
      ۱۰۰٪ ایزوله روی body.theme-copper-chronograph بدون کوچک‌ترین تغییر در سایر تم‌ها
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من | نسخه 14.0.17 — دفتر هوشمند معلم
+     دانش‌آموز من | نسخه 14.0.18 — دفتر هوشمند معلم
      ========================================================================== -->
 
 
@@ -2339,13 +2339,13 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من | نسخه 14.0.17 — موتور ضدکش بررسی و نصب قطعی به‌روزرسانی PWA
+     دانش‌آموز من | نسخه 14.0.18 — موتور ضدکش بررسی و نصب قطعی به‌روزرسانی PWA
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من | نسخه 14.0.17 — اصلاح ریشه‌ای و جامع موتور آزمون‌ساز
+     دانش‌آموز من | نسخه 14.0.18 — اصلاح ریشه‌ای و جامع موتور آزمون‌ساز
      ۱. تشخیص ۱۰۰٪ دقیق نوع سؤالات (تستی، ص/غ، جاخالی، وصل‌کردنی، تشریحی) بدون افتادن در تشریحی
      ۲. پرامپت استاندارد با اسکیما و مثال دقیق برای هر ۵ نوع سؤال (بدون لو دادن شماره صفحه در hint)
      ۳. شماره‌گذاری پویا و پیوسته بخش‌ها (بخش اول، دوم، سوم... بدون پرش به بخش پنجم)
@@ -2359,7 +2359,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من | نسخه 14.0.17 — ارتقای هوشمند آزمون‌ساز به استاندارد آزمون‌های هماهنگ
+     دانش‌آموز من | نسخه 14.0.18 — ارتقای هوشمند آزمون‌ساز به استاندارد آزمون‌های هماهنگ
      ۱. سطوح استاندارد سه‌گانه: آسان، استاندارد (هماهنگ)، سخت
      ۲. پالایش هوشمند صفحات زیاد (حذف شناسنامه/جلد/فهرست و نمونه‌برداری متوازن از همه صفحات انتخاب‌شده)
      ۳. الگوی تخصصی آزمون‌های هماهنگ هر درس + مسدودسازی خودکار سؤالات نامربوط و بی‌ربط
@@ -2369,14 +2369,14 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من | نسخه 14.0.17 — توزیع متوازن سؤالات بین همه صفحات انتخابی +
+     دانش‌آموز من | نسخه 14.0.18 — توزیع متوازن سؤالات بین همه صفحات انتخابی +
      جلوگیری از سؤالات تکراری + جایگزینی زنده سؤال از هوش مصنوعی
      ========================================================================== -->
 
 
 
 <!-- ==========================================================================
-     دانش‌آموز من | نسخه 14.0.17 — ابزارهای حرفه‌ای معلم در آزمون‌ساز:
+     دانش‌آموز من | نسخه 14.0.18 — ابزارهای حرفه‌ای معلم در آزمون‌ساز:
      ۱. دکمه‌های تک‌لمسی «⬆️سخت‌تر» و «⬇️ساده‌تر» برای تغییر زنده سطح هر سؤال
      ۲. کلید پاسخنامه تشریحی آماده چاپ A4 با ریزبارم هر قسمت (برای تصحیح و پاسخ به اعتراض)
      ۳. برچسب غیرقابل‌چاپ «📄 منبع: صفحه ...» در پیش‌نمایش معلم (خودکار مخفی در چاپ و PDF)
@@ -2387,7 +2387,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من | نسخه 14.0.17 — تشخیص خودکار صفحات آموزشی + نمونه‌برداری تصادفی هوشمند
+     دانش‌آموز من | نسخه 14.0.18 — تشخیص خودکار صفحات آموزشی + نمونه‌برداری تصادفی هوشمند
      (در بازه‌های بزرگ مثل ۸۰ صفحه: انتخاب تصادفی لایه‌ای بدون اسکن همه صفحات + جایگزینی خودکار صفحات غیرآموزشی؛
       در بازه‌های کوچک مثل ۱ درس: پوشش متوازن همه صفحات آموزشی)
      ========================================================================== -->
@@ -2397,7 +2397,7 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من | نسخه 14.0.17 — حذف کادر بازه صفحات + تنظیم سریع نوع و بارم هر صفحه
+     دانش‌آموز من | نسخه 14.0.18 — حذف کادر بازه صفحات + تنظیم سریع نوع و بارم هر صفحه
      + قفل بارم واقعی + جبران خودکار سؤال حذف‌شده + نوار آمار پوشش صفحات معلم
      ========================================================================== -->
 
@@ -2406,22 +2406,22 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 <!-- ==========================================================================
-     دانش‌آموز من | نسخه 14.0.17 — موتور واحد، شفاف و تصویرمحور آزمون‌ساز
+     دانش‌آموز من | نسخه 14.0.18 — موتور واحد، شفاف و تصویرمحور آزمون‌ساز
      الهام‌گرفته از سادگی و دقت gemini-code + حفظ کامل بارم صفحه‌به‌صفحه، قفل بارم و فیلتر صفحات آموزشی
      ========================================================================== -->
-<script src="./shared-utils.js?v=14.0.17"></script>
-<script src="./core-engines.js?v=14.0.17"></script>
-<script src="./core-ai-classroom.js?v=14.0.17"></script>
-<script src="./core-storage-gradebook.js?v=14.0.17"></script>
-<script src="./core-v13-runtime.js?v=14.0.17"></script>
-<script src="./reports-pdf.js?v=14.0.17"></script>
-<script src="./ai-cloud-sync.js?v=14.0.17"></script>
-<script src="./v10-enhancements.js?v=14.0.17"></script>
-<!-- v14.0.17 Phase 2: exam-studio.js به‌صورت خودکار هنگام ورود به تب آزمون‌ساز بارگذاری می‌شود -->
+<script src="./shared-utils.js?v=14.0.18"></script>
+<script src="./core-engines.js?v=14.0.18"></script>
+<script src="./core-ai-classroom.js?v=14.0.18"></script>
+<script src="./core-storage-gradebook.js?v=14.0.18"></script>
+<script src="./core-v13-runtime.js?v=14.0.18"></script>
+<script src="./reports-pdf.js?v=14.0.18"></script>
+<script src="./ai-cloud-sync.js?v=14.0.18"></script>
+<script src="./v10-enhancements.js?v=14.0.18"></script>
+<!-- v14.0.18 Phase 2: exam-studio.js به‌صورت خودکار هنگام ورود به تب آزمون‌ساز بارگذاری می‌شود -->
 
 
 <!-- ==========================================================================
-     دانش‌آموز من | نسخه 14.0.17 — پنل اختصاصی «📡 حضور و غیاب مجازی» داخل هر کلاس
+     دانش‌آموز من | نسخه 14.0.18 — پنل اختصاصی «📡 حضور و غیاب مجازی» داخل هر کلاس
      الهام‌گرفته از سادگی دیجی‌فرم + لینک ثابت کلاس + جدول روزمحور با ساعت دقیق تا ثانیه
      + «اطلاعات روزهای قبل» + اتصال مستقیم به «لیست امروز» و «جدول جامع»
      ========================================================================== -->
@@ -2438,8 +2438,8 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 
-<script src="./virtual-class.js?v=14.0.17"></script>
-<script src="./term-picker-modules.js?v=14.0.17"></script>
+<script src="./virtual-class.js?v=14.0.18"></script>
+<script src="./term-picker-modules.js?v=14.0.18"></script>
 
 
 
@@ -2448,38 +2448,47 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
 
 
 
-<!-- قفل امنیتی تمام‌صفحه سبک گوشی (رمز عددی + اثر انگشت — هم‌تم نارنجی کلاسیک) -->
-<div id="damBiometricLockOverlay" class="dam-lock-screen" style="display:none">
+<!-- قفل امنیتی تمام‌صفحه سبک تلگرام (فقط عدد + پس‌زمینه زنده واکنش‌پذیر ۶۰ فریم) -->
+<div id="damBiometricLockOverlay" class="dam-lock-screen" data-aura-step="0" style="display:none">
+  <div id="damLockAurora" class="dam-lock-aurora" aria-hidden="true">
+    <span class="dam-lock-orb dam-lock-orb-1"></span>
+    <span class="dam-lock-orb dam-lock-orb-2"></span>
+    <span class="dam-lock-orb dam-lock-orb-3"></span>
+  </div>
   <div class="dam-lock-stage">
     <div class="dam-lock-header">
-      <div id="damLockClock" class="dam-lock-clock">--:--</div>
-      <div id="damLockDate" class="dam-lock-date"></div>
       <div id="damLockIconWrap" class="dam-lock-badge" aria-hidden="true">
-        <svg class="dam-lock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="5" y="11" width="14" height="10" rx="3"></rect>
-          <path class="dam-lock-shackle" d="M8 11V7.5a4 4 0 0 1 8 0V11"></path>
+        <svg class="dam-lock-svg" viewBox="0 0 32 32" fill="none">
+          <path class="dam-lock-shackle" d="M10.5 14V10.5a5.5 5.5 0 0 1 11 0V14" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
+          <rect x="6.5" y="13.5" width="19" height="14.5" rx="4.2" fill="currentColor"></rect>
+          <circle cx="16" cy="20.6" r="1.9" fill="#0F172A"></circle>
         </svg>
       </div>
-      <div class="dam-lock-title">دانش‌آموز من</div>
-      <div id="damLockSubtitle" class="dam-lock-subtitle">رمز عبور خود را وارد کنید</div>
     </div>
 
-    <div id="damPinDots" class="dam-lock-dots"></div>
+    <div id="damPinDots" class="dam-lock-dots" aria-live="polite"></div>
     <div id="damBioLockErr" class="dam-lock-err" style="display:none"></div>
 
     <div id="damPinKeypadWrap" class="dam-lock-keypad-wrap">
       <div class="dam-lock-keypad">
-        <button type="button" class="dam-pin-key" data-pin-digit="1" aria-label="۱">۱</button>
-        <button type="button" class="dam-pin-key" data-pin-digit="2" aria-label="۲">۲</button>
-        <button type="button" class="dam-pin-key" data-pin-digit="3" aria-label="۳">۳</button>
-        <button type="button" class="dam-pin-key" data-pin-digit="4" aria-label="۴">۴</button>
-        <button type="button" class="dam-pin-key" data-pin-digit="5" aria-label="۵">۵</button>
-        <button type="button" class="dam-pin-key" data-pin-digit="6" aria-label="۶">۶</button>
-        <button type="button" class="dam-pin-key" data-pin-digit="7" aria-label="۷">۷</button>
-        <button type="button" class="dam-pin-key" data-pin-digit="8" aria-label="۸">۸</button>
-        <button type="button" class="dam-pin-key" data-pin-digit="9" aria-label="۹">۹</button>
+        <button type="button" class="dam-pin-key" data-pin-digit="1" aria-label="1">1</button>
+        <button type="button" class="dam-pin-key" data-pin-digit="2" aria-label="2">2</button>
+        <button type="button" class="dam-pin-key" data-pin-digit="3" aria-label="3">3</button>
+        <button type="button" class="dam-pin-key" data-pin-digit="4" aria-label="4">4</button>
+        <button type="button" class="dam-pin-key" data-pin-digit="5" aria-label="5">5</button>
+        <button type="button" class="dam-pin-key" data-pin-digit="6" aria-label="6">6</button>
+        <button type="button" class="dam-pin-key" data-pin-digit="7" aria-label="7">7</button>
+        <button type="button" class="dam-pin-key" data-pin-digit="8" aria-label="8">8</button>
+        <button type="button" class="dam-pin-key" data-pin-digit="9" aria-label="9">9</button>
+        <button type="button" id="btnPinBackspace" class="dam-pin-key dam-pin-key-del" data-pin-action="backspace" title="پاک کردن" aria-label="پاک کردن">
+          <svg viewBox="0 0 24 24" width="25" height="25" fill="none">
+            <path d="M9.2 5.2H19a2.3 2.3 0 0 1 2.3 2.3v9A2.3 2.3 0 0 1 19 18.8H9.2a2.2 2.2 0 0 1-1.65-.75L2.9 12.8a1.2 1.2 0 0 1 0-1.6l4.65-5.25A2.2 2.2 0 0 1 9.2 5.2Z" fill="currentColor"></path>
+            <path d="M16.8 9.6l-4.6 4.8M12.2 9.6l4.6 4.8" stroke="#1E293B" stroke-width="2.1" stroke-linecap="round"></path>
+          </svg>
+        </button>
+        <button type="button" class="dam-pin-key" data-pin-digit="0" aria-label="0">0</button>
         <button type="button" id="btnUnlockBiometricNow" class="dam-pin-key dam-pin-key-bio" data-pin-action="bio" title="بازگشایی با اثر انگشت" aria-label="اثر انگشت">
-          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"></path>
             <path d="M14 13.12c0 2.38 0 6.38-1 8.88"></path>
             <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"></path>
@@ -2489,14 +2498,6 @@ details.v950-vault-accordion[open] .v950-vault-chevron {
             <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"></path>
             <path d="M8.65 22c.21-.66.45-1.32.57-2"></path>
             <path d="M9 6.8a6 6 0 0 1 9 5.2v2"></path>
-          </svg>
-        </button>
-        <button type="button" class="dam-pin-key" data-pin-digit="0" aria-label="۰">۰</button>
-        <button type="button" id="btnPinBackspace" class="dam-pin-key dam-pin-key-del" data-pin-action="backspace" title="پاک کردن" aria-label="پاک کردن">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
-            <line x1="18" y1="9" x2="12" y2="15"></line>
-            <line x1="12" y1="9" x2="18" y2="15"></line>
           </svg>
         </button>
       </div>
